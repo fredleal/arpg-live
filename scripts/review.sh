@@ -39,7 +39,7 @@ post() {
     echo "::notice::Review skipped: the CLAUDE_CODE_OAUTH_TOKEN secret is not set."
     return
   fi
-  local body id verdict own_rules
+  local body id verdict files own_rules
   # The answer goes to a public comment. Never publish something shaped like a credential.
   if grep -qE '(sk-ant-[A-Za-z0-9_-]{16}|gh[pousr]_[A-Za-z0-9]{16}|github_pat_[A-Za-z0-9_]{16}|vcp_[A-Za-z0-9]{16}|eyJ[A-Za-z0-9_-]{20,}\.)' <<<"$REVIEW"; then
     echo "::error::The review contains text that looks like a credential, so it was not posted."
@@ -47,8 +47,8 @@ post() {
   fi
   # A PR that edits the reviewer is judged by its own edited copy, so it cannot earn the label. AGENTS.md,
   # CLAUDE.md and .claude/ are not listed: the action restores those from the base branch.
-  own_rules=$(gh api --paginate "repos/$repo/pulls/$PR/files" --jq '.[].filename' |
-    grep -E '^(docs/agent-prompts/reviewer\.md|scripts/review\.sh|Taskfile\.yml|\.github/workflows/claude-review\.yml)$' || true)
+  files=$(gh api --paginate "repos/$repo/pulls/$PR/files" --jq '.[].filename')
+  own_rules=$(grep -E '^(docs/agent-prompts/reviewer\.md|scripts/review\.sh|Taskfile\.yml|\.github/workflows/claude-review\.yml)$' <<<"$files" || true)
   body=$(jq -er --arg marker "$marker" --arg sha "${HEAD_SHA:0:7}" --arg own "$own_rules" '
     def line: gsub("[\r\n]+"; " ");
     ([.problems[] | select(.blocks_merge)] | length) as $blocking
