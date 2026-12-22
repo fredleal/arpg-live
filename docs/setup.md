@@ -149,7 +149,7 @@ build boots.
 
 ## Phase 5 — Agent automation
 
-- [ ] **Cloud environment** (claude.ai/code → environment settings): name `arpg-live`, network Limited with package managers (the default, which already allows GitHub release downloads), and the contents of `scripts/cloud-setup.sh` pasted into **Setup script**. Verify with a one-off run that prints `godot --headless --version` and runs `task check`.
+- [ ] **Cloud environment** (claude.ai/code → environment settings): name `arpg`, network Limited with package managers (the default, which already allows GitHub release downloads), and the contents of `scripts/cloud-setup.sh` pasted into **Setup script**. Verify with a one-off run that prints `godot --headless --version` and runs `task check`.
 - [ ] **Issue worker** scheduled task: repository `fredleal/arpg-live`, GitHub trigger on `issues.labeled`, prompt from `docs/agent-prompts/issue-worker.md`. Fallback: a weekday schedule every 2 hours, 08:00–18:00, using the same prompt. The GitHub trigger needs the Claude GitHub App (Phase 4).
 - [ ] **Daily package** scheduled task: weekdays 18:00, prompt from `docs/agent-prompts/daily-package.md`.
 - [ ] **Reviewer** workflow `.github/workflows/claude-review.yml` with `anthropics/claude-code-action` and `claude_code_oauth_token`, running after the required checks pass.
