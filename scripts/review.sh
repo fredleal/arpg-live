@@ -21,6 +21,10 @@ start() {
     sleep 10
   done
   gh pr checks "$PR" --repo "$repo" --required --watch --fail-fast --interval 15
+
+  mkdir -p build/review
+  gh api "repos/$repo/pulls/$PR" --jq '"# \(.title)\n\nBase: \(.base.ref)\nHead: \(.head.ref)\n\n\(.body)"' > build/review/pr.md
+  gh pr diff "$PR" --repo "$repo" > build/review/pr.diff
 }
 
 # The action hides why Claude stopped. Print only the final error, never the conversation.
@@ -41,7 +45,8 @@ post() {
     echo "::error::The review contains text that looks like a credential, so it was not posted."
     exit 1
   fi
-  # A PR that edits the reviewer is judged by its own edited copy, so it cannot earn the label.
+  # A PR that edits the reviewer is judged by its own edited copy, so it cannot earn the label. AGENTS.md,
+  # CLAUDE.md and .claude/ are not listed: the action restores those from the base branch.
   own_rules=$(gh api --paginate "repos/$repo/pulls/$PR/files" --jq '.[].filename' |
     grep -E '^(docs/agent-prompts/reviewer\.md|scripts/review\.sh|Taskfile\.yml|\.github/workflows/claude-review\.yml)$' || true)
   body=$(jq -er --arg marker "$marker" --arg sha "${HEAD_SHA:0:7}" --arg own "$own_rules" '
