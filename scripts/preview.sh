@@ -103,16 +103,22 @@ remove() {
   comment "### Preview"$'\n\n'"The PR is closed and its preview was deleted. Last commit \`${sha:0:7}\`:"$'\n\n'"![Screenshot](https://raw.githubusercontent.com/$repo/evidence/pr-$pr/$sha.png)"
 }
 
+# The worker file carries a build id, so a match proves that the address serves this exact build.
+# Vercel can serve the previous build for a few seconds after a deploy, so this retries for about a minute.
+wait_for_build() {
+  local url="$1" deadline=$((SECONDS + 60))
+  until curl -sSf --max-time 10 "$url/index.service.worker.js" | cmp -s - build/web/index.service.worker.js; do
+    [ "$SECONDS" -lt "$deadline" ] || return 1
+    sleep 3
+  done
+}
+
 # Production of its own Vercel project, so the address never changes and needs no Vercel login.
 staging() {
   local url="https://arpg-live-staging.vercel.app"
   vercel deploy build/web --project arpg-live-staging --create-if-missing --yes --prod \
     --meta "commit=$GITHUB_SHA" --json >/dev/null
-  # The worker file carries a build id, so this proves that the address serves this exact build.
-  if ! curl -sSf --retry 5 --retry-all-errors "$url/index.service.worker.js" | cmp - build/web/index.service.worker.js; then
-    echo "$url does not serve this build" >&2
-    exit 1
-  fi
+  wait_for_build "$url" || { echo "$url does not serve this build" >&2; exit 1; }
   echo "url=$url" >> "$GITHUB_OUTPUT"
 }
 
