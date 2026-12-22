@@ -122,8 +122,8 @@ Append dated entries here (newest first): what was done, versions installed, pro
   `Taskfile.yml` and two workflows. The renderer is Compatibility everywhere, because the web build only
   supports that one and CI screenshots will use it too.
 
-  **Problem found.** The stock threaded web export stays blank on a first visit; see the amendment in
-  ADR 0011. gdUnit4 is fetched, not committed; see the amendment in ADR 0010.
+  **Problems found.** The stock threaded web export stays blank on a first visit and keeps showing the old
+  build after a deploy; see the amendment in ADR 0011. gdUnit4 is fetched, not committed; see the amendment in ADR 0010.
 
   **To close T4.** After the merge, open https://fredleal.github.io/arpg-live/ in a fresh browser profile
   and confirm that it boots.

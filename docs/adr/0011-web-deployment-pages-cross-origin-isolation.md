@@ -56,14 +56,20 @@ custom domain later changes the deploy job and two things only: the base path, a
 worker is still needed. The build stays byte-identical. This mirrors the shape of
 `deploy-storybook.yml` in `fredleal/template-saas-ecommerce`, which already separates these concerns.
 
-## Amendment: first-visit reload (T4, 2026-12-22)
+## Amendment: service worker gaps (T4, 2026-12-22)
 
-The PWA option alone is not enough. Godot 4.8 registers the service worker and reloads the page before
+The PWA option alone is not enough. Both gaps below are closed by a script in the preset's
+`html/head_include`, and `task export:web` fails if either part is missing.
+
+**Blank first visit.** Godot 4.8 registers the service worker and reloads the page before
 the worker is active, then gives up because the worker "already exists". Served locally without the two
 headers, the stock threaded export booted on 0 of 5 first visits in headless Chromium and needed a manual
-reload. A short script in the preset's `html/head_include` waits for the worker and reloads once; with it,
-5 of 5 first visits booted. `task export:web` fails if the script is missing.
+reload. The script waits for the worker and reloads once; with it, 5 of 5 first visits booted.
+
+**Stale build after a deploy.** The worker serves the game from its cache, and a new worker is not
+activated. After a new build was published, a returning visitor still saw the old one on all three visits
+tested. The script checks for a new worker on load and activates it, which reloads the page.
 
 The Context section is also wrong on one point: in Godot 4.8 a new web preset has threads **off** by
 default. This project turns them on explicitly. A build without threads booted on 5 of 5 first visits with
-no service worker, so it remains the simplest fallback if this workaround causes trouble.
+no service worker, so it remains the simplest fallback: it needs neither workaround.

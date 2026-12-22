@@ -92,8 +92,12 @@ tasks:
       # Without this flag the page stays blank on Pages (ADR 0011).
       - grep -q '"ensureCrossOriginIsolationHeaders":true' build/web/index.html
       - grep -q 'isolation-reload' build/web/index.html
+      - grep -q "postMessage('update')" build/web/index.html
 
-  serve:web:
-    desc: Serve the web build like Pages does, without COOP/COEP headers
+  preview:web:
+    desc: Build the web version and serve it locally; open the printed URL, Ctrl+C to stop
     cmds:
-      - python3 -m http.server 8060 --bind 127.0.0.1 --directory build/web
+      - task: export:web
+      # No COOP/COEP headers, like Pages. Port 0 picks a free port, so the browser never shows a
+      # build cached from another preview.
+      - python3 -u -m http.server 0 --bind 127.0.0.1 --directory build/web

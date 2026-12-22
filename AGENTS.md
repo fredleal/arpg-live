@@ -67,3 +67,4 @@ Read `docs/HANDOFF.md` for context and `docs/architecture.md` before larger chan
 | Format check | `gdformat --check game/` |
 | Headless export (web) | `task export:web` |
 | Run tests | `task test` |
+| Play the web build locally | `task preview:web` |
