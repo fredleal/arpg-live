@@ -2,15 +2,15 @@ name: Godot build and web deploy
 
 on:
   push:
-    branches: [main]
+    branches: [main, develop]
   pull_request:
-    branches: [main]
+    branches: [main, develop]
 
 permissions:
   contents: read
 
 jobs:
-  # The `main` ruleset requires a check with this exact name.
+  # The branch rulesets require a check with this exact name.
   godot-build:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -73,9 +73,35 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
 
+  # The fixed URL where changes merged into `develop` are tested together (ADR 0013).
+  staging:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+    needs: godot-build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    concurrency:
+      group: staging
+      cancel-in-progress: false
+    environment:
+      name: staging
+      url: ${{ steps.publish.outputs.url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: go-task/setup-task@a00fbb05ce67b35648be3c78cbc9fd85354c757e # v2.2.0
+        with:
+          version: 3.55.0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: web
+          path: build/web
+      - id: publish
+        run: task staging:publish
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+
   # Knows only the `web` artifact, never how it was built (ADR 0011).
   deploy:
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: godot-build
     runs-on: ubuntu-24.04
     timeout-minutes: 10

@@ -27,6 +27,7 @@
       "Bash(git push --force:*)",
       "Bash(git push -f:*)",
       "Bash(git push origin main:*)",
+      "Bash(git push origin develop:*)",
       "Bash(gh pr merge:*)",
       "Bash(rm -rf /:*)",
       "Bash(rm -rf ~:*)",

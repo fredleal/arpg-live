@@ -112,6 +112,9 @@ Follow `docs/setup.md` Phase 7. Record the Claude usage consumed by the run in t
 
 Append dated entries here (newest first): what was done, versions installed, problems found.
 
+- 2026-12-22 — `develop` branch and staging environment (ADR 0013). Work goes into `develop`; a release is a
+  PR from `develop` into `main`.
+
 - 2026-12-22 — T5, part 1: cloud agents. T4 is closed: the Pages build booted on 3 of 3 first visits in a
   clean browser. `scripts/cloud-setup.sh` prepares the cloud environment. In cloud sessions `gh pr` and
   `gh issue` fail because the proxy rejects GraphQL, so the prompts use `gh api`. The `attribution` setting

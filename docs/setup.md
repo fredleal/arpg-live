@@ -130,7 +130,7 @@ $ claude --version && gh auth status
 
 - [ ] Repos `fredleal/arpg-live` and `fredleal/ci-workflows` created (private) and the foundation pushed (HANDOFF T3).
 - [ ] `scripts/labels.sh` run once.
-- [ ] Ruleset on `main`: require a pull request (0 approvals, see architecture §Security), require status checks `godot-quality` and `godot-build`, block force pushes and deletions.
+- [ ] Rulesets on `main` and `develop`: require a pull request (0 approvals, see architecture §Security), require status checks `godot-quality` and `godot-build`, block force pushes and deletions.
 - [ ] Settings → Pages → Source: GitHub Actions.
 - [ ] Web export preset: **Progressive Web App → Enable**, keeping "Enable Cross Origin Isolation
       Headers" on. Without it the Pages build loads to a blank screen, because GitHub Pages cannot
