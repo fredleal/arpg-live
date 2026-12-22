@@ -112,6 +112,10 @@ Follow `docs/setup.md` Phase 7. Record the Claude usage consumed by the run in t
 
 Append dated entries here (newest first): what was done, versions installed, problems found.
 
+- 2026-12-22 — Cloud environment `arpg` checked: the setup script takes about 30 s and `task check` 27 s. Cloud
+  sessions commit as "Claude" by default, so a `SessionStart` hook sets Fred as the author. Scheduled tasks
+  start from `main`, so the issue worker prompt sets it too.
+
 - 2026-12-22 — Staging check. The `staging` job failed after PR #9 although the deploy was fine: Vercel served
   the previous build for a few seconds and the check looked only once. It now retries for about a minute.
   The cloud environment is named `arpg`; the repository keeps the name `arpg-live`.

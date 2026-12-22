@@ -4,6 +4,18 @@
     "pr": "",
     "sessionUrl": false
   },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ \"$CLAUDE_CODE_REMOTE\" != true ] || ! git remote get-url origin | grep -q 'fredleal/arpg-live' || { git config user.name 'Fred Leal' && git config user.email '61808963+fredleal@users.noreply.github.com'; }"
+          }
+        ]
+      }
+    ]
+  },
   "permissions": {
     "allow": [
       "Bash(git status:*)",
