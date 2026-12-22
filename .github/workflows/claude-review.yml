@@ -1,0 +1,47 @@
+name: Reviewer
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  checks: read
+  pull-requests: write
+
+concurrency:
+  group: review-${{ github.event.number }}
+  cancel-in-progress: true
+
+jobs:
+  # Not a required check: it labels, it does not block. Forks are skipped, they get no secrets.
+  review:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR: ${{ github.event.number }}
+      HAS_CLAUDE_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: go-task/setup-task@a00fbb05ce67b35648be3c78cbc9fd85354c757e # v2.2.0
+        with:
+          version: 3.55.0
+      - run: task review:start
+      - id: claude
+        if: env.HAS_CLAUDE_TOKEN == 'true'
+        uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ github.token }}
+          prompt: Follow the prompt in docs/agent-prompts/reviewer.md for pull request ${{ github.event.number }}.
+          claude_args: |
+            --model claude-sonnet-5-6
+            --max-turns 40
+            --allowedTools "Read,Grep,Glob,Bash(gh pr view:*),Bash(gh pr diff:*)"
+            --json-schema '{"type":"object","additionalProperties":false,"required":["summary","problems","try_it","verdict"],"properties":{"summary":{"type":"string"},"problems":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["file","line","description","blocks_merge"],"properties":{"file":{"type":"string"},"line":{"type":"integer"},"description":{"type":"string"},"blocks_merge":{"type":"boolean"}}}},"try_it":{"type":"array","items":{"type":"string"}},"verdict":{"enum":["pre-approved","changes-requested"]}}}'
+      - run: task review:post
+        env:
+          REVIEW: ${{ steps.claude.outputs.structured_output }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}

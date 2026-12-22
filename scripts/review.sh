@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+# Glue around the reviewer agent (docs/agent-prompts/reviewer.md).
+# Usage: scripts/review.sh start|post
+# Needs GH_TOKEN, GITHUB_REPOSITORY and PR; `post` also needs REVIEW (JSON) and HEAD_SHA.
+set -euo pipefail
+
+repo="$GITHUB_REPOSITORY"
+marker="<!-- pr-review -->"
+
+# A new push makes the previous verdict stale. Then wait for the required checks.
+start() {
+  gh api -X DELETE "repos/$repo/issues/$PR/labels/pre-approved" --silent 2>/dev/null || true
+  if [ "${HAS_CLAUDE_TOKEN:-}" != true ]; then
+    return
+  fi
+  local attempt
+  for attempt in 1 2 3 4 5 6; do
+    if gh pr checks "$PR" --repo "$repo" --required 2>&1 | grep -q '^godot-build'; then break; fi
+    sleep 10
+  done
+  gh pr checks "$PR" --repo "$repo" --required --watch --fail-fast --interval 15
+}
+
+post() {
+  if [ "${HAS_CLAUDE_TOKEN:-}" != true ]; then
+    echo "::notice::Review skipped: the CLAUDE_CODE_OAUTH_TOKEN secret is not set."
+    return
+  fi
+  local body id verdict
+  body=$(jq -er --arg marker "$marker" --arg sha "${HEAD_SHA:0:7}" '
+    def line: gsub("[\r\n]+"; " ");
+    ([.problems[] | select(.blocks_merge)] | length) as $blocking
+    | [$marker,
+       (if .verdict == "pre-approved" and $blocking == 0 then "### Review: nothing blocks the merge" else "### Review: changes needed" end),
+       "", .summary, "", "**Problems**", "",
+       (if (.problems | length) == 0 then "None found."
+        else (.problems | sort_by(.blocks_merge | not)[] | "- \(if .blocks_merge then "**Blocks the merge.** " else "" end)`\(.file):\(.line)` \(.description | line)") end),
+       "", "**Try it**", "",
+       (.try_it | to_entries[] | "\(.key + 1). \(.value | line)"),
+       "", "Automated review of `\($sha)`. Fred decides."]
+    | join("\n")' <<<"$REVIEW")
+  verdict=$(jq -r 'if .verdict == "pre-approved" and ([.problems[] | select(.blocks_merge)] | length) == 0 then "yes" else "no" end' <<<"$REVIEW")
+
+  id=$(gh api --paginate "repos/$repo/issues/$PR/comments" \
+    --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$marker\"))) | .id" | head -n 1)
+  if [ -n "$id" ]; then
+    gh api -X PATCH "repos/$repo/issues/comments/$id" -f body="$body" --silent
+  else
+    gh api "repos/$repo/issues/$PR/comments" -f body="$body" --silent
+  fi
+  if [ "$verdict" = yes ]; then
+    gh api "repos/$repo/issues/$PR/labels" -f 'labels[]=pre-approved' --silent
+  fi
+}
+
+case "$1" in
+  start) start ;;
+  post) post ;;
+  *) echo "Unknown action: $1" >&2; exit 2 ;;
+esac
