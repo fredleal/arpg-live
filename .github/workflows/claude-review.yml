@@ -42,6 +42,7 @@ jobs:
             --model claude-sonnet-5-6
             --max-turns 40
             --setting-sources user
+            --permission-mode dontAsk
             --tools "Read,Grep,Glob"
             --disallowedTools "Read(./.git/**),Bash,Edit,Write,WebFetch,WebSearch"
             --json-schema '{"type":"object","additionalProperties":false,"required":["summary","problems","try_it","verdict"],"properties":{"summary":{"type":"string"},"problems":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["file","line","description","blocks_merge"],"properties":{"file":{"type":"string"},"line":{"type":"integer"},"description":{"type":"string"},"blocks_merge":{"type":"boolean"}}}},"try_it":{"type":"array","items":{"type":"string"}},"verdict":{"enum":["pre-approved","changes-requested"]}}}'
