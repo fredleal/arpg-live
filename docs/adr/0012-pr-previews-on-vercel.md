@@ -12,7 +12,8 @@ server. The preview is temporary; the evidence is not.
 
 Each push to a PR deploys the web build that CI already made to the Vercel project `arpg-live-preview`,
 and replaces the previous preview of that PR. Closing the PR deletes it. Production stays on GitHub Pages
-(ADR 0011).
+(ADR 0011); the Vercel project only has a placeholder page there, because Vercel requires a production
+deployment before the first preview.
 
 CI opens the build in a browser first, inside the required `godot-build` check, so a build that does not
 boot cannot be merged. The screenshot is stored on the orphan branch `evidence` and shown in a single PR

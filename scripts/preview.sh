@@ -14,7 +14,20 @@ vercel() {
   tools/web/node_modules/.bin/vercel "$@" --scope "${VERCEL_SCOPE:-fredleals-projects}" --token "$VERCEL_TOKEN"
 }
 
-# Hosts of this PR's previews. A project that does not exist yet has none.
+# Vercel makes the first deployment of a new project its production one, so that must not be a PR.
+# A placeholder page takes that place once.
+ensure_project() {
+  local count page
+  count=$(vercel list "$project" --environment production --json 2>/dev/null | jq '.deployments | length' || true)
+  if [ "${count:-0}" -gt 0 ]; then
+    return
+  fi
+  page=$(mktemp -d)
+  echo "<!doctype html><title>ARPG Live previews</title><p>Pull request previews of <a href=\"https://github.com/$repo\">ARPG Live</a>. The game is at the link in the repository.</p>" > "$page/index.html"
+  vercel deploy "$page" --project "$project" --create-if-missing --yes --prod --json >/dev/null
+}
+
+# Hosts of this PR's previews.
 list_previews() {
   vercel list "$project" --meta "pr=$pr" --limit 100 --json | jq -r '.deployments[]?.url | sub("^https://"; "")'
 }
@@ -67,7 +80,8 @@ publish() {
   image=$(save_screenshot "$sha")
 
   if [ -n "${VERCEL_TOKEN:-}" ]; then
-    host=$(vercel deploy build/web --project "$project" --create-if-missing --yes --environment preview \
+    ensure_project
+    host=$(vercel deploy build/web --project "$project" --yes --environment preview \
       --meta "pr=$pr" --meta "commit=$sha" --json |
       jq -rs '[.. | strings | select(test("^(https://)?[a-z0-9-]+\\.vercel\\.app/?$"))][0] // empty | sub("^https://"; "") | sub("/$"; "")')
     [ -n "$host" ] || { echo "Vercel returned no preview URL" >&2; exit 1; }
