@@ -149,9 +149,9 @@ build boots.
 
 ## Phase 5 — Agent automation
 
-- [ ] **Cloud environment** (claude.ai/code → environment settings): a setup script that installs Godot headless and templates the same way as Phase 3. Network: Limited with package managers, plus the GitHub release download hosts if they are not already allowed. Verify with a one-off run that prints `godot --headless --version`.
-- [ ] **Issue worker** scheduled task: repository `fredleal/arpg-live`, GitHub trigger on issue events (labeled), prompt from `docs/operations.md`. Fallback: a weekday schedule every 2 hours, 08:00–18:00, using the same prompt.
-- [ ] **Daily package** scheduled task: weekdays 18:00, prompt from `docs/operations.md`.
+- [ ] **Cloud environment** (claude.ai/code → environment settings): name `arpg-live`, network Limited with package managers (the default, which already allows GitHub release downloads), and the contents of `scripts/cloud-setup.sh` pasted into **Setup script**. Verify with a one-off run that prints `godot --headless --version` and runs `task check`.
+- [ ] **Issue worker** scheduled task: repository `fredleal/arpg-live`, GitHub trigger on `issues.labeled`, prompt from `docs/agent-prompts/issue-worker.md`. Fallback: a weekday schedule every 2 hours, 08:00–18:00, using the same prompt. The GitHub trigger needs the Claude GitHub App (Phase 4).
+- [ ] **Daily package** scheduled task: weekdays 18:00, prompt from `docs/agent-prompts/daily-package.md`.
 - [ ] **Reviewer** workflow `.github/workflows/claude-review.yml` with `anthropics/claude-code-action` and `claude_code_oauth_token`, running after the required checks pass.
 - [ ] **Discord notifications:** repository secrets `DISCORD_WEBHOOK_DIARY` and `DISCORD_WEBHOOK_CI`; workflow `discord-notify.yml` that forwards new comments on the "Agent diary" issue to `#agent-diary` and failed `main` builds to `#ci-alerts`.
 - [ ] **Discord channel** (talk to a running local session; not needed for unattended runs):
