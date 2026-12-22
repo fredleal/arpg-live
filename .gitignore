@@ -1,0 +1,16 @@
+# Godot
+.godot/
+export/
+build/
+
+# Secrets and local files
+.env
+.env.*
+*.pem
+.claude/settings.local.json
+
+# OS and editors
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json

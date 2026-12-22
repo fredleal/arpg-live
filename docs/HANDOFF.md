@@ -1,0 +1,248 @@
+# Handoff — start here
+
+This file is the bridge between the planning conversation (Claude app, Dec 21–22, 2026) and the
+execution environment (Claude Code). Read it fully before doing anything, then read `AGENTS.md`.
+
+## 1. What this project is
+
+**ARPG Live** is an isometric action RPG (Diablo-like) built in **Godot 4.8** by an **autonomous
+coding agent** working under strict engineering rules. The owner, Fred, is a senior front-end
+engineer (React, TypeScript, VTEX IO). He reviews and merges; agents implement.
+
+Goals, in priority order:
+
+1. **Portfolio**: agentic engineering, CI/CD with visual evidence, automated game testing, a playable web build.
+2. **Study**: graphics, C++, compute shaders and agent orchestration, continuing Fred's earlier work
+   (UFPB computer graphics coursework, the `Isometric-ARPG` OpenGL repo).
+3. **Operating a team of agents** with a budget, a queue and human review.
+
+Non-goals: live streaming, a commercial release, a custom engine on the critical path, multiplayer.
+
+## 2. Operating model
+
+- During Fred's work hours (from **Jan 5, 2027**), agents pick issues labeled `agent:ready`,
+  implement them and open PRs. CI validates and attaches evidence (screenshots, replay GIFs).
+  A reviewer agent pre-approves or requests changes.
+- In his free time, Fred reviews a **daily package** and merges. **Only Fred merges.**
+- At most **3 PRs** may wait for Fred at once (WIP limit). When the limit is hit, agents stop.
+- The expected bottleneck is review time, not tokens.
+
+## 3. Decisions (summary — full text in `docs/adr/`)
+
+| ADR | Decision |
+| --- | --- |
+| 0001 | Godot 4.8. Typed GDScript for gameplay; C++ via GDExtension only where profiling demands it. |
+| 0002 | **Claude Code is the agent runtime** (cloud scheduled tasks + local sessions). Hermes Agent was evaluated and deferred. |
+| 0003 | Work queue = GitHub Issues + GitHub Projects, with state labels and an "Agent task" template. |
+| 0004 | The repository is the source of truth. `AGENTS.md` is canonical; `CLAUDE.md` imports it. |
+| 0005 | Local work runs in WSL2 (Ubuntu 24.04) for Linux parity with CI and sandbox support. |
+| 0006 | Claude Pro (+ optional ChatGPT Plus) in January; upgrade decision on Jan 18 based on data. |
+| 0007 | Human review and merge always; WIP limit 3; red/green TDD for logic. |
+| 0008 | Remote channel = **Discord** via the official Claude Code channel plugin, plus Discord webhooks for notifications. A WhatsApp channel is a later portfolio project. |
+| 0009 | Everything public (code, comments, commits, issues, PRs, docs) is in **English**. |
+| 0010 | Test framework = **gdUnit4** (`godot-gdunit-labs/gdUnit4`) with its official CI action. GUT has wider adoption but no Godot 4.8 support. |
+| 0011 | Web deploy = GitHub Pages with the **PWA cross-origin isolation** workaround; build and deploy are separate jobs so the host stays swappable. |
+
+## 4. Current state (Dec 22, 2026)
+
+- Planning is done. This bundle contains docs, ADRs, agent rules, GitHub templates and configs.
+- `fredleal/arpg-live` and `fredleal/ci-workflows` exist on GitHub (private). T3 progress is in the §6 log.
+- PC: Windows 11 Home, build 26300, Ryzen 7 7700, 32 GB RAM, Radeon RX 9070 XT (16 GB).
+- **T0, T1 and T2 are done** (see the log in §6). WSL2 failed to open because the optional component
+  `VirtualMachinePlatform` was disabled; it is now fixed and Ubuntu 24.04 runs with the full
+  toolchain. The engine version moved from 4.6 to **4.8** — see ADR 0001 §Version pin.
+- Work now happens **inside WSL**, at `~/work/arpg-live`. The native Windows Claude Code was only the
+  bootstrap environment and is no longer the place to work.
+- Existing repos (GitHub `fredleal`): `template-saas-ecommerce` (Next.js design system, 1,144 tests;
+  pilot for the web CI lane), `Isometric-ARPG` (C++/OpenGL study repo; later study track).
+
+## 5. Your task list (do these in order)
+
+Work one task at a time. After each task, report what you did and the verification output.
+
+**Stop and ask Fred before:** anything needing administrator rights or a UAC prompt, a reboot,
+a login, a password or token, installing software, deleting anything, or changing system settings.
+Never type passwords or tokens yourself; Fred enters them.
+
+### T0 — Diagnose WSL (read-only first)
+
+1. Run `powershell -ExecutionPolicy Bypass -File .\setup\windows\diagnose-wsl.ps1` from the repo folder and show Fred the output. Re-run it as administrator if feature checks were skipped.
+2. Interpret it. Typical causes and fixes (propose, do not apply without approval):
+   - Virtualization disabled in firmware → Fred enables SVM (AMD) in BIOS.
+   - Features missing → enable `Microsoft-Windows-Subsystem-Linux` and `VirtualMachinePlatform` (admin, then reboot).
+   - Outdated WSL → `wsl --update` (admin).
+   - Broken or missing distro → `wsl --install -d Ubuntu-24.04`; if a broken one exists, export or unregister only after Fred approves.
+3. **Done when** `wsl -l -v` shows `Ubuntu-24.04` with VERSION 2 and `wsl -d Ubuntu-24.04 -- uname -a` prints a Linux kernel line.
+
+### T1 — Windows tools
+
+Check each with a version command; propose installing what is missing (winget):
+Git for Windows, GitHub CLI, VS Code, Ollama, Tailscale, Godot 4.8 (Windows editor), Blender.
+Then `ollama pull gpt-oss:20b`. Follow `docs/setup.md` Phase 1.
+
+### T2 — WSL workspace and toolchain
+
+Follow `docs/setup.md` Phases 2 and 3. Install Claude Code **inside WSL** as well; from then on,
+project work happens in WSL (open the folder with VS Code's WSL connection).
+
+### T3 — Create the repositories and push this bundle
+
+1. With Fred logged in to `gh`: create `fredleal/arpg-live` and `fredleal/ci-workflows` (private).
+2. Copy this bundle into the `arpg-live` working tree (inside WSL, under `~/work/arpg-live`), commit
+   with message `chore: project foundation from planning handoff`, push to `main`.
+3. Run `scripts/labels.sh`. Create the GitHub Project "ARPG Live" and the pinned issue "Agent diary".
+
+### T4 — Godot skeleton and first CI lanes (this is the first real engineering task)
+
+- Godot 4.8 project in `game/` with one test scene `tests/scenes/start.tscn` (colored background + label).
+- `Taskfile.yml` with `task check`, build first: headless export, then gdlint and gdformat --check, then unit tests.
+- Workflows: `godot-quality.yml` and `godot-build-web.yml` (export Linux, Windows, Web; deploy Web to GitHub Pages on `main`).
+- Open this as a PR. Fred sets the ruleset on `main` (see `docs/setup.md` Phase 4).
+
+### T5 — Agent automation
+
+Follow `docs/setup.md` Phase 5: cloud environment setup script (installs Godot), the "issue worker"
+scheduled task, the "daily package" scheduled task, the reviewer workflow, the Discord notification workflow and the Discord channel.
+
+### T6 — End-to-end smoke test
+
+Follow `docs/setup.md` Phase 7. Record the Claude usage consumed by the run in this file under §6.
+
+## 6. Log
+
+Append dated entries here (newest first): what was done, versions installed, problems found.
+
+- 2026-12-22 — T3, Claude Code session inside WSL.
+
+  **Done.** Created `fredleal/arpg-live` and `fredleal/ci-workflows` (`ci-workflows` stays empty until
+  its first reusable lane), the six state labels, the pinned "Agent diary" issue, and the "ARPG Live"
+  board (Project 3) with Status: Backlog, Ready, In progress, Waiting for Fred, Done. Project 2 is the
+  older `template-saas-ecommerce` board; leave it alone.
+
+  **Repository recreated the same day.** `arpg-live` was recreated with a single foundation commit
+  before going public, so that the history follows Fred's git conventions from the first commit.
+
+  **Conventions aligned with Fred's other repositories.** Branches are `<type>/<short-slug>`, titles are
+  `<type>: <description>`, and commits, PRs and issues carry no AI attribution. The source is his own
+  workflow notes and the recent history of `template-saas-ecommerce`. Commits in this clone use the
+  GitHub noreply address.
+
+  **Environment change: Git uses SSH for github.com.** An ed25519 key at `~/.ssh/id_ed25519` is
+  registered on the account. `~/.ssh/known_hosts` was built from `gh api meta`, not
+  `ssh-keyscan`, so the host keys come from an authenticated source.
+  `git config --global url."git@github.com:".insteadOf "https://github.com/"` applies this to future
+  clones too, and `gh config set git_protocol ssh` matches it. Reason: gh's OAuth token expires every
+  8 hours and git 2.43 (Ubuntu 24.04) cannot mark it non-cacheable, so HTTPS pushes were a recurring
+  failure waiting to happen. The gh token is now used only for API calls, where auto-refresh works.
+
+  **Environment change: node and bun resolve in non-interactive login shells.** A guarded block
+  appended to `~/.profile` adds `~/.local/share/fnm/aliases/default/bin` and `~/.bun/bin` to PATH.
+  `~/.bashrc` was left untouched; the backup is `~/.profile.bak-20261222`. Verified with
+  `bash -lc 'node --version; bun --version'`.
+
+  **Environment change: Tailscale is logged in.**
+
+  **Phase 4 constraint.** GitHub refuses rulesets on a private repository under the current plan, so the
+  repository goes public before the `main` ruleset is created. Both must happen before T4.
+
+- 2026-12-22 — Design review round, after the bootstrap session and before T3.
+
+  **What was checked.** The nine planning decisions were re-validated against primary sources: the
+  official Godot web-export documentation, and the GitHub repositories of GUT, gdUnit4 and the CI
+  actions, queried directly rather than through search results. Fred's own 29 repositories were read
+  to extract his conventions. Two search-result claims were discarded as unverifiable after checking
+  the source repositories.
+
+  **One real gap was found.** No document mentioned cross-origin isolation. Godot's threaded web export
+  needs COOP/COEP headers, GitHub Pages cannot send them, and nothing in the plan enabled the engine's
+  PWA workaround — so the first web deploy, the centrepiece of the portfolio goal, would have loaded to
+  a blank screen. Recorded as ADR 0011 and added to Phase 4 and the troubleshooting table.
+
+  **Two earlier claims in this log's sibling entry were corrected.** The test framework was already
+  chosen: `docs/architecture.md` named gdUnit4 in the lane table. The research validated that choice
+  rather than filling a gap, and ADR 0010 now records it formally with the comparison data (GUT has
+  roughly twice the adoption but no 4.8 support and no commits in 90 days). Likewise, the roadmap
+  already handled AMD hardware through E2 `RenderingDevice` compute and E4 HIP/ROCm; the CUDA concern
+  applies only to the older `Isometric-ARPG` README, not to this plan.
+
+  **Three portability rules were added**, chosen because each one also reduces complexity rather than
+  adding it:
+
+  - CI jobs contain no logic; every step calls a `task` target (`AGENTS.md`, `architecture.md`).
+  - The Domain layer imports nothing from the engine (`AGENTS.md`).
+  - Build never knows about deploy; moving off Pages later changes one job (`architecture.md`,
+    ADR 0011).
+
+  Deliberately rejected: abstracting the engine, wrapping gdUnit4's assertions, and avoiding GitHub
+  Actions or Issues. All three cost real complexity now for a hypothetical migration, and the "no logic
+  in CI" rule already buys most of the portability for free.
+
+  **Also changed.** The two cloud-task prompts moved out of `docs/operations.md` into
+  `docs/agent-prompts/`, so they stay versioned and survive a change of agent runtime. CI now installs
+  Godot with `chickensoft-games/setup-godot`. `docs/kickoff-prompt.md` was rewritten: the first draft
+  was written having read only four of the thirteen documents and was heavy on process and empty of
+  project — it now carries the v0 scope, the five layers, the autoload names, the CI lanes, the
+  milestones and the security constraint behind the review rule.
+
+  **Remote work.** Verified against the Claude Code documentation: cloud sessions run from a browser
+  and from the Claude mobile app, cloud scheduled tasks run with the PC off, Remote Control continues a
+  local session from a phone, and the Phase 7 smoke test was already written to be performed from a
+  phone. Nothing remote is usable until T3 puts the repository on GitHub.
+
+- 2026-12-22 — Windows bootstrap session (T0–T2), native Claude Code in the VS Code terminal.
+
+  **Bundle location.** This copy of the bundle lives at
+  `Documents/arpg-live-handoff/arpg-live` in the Windows user folder, not `C:/dev/arpg-live`. No repository was
+  created and nothing was pushed from Windows, by design.
+
+  **WSL root cause and fix.** WSL2 refused to start and no distribution was installed. The
+  `wsl --status` message blamed firmware virtualization, which was misleading: AMD SVM was already
+  on (`VirtualizationFirmwareEnabled: True`, `HypervisorPresent: True`) and WSL itself was current
+  (3.0.5.0, kernel 6.18.58.1). The real cause was the optional component `VirtualMachinePlatform`
+  being disabled — `C:/Windows/System32/vmcompute.exe` was absent, which is the decisive signal.
+  `Microsoft-Windows-Subsystem-Linux` was already enabled. Fix: `wsl.exe --install --no-distribution`
+  (admin) + reboot, then `wsl --install -d Ubuntu-24.04 --no-launch` and a manual first run to
+  create the user `fred`.
+
+  **Host.** Windows 11 Home Single Language, build 26300.10251; Ryzen 7 7700; 32 GB RAM.
+  Build 26300 > 22621, so `networkingMode=mirrored` is supported and was enabled.
+
+  **Windows versions.** git 2.47.1, gh 2.108.0, VS Code 1.151.1, Claude Code 2.1.355,
+  ollama 0.40.25 with `gpt-oss:20b` (13 GB, 20.9B, MXFP4), tailscale 1.106.6,
+  Godot 4.8-stable Windows editor, Blender 5.3. VS Code extensions: `anthropic.claude-code`,
+  `ms-vscode-remote.remote-wsl` 1.104.7, `geequlim.godot-tools` 2.7.1. The Godot winget package is
+  portable and, without admin, got no `godot` command alias; winget added the package directory to
+  the user PATH instead, so the editor runs as `Godot_v4.8-stable_win64.exe`.
+
+  **WSL versions.** Ubuntu 24.04.5 LTS, kernel 6.18.58.1-microsoft-standard-WSL2, user `fred`,
+  16 vCPUs, 15 GiB RAM. Godot `4.8.stable.official.6b1d9928d` headless with export templates at
+  `~/.local/share/godot/export_templates/4.8.stable` (`version.txt` reads `4.8.stable`, matching the
+  binary), gdlint/gdformat 4.8.0, task 3.55.0, bun 1.5.0, node v26.15.1 via fnm, uv,
+  gh 2.108.0 from the official apt repository, and Claude Code
+  2.1.355. `/etc/wsl.conf` already shipped with `systemd=true` and `default=fred`, so only
+  `%UserProfile%/.wslconfig` had to be written (`memory=16GB`, `networkingMode=mirrored`).
+
+  **Engine version changed: 4.6 → 4.8.** See ADR 0001 §Version pin. No game code existed, so the
+  switch cost nothing, while the 4.6 line stopped at 4.6.3 (2026-05-20), two feature releases back.
+  All docs updated to 4.8. gdtoolkit already ships 4.8 support, which was the one open risk.
+
+  **Verified.** Mirrored networking works end to end: `curl localhost:11434/api/tags` run inside
+  Ubuntu lists `gpt-oss:20b` served by Ollama on Windows.
+
+  **Pending or deliberately skipped.** Tailscale was installed but logged out when this entry
+  was written; it is logged in since (see the T3 entry). `gh auth login`, the `claude` sign-in and `/sandbox` were left to Fred on purpose —
+  this session never handles passwords or tokens.
+
+  **Shell PATH caveat (WSL) — fixed later the same day, see the T3 entry.** `task`, `godot`, `gdlint` and `gdformat` resolve in every shell
+  because they live in `~/.local/bin`, which Ubuntu's `~/.profile` adds. `node` (via fnm) and `bun`
+  resolve **only in interactive shells**: their installers appended the setup to `~/.bashrc`, which
+  returns early for non-interactive shells. So `bash -ic 'node --version'` works and
+  `bash -lc 'node --version'` reports "command not found". `task check` is unaffected, but any
+  non-interactive step that needs node or bun must either source the setup explicitly or have it
+  moved to `~/.profile`.
+
+  **Next step.** T3, in a new Claude Code session opened from WSL: create `fredleal/arpg-live` and
+  `fredleal/ci-workflows` (private), copy this bundle into `~/work/arpg-live`, commit as
+  `chore: project foundation from planning handoff`, push to `main`, then run `scripts/labels.sh`.
+
+- 2026-12-22 — Handoff bundle created in the planning chat.

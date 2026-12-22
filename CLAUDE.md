@@ -1,0 +1,10 @@
+@AGENTS.md
+
+## Claude Code specifics
+
+- Start every new session by reading `docs/HANDOFF.md` §4 (current state) and §5 (task list).
+- Use plan mode before any change touching more than 3 files.
+- Prefer subagents for broad exploration so the main context stays small.
+- Large logs (CI output, Godot errors): summarize first, then act on the summary.
+- When you finish a task, append a dated entry to `docs/HANDOFF.md` §6.
+- Permissions live in `.claude/settings.json`. Do not run with `--dangerously-skip-permissions`.

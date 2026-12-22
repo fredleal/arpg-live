@@ -1,0 +1,29 @@
+# Roadmap
+
+The flow comes first, then the game. Dates are estimates, reviewed at each weekly retro.
+
+| Milestone | Period | Delivers | Done when |
+| --- | --- | --- | --- |
+| M0 Foundation | Dec 22 – Jan 3 | Environment, repos, docs and ADRs, Godot skeleton, quality and web build lanes, cloud tasks | The Phase 7 smoke test passes without touching the PC |
+| M1 Prototype v0 | Jan 5 – Jan 18 | "One room, one hero, one enemy"; screenshot lane; reviewer; daily package | v0 playable on GitHub Pages, built by agent PRs; subscription decision taken |
+| M2 Replay and dungeon | Jan 19 – Feb 8 | `InputRecorder`, replay lane with GIF, procedural dungeon, 3 enemies | Every gameplay PR arrives with a GIF and a state hash |
+| M3 MVP | Feb 9 – Mar 8 | Boss, loot, versioned save, golden image, performance lane | A full run is playable; the whole pipeline is live |
+| M4 Portfolio | Mar 9 – Mar 29 | Site with devlog, README case study, agent metrics, demo video | The project can be shown in a 10-minute interview |
+
+## Out of scope for the MVP
+
+- Live streaming, overlays, Twitch or Kick integration.
+- Multiplayer, accounts, monetization, mobile, Steam.
+- A custom engine for the game (study track only).
+- A custom voice/HUD "Jarvis" front-end (after M4, as a front-end project).
+
+## Study track (outside the critical path)
+
+| Module | Where | Learns | When |
+| --- | --- | --- | --- |
+| E1 Game shaders | `game/shaders` | Godot shading language (GLSL-derived): dissolve, outline, fog of war | From M2 |
+| E2 Compute in the game | `RenderingDevice` | Workgroups, buffers, sync (CUDA concepts) via a flow field for hordes | M3 or later |
+| E3 Renderer lab | `Isometric-ARPG` | Port OpenGL to SDL3 + SDL GPU, CMake, C++ golden images | After M4 |
+| E4 HIP/ROCm | WSL/Linux | HIP kernel on the RX 9070 XT vs compute shader | Optional |
+| E5 Recompilation | Lab repo (N64) | Per the lab plan | After the MVP |
+| E6 WhatsApp channel | New repo | Custom Claude Code channel plugin for the WhatsApp Agent Platform API | After M2 |

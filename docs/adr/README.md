@@ -1,0 +1,17 @@
+# Architecture Decision Records
+
+| ADR | Title | Status |
+| --- | --- | --- |
+| [0001](0001-engine-godot.md) | Engine: Godot 4.8 | Accepted |
+| [0002](0002-agent-runtime-claude-code.md) | Agent runtime: Claude Code (native) | Accepted |
+| [0003](0003-work-queue-github-issues.md) | Work queue: GitHub Issues + Projects | Accepted |
+| [0004](0004-docs-in-repo.md) | Documentation lives in the repository | Accepted |
+| [0005](0005-local-environment-wsl2.md) | Local environment: WSL2 | Accepted |
+| [0006](0006-subscriptions.md) | Subscriptions and token budget | Accepted |
+| [0007](0007-human-review.md) | Human review, WIP limit and TDD | Accepted |
+| [0008](0008-remote-channel-discord.md) | Remote channel: Discord | Accepted |
+| [0009](0009-english-only.md) | English for everything public | Accepted |
+| [0010](0010-test-framework-gdunit4.md) | Test framework: gdUnit4 | Accepted |
+| [0011](0011-web-deployment-pages-cross-origin-isolation.md) | Web deployment: GitHub Pages with cross-origin isolation | Accepted |
+
+New ADRs copy the structure of an existing one: Status, Date, Context, Decision, Alternatives considered, Rationale.
