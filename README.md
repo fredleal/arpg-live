@@ -1,0 +1,1 @@
+Screenshots posted by CI on pull requests.
