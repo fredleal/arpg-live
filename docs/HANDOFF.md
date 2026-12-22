@@ -112,6 +112,19 @@ Follow `docs/setup.md` Phase 7. Record the Claude usage consumed by the run in t
 
 Append dated entries here (newest first): what was done, versions installed, problems found.
 
+- 2026-12-22 — T5, part 2: reviewer agent. `claude-review.yml` reviews each PR after the required checks and
+  needs the `CLAUDE_CODE_OAUTH_TOKEN` secret, a one-line value from `claude setup-token`. A 401 in its log
+  means the secret was pasted incomplete or has expired. PRs that change the reviewer never get
+  `pre-approved`.
+
+- 2026-12-22 — `develop` branch and staging environment (ADR 0013). Work goes into `develop`; a release is a
+  PR from `develop` into `main`.
+
+- 2026-12-22 — T5, part 1: cloud agents. T4 is closed: the Pages build booted on 3 of 3 first visits in a
+  clean browser. `scripts/cloud-setup.sh` prepares the cloud environment. In cloud sessions `gh pr` and
+  `gh issue` fail because the proxy rejects GraphQL, so the prompts use `gh api`. The `attribution` setting
+  in `.claude/settings.json` keeps AI attribution out of commits made in the cloud.
+
 - 2026-12-22 — Pull request previews (ADR 0012), between T4 and T5. CI opens the web build in a browser,
   deploys it to Vercel and posts the URL and a screenshot on the PR. Needs the `VERCEL_TOKEN` secret.
 

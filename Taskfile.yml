@@ -148,3 +148,9 @@ tasks:
     desc: Print why the reviewer agent stopped (CI only)
     cmds:
       - scripts/review.sh explain
+
+  staging:publish:
+    desc: Update the staging site with the web build of develop (CI only)
+    deps: [setup:web]
+    cmds:
+      - scripts/preview.sh staging

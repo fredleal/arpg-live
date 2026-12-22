@@ -62,7 +62,7 @@ v0 is small on purpose: it proves the whole flow (issue → agent → PR → CI 
 | Lane | Milestone | Tools | Blocks merge when |
 | --- | --- | --- | --- |
 | Godot quality | M0 | gdtoolkit (`gdlint`, `gdformat --check`); gdUnit4 headless via `godot-gdunit-labs/gdUnit4-action` (ADR 0010) | Lint, format or tests fail |
-| Godot build + web deploy | M0 | `godot --headless --export-release` (Linux, Windows, Web) in a **build** job; a separate **deploy** job publishes to Pages on `main` (ADR 0011) | An export fails |
+| Godot build + web deploy | M0 | `godot --headless --export-release` (Linux, Windows, Web) in a **build** job; a separate **deploy** job publishes to Pages on `main`; a **staging** job publishes `develop` (ADR 0013) (ADR 0011) | An export fails |
 | Evidence: screenshot | M1 | Capture `tests/scenes/` with xvfb + Mesa (Compatibility renderer); post in PR comment | A scene fails to render |
 | Reviewer | M1 | claude-code-action, fresh context, receives only the diff and `evidence.json` | Adds a label; does not block |
 | Evidence: replay | M2 | Recorded input + seed, Movie Maker mode → GIF, final state hash | Hash differs from expected |
@@ -91,7 +91,7 @@ Two invariants keep the lanes portable, and both also make them simpler:
 
 ## Security
 
-- The cloud issue worker never pushes to `main`, only to `<type>/<slug>` or `claude/` branches; a ruleset on `main` requires a PR and green checks.
+- The cloud issue worker never pushes to `main` or `develop`, only to `<type>/<slug>` or `claude/` branches; rulesets on both require a PR and green checks.
 - PRs created in the cloud carry Fred's GitHub identity, so required approvals cannot be used (an author cannot approve their own PR). The rule is: required checks + Fred merges. Agents never merge.
 - Local sessions run in WSL2 under a dedicated user, with `.claude/settings.json` allow/deny rules. No `--dangerously-skip-permissions`.
 - Secrets live in GitHub environments and the local password manager, never in the repository.

@@ -13,9 +13,11 @@ start() {
   if [ "${HAS_CLAUDE_TOKEN:-}" != true ]; then
     return
   fi
-  local attempt
+  local attempt checks
   for attempt in 1 2 3 4 5 6; do
-    if gh pr checks "$PR" --repo "$repo" --required 2>&1 | grep -q '^godot-build'; then break; fi
+    # Exits non-zero while checks are pending, so look at the text and not at the status.
+    checks=$(gh pr checks "$PR" --repo "$repo" --required 2>&1 || true)
+    if grep -q '^godot-build' <<<"$checks"; then break; fi
     sleep 10
   done
   gh pr checks "$PR" --repo "$repo" --required --watch --fail-fast --interval 15
@@ -33,13 +35,23 @@ post() {
     echo "::notice::Review skipped: the CLAUDE_CODE_OAUTH_TOKEN secret is not set."
     return
   fi
-  local body id verdict
-  body=$(jq -er --arg marker "$marker" --arg sha "${HEAD_SHA:0:7}" '
+  local body id verdict own_rules
+  # The answer goes to a public comment. Never publish something shaped like a credential.
+  if grep -qE '(sk-ant-[A-Za-z0-9_-]{16}|gh[pousr]_[A-Za-z0-9]{16}|github_pat_[A-Za-z0-9_]{16}|vcp_[A-Za-z0-9]{16}|eyJ[A-Za-z0-9_-]{20,}\.)' <<<"$REVIEW"; then
+    echo "::error::The review contains text that looks like a credential, so it was not posted."
+    exit 1
+  fi
+  # A PR that edits the reviewer is judged by its own edited copy, so it cannot earn the label.
+  own_rules=$(gh api --paginate "repos/$repo/pulls/$PR/files" --jq '.[].filename' |
+    grep -E '^(docs/agent-prompts/reviewer\.md|scripts/review\.sh|Taskfile\.yml|\.github/workflows/claude-review\.yml)$' || true)
+  body=$(jq -er --arg marker "$marker" --arg sha "${HEAD_SHA:0:7}" --arg own "$own_rules" '
     def line: gsub("[\r\n]+"; " ");
     ([.problems[] | select(.blocks_merge)] | length) as $blocking
     | [$marker,
        (if .verdict == "pre-approved" and $blocking == 0 then "### Review: nothing blocks the merge" else "### Review: changes needed" end),
-       "", .summary, "", "**Problems**", "",
+       "", .summary,
+       (if $own == "" then empty else "", "**This PR changes the reviewer itself**, so it does not get `pre-approved`. Check these files yourself: \($own | split("\n") | map("`" + . + "`") | join(", "))." end),
+       "", "**Problems**", "",
        (if (.problems | length) == 0 then "None found."
         else (.problems | sort_by(.blocks_merge | not)[] | "- \(if .blocks_merge then "**Blocks the merge.** " else "" end)`\(.file):\(.line)` \(.description | line)") end),
        "", "**Try it**", "",
@@ -55,7 +67,7 @@ post() {
   else
     gh api "repos/$repo/issues/$PR/comments" -f body="$body" --silent
   fi
-  if [ "$verdict" = yes ]; then
+  if [ "$verdict" = yes ] && [ -z "$own_rules" ]; then
     gh api "repos/$repo/issues/$PR/labels" -f 'labels[]=pre-approved' --silent
   fi
 }

@@ -81,7 +81,8 @@ agent:ready → agent:working → waiting-for-fred (+ pre-approved | blocked | n
 ```
 
 - Branch names: `<type>/<short-slug>`, for example `feat/click-to-move`. No AI attribution in commits or PRs.
-- **Never push to `main`. Never merge. Only Fred merges.**
+- Work goes into `develop`; a release is a PR from `develop` into `main` (ADR 0013).
+- **Never push to `main` or `develop`. Never merge. Only Fred merges.**
 - WIP limit: if three PRs carry `waiting-for-fred`, stop starting new work.
 - Roughly 400 changed lines per PR at most. Split the rest into follow-up issues.
 - An issue without a goal, acceptance criteria and expected evidence gets `needs-info`, a comment with

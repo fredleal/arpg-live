@@ -27,8 +27,8 @@ A subfolder per PR on GitHub Pages; a permanent `develop` environment; local pre
 
 Vercel previews are what Fred's other projects use. Pages has one site per repository, and the service
 worker of the published game would also control the preview subfolders. A `develop` branch, used in
-`shopify-headless-store` and `pomodoro-rpg`, adds a second merge to every change; revisit it when several
-features need to be tested together before a release.
+`shopify-headless-store` and `pomodoro-rpg`, adds a second merge to every release. It was adopted later the
+same day in ADR 0013, next to these previews and not instead of them.
 
 Each preview has its own address, so a browser never shows a build cached from an earlier one. Like Pages,
 previews send no COOP/COEP headers, so they exercise the same workaround.
