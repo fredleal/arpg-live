@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Glue around the reviewer agent (docs/agent-prompts/reviewer.md).
-# Usage: scripts/review.sh start|post
+# Usage: scripts/review.sh start|explain|post
 # Needs GH_TOKEN, GITHUB_REPOSITORY and PR; `post` also needs REVIEW (JSON) and HEAD_SHA.
 set -euo pipefail
 
@@ -19,6 +19,13 @@ start() {
     sleep 10
   done
   gh pr checks "$PR" --repo "$repo" --required --watch --fail-fast --interval 15
+}
+
+# The action hides why Claude stopped. Print only the final error, never the conversation.
+explain() {
+  jq -r '[.. | objects | select(.type? == "result")] | last
+    | "::error::Reviewer stopped (\(.subtype), API status \(.api_error_status // "none")): \((.result // (.errors // [] | tostring))[0:300] | gsub("[\r\n]+"; " "))"' \
+    "${RUNNER_TEMP}/claude-execution-output.json"
 }
 
 post() {
@@ -55,6 +62,7 @@ post() {
 
 case "$1" in
   start) start ;;
+  explain) explain ;;
   post) post ;;
   *) echo "Unknown action: $1" >&2; exit 2 ;;
 esac

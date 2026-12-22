@@ -143,3 +143,8 @@ tasks:
     desc: Post the reviewer agent's answer on the pull request (CI only)
     cmds:
       - scripts/review.sh post
+
+  review:explain:
+    desc: Print why the reviewer agent stopped (CI only)
+    cmds:
+      - scripts/review.sh explain

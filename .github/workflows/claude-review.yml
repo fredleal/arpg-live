@@ -41,6 +41,8 @@ jobs:
             --max-turns 40
             --allowedTools "Read,Grep,Glob,Bash(gh pr view:*),Bash(gh pr diff:*)"
             --json-schema '{"type":"object","additionalProperties":false,"required":["summary","problems","try_it","verdict"],"properties":{"summary":{"type":"string"},"problems":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["file","line","description","blocks_merge"],"properties":{"file":{"type":"string"},"line":{"type":"integer"},"description":{"type":"string"},"blocks_merge":{"type":"boolean"}}}},"try_it":{"type":"array","items":{"type":"string"}},"verdict":{"enum":["pre-approved","changes-requested"]}}}'
+      - run: task review:explain
+        if: failure() && steps.claude.conclusion == 'failure'
       - run: task review:post
         env:
           REVIEW: ${{ steps.claude.outputs.structured_output }}
