@@ -112,6 +112,22 @@ Follow `docs/setup.md` Phase 7. Record the Claude usage consumed by the run in t
 
 Append dated entries here (newest first): what was done, versions installed, problems found.
 
+- 2026-12-22 — T4 and the rest of Phase 4 that T4 depends on.
+
+  **GitHub.** `arpg-live` is public. The `main` ruleset requires a PR (0 approvals) and the checks
+  `godot-quality` and `godot-build`, and blocks force pushes and deletion. Pages uses GitHub Actions.
+  Still open for T5: the Claude GitHub App and the `CLAUDE_CODE_OAUTH_TOKEN` secret.
+
+  **Project.** Godot 4.8 project in `game/` with `tests/scenes/start.tscn`, three gdUnit4 tests,
+  `Taskfile.yml` and two workflows. The renderer is Compatibility everywhere, because the web build only
+  supports that one and CI screenshots will use it too.
+
+  **Problem found.** The stock threaded web export stays blank on a first visit; see the amendment in
+  ADR 0011. gdUnit4 is fetched, not committed; see the amendment in ADR 0010.
+
+  **To close T4.** After the merge, open https://fredleal.github.io/arpg-live/ in a fresh browser profile
+  and confirm that it boots.
+
 - 2026-12-22 — T3, Claude Code session inside WSL.
 
   **Done.** Created `fredleal/arpg-live` and `fredleal/ci-workflows` (`ci-workflows` stays empty until

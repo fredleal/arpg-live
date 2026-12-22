@@ -55,3 +55,15 @@ The build/deploy split is what makes this decision cheap to reverse. Moving to C
 custom domain later changes the deploy job and two things only: the base path, and whether the service
 worker is still needed. The build stays byte-identical. This mirrors the shape of
 `deploy-storybook.yml` in `fredleal/template-saas-ecommerce`, which already separates these concerns.
+
+## Amendment: first-visit reload (T4, 2026-12-22)
+
+The PWA option alone is not enough. Godot 4.8 registers the service worker and reloads the page before
+the worker is active, then gives up because the worker "already exists". Served locally without the two
+headers, the stock threaded export booted on 0 of 5 first visits in headless Chromium and needed a manual
+reload. A short script in the preset's `html/head_include` waits for the worker and reloads once; with it,
+5 of 5 first visits booted. `task export:web` fails if the script is missing.
+
+The Context section is also wrong on one point: in Godot 4.8 a new web preset has threads **off** by
+default. This project turns them on explicitly. A build without threads booted on 5 of 5 first visits with
+no service worker, so it remains the simplest fallback if this workaround causes trouble.
