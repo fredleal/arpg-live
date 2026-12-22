@@ -15,10 +15,16 @@ The engine is pinned to Godot 4.8 (ADR 0001), which narrows the field.
 ## Decision
 
 Use **gdUnit4** (`godot-gdunit-labs/gdUnit4` — the project moved org; it is no longer
-`MikeSchulze/gdUnit4`), installed as an addon under `addons/gdUnit4/`.
+`MikeSchulze/gdUnit4`), installed as an addon under `game/addons/gdUnit4/`.
 
-In CI, run it through the official action `godot-gdunit-labs/gdUnit4-action`. Locally and in CI the
-entry point is the same: `task test`.
+Locally and in CI the entry point is the same: `task test`.
+
+**Amended in T4 (2026-12-22).** The addon is fetched by `task setup:gdunit` at a pinned commit instead
+of being committed, which keeps third-party code out of reviews. CI calls `task test` rather than
+`gdUnit4-action`, because CI jobs contain no logic (AGENTS.md); gdUnit4 writes its own JUnit XML and HTML
+reports, which CI uploads. The pin is v6.2.3, the latest release. Its compatibility table stops at Godot
+4.7.1, but it was checked on 4.8: passing tests exit 0 and failing tests exit 100. Move to v7 once
+released, since that line lists 4.8.
 
 ## Alternatives considered
 

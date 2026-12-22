@@ -1,0 +1,103 @@
+# Single entry point for local and CI commands (AGENTS.md: CI jobs contain no logic).
+version: "3"
+
+vars:
+  GAME: game
+  # gdUnit4 v6.2.3. Fetched, not committed (ADR 0010).
+  GDUNIT_COMMIT: f2e4f8679ebd28e27ef523a4fb7b09e8337bfce9
+  GDTOOLKIT_VERSION: 4.8.0
+
+tasks:
+  default:
+    cmds: [task --list]
+    silent: true
+
+  check:
+    desc: All local checks, build first
+    cmds:
+      - task: export
+      - task: lint
+      - task: test
+
+  setup:lint:
+    desc: Install the pinned GDScript linter and formatter
+    cmds:
+      - uv tool install "gdtoolkit=={{.GDTOOLKIT_VERSION}}"
+
+  setup:gdunit:
+    desc: Fetch the pinned gdUnit4 addon
+    vars:
+      DIR: "{{.GAME}}/addons/gdUnit4"
+      URL: https://github.com/godot-gdunit-labs/gdUnit4/archive/{{.GDUNIT_COMMIT}}.tar.gz
+    status:
+      - test "$(cat {{.DIR}}/.commit 2>/dev/null)" = "{{.GDUNIT_COMMIT}}"
+    cmds:
+      - mkdir -p {{.DIR}} build
+      - curl -sSfL --retry 3 -o build/gdunit4.tar.gz {{.URL}}
+      - tar xzf build/gdunit4.tar.gz -C {{.DIR}} --strip-components=3 --exclude='*/addons/gdUnit4/test' --wildcards '*/addons/gdUnit4/*'
+      - echo {{.GDUNIT_COMMIT}} > {{.DIR}}/.commit
+
+  import:
+    desc: Import assets and register script classes
+    deps: [setup:gdunit]
+    cmds:
+      - godot --headless --path {{.GAME}} --import
+
+  lint:
+    desc: Lint and check the format of GDScript
+    cmds:
+      - gdlint {{.GAME}}/
+      - gdformat --check {{.GAME}}/
+
+  test:
+    desc: Run the unit tests headless
+    deps: [import]
+    cmds:
+      # The unreachable debugger keeps a script error from opening an interactive prompt.
+      - >-
+        godot --headless --path {{.GAME}} -s -d --remote-debug tcp://127.0.0.1:0
+        res://addons/gdUnit4/bin/GdUnitCmdTool.gd --ignoreHeadlessMode -a res://tests/unit
+
+  export:
+    desc: Export every platform
+    cmds:
+      - task: export:linux
+      - task: export:windows
+      - task: export:web
+
+  export:linux:
+    desc: Export the Linux build
+    deps: [import]
+    cmds:
+      - mkdir -p build/linux
+      - godot --headless --path {{.GAME}} --export-release Linux
+      - test -s build/linux/arpg-live.x86_64
+
+  export:windows:
+    desc: Export the Windows build
+    deps: [import]
+    cmds:
+      - mkdir -p build/windows
+      - godot --headless --path {{.GAME}} --export-release Windows
+      - test -s build/windows/arpg-live.exe
+
+  export:web:
+    desc: Export the web build and check that it can boot on GitHub Pages
+    deps: [import]
+    cmds:
+      - mkdir -p build/web
+      - godot --headless --path {{.GAME}} --export-release Web
+      - test -s build/web/index.wasm
+      - test -s build/web/index.service.worker.js
+      # Without this flag the page stays blank on Pages (ADR 0011).
+      - grep -q '"ensureCrossOriginIsolationHeaders":true' build/web/index.html
+      - grep -q 'isolation-reload' build/web/index.html
+      - grep -q "postMessage('update')" build/web/index.html
+
+  preview:web:
+    desc: Build the web version and serve it locally; open the printed URL, Ctrl+C to stop
+    cmds:
+      - task: export:web
+      # No COOP/COEP headers, like Pages. Port 0 picks a free port, so the browser never shows a
+      # build cached from another preview.
+      - python3 -u -m http.server 0 --bind 127.0.0.1 --directory build/web

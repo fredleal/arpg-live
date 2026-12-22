@@ -6,6 +6,10 @@ Closes #
 
 <!-- Plain language, no jargon. Two or three sentences each. -->
 
+## How to test
+
+<!-- Exact commands or clicks, in order, and what the reviewer should see after each one. -->
+
 ## How it was built
 
 - [ ] Red/green TDD for logic changes (failing test first)

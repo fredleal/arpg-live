@@ -14,3 +14,7 @@ build/
 Thumbs.db
 .vscode/*
 !.vscode/extensions.json
+
+# Fetched by `task setup:gdunit`, and its reports
+game/addons/gdUnit4/
+game/reports/

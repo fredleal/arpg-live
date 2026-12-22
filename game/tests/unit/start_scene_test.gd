@@ -1,0 +1,24 @@
+extends GdUnitTestSuite
+
+const START_SCENE := "res://tests/scenes/start.tscn"
+
+
+func test_start_scene_is_the_main_scene() -> void:
+	assert_str(ProjectSettings.get_setting("application/run/main_scene")).is_equal(START_SCENE)
+
+
+func test_start_scene_has_an_opaque_full_screen_background() -> void:
+	var scene: Control = auto_free(load(START_SCENE).instantiate())
+	var background: ColorRect = scene.get_node("Background")
+
+	assert_float(background.color.a).is_equal(1.0)
+	assert_float(background.anchor_right).is_equal(1.0)
+	assert_float(background.anchor_bottom).is_equal(1.0)
+
+
+func test_start_scene_shows_the_game_title() -> void:
+	var scene: Control = auto_free(load(START_SCENE).instantiate())
+	var title: Label = scene.get_node("Title")
+
+	assert_str(title.text).is_equal("ARPG Live")
+	assert_bool(title.visible).is_true()
