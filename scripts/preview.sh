@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
-# Publishes or removes the temporary preview of a pull request (ADR 0012).
+# Publishes or removes the temporary preview of a pull request (ADR 0012), or updates staging (ADR 0013).
 # Usage: scripts/preview.sh publish|remove <pr-number>
+#        scripts/preview.sh staging
 # Needs GH_TOKEN and GITHUB_REPOSITORY. VERCEL_TOKEN is optional: without it there is no preview URL.
 set -euo pipefail
 
 action="$1"
-pr="$2"
+pr="${2:-}"
 repo="$GITHUB_REPOSITORY"
 project="arpg-live-preview"
 marker="<!-- pr-preview -->"
@@ -102,8 +103,22 @@ remove() {
   comment "### Preview"$'\n\n'"The PR is closed and its preview was deleted. Last commit \`${sha:0:7}\`:"$'\n\n'"![Screenshot](https://raw.githubusercontent.com/$repo/evidence/pr-$pr/$sha.png)"
 }
 
+# Production of its own Vercel project, so the address never changes and needs no Vercel login.
+staging() {
+  local url="https://arpg-live-staging.vercel.app"
+  vercel deploy build/web --project arpg-live-staging --create-if-missing --yes --prod \
+    --meta "commit=$GITHUB_SHA" --json >/dev/null
+  # The worker file carries a build id, so this proves that the address serves this exact build.
+  if ! curl -sSf --retry 5 --retry-all-errors "$url/index.service.worker.js" | cmp - build/web/index.service.worker.js; then
+    echo "$url does not serve this build" >&2
+    exit 1
+  fi
+  echo "url=$url" >> "$GITHUB_OUTPUT"
+}
+
 case "$action" in
   publish) publish ;;
   remove) remove ;;
+  staging) staging ;;
   *) echo "Unknown action: $action" >&2; exit 2 ;;
 esac

@@ -2,9 +2,9 @@ name: Godot quality
 
 on:
   push:
-    branches: [main]
+    branches: [main, develop]
   pull_request:
-    branches: [main]
+    branches: [main, develop]
 
 permissions:
   contents: read
@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # The `main` ruleset requires a check with this exact name.
+  # The branch rulesets require a check with this exact name.
   godot-quality:
     runs-on: ubuntu-24.04
     timeout-minutes: 15

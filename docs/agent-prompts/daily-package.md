@@ -20,6 +20,8 @@ Include, newest first:
   and screenshot from the PR's Preview comment.
 - PRs labeled blocked: one-line reason.
 - Issues labeled needs-info: the open question.
+- Waiting for release: PRs merged into develop that are not in main yet, and the staging link
+  https://arpg-live-staging.vercel.app.
 - Counts for today: issues attempted, PRs opened, PRs merged, failed CI runs.
 - The next 3 open issues you would mark agent:ready, for Fred to confirm. Do not label them yourself.
 

@@ -133,3 +133,9 @@ tasks:
     requires: { vars: [PR] }
     cmds:
       - scripts/preview.sh remove {{.PR}}
+
+  staging:publish:
+    desc: Update the staging site with the web build of develop (CI only)
+    deps: [setup:web]
+    cmds:
+      - scripts/preview.sh staging

@@ -12,9 +12,12 @@ Read `docs/HANDOFF.md` for context and `docs/architecture.md` before larger chan
 
 - One issue = one branch = one PR. Branch name: `<type>/<short-slug>`, where type is
   `feat`, `fix`, `hotfix`, `refactor`, `docs`, `test`, `chore`, `style` or `perf`.
-- Commit and PR titles: `<type>: <description>`, one logical change per commit. The PR body links the issue with `Closes #<number>`.
+- Commit and PR titles: `<type>: <description>`, one logical change per commit. Put `Closes #<number>` in the PR body and
+  in a commit body: GitHub closes the issue when the commit reaches `main`.
 - No AI attribution in commits, PRs or issues: no `Co-Authored-By` trailer, no "Generated with" footer.
-- Never push to `main`. Never merge a PR. Only Fred merges.
+- Branch from `develop` and open PRs into `develop`. A release is a PR from `develop` into `main`. Only a
+  `hotfix/` branch starts from `main`; it is merged into `main` and then back into `develop`.
+- Never push to `main` or `develop`. Never merge a PR. Only Fred merges.
 - Respect the WIP limit: if 3 PRs are labeled `waiting-for-fred`, do not start new work.
 - Confirm scope before implementing: state what you will build, the blockers and the options. In an
   unattended run, use `needs-info` instead of guessing.
