@@ -139,6 +139,7 @@ $ claude --version && gh auth status
       Workflow steps call `task` targets only (AGENTS.md); build and deploy are separate jobs.
 - [ ] Claude GitHub App installed on both repos (github.com/apps/claude).
 - [ ] Secret `CLAUDE_CODE_OAUTH_TOKEN` from `claude setup-token`.
+- [ ] Secret `VERCEL_TOKEN` (vercel.com → Account Settings → Tokens) for pull request previews (ADR 0012).
 - [ ] GitHub Project "ARPG Live" with Status: Backlog, Ready, In progress, Waiting for Fred, Done.
 - [ ] Pinned issue "Agent diary".
 

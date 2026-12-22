@@ -13,5 +13,6 @@
 | [0009](0009-english-only.md) | English for everything public | Accepted |
 | [0010](0010-test-framework-gdunit4.md) | Test framework: gdUnit4 | Accepted |
 | [0011](0011-web-deployment-pages-cross-origin-isolation.md) | Web deployment: GitHub Pages with cross-origin isolation | Accepted |
+| [0012](0012-pr-previews-on-vercel.md) | Pull request previews on Vercel | Accepted |
 
 New ADRs copy the structure of an existing one: Status, Date, Context, Decision, Alternatives considered, Rationale.

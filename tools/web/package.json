@@ -1,0 +1,9 @@
+{
+  "name": "web-tools",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "playwright": "1.66.1",
+    "vercel": "69.7.0"
+  }
+}

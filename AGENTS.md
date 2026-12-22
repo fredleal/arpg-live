@@ -68,3 +68,4 @@ Read `docs/HANDOFF.md` for context and `docs/architecture.md` before larger chan
 | Headless export (web) | `task export:web` |
 | Run tests | `task test` |
 | Play the web build locally | `task preview:web` |
+| Check that the web build boots | `task test:web` (once before: `task setup:browser`) |

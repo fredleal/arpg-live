@@ -101,3 +101,35 @@ tasks:
       # No COOP/COEP headers, like Pages. Port 0 picks a free port, so the browser never shows a
       # build cached from another preview.
       - python3 -u -m http.server 0 --bind 127.0.0.1 --directory build/web
+
+  setup:web:
+    desc: Install the pinned web tools
+    dir: tools/web
+    cmds:
+      - npm ci --ignore-scripts --no-audit --no-fund
+
+  setup:browser:
+    desc: Install the browser used by test:web, with its system libraries (asks for sudo)
+    deps: [setup:web]
+    dir: tools/web
+    cmds:
+      - npx playwright install --with-deps chromium-headless-shell
+
+  test:web:
+    desc: Open the exported web build in a browser, fail if it does not boot, save a screenshot
+    cmds:
+      - node tools/web/smoke.mjs build/web build/evidence/screenshot.png
+
+  preview:publish:
+    desc: Publish the preview of a pull request (CI only), PR=<number>
+    deps: [setup:web]
+    requires: { vars: [PR] }
+    cmds:
+      - scripts/preview.sh publish {{.PR}}
+
+  preview:remove:
+    desc: Delete the preview of a pull request (CI only), PR=<number>
+    deps: [setup:web]
+    requires: { vars: [PR] }
+    cmds:
+      - scripts/preview.sh remove {{.PR}}
