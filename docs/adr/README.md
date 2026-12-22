@@ -14,5 +14,6 @@
 | [0010](0010-test-framework-gdunit4.md) | Test framework: gdUnit4 | Accepted |
 | [0011](0011-web-deployment-pages-cross-origin-isolation.md) | Web deployment: GitHub Pages with cross-origin isolation | Accepted |
 | [0012](0012-pr-previews-on-vercel.md) | Pull request previews on Vercel | Accepted |
+| [0013](0013-develop-and-staging.md) | `develop` branch and staging environment | Accepted |
 
 New ADRs copy the structure of an existing one: Status, Date, Context, Decision, Alternatives considered, Rationale.
