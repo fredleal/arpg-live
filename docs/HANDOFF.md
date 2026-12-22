@@ -112,6 +112,9 @@ Follow `docs/setup.md` Phase 7. Record the Claude usage consumed by the run in t
 
 Append dated entries here (newest first): what was done, versions installed, problems found.
 
+- 2026-12-22 — Pull request previews (ADR 0012), between T4 and T5. CI opens the web build in a browser,
+  deploys it to Vercel and posts the URL and a screenshot on the PR. Needs the `VERCEL_TOKEN` secret.
+
 - 2026-12-22 — T4 and the rest of Phase 4 that T4 depends on.
 
   **GitHub.** `arpg-live` is public. The `main` ruleset requires a PR (0 approvals) and the checks
