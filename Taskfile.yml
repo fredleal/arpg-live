@@ -134,6 +134,21 @@ tasks:
     cmds:
       - scripts/preview.sh remove {{.PR}}
 
+  review:start:
+    desc: Drop a stale verdict and wait for the required checks (CI only)
+    cmds:
+      - scripts/review.sh start
+
+  review:post:
+    desc: Post the reviewer agent's answer on the pull request (CI only)
+    cmds:
+      - scripts/review.sh post
+
+  review:explain:
+    desc: Print why the reviewer agent stopped (CI only)
+    cmds:
+      - scripts/review.sh explain
+
   staging:publish:
     desc: Update the staging site with the web build of develop (CI only)
     deps: [setup:web]
