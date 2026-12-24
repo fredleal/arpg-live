@@ -20,11 +20,12 @@ boot cannot be merged. The screenshot is stored on the orphan branch `evidence` 
 comment with the URL and the tested commit.
 
 **Changed on 2026-12-24:** a push deploys only when the game changed (#104). `scripts/preview.sh` names the game by a
-hash of the files that the web export reads and the version of Godot, without the commit.
+hash of the files that the web export reads, the tasks and the script that export, and the version of Godot, without
+the commit. A new file that changes the build must be added to `game_id` there.
 
 | The game is the same as | The comment links to |
 | --- | --- |
-| The base branch of the PR, or staging | That address, with no deployment |
+| The base branch of the PR, or staging | That address, with no deployment. If staging has another game, it says so |
 | The last preview of the PR | That preview, with the commit it was made from |
 | Neither | A new preview |
 
