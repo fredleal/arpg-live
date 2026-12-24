@@ -4,13 +4,14 @@ extends Node3D
 ## build, `task replay:gif` drives it from the page, a few ticks per picture.
 
 const HERO: PackedScene = preload("res://features/hero/hero.tscn")
-const ENEMY: PackedScene = preload("res://features/enemy/enemy.tscn")
 ## The first actor of a fight is its hero.
 const HERO_ID := 1
 const DEFAULT_RECORDING := "res://tests/recordings/prototype_win.json"
 
 var _bodies: Dictionary[int, Node3D] = {}
 var _ticks := 0
+## The recording on the screen, to start it again.
+var _text := ""
 ## Kept, because the browser drops a callback that nothing references.
 var _page_calls: Array[JavaScriptObject] = []
 
@@ -21,6 +22,7 @@ var _page_calls: Array[JavaScriptObject] = []
 
 func _ready() -> void:
 	_effects.follow(_world)
+	_hud.restart_requested.connect(func() -> void: open(_text))
 	open(FileAccess.get_file_as_string(DEFAULT_RECORDING))
 	if OS.has_feature("web"):
 		_listen_to_the_page()
@@ -41,6 +43,7 @@ func open(text: String) -> PackedStringArray:
 	var errors := check.errors if not check.errors.is_empty() else _world.play(data)
 	if errors.is_empty():
 		_ticks = data["ticks"]
+		_text = text
 		_clear_bodies()
 		_show_state()
 	return errors
@@ -85,14 +88,13 @@ func _show_state() -> void:
 
 
 func _add_body(actor_id: int) -> void:
-	var body: Node3D = (HERO if actor_id == HERO_ID else ENEMY).instantiate()
-	if body is Enemy:
-		body.world = _world
-		body.actor_id = actor_id
-	add_child(body)
-	if body is Hero:
-		body.follow(_world, actor_id)
-	_bodies[actor_id] = body
+	if actor_id == HERO_ID:
+		var hero: Hero = HERO.instantiate()
+		add_child(hero)
+		hero.follow(_world, actor_id)
+		_bodies[actor_id] = hero
+	else:
+		_bodies[actor_id] = Enemy.add_to(self, _world, actor_id)
 
 
 func _refresh_body(actor_id: int) -> void:

@@ -36,6 +36,17 @@ func test_a_broken_text_says_what_is_wrong() -> void:
 	assert_array(replay.open("{}")).is_not_empty()
 
 
+func test_a_tap_on_the_end_message_starts_the_recording_again() -> void:
+	var replay := _open("prototype_win")
+	var total := replay.ticks_left()
+	replay.advance(total)
+
+	replay.get_node("Hud").restart_requested.emit()
+
+	assert_int(replay.ticks_left()).is_equal(total)
+	assert_bool(replay.bodies()[2].visible).is_true()
+
+
 func _open(recording: String) -> Replay:
 	var replay: Replay = auto_free(load(SCENE).instantiate())
 	add_child(replay)

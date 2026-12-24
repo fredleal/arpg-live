@@ -48,9 +48,10 @@ async function play(page, text) {
   return { frames, hash: state.hash };
 }
 
-// One palette for all pictures, taken from the first and the last, so that still parts do not flicker.
+// One palette for all pictures, so that still parts do not flicker. It is taken from all of them: a hit flash
+// shows only in the middle of a fight.
 function encode(frames) {
-  const palette = quantize(Buffer.concat([frames[0], frames.at(-1)]), 256);
+  const palette = quantize(Buffer.concat(frames), 256);
   const gif = GIFEncoder();
   frames.forEach((frame, index) => {
     const delay = index === frames.length - 1 ? LAST_FRAME_MS : FRAME_MS;
