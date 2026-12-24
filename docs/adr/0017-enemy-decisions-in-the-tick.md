@@ -11,7 +11,8 @@ An enemy has to chase and attack by itself. A recording (issue #29) should only 
 
 - An actor can have a prey, set once by id with `Simulation.hunt`.
 - Inside `step`, right before a hunter acts, the simulation gives it the normal attack order when its prey is alive
-  and within its detection distance, and no order otherwise. Commands sent to a hunter therefore do not last.
+  and within its detection distance, and no order otherwise. A hunter without an attack never gets one.
+  Commands sent to a hunter therefore do not last.
 - The detection distance is data in `ActorStats`. Movement, reach and cooldown are the ones every actor uses.
 
 ## Alternatives considered

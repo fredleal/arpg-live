@@ -11,6 +11,11 @@ The same values give exactly the same report, printed and saved as `build/simula
 the final states of all fights. Actor 1 is the hero; the others hunt it or stand still. A fight ends when one side
 wins or after 20 seconds of game time. The checks are in `game/features/simulate/fight_check.gd`.
 
+The report also counts what happened: wins of each side, fights that reached the time limit, hits, damage, deaths,
+commands sent, commands ignored by reason (`game/sim/command_rules.gd`), and the shortest, average and longest fight
+in ticks (60 per second). A command to an actor that hunts counts as obeyed, although its own decision replaces it
+in the same tick.
+
 ## From a broken rule to a failing scenario
 
 The command fails and names the seed, the tick, the actor and the rule. It saves the recording, cut at that tick, as

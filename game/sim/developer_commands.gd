@@ -1,7 +1,7 @@
 class_name DeveloperCommands
 extends RefCounted
-## What each developer command does to a simulation. Commands about an actor that is dead or does
-## not exist do nothing.
+## What each developer command does to a simulation. `CommandRules` has already ignored the ones
+## about an actor that is dead or does not exist.
 
 
 static func apply(simulation: Simulation, command: SimCommand) -> void:
@@ -9,8 +9,6 @@ static func apply(simulation: Simulation, command: SimCommand) -> void:
 		_add_actor(simulation, command)
 		return
 	var subject := simulation.actor(command.actor)
-	if subject == null or subject.health.is_dead():
-		return
 	match command.kind:
 		SimCommand.Kind.INVINCIBLE:
 			subject.invincible = command.on

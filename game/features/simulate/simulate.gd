@@ -30,7 +30,8 @@ func _simulate(first_seed: int, runs: int, folder: String) -> bool:
 
 func _print(report: Dictionary) -> void:
 	for key: String in ["seed", "runs", "fights", "ticks", "state_hash"]:
-		print("%-12s %s" % [key, report[key]])
+		print("%-32s %s" % [key, report[key]])
+	_print_counts(report["counts"])
 	var failure: Dictionary = report["failure"]
 	if failure.is_empty():
 		print("No rule broke")
@@ -38,3 +39,12 @@ func _print(report: Dictionary) -> void:
 	var values := [failure["seed"], failure["tick"], failure["actor"], failure["rule"]]
 	printerr("BROKEN RULE: seed %d, tick %d, actor %d: %s" % values)
 	printerr("Recording: %s" % failure["recording"])
+
+
+func _print_counts(counts: Dictionary) -> void:
+	for key: String in counts:
+		if key != "commands_ignored":
+			print("%-32s %s" % [key, counts[key]])
+	var ignored: Dictionary = counts["commands_ignored"]
+	for reason: String in ignored:
+		print("%-32s %s" % ["ignored: " + reason, ignored[reason]])
