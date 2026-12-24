@@ -15,6 +15,8 @@ static func of_start(simulation: Simulation) -> Dictionary:
 		"actors": simulation.actors().map(_actor_data),
 		"commands": [],
 	}
+	if simulation.floor_map != null:
+		data["floor"] = Array(simulation.floor_map.rows)
 	if simulation.allows_developer:
 		data["developer"] = true
 	return data

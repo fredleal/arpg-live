@@ -7,6 +7,7 @@ extends RefCounted
 ## `failure` also has the `recording`.
 static func run(first_seed: int, runs: int) -> Dictionary:
 	var report := {"seed": first_seed, "runs": runs, "fights": 0, "ticks": 0, "failure": {}}
+	report["fights_with_walls"] = 0
 	var hashes := ""
 	var total := FightTally.new()
 	for index in runs:
@@ -14,6 +15,7 @@ static func run(first_seed: int, runs: int) -> Dictionary:
 		var result := fight.play()
 		total.add_fight(result)
 		report["fights"] += 1
+		report["fights_with_walls"] += int(result["walls"])
 		report["ticks"] += result["ticks"]
 		hashes += result["hash"]
 		if not result["failure"].is_empty():
