@@ -1,0 +1,67 @@
+extends GdUnitTestSuite
+
+## The hero walks two legs. The hash is the SHA-256 of the text that docs/recordings.md describes.
+const WALK := "res://tests/recordings/hero_walk.json"
+const WALK_TEXT := "tick 120\nactor 1 3000 2000 100\n"
+
+
+func test_the_committed_walk_replays_to_the_expected_state() -> void:
+	var simulation := _replay(Recording.load_file(WALK))
+
+	assert_str(StateHash.text(simulation)).is_equal(WALK_TEXT)
+	assert_str(StateHash.of(simulation)).is_equal(WALK_TEXT.sha256_text())
+
+
+func test_save_and_load_give_the_same_data() -> void:
+	var data := Recording.load_file(WALK)
+	data["actors"][0]["speed"] = 1.0 / 3.0
+	data["commands"][0]["move"] = [0.1, -1.0 / 7.0]
+	var path := create_temp_dir("recording").path_join("saved.json")
+
+	assert_int(Recording.save_file(path, data)).is_equal(OK)
+
+	assert_dict(Recording.load_file(path)).is_equal(_as_parsed(data))
+
+
+func test_two_replays_give_the_same_hash() -> void:
+	var data := Recording.load_file(WALK)
+
+	assert_str(StateHash.of(_replay(data))).is_equal(StateHash.of(_replay(data)))
+
+
+func test_a_changed_command_gives_another_hash() -> void:
+	var data := Recording.load_file(WALK)
+	var before := StateHash.of(_replay(data))
+	data["commands"][1]["move"] = [3, 2.5]
+
+	assert_str(StateHash.of(_replay(data))).is_not_equal(before)
+
+
+func test_a_broken_recording_says_what_is_wrong() -> void:
+	var check := DataCheck.new()
+
+	Recording.read({"seed": 1, "bounds": [0, 0, 1, 1], "actors": [], "commands": []}, check)
+
+	assert_array(check.errors).contains(["recording: missing 'ticks'"])
+
+
+func test_a_command_after_the_end_is_refused() -> void:
+	var data := Recording.load_file(WALK)
+	data["ticks"] = 10
+	var check := DataCheck.new()
+
+	Recording.read(data, check)
+
+	assert_array(check.errors).contains(["recording: a command comes after the last tick"])
+
+
+func _replay(data: Dictionary) -> Simulation:
+	var check := DataCheck.new()
+	var simulation := Recording.replay(data, check)
+	assert_array(check.errors).is_empty()
+	return simulation
+
+
+## JSON has one kind of number, so whole numbers come back as floats.
+func _as_parsed(data: Dictionary) -> Dictionary:
+	return JSON.parse_string(JSON.stringify(data, "", false, true))

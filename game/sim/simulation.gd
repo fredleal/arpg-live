@@ -8,17 +8,20 @@ const TICKS_PER_SECOND := 60
 const ARRIVAL_TOLERANCE := 0.0001
 
 var tick_count: int = 0
+var seed_value: int
+## The walkable area.
+var bounds: Rect2
 var rng: Rng
 ## What happened in the last tick.
 var events: Array[SimEvent] = []
 
-var _bounds: Rect2
 var _actors: Dictionary[int, SimActor] = {}
 
 
-func _init(seed_value: int, bounds: Rect2) -> void:
-	rng = Rng.new(seed_value)
-	_bounds = bounds
+func _init(run_seed: int, walkable: Rect2) -> void:
+	seed_value = run_seed
+	rng = Rng.new(run_seed)
+	bounds = walkable
 
 
 ## Returns the id of the new actor. Ids start at 1.
@@ -31,6 +34,11 @@ func add_actor(stats: ActorStats, position: Vector2) -> int:
 ## Returns null for an unknown id.
 func actor(id: int) -> SimActor:
 	return _actors.get(id)
+
+
+## In the order they were added.
+func actors() -> Array[SimActor]:
+	return _actors.values()
 
 
 ## From now on the hunter gives itself its orders, so commands to it do not last.
@@ -90,7 +98,7 @@ func _decide(hunter: SimActor) -> void:
 
 
 func _inside_bounds(point: Vector2) -> Vector2:
-	return point.clamp(_bounds.position, _bounds.end)
+	return point.clamp(bounds.position, bounds.end)
 
 
 func _walk(walker: SimActor, to: Vector2) -> void:

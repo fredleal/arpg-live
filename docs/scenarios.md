@@ -30,7 +30,7 @@ the run never reaches, an empty `expect`, or a folder without scenarios is a fai
 
 ## Run: `seed`, `bounds`, `actors`, `commands`
 
-A recording is this part alone.
+A recording is this part plus `ticks` (`docs/recordings.md`).
 
 - `seed`: whole number for the random source.
 - `bounds`: `[x, y, width, height]` of the walkable area, in meters. Positions are `[x, y]` on the ground plane.
