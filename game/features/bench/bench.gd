@@ -23,14 +23,19 @@ func _round(path: String) -> bool:
 	BenchFight.measure(SIZES[-1], WARM_UP)
 	var result := {}
 	for size in SIZES:
-		var repetition := BenchFight.measure(size, TICKS)
-		var times: PackedFloat64Array = repetition["times"]
-		result[str(size)] = {
-			"hash": repetition["hash"],
-			"average": Stats.average(times),
-			"p95": Stats.percentile_95(times),
-		}
+		result[str(size)] = _entry(BenchFight.measure(size, TICKS))
+	var walled := BenchFight.measure(BenchFight.WALLED_SIZE, TICKS, true)
+	result["%d walled" % BenchFight.WALLED_SIZE] = _entry(walled)
 	return _save(path, result)
+
+
+func _entry(repetition: Dictionary) -> Dictionary:
+	var times: PackedFloat64Array = repetition["times"]
+	return {
+		"hash": repetition["hash"],
+		"average": Stats.average(times),
+		"p95": Stats.percentile_95(times),
+	}
 
 
 func _report(folder: String) -> bool:

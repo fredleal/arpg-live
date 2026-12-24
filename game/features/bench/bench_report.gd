@@ -22,11 +22,11 @@ static func combine(rounds: Array[Dictionary]) -> Dictionary:
 
 
 static func single(result: Dictionary) -> PackedStringArray:
-	var lines := PackedStringArray(["actors  average µs (spread)  p95 µs (spread)  state hash"])
+	var lines := PackedStringArray(["   actors  average µs (spread)  p95 µs (spread)  state hash"])
 	for size: String in result:
 		var entry: Dictionary = result[size]
 		var values := [size, _time(entry["average"]), _time(entry["p95"]), entry["hash"]]
-		lines.append("%6s  %-19s  %-15s  %s" % values)
+		lines.append("%9s  %-19s  %-15s  %s" % values)
 	return lines
 
 

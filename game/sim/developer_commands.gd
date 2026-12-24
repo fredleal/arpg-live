@@ -20,6 +20,7 @@ static func apply(simulation: Simulation, command: SimCommand) -> void:
 		SimCommand.Kind.TELEPORT:
 			subject.position = simulation.inside_bounds(command.point)
 			subject.order = SimActor.Order.NONE
+			subject.route.clear()
 
 
 static func _add_actor(simulation: Simulation, command: SimCommand) -> void:

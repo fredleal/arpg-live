@@ -26,3 +26,4 @@
 | [0022](0022-floor-with-walls.md) | A floor of 1 m tiles with walls | Accepted |
 
 New ADRs copy the structure of an existing one: Status, Date, Context, Decision, Alternatives considered, Rationale.
+| [0023](0023-ways-around-walls.md) | Ways around walls turn at their corners | Accepted |

@@ -1,5 +1,5 @@
 {
-	"name": "An actor that walks into a wall at an angle slides along it to the gap",
+	"name": "An actor sent behind a wall walks to its corner and turns there",
 	"seed": 1,
 	"bounds": [0, 0, 5, 3],
 	"floor": [
@@ -15,7 +15,7 @@
 		{"tick": 1, "actor": 1, "move": [3.5, 2.5]}
 	],
 	"expect": [
-		{"tick": 10, "actor": 1, "position": [2, 1.2021], "order": "move"},
+		{"tick": 16, "actor": 1, "position": [2, 2], "order": "move"},
 		{"tick": 90, "actor": 1, "position": [3.5, 2.5], "order": "none"}
 	]
 }
