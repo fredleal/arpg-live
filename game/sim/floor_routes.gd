@@ -44,24 +44,17 @@ func _part_of(point: Vector2) -> FloorMap:
 	for part: FloorMap in _parts:
 		if part.is_floor(point):
 			return part
+	var first := _map.floor_tile_at(point)
+	# An actor put in a wall from outside the rules has no part of its own.
+	if first.x < 0:
+		return _map
+	var steps := TileSteps.from(_map.rows, first)
 	var rows := PackedStringArray()
-	for row: String in _map.rows:
-		rows.append(FloorMap.WALL.repeat(row.length()))
+	for y in _map.rows.size():
+		var row := ""
+		for x in _map.rows[y].length():
+			row += FloorMap.WALL if steps[y * _map.rows[y].length() + x] < 0 else FloorMap.FLOOR
+		rows.append(row)
 	var part := FloorMap.new(_map.origin, rows)
-	_fill(part, _map.floor_tile_at(point))
 	_parts.append(part)
 	return part
-
-
-## Copies into the part every floor tile joined to the first one by their sides.
-func _fill(part: FloorMap, first: Vector2i) -> void:
-	var waiting: Array[Vector2i] = [first]
-	while not waiting.is_empty():
-		var tile: Vector2i = waiting.pop_back()
-		if not _map.is_floor_tile(tile.x, tile.y) or part.is_floor_tile(tile.x, tile.y):
-			continue
-		part.rows[tile.y] = (
-			part.rows[tile.y].left(tile.x) + FloorMap.FLOOR + part.rows[tile.y].substr(tile.x + 1)
-		)
-		for side: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
-			waiting.append(tile + side)
