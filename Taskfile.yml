@@ -92,6 +92,8 @@ tasks:
   export:panel:
     desc: Decide if builds get the developer panel (pull requests, develop or DEV_PANEL=1; ADR 0018)
     cmds:
+      # The commit, which a copied situation names.
+      - git rev-parse --short HEAD > {{.GAME}}/version.txt
       - |
         if [ "${DEV_PANEL:-}" = 1 ] || [ "${GITHUB_EVENT_NAME:-}" = pull_request ] || [ "${GITHUB_REF:-}" = refs/heads/develop ]; then
           touch {{.GAME}}/developer_panel.flag

@@ -28,6 +28,15 @@ object, and `task test` runs them all. A change to a rule starts with a scenario
 All keys are required unless marked optional. An unknown key, a missing part, a value of the wrong kind, a tick that
 the run never reaches, an empty `expect`, or a folder without scenarios is a failure.
 
+## From a copied situation to a failing scenario
+
+1. Save the pasted text as `game/tests/scenarios/<what_is_wrong>.json`.
+2. Change `name` to say what must happen, and add `expect` with what should be true: its `summary` shows what
+   happened instead. The `situation` part may stay.
+3. Run `task test`: the scenario fails. Now fix the rule.
+
+To see the moment, paste the same text in "Open situation", in the scene that `situation.scene` names.
+
 ## Run: `seed`, `bounds`, `actors`, `commands`, `developer`
 
 A recording is this part plus `ticks` (`docs/recordings.md`).
@@ -42,7 +51,7 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
     An `attack` with all three at 0 is no attack: the actor ignores attack orders.
   - `hunts` (optional): id of another actor. This actor then gives itself its orders.
 - `developer` (optional, `true` or `false`, `false` without it): whether the simulation obeys developer commands.
-- `commands` (may be empty): `tick` (from 1), `actor`, and exactly one of `move` (`[x, y]`), `attack` (actor id) or a
+- `commands` (may be empty, or one packed string, see `docs/recordings.md`): `tick` (from 1), `actor`, and exactly one of `move` (`[x, y]`), `attack` (actor id) or a
   developer command. Ids of actors that do not exist are allowed. Commands of the same tick apply in the order listed.
 
 ### Developer commands
