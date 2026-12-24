@@ -66,7 +66,7 @@ v0 is small on purpose: it proves the whole flow (issue → agent → PR → CI 
 | --- | --- | --- | --- |
 | Godot quality | M0 | gdtoolkit (`gdlint`, `gdformat --check`); gdUnit4 headless via `godot-gdunit-labs/gdUnit4-action` (ADR 0010) | Lint, format or tests fail |
 | Godot build + web deploy | M0 | `godot --headless --export-release` (Linux, Windows, Web) in a **build** job; a separate **deploy** job publishes to Pages on `main`; a **staging** job publishes `develop` (ADR 0013) (ADR 0011) | An export fails |
-| Evidence: screenshot | M1 | Capture `tests/scenes/` with xvfb + Mesa (Compatibility renderer); post in PR comment | A scene fails to render |
+| Evidence: screenshot | M1 | Capture `tests/scenes/` with xvfb + Mesa (Compatibility renderer); post in PR comment | A scene fails to render or prints an error |
 | Reviewer | M1 | claude-code-action, fresh context, receives only the diff and `evidence.json` | Adds a label; does not block |
 | Evidence: replay | M2 | Recorded input + seed, Movie Maker mode → GIF, final state hash | Hash differs from expected |
 | Golden image | M3 | Perceptual diff against baseline | Diff above tolerance without an approved baseline |
