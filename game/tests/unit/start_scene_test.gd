@@ -22,3 +22,10 @@ func test_start_scene_shows_the_game_title() -> void:
 
 	assert_str(title.text).is_equal("ARPG Live")
 	assert_bool(title.visible).is_true()
+
+
+func test_start_scene_background_is_dark_green() -> void:
+	var scene: Control = auto_free(load(START_SCENE).instantiate())
+	var background: ColorRect = scene.get_node("Background")
+
+	assert_that(background.color).is_equal(Color(0.1, 0.27, 0.18, 1))
