@@ -1,0 +1,66 @@
+extends GdUnitTestSuite
+## A dungeon from a seed: the same every time, joined, and fair to the hero at the start.
+
+const RULES: DungeonRules = preload("res://features/dungeon/dungeon.tres")
+const SEEDS := 100
+## The dungeons of seeds 1 to 20, summed up. The web build must give the same.
+const FINGERPRINT := preload("res://tests/scenes/dungeon.gd").FINGERPRINT
+
+
+func test_the_shipped_numbers_fit_together() -> void:
+	assert_str(RULES.problem()).is_empty()
+
+
+func test_numbers_that_do_not_fit_are_named() -> void:
+	var rules: DungeonRules = RULES.duplicate()
+	rules.room_side_max = 20
+
+	assert_str(rules.problem()).contains("room_side_max")
+
+
+func test_the_same_seed_gives_the_same_dungeon() -> void:
+	var first := DungeonGenerator.generate(RULES, 7)
+
+	assert_str(DungeonGenerator.generate(RULES, 7).text()).is_equal(first.text())
+	assert_str(DungeonGenerator.generate(RULES, 8).text()).is_not_equal(first.text())
+
+
+func test_the_dungeons_match_the_recorded_fingerprint() -> void:
+	assert_str(DungeonGenerator.fingerprint(RULES, 20)).is_equal(FINGERPRINT)
+
+
+func test_many_dungeons_have_no_faults() -> void:
+	for seed_value in range(1, SEEDS + 1):
+		var dungeon := DungeonGenerator.generate(RULES, seed_value)
+
+		assert_array(DungeonFaults.of(RULES, dungeon)).is_empty()
+
+
+func test_a_room_that_cannot_be_reached_is_a_fault() -> void:
+	var dungeon := DungeonGenerator.generate(RULES, 1)
+	dungeon.rooms.append(Rect2i(0, 0, 1, 1))
+
+	assert_array(DungeonFaults.of(RULES, dungeon)).contains(["a room cannot be reached"])
+
+
+func test_an_enemy_that_sees_the_start_is_a_fault() -> void:
+	var dungeon := DungeonGenerator.generate(RULES, 1)
+	dungeon.enemies[dungeon.exit_room].append(dungeon.start)
+
+	assert_array(DungeonFaults.of(RULES, dungeon)).contains(["an enemy sees the start"])
+
+
+func test_the_text_marks_the_start_the_exit_and_the_enemies() -> void:
+	var text := DungeonGenerator.generate(RULES, 1).text()
+
+	assert_int(text.count("S")).is_equal(1)
+	assert_int(text.count("X")).is_equal(1)
+	assert_int(text.count("e")).is_greater_equal(5)
+
+
+func test_the_floor_of_a_dungeon_is_a_floor_of_the_simulation() -> void:
+	var dungeon := DungeonGenerator.generate(RULES, 1)
+	var floor_map := dungeon.floor_map()
+
+	assert_bool(floor_map.is_floor(dungeon.start)).is_true()
+	assert_bool(floor_map.is_floor(dungeon.exit)).is_true()

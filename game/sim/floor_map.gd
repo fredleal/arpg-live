@@ -52,12 +52,15 @@ func nearest(point: Vector2) -> Vector2:
 ## wall in the upper row there, or (-1, -1). A floor must have none: a point could
 ## slip through such a corner.
 func corner_gap() -> Vector2i:
+	# Read straight from the rows: a generator asks this about thousands of floors.
 	for y in range(1, rows.size()):
-		for x in range(1, rows[y].length()):
-			var here := _is_floor_tile(x, y)
-			var diagonal := _is_floor_tile(x - 1, y - 1) == here
-			if diagonal and _is_floor_tile(x - 1, y) != here and _is_floor_tile(x, y - 1) != here:
-				return Vector2i(x if not here else x - 1, y)
+		var row := rows[y]
+		var below := rows[y - 1]
+		for x in range(1, row.length()):
+			var here := row.unicode_at(x)
+			var left := row.unicode_at(x - 1)
+			if here != left and below.unicode_at(x - 1) == here and below.unicode_at(x) == left:
+				return Vector2i(x if here == WALL.unicode_at(0) else x - 1, y)
 	return Vector2i(-1, -1)
 
 

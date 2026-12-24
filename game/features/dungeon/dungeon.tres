@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="DungeonRules" format=3]
+
+[ext_resource type="Script" path="res://sim/dungeon_rules.gd" id="1_rules"]
+[ext_resource type="Resource" path="res://features/enemy/enemy.tres" id="2_enemy"]
+
+[resource]
+script = ExtResource("1_rules")
+size = 60
+cells = 4
+rooms_min = 6
+rooms_max = 10
+room_side_min = 7
+room_side_max = 11
+corridor_width = 2
+enemies_min = 1
+enemies_max = 4
+enemy = ExtResource("2_enemy")
