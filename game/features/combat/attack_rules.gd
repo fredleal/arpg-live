@@ -4,7 +4,9 @@ extends RefCounted
 
 
 static func is_in_reach(from: Vector3, to: Vector3, reach: float) -> bool:
-	return from.distance_to(to) <= reach
+	var distance := from.distance_to(to)
+	# Vector3 is less precise than float, so a target exactly at reach can measure slightly beyond.
+	return distance <= reach or is_equal_approx(distance, reach)
 
 
 static func is_cooldown_over(last_attack_tick: int, current_tick: int, cooldown_ticks: int) -> bool:

@@ -16,6 +16,11 @@ func test_target_at_exact_reach_can_be_hit() -> void:
 	assert_bool(AttackRules.is_in_reach(Vector3.ZERO, Vector3(1.5, 0, 0), 1.5)).is_true()
 
 
+func test_exact_reach_survives_vector_rounding() -> void:
+	# Vector3 is less precise than float: this distance measures 1.10000002.
+	assert_bool(AttackRules.is_in_reach(Vector3.ZERO, Vector3(1.1, 0, 0), 1.1)).is_true()
+
+
 func test_target_just_beyond_reach_cannot_be_hit() -> void:
 	assert_bool(AttackRules.is_in_reach(Vector3.ZERO, Vector3(1.501, 0, 0), 1.5)).is_false()
 
