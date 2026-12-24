@@ -1,0 +1,115 @@
+class_name DungeonGenerator
+extends RefCounted
+## Makes a dungeon from a seed. It draws only whole numbers from `Rng`, so that every platform makes
+## the same one. Each new room is beside an earlier one and joined to it, so all can be reached.
+
+const SIDES: Array[Vector2i] = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
+
+
+## The numbers must have no `problem`.
+static func generate(rules: DungeonRules, seed_value: int) -> Dungeon:
+	var rng := Rng.new(seed_value)
+	var grid := TileGrid.new(rules.size)
+	var dungeon := Dungeon.new()
+	_add_rooms(rules, rng, grid, dungeon)
+	var map := FloorMap.new(Vector2i.ZERO, grid.rows())
+	map.open_corner_gaps()
+	dungeon.rows = map.rows
+	_place_start_and_exit(dungeon)
+	_place_enemies(rules, rng, dungeon)
+	return dungeon
+
+
+## Sums up the dungeons of the seeds from 1 to `count`, to compare two platforms.
+static func fingerprint(rules: DungeonRules, count: int) -> String:
+	var texts := PackedStringArray()
+	for seed_value in range(1, count + 1):
+		texts.append(generate(rules, seed_value).text())
+	return "\n".join(texts).sha256_text()
+
+
+static func _add_rooms(rules: DungeonRules, rng: Rng, grid: TileGrid, dungeon: Dungeon) -> void:
+	var first := Vector2i(rng.range_int(0, rules.cells - 1), rng.range_int(0, rules.cells - 1))
+	var cells: Array[Vector2i] = [first]
+	dungeon.rooms.append(_room_in(first, rules, rng))
+	grid.carve(dungeon.rooms[0])
+	var count := rng.range_int(rules.rooms_min, rules.rooms_max)
+	while cells.size() < count:
+		var free := _free_neighbours(cells, rules.cells)
+		var chosen := free[rng.range_int(0, free.size() - 1)]
+		var from := dungeon.rooms[chosen.z]
+		cells.append(Vector2i(chosen.x, chosen.y))
+		dungeon.rooms.append(_room_in(cells[-1], rules, rng))
+		grid.carve(dungeon.rooms[-1])
+		_join(grid, _middle(from), _middle(dungeon.rooms[-1]), rules.corridor_width)
+
+
+## Each free cell beside a taken one, as its column, its row and the taken one's place in the list.
+static func _free_neighbours(cells: Array[Vector2i], per_side: int) -> Array[Vector3i]:
+	var free: Array[Vector3i] = []
+	var map := Rect2i(0, 0, per_side, per_side)
+	for index in cells.size():
+		for side: Vector2i in SIDES:
+			var cell := cells[index] + side
+			if map.has_point(cell) and cell not in cells:
+				free.append(Vector3i(cell.x, cell.y, index))
+	return free
+
+
+static func _room_in(cell: Vector2i, rules: DungeonRules, rng: Rng) -> Rect2i:
+	var width := rng.range_int(rules.room_side_min, rules.room_side_max)
+	var height := rng.range_int(rules.room_side_min, rules.room_side_max)
+	var side := rules.cell_side()
+	var x := rng.range_int(1, side - 1 - width)
+	var y := rng.range_int(1, side - 1 - height)
+	return Rect2i(cell * side + Vector2i(x, y), Vector2i(width, height))
+
+
+static func _middle(room: Rect2i) -> Vector2i:
+	return room.position + room.size / 2
+
+
+## An L-shaped corridor: along x from one tile, then along y to the other.
+static func _join(grid: TileGrid, from: Vector2i, to: Vector2i, width: int) -> void:
+	var length := (to - from).abs() + Vector2i(width, width)
+	grid.carve(Rect2i(mini(from.x, to.x), from.y, length.x, width))
+	grid.carve(Rect2i(to.x, mini(from.y, to.y), width, length.y))
+
+
+## The exit is in the middle of the room that is the most steps away from the start.
+static func _place_start_and_exit(dungeon: Dungeon) -> void:
+	var steps := TileSteps.from(dungeon.rows, _middle(dungeon.rooms[0]))
+	var longest := -1
+	for index in dungeon.rooms.size():
+		var middle := _middle(dungeon.rooms[index])
+		var way := steps[middle.y * dungeon.rows[0].length() + middle.x]
+		if way > longest:
+			longest = way
+			dungeon.exit_room = index
+	dungeon.start = Vector2(_middle(dungeon.rooms[0])) + Vector2(0.5, 0.5)
+	dungeon.exit = Vector2(_middle(dungeon.rooms[dungeon.exit_room])) + Vector2(0.5, 0.5)
+
+
+static func _place_enemies(rules: DungeonRules, rng: Rng, dungeon: Dungeon) -> void:
+	dungeon.enemies.append(PackedVector2Array())
+	for index in range(1, dungeon.rooms.size()):
+		var places := _hidden_places(dungeon, dungeon.rooms[index], rules.enemy.detection)
+		var group := PackedVector2Array()
+		var count := rng.range_int(rules.enemies_min, rules.enemies_max)
+		while group.size() < count and not places.is_empty():
+			var chosen := rng.range_int(0, places.size() - 1)
+			group.append(places[chosen])
+			places.remove_at(chosen)
+		dungeon.enemies.append(group)
+
+
+## The middles of the tiles of a room from where the start cannot be noticed, without the exit.
+static func _hidden_places(dungeon: Dungeon, room: Rect2i, sight: float) -> PackedVector2Array:
+	var places := PackedVector2Array()
+	for y in range(room.position.y, room.end.y):
+		for x in range(room.position.x, room.end.x):
+			var place := Vector2(x + 0.5, y + 0.5)
+			var seen := AttackRules.is_in_reach(place, dungeon.start, sight)
+			if not seen and place != dungeon.exit:
+				places.append(place)
+	return places
