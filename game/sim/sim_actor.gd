@@ -14,6 +14,8 @@ var order := Order.NONE
 var order_point: Vector2
 ## Actor id of an attack order.
 var order_target: int
+## Actor id this one attacks on its own while it can detect it. 0 means it only obeys commands.
+var prey: int
 var last_attack_tick: int
 
 
