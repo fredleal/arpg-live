@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://features/room/floor_view.gd" id="1_view"]
+
+[sub_resource type="StandardMaterial3D" id="floor_material"]
+albedo_color = Color(0.45, 0.4, 0.33, 1)
+
+[sub_resource type="BoxMesh" id="tile"]
+material = SubResource("floor_material")
+size = Vector3(0.96, 1, 0.96)
+
+[sub_resource type="MultiMesh" id="tiles"]
+resource_local_to_scene = true
+transform_format = 1
+mesh = SubResource("tile")
+
+[sub_resource type="StandardMaterial3D" id="wall_material"]
+albedo_color = Color(0.3, 0.33, 0.42, 1)
+
+[sub_resource type="BoxMesh" id="block"]
+material = SubResource("wall_material")
+
+[sub_resource type="MultiMesh" id="blocks"]
+resource_local_to_scene = true
+transform_format = 1
+mesh = SubResource("block")
+
+[node name="FloorView" type="Node3D"]
+script = ExtResource("1_view")
+
+[node name="Floor" type="MultiMeshInstance3D" parent="."]
+multimesh = SubResource("tiles")
+
+[node name="Walls" type="MultiMeshInstance3D" parent="."]
+multimesh = SubResource("blocks")

@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://features/room/room.gd" id="1_room"]
+[ext_resource type="PackedScene" path="res://features/room/daylight.tscn" id="2_daylight"]
 
 [sub_resource type="StandardMaterial3D" id="floor"]
 albedo_color = Color(0.45, 0.4, 0.33, 1)
@@ -28,13 +29,6 @@ size = Vector3(0.5, 1, 16)
 material = SubResource("wall")
 size = Vector3(0.5, 1, 16)
 
-[sub_resource type="Environment" id="environment"]
-background_mode = 1
-background_color = Color(0.07, 0.07, 0.09, 1)
-ambient_light_source = 2
-ambient_light_color = Color(1, 1, 1, 1)
-ambient_light_energy = 0.4
-
 [node name="Room" type="Node3D"]
 script = ExtResource("1_room")
 
@@ -58,9 +52,4 @@ mesh = SubResource("WallEast")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.25, 0.5, 0)
 mesh = SubResource("WallWest")
 
-[node name="Light" type="DirectionalLight3D" parent="."]
-rotation = Vector3(-0.959931, -0.349066, 0)
-light_energy = 0.9
-
-[node name="Environment" type="WorldEnvironment" parent="."]
-environment = SubResource("environment")
+[node name="Daylight" parent="." instance=ExtResource("2_daylight")]
