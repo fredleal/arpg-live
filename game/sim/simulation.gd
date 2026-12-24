@@ -50,13 +50,21 @@ func step(commands: Array[SimCommand] = []) -> void:
 			_fight(each, _actors[each.order_target])
 
 
+## The actors this one can attack: the others that are alive, in the order they were added.
+func targets_of(attacker_id: int) -> Array[SimActor]:
+	var targets: Array[SimActor] = []
+	for each: SimActor in _actors.values():
+		if each.id != attacker_id and not each.health.is_dead():
+			targets.append(each)
+	return targets
+
+
 func _obey(command: SimCommand) -> void:
 	var subject := actor(command.actor)
 	if subject == null or subject.health.is_dead():
 		return
 	if command.order == SimActor.Order.ATTACK:
-		var target := actor(command.target)
-		if target == null or target == subject or target.health.is_dead():
+		if not targets_of(subject.id).has(actor(command.target)):
 			return
 		subject.order_target = command.target
 	else:

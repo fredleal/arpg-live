@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://features/combat/hit_flash.gd" id="1_flash"]
+
+[sub_resource type="StandardMaterial3D" id="spark"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 0.95, 0.6, 0.8)
+
+[sub_resource type="SphereMesh" id="ball"]
+material = SubResource("spark")
+radius = 0.6
+height = 1.2
+radial_segments = 8
+rings = 4
+
+[node name="HitFlash" type="MeshInstance3D"]
+mesh = SubResource("ball")
+script = ExtResource("1_flash")

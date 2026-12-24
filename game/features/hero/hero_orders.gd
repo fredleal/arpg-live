@@ -8,3 +8,12 @@ var actor_id: int
 
 func move_to(point: Vector2) -> void:
 	world.send(SimCommand.move(actor_id, point))
+
+
+func attack(target_id: int) -> void:
+	world.send(SimCommand.attack(actor_id, target_id))
+
+
+## The actors the hero can attack now.
+func targets() -> Array[SimActor]:
+	return world.simulation.targets_of(actor_id)
