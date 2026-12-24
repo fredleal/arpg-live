@@ -1,0 +1,105 @@
+class_name FloorMap
+extends RefCounted
+## The floor of a room with walls: tiles of 1 meter, walkable or not (ADR 0022). The floor includes
+## its edges. Everything outside the tiles is wall.
+
+const FLOOR := "."
+const WALL := "#"
+
+## The corner of the first tile, in meters.
+var origin: Vector2i
+## One text per row of tiles, from the lowest y. One `FLOOR` or `WALL` per tile, from the lowest x.
+var rows: PackedStringArray
+
+
+func _init(corner: Vector2i, tile_rows: PackedStringArray) -> void:
+	origin = corner
+	rows = tile_rows
+
+
+func is_floor(point: Vector2) -> bool:
+	# One number at a time, as `_reach` does: a Vector2 would round to 32 bits and could move a
+	# point out of a wall.
+	for y: int in _tiles_at(point.y - origin.y):
+		for x: int in _tiles_at(point.x - origin.x):
+			if _is_floor_tile(x, y):
+				return true
+	return false
+
+
+## The point itself when it is on the floor. Of several points at the same distance, the one in the
+## first tile wins: the lowest row, then the lowest column.
+func nearest(point: Vector2) -> Vector2:
+	if is_floor(point):
+		return point
+	var best := point
+	var best_distance := INF
+	for y in rows.size():
+		for x in rows[y].length():
+			if not _is_floor_tile(x, y):
+				continue
+			var corner := Vector2(origin + Vector2i(x, y))
+			var candidate := point.clamp(corner, corner + Vector2.ONE)
+			var distance := point.distance_squared_to(candidate)
+			# `best == point`: the first tile counts even at an infinite distance.
+			if best == point or distance < best_distance:
+				best = candidate
+				best_distance = distance
+	return best
+
+
+## The first place where two floor tiles touch only at a corner, as the column and row of the
+## wall in the upper row there, or (-1, -1). A floor must have none: a point could
+## slip through such a corner.
+func corner_gap() -> Vector2i:
+	for y in range(1, rows.size()):
+		for x in range(1, rows[y].length()):
+			var here := _is_floor_tile(x, y)
+			var diagonal := _is_floor_tile(x - 1, y - 1) == here
+			if diagonal and _is_floor_tile(x - 1, y) != here and _is_floor_tile(x, y - 1) != here:
+				return Vector2i(x if not here else x - 1, y)
+	return Vector2i(-1, -1)
+
+
+## Where a step from a floor point towards `to` ends: first along x, then along y, each one as far
+## as the floor goes. So a step into a wall slides along it, and no speed jumps over one.
+func slide(from: Vector2, to: Vector2) -> Vector2:
+	var turn := Vector2(_reach(from, to.x, Vector2.AXIS_X), from.y)
+	return Vector2(turn.x, _reach(turn, to.y, Vector2.AXIS_Y))
+
+
+## How far towards `goal` the floor goes, on one axis, from a floor point.
+func _reach(from: Vector2, goal: float, axis: int) -> float:
+	var other := 1 - axis
+	# On the line between two lanes of tiles, either of them carries the step.
+	var lanes := _tiles_at(from[other] - origin[other])
+	var at := from[axis]
+	while at != goal:
+		var forward := goal > at
+		# The tile that the next part of the step crosses, and where that part ends.
+		var tile := floori(at) if forward else ceili(at) - 1
+		if not _any_floor(tile - origin[axis], lanes, axis):
+			break
+		at = minf(tile + 1, goal) if forward else maxf(tile, goal)
+	return at
+
+
+func _any_floor(along: int, lanes: Array[int], axis: int) -> bool:
+	for lane in lanes:
+		var x := along if axis == Vector2.AXIS_X else lane
+		var y := lane if axis == Vector2.AXIS_X else along
+		if _is_floor_tile(x, y):
+			return true
+	return false
+
+
+## The tiles that contain a coordinate, counted from the origin: two on the line between them.
+func _tiles_at(coordinate: float) -> Array[int]:
+	var tile := floori(coordinate)
+	if coordinate == tile:
+		return [tile - 1, tile]
+	return [tile]
+
+
+func _is_floor_tile(x: int, y: int) -> bool:
+	return y >= 0 and y < rows.size() and x >= 0 and x < rows[y].length() and rows[y][x] == FLOOR

@@ -4,9 +4,11 @@ extends RefCounted
 ## recordings can. The format is in `docs/scenarios.md`. It reads no file.
 
 const KEYS: Array[String] = ["seed", "bounds", "actors", "commands"]
-const OPTIONAL_KEYS: Array[String] = ["developer"]
+const OPTIONAL_KEYS: Array[String] = ["developer", "floor"]
 ## One hour at 60 ticks per second. A longer run would freeze the game while it is replayed.
 const MAX_TICKS := 216000
+## Tiles. A larger floor would be slow to search.
+const MAX_FLOOR_SIDE := 256
 
 var simulation: Simulation
 ## The highest tick that has a command.
@@ -22,6 +24,8 @@ static func read(data: Dictionary, check: DataCheck) -> RunData:
 	var bounds := _read_bounds(data, check)
 	var developer := check.boolean(data, "developer", "run")
 	run.simulation = Simulation.new(check.integer(data, "seed", "run"), bounds, developer)
+	if data.has("floor"):
+		run.simulation.floor_map = _read_floor(data, bounds, check)
 	run._read_actors(check.list(data, "actors", "run"), check)
 	var commands := command_list(data, check)
 	for index in commands.size():
@@ -51,6 +55,34 @@ static func _read_bounds(data: Dictionary, check: DataCheck) -> Rect2:
 	if data.has("bounds") and (area[2] <= 0 or area[3] <= 0):
 		check.fail("run", "'bounds' must have a width and a height above 0")
 	return Rect2(area[0], area[1], area[2], area[3])
+
+
+## The rows of `floor`, which cover `bounds` exactly. Returns null when they do not.
+static func _read_floor(data: Dictionary, bounds: Rect2, check: DataCheck) -> FloorMap:
+	var corner := Vector2i(bounds.position)
+	var size := Vector2i(bounds.size)
+	if Vector2(corner) != bounds.position or Vector2(size) != bounds.size:
+		check.fail("run", "'bounds' of a floor must be whole numbers")
+	elif maxi(size.x, size.y) > MAX_FLOOR_SIDE:
+		check.fail("run", "a floor has at most %d tiles on a side" % MAX_FLOOR_SIDE)
+	else:
+		var rows := check.list(data, "floor", "run")
+		var fits := func(row: Variant) -> bool: return _is_row(row, size.x)
+		if rows.size() == size.y and rows.all(fits) and "".join(rows).contains(FloorMap.FLOOR):
+			var map := FloorMap.new(corner, PackedStringArray(rows))
+			if map.corner_gap() == Vector2i(-1, -1):
+				return map
+			check.fail("run", "'floor' has two floor tiles that touch only at a corner")
+			return null
+		var message := "'floor' must be %d rows of %d tiles, '%s' or '%s', with some floor"
+		check.fail("run", message % [size.y, size.x, FloorMap.FLOOR, FloorMap.WALL])
+	return null
+
+
+static func _is_row(row: Variant, width: int) -> bool:
+	if not row is String or row.length() != width:
+		return false
+	return row.count(FloorMap.FLOOR) + row.count(FloorMap.WALL) == width
 
 
 ## Steps the simulation once, with the commands of the tick that it runs.

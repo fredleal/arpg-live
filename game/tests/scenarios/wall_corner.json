@@ -1,0 +1,21 @@
+{
+	"name": "An actor that walks into a corner stays in it",
+	"seed": 1,
+	"bounds": [0, 0, 4, 4],
+	"floor": [
+		"..#.",
+		"..#.",
+		"###.",
+		"...."
+	],
+	"ticks": 60,
+	"actors": [
+		{"position": [1, 1], "speed": 6, "max_health": 10, "detection": 0, "attack": {"damage": 4, "reach": 1, "cooldown_ticks": 30}}
+	],
+	"commands": [
+		{"tick": 1, "actor": 1, "move": [3.5, 3.5]}
+	],
+	"expect": [
+		{"tick": 60, "actor": 1, "position": [2, 2], "order": "move"}
+	]
+}

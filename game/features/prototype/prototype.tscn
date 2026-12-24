@@ -10,10 +10,7 @@
 [ext_resource type="PackedScene" path="res://features/room/iso_camera.tscn" id="8_camera"]
 [ext_resource type="PackedScene" path="res://features/combat/combat_effects.tscn" id="9_effects"]
 [ext_resource type="PackedScene" path="res://features/enemy/enemy.tscn" id="10_enemy"]
-[ext_resource type="Script" path="res://features/prototype/fight_hud.gd" id="11_hud"]
-
-[sub_resource type="StyleBoxFlat" id="shade"]
-bg_color = Color(0, 0, 0, 0.55)
+[ext_resource type="PackedScene" path="res://features/prototype/fight_hud.tscn" id="11_hud"]
 
 [node name="Prototype" type="Node3D"]
 script = ExtResource("1_scene")
@@ -42,36 +39,4 @@ orders = NodePath("../HeroOrders")
 
 [node name="CombatEffects" parent="." instance=ExtResource("9_effects")]
 
-[node name="Hud" type="CanvasLayer" parent="."]
-script = ExtResource("11_hud")
-
-[node name="HeroHealth" type="Label" parent="Hud"]
-anchor_right = 0.5
-offset_left = 16.0
-offset_top = 116.0
-offset_bottom = 172.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.55, 0.82, 1, 1)
-theme_override_font_sizes/font_size = 36
-
-[node name="EnemyHealth" type="Label" parent="Hud"]
-anchor_left = 0.5
-anchor_right = 1.0
-offset_top = 116.0
-offset_right = -16.0
-offset_bottom = 172.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.55, 0.5, 1)
-theme_override_font_sizes/font_size = 36
-horizontal_alignment = 2
-
-[node name="End" type="Button" parent="Hud"]
-visible = false
-anchor_top = 0.25
-anchor_right = 1.0
-anchor_bottom = 1.0
-focus_mode = 0
-theme_override_font_sizes/font_size = 52
-theme_override_styles/normal = SubResource("shade")
-theme_override_styles/hover = SubResource("shade")
-theme_override_styles/pressed = SubResource("shade")
+[node name="Hud" parent="." instance=ExtResource("11_hud")]

@@ -77,6 +77,8 @@ func _check_actor(each: SimActor, was_dead: bool) -> Dictionary:
 	var low := at.x >= room.position.x and at.y >= room.position.y
 	if not (at.is_finite() and low and at.x <= room.end.x and at.y <= room.end.y):
 		return _broken(each.id, "position in room")
+	if not _is_off_walls(at):
+		return _broken(each.id, "nobody inside a wall")
 	# Killed by an actor that acts earlier in the same tick: it must not have moved either.
 	var killed_first: bool = _killers.has(each.id) and each.id > _killers[each.id]
 	if (was_dead or killed_first) and at != _positions[each.id]:
@@ -84,6 +86,21 @@ func _check_actor(each: SimActor, was_dead: bool) -> Dictionary:
 	if each.health.is_dead() != _dead.has(each.id):
 		return _broken(each.id, "death reported once")
 	return {}
+
+
+## Looks at the tiles around the point itself, without the rules of `FloorMap`.
+func _is_off_walls(at: Vector2) -> bool:
+	var map := _simulation.floor_map
+	if map == null:
+		return true
+	var local := at - Vector2(map.origin)
+	var near := Simulation.ARRIVAL_TOLERANCE
+	for y: int in [floori(local.y - near), floori(local.y + near)]:
+		for x: int in [floori(local.x - near), floori(local.x + near)]:
+			var inside := y >= 0 and y < map.rows.size() and x >= 0 and x < map.rows[y].length()
+			if inside and map.rows[y][x] == FloorMap.FLOOR:
+				return true
+	return false
 
 
 func _broken(actor: int, rule: String) -> Dictionary:

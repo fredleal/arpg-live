@@ -8,6 +8,17 @@ extends Node3D
 var actor_id: int
 
 
+## Adds to `parent` the body of one actor of `of_world`, already where its actor is.
+static func add_to(parent: Node, of_world: World, id: int) -> Enemy:
+	# Not `preload`: the scene uses this script.
+	var body: Enemy = load("res://features/enemy/enemy.tscn").instantiate()
+	body.world = of_world
+	body.actor_id = id
+	parent.add_child(body)
+	body.refresh()
+	return body
+
+
 func _process(_delta: float) -> void:
 	refresh()
 

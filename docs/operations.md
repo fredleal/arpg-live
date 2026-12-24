@@ -18,6 +18,20 @@ mostly on the quality of the issues marked ready.
 
 `agent:ready` → `agent:working` → `waiting-for-fred` (+ `pre-approved`, `blocked` or `needs-info`) → closed by merge.
 
+## The `review` check
+
+It is red when the reviewer asks for changes or did not run, and then GitHub blocks the merge. Open the check to see why.
+
+| Red because | What to do |
+| --- | --- |
+| The review asks for changes | The agent fixes the problem and pushes, and that starts a new review. If nothing happens in about 15 minutes, no agent is watching: ask Claude to fix that pull request |
+| `godot-build` or `godot-quality` failed, so there was no review | The next push starts everything again. If you only run the failed check again, run `review` again after it passes |
+| The reviewer did not run, for example at the limit of the subscription | After the limit renews, open the check and press **Re-run failed jobs** |
+| The review is wrong | Write the reason in the description of the pull request, which the reviewer reads, and run the job again |
+| It cannot wait | In Settings > Rules > Rulesets, take `review` out of the required checks of the branch, merge, and put it back |
+
+A pull request from a fork gets no review and is not blocked.
+
 ## Agent task issue (required fields)
 
 - **Goal:** one sentence.

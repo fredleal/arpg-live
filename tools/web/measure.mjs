@@ -5,12 +5,13 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { gzipSync } from "node:zlib";
-import { HARMLESS_ERROR, launch, sceneQuery, serve, testScenes, waitForGame } from "./browser.mjs";
+import { openBuild, sceneQuery, testScenes } from "./build.mjs";
 
 const FORMAT = 1;
 const VISITS = 5;
 const VIEWPORT = { width: 1280, height: 720 };
 const SCENE_TIMEOUT_MS = 60_000;
+const PROBE_LINE = "[log] METRICS ";
 const ENGINE_FILE = /\.wasm$|^index\.js$|\.worklet\.js$/;
 const LINES = {
   rules: /^game\/sim\/.*\.gd$/,
@@ -49,67 +50,56 @@ function sizes(buildDir) {
   return bytes;
 }
 
-// Opens one address as a first-time visitor and gives the page to `read`. Any console error fails.
-async function visit(browser, url, read) {
-  const context = await browser.newContext({ viewport: VIEWPORT });
-  const errors = [];
+// Opens one address as a first-time visitor and gives the started game to `read`. Any console error fails.
+async function visit(site, query, read) {
+  const { context, ...game } = await site.openPage(VIEWPORT, query);
   try {
-    const page = await context.newPage();
-    page.on("console", (message) => {
-      if (message.type() === "error" && !message.text().startsWith(HARMLESS_ERROR)) errors.push(message.text());
-    });
-    page.on("pageerror", (error) => errors.push(error.message));
-    const result = await read(page, url);
-    if (errors.length > 0) throw new Error(errors.join("\n"));
+    const result = await read(game);
+    if (game.errors.length > 0) throw new Error("the game printed errors to the browser console");
     return result;
   } catch (error) {
-    throw new Error(`${url}: ${error.message}\n${errors.join("\n")}`);
+    throw new Error(`${query || "the game"}: ${error.message}\n${game.logs.join("\n")}`);
   } finally {
     await context.close();
   }
 }
 
-// What the probe prints for one scene.
-async function readFrame(page, url) {
-  const line = page.waitForEvent("console", { predicate: (message) => message.text().startsWith("METRICS "), timeout: SCENE_TIMEOUT_MS });
-  await page.goto(url);
-  const numbers = JSON.parse((await line).text().slice("METRICS ".length));
+// What the probe prints for one scene. It can be there before the page counts as started.
+async function readFrame({ page, logs }) {
+  const deadline = performance.now() + SCENE_TIMEOUT_MS;
+  let line;
+  while (!(line = logs.find((text) => text.startsWith(PROBE_LINE)))) {
+    if (performance.now() > deadline) throw new Error("the probe printed no numbers");
+    await page.waitForTimeout(50);
+  }
+  const numbers = JSON.parse(line.slice(PROBE_LINE.length));
   for (const name of ["objects", "draw_calls", "primitives", "nodes"]) positive(numbers[name], name);
   return numbers;
 }
 
-async function timeToStart(page, url) {
-  const before = performance.now();
-  await page.goto(url);
-  await waitForGame(page);
-  return performance.now() - before;
-}
-
-// Runs `read` with a browser and a server of one build.
+// Runs `read` with the browser open on one of the two builds.
 async function withBuild(build, read) {
-  const server = await serve(join(measureDir, build));
-  const browser = await launch();
+  const site = await openBuild(join(measureDir, build));
   try {
-    return await read(browser, server.url);
+    return await read(site);
   } finally {
-    await browser.close();
-    server.close();
+    await site.close();
   }
 }
 
 const drawing = () =>
-  withBuild("probed", async (browser, url) => {
+  withBuild("probed", async (site) => {
     const scenes = {};
     for (const scene of ["main", "start", ...testScenes(scenesDir)]) {
-      scenes[scene] = await visit(browser, url + sceneQuery(scene), readFrame);
+      scenes[scene] = await visit(site, sceneQuery(scene), readFrame);
     }
     return scenes;
   });
 
 const startTime = () =>
-  withBuild("published", async (browser, url) => {
+  withBuild("published", async (site) => {
     const times = [];
-    for (let i = 0; i < VISITS; i++) times.push(await visit(browser, url, timeToStart));
+    for (let i = 0; i < VISITS; i++) times.push(await visit(site, "", ({ startMs }) => startMs));
     times.sort((a, b) => a - b);
     const median = positive(Math.round(times[Math.floor(VISITS / 2)]), "start_time.median_ms");
     return { median_ms: median, visits: VISITS, comparable: "same machine only" };

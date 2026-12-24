@@ -17,7 +17,8 @@ func _init(seed_value: int) -> void:
 	_seed = seed_value
 
 
-## Returns `ticks`, the final state `hash`, the `outcome`, the `counts` of `FightTally` and
+## Returns `walls` (whether the floor had them), `ticks`, the final state `hash`, the
+## `outcome`, the `counts` of `FightTally` and
 ## `failure`, which is empty when no rule broke.
 func play() -> Dictionary:
 	var robot := Robot.new(Rng.new(_seed))
@@ -31,6 +32,7 @@ func play() -> Dictionary:
 	if not failure.is_empty():
 		failure.merge({"seed": _seed, "tick": simulation.tick_count, "hash": state})
 	return {
+		"walls": simulation.floor_map != null,
 		"ticks": simulation.tick_count,
 		"hash": state,
 		"outcome": Outcome.of(simulation, Robot.HERO),

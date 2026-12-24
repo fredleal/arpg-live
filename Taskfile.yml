@@ -175,6 +175,15 @@ tasks:
     desc: Open every test scene of the web build in a browser, fail if one does not show or prints an error, save wide and upright screenshots
     cmds:
       - node tools/web/smoke.mjs build/web {{.GAME}}/tests/scenes build/evidence
+      - task: replay:gif
+
+  replay:gif:
+    desc: Draw recordings to GIFs in build/evidence/replays with the web build (export:web first), RECORDING=<file> for one
+    deps: [setup:web]
+    vars:
+      RECORDING: '{{.RECORDING | default (printf "%s/tests/recordings/*.json" .GAME)}}'
+    cmds:
+      - node tools/web/replay-gif.mjs build/web build/evidence/replays {{.RECORDING}}
 
   preview:publish:
     desc: Publish the preview of a pull request (CI only), PR=<number>
@@ -197,7 +206,7 @@ tasks:
       - scripts/attribution.sh {{.TARGET}}
 
   review:start:
-    desc: Drop a stale verdict and wait for the required checks (CI only)
+    desc: Drop a stale verdict and wait for the build and quality checks (CI only)
     cmds:
       - scripts/review.sh start
 

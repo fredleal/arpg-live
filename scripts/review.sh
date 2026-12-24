@@ -8,20 +8,34 @@ set -euo pipefail
 repo="$GITHUB_REPOSITORY"
 marker="<!-- pr-review -->"
 
-# A new push makes the previous verdict stale. Then wait for the required checks.
+# Not `gh pr checks --required --watch`: this job can be required too, and would wait for itself.
+wait_for_checks() {
+  local attempt buckets
+  # At most 25 minutes, less than the time limit of the job.
+  for attempt in {1..100}; do
+    # A release also has the runs of the push to `develop`, with the same names. They do not count here.
+    buckets=$(gh pr checks "$PR" --repo "$repo" --json name,bucket,event \
+      --jq '.[] | select(.event != "push" and (.name == "godot-build" or .name == "godot-quality")) | "\(.name) \(.bucket)"' || true)
+    if grep -qE ' (fail|cancel|skipping)$' <<<"$buckets"; then
+      echo "::error::No review yet, because a check did not pass: $(grep -vE ' (pass|pending)$' <<<"$buckets" | tr '\n' ' ')"
+      return 1
+    fi
+    if [ "$(grep -c ' pass$' <<<"$buckets")" = 2 ]; then
+      return
+    fi
+    sleep 15
+  done
+  echo "::error::No review: godot-build and godot-quality did not end in time. Run this job again."
+  return 1
+}
+
+# A new push makes the previous verdict stale. Then wait for the checks.
 start() {
   gh api -X DELETE "repos/$repo/issues/$PR/labels/pre-approved" --silent 2>/dev/null || true
   if [ "${HAS_CLAUDE_TOKEN:-}" != true ]; then
     return
   fi
-  local attempt checks
-  for attempt in 1 2 3 4 5 6; do
-    # Exits non-zero while checks are pending, so look at the text and not at the status.
-    checks=$(gh pr checks "$PR" --repo "$repo" --required 2>&1 || true)
-    if grep -q '^godot-build' <<<"$checks"; then break; fi
-    sleep 10
-  done
-  gh pr checks "$PR" --repo "$repo" --required --watch --fail-fast --interval 15
+  wait_for_checks
 
   mkdir -p build/review
   gh api "repos/$repo/pulls/$PR" --jq '"# \(.title)\n\nBase: \(.base.ref)\nHead: \(.head.ref)\n\n\(.body)"' > build/review/pr.md
@@ -72,17 +86,19 @@ area() {
   git diff HEAD^1 HEAD -- "$@" ':!*.uid' > "build/review/diff/$name.diff"
 }
 
-# The action hides why Claude stopped. Print only the final error, never the conversation.
+# The action hides why Claude stopped, and the job is already red. Print only the final error, never the conversation.
 explain() {
   jq -r '[.. | objects | select(.type? == "result")] | last
     | "::error::Reviewer stopped (\(.subtype), API status \(.api_error_status // "none")): \((.result // (.errors // [] | tostring))[0:300] | gsub("[\r\n]+"; " "))"' \
-    "${RUNNER_TEMP}/claude-execution-output.json"
+    "${RUNNER_TEMP}/claude-execution-output.json" || echo "The reviewer stopped before it wrote why."
+  echo "::error::There was no review, so this check stays red. If the subscription is at its limit, run this job again after it renews."
 }
 
+# Comments, and then fails when the review does not approve, so that a required check blocks the merge.
 post() {
   if [ "${HAS_CLAUDE_TOKEN:-}" != true ]; then
-    echo "::notice::Review skipped: the CLAUDE_CODE_OAUTH_TOKEN secret is not set."
-    return
+    echo "::error::There was no review: the CLAUDE_CODE_OAUTH_TOKEN secret is not set."
+    exit 1
   fi
   local body id verdict files own_rules
   # The answer goes to a public comment. Never publish something shaped like a credential.
@@ -119,7 +135,11 @@ post() {
   else
     gh api "repos/$repo/issues/$PR/comments" -f body="$body" --silent
   fi
-  if [ "$verdict" = yes ] && [ -z "$own_rules" ]; then
+  if [ "$verdict" != yes ]; then
+    echo "::error::The review asks for changes. Read its comment on the pull request: https://github.com/$repo/pull/$PR"
+    exit 1
+  fi
+  if [ -z "$own_rules" ]; then
     gh api "repos/$repo/issues/$PR/labels" -f 'labels[]=pre-approved' --silent
   fi
 }

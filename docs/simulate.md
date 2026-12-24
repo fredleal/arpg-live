@@ -8,7 +8,8 @@ task simulate RUNS=50 SEED=300 # fights with the seeds 300 to 349
 ```
 
 The same values give exactly the same report, printed and saved as `build/simulate/report.json`. `state_hash` sums up
-the final states of all fights. Actor 1 is the hero; the others hunt it or stand still. A fight ends when one side
+the final states of all fights. Actor 1 is the hero; the others hunt it or stand still. Fights of even seeds are on a floor with random walls
+(`fights_with_walls`). A fight ends when one side
 wins or after 20 seconds of game time. The checks are in `game/features/simulate/fight_check.gd`.
 
 The report also counts what happened: wins of each side, fights that reached the time limit, hits, damage, deaths,

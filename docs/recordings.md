@@ -7,7 +7,7 @@ and plays a recording back, stopping after its last tick.
 ## Format
 
 One JSON object with the run part of a scenario (`seed`, `bounds`, `actors`, `commands`: see `docs/scenarios.md`)
-and `ticks`: how many ticks the run lasted, at 60 per second. All five keys are required, `developer` is optional, and no
+and `ticks`: how many ticks the run lasted, at 60 per second. All five keys are required, `floor` and `developer` are optional, and no
 command may come after the last tick. `ticks` is from 0 to **216000** (one hour), in scenarios too; a longer run is
 refused. The limits of the other numbers are in `docs/scenarios.md`. `game/tests/recordings/hero_walk.json` is an example.
 
@@ -19,6 +19,27 @@ advance one tick.
   zeros means no attack.
 - `seed` is read as a JSON number, so it must stay between -2^53 and 2^53.
 - Numbers are written with full precision.
+
+## Committed recordings
+
+`game/tests/recordings/` holds recordings that must keep their result. Next to each `<name>.json` is `<name>.hash`,
+the state hash at its last tick. `task test`, and so `task check`, replays them all and fails with the recording,
+the expected hash and the one that came out.
+
+`task replay:gif` draws them to `build/evidence/replays/` with the web build (`task export:web` first; once before,
+`task setup:browser`). It needs no GPU. `RECORDING=<file>` draws one, which needs its `.hash` file. A GIF lasts at
+most 10 seconds, so a longer run plays faster. `task test:web` draws them too, and the preview comment of a pull
+request shows them.
+
+To add one:
+
+1. Put the recording, or a copied situation, in `game/tests/recordings/<name>.json`.
+2. Create `<name>.hash` with any text and run `task test`: the failure prints the hash that came out.
+3. Watch `task replay:gif` to see that the run is what you meant, then write that hash into `<name>.hash`.
+
+To accept a new hash on purpose, when a change of the rules is meant to change a result: run `task test`, replace the
+text of `<name>.hash` with the hash that came out, and say in the pull request why the result changed. The `hash`
+inside a copied situation is what the game computed when it was copied: leave it.
 
 ## Copied situation
 

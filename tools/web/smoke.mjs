@@ -4,39 +4,25 @@
 // Usage: node smoke.mjs <build-dir> <scenes-dir> <screenshot-dir>
 import { mkdirSync, rmSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { HARMLESS_ERROR, launch, sceneQuery, serve, testScenes, waitForGame } from "./browser.mjs";
+import { openBuild, sceneQuery, testScenes } from "./build.mjs";
 
 const SHAPES = [
   { folder: ".", viewport: { width: 1280, height: 720 } },
   { folder: "upright", viewport: { width: 720, height: 1280 } },
 ];
+
 const [buildDir, scenesDir, screenshotDir] = process.argv.slice(2).map((path) => resolve(path));
 
 // The start scene goes right after the game: the others are compared with it.
 const others = testScenes(scenesDir);
 const scenes = ["main", "start", ...others];
-const server = await serve(buildDir);
-const browser = await launch();
+
+const site = await openBuild(buildDir);
 
 // Returns the screenshot of one scene in one screen shape, or throws if it does not show.
 async function capture(scene, { folder, viewport }) {
-  const logs = [];
-  const errors = [];
-  // A new context has no cache and no service worker.
-  const context = await browser.newContext({ viewport });
+  const { page, logs, errors, context } = await site.openPage(viewport, sceneQuery(scene));
   try {
-    const page = await context.newPage();
-    page.on("console", (message) => {
-      logs.push(`[${message.type()}] ${message.text()}`);
-      if (message.type() === "error" && !message.text().startsWith(HARMLESS_ERROR)) errors.push(message.text());
-    });
-    page.on("pageerror", (error) => {
-      logs.push(`[pageerror] ${error.message}`);
-      errors.push(error.message);
-    });
-    await page.goto(server.url + sceneQuery(scene));
-
-    await waitForGame(page);
     await page.waitForTimeout(1_000);
 
     const image = await page.screenshot({ path: join(screenshotDir, folder, `${scene}.png`) });
@@ -77,8 +63,7 @@ try {
 } catch (error) {
   failure = error.message;
 }
-await browser.close();
-server.close();
+await site.close();
 
 if (failure) {
   console.error(`Web build did not boot: ${failure}`);

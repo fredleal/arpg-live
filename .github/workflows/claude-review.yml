@@ -14,7 +14,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Not a required check: it labels, it does not block. Forks are skipped, they get no secrets.
+  # Red when the review asks for changes or did not run, so it can be a required check (ADR 0007). Forks get no
+  # secrets, so they are skipped, and GitHub counts a skipped job as passed: review those by hand.
   review:
     if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04

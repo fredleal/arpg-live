@@ -111,6 +111,10 @@ Follow `docs/setup.md` Phase 7. Record the Claude usage consumed by the run in t
 
 Append dated entries here (newest first): what was done, versions installed, problems found.
 
+- 2026-12-24 — The `review` check is now red when the review asks for changes or did not run (#98, ADR 0007), because six
+  pull requests were merged before their review ended or its problems were fixed. It blocks a merge only after Fred
+  adds it to the required checks in the rulesets.
+
 - 2026-12-24 — First release (#63) merged, and releases now have their own review (ADR 0021, `docs/release.md`). The
   prompt was tried on #63: about 2 minutes, and it found a test scene in which the enemy did not chase, which every
   earlier review had missed.
