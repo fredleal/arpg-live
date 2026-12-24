@@ -1,0 +1,114 @@
+// What changed between two files of `task measure`: the comment of a pull request and the README of the branch
+// `metrics` (docs/metrics.md). Usage: node report.mjs comment <base.json> <head.json> [bench.json]
+//                                     node report.mjs entry <metrics.json> <pull request> <branch>
+//                                     node report.mjs readme <folder of entries>
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const MARK_ABOVE = 0.05;
+// The start time of the same game already differed by 7% between two runs.
+const START_NOISE = 0.1;
+const SHOWN = 20;
+// Not numbers of the version.
+const SKIPPED = /^(format|commit|date|modified|pull_request|branch|start_time\.(visits|comparable))$|\.spread$/;
+
+// { "drawing.main.nodes": 28, ... }
+function flatten(value, prefix = "", into = {}) {
+  for (const [key, child] of Object.entries(value)) {
+    const name = prefix + key;
+    if (typeof child === "object" && child !== null) flatten(child, `${name}.`, into);
+    else into[name] = child;
+  }
+  return into;
+}
+
+const ratio = (before, after) => (typeof before === "number" && before !== 0 ? after / before - 1 : null);
+
+// A time differs a little on every run: it must be beyond the spread, or for the start time beyond START_NOISE.
+function changed(name, before, after) {
+  if (before[name] === after[name]) return false;
+  if (before[name] === undefined || after[name] === undefined) return true;
+  if (name === "start_time.median_ms") return Math.abs(ratio(before[name], after[name])) > START_NOISE;
+  if (!name.startsWith("rules.") || !name.endsWith(".value")) return true;
+  const spread = name.replace(/value$/, "spread");
+  // The clock counts whole microseconds.
+  return Math.abs(after[name] - before[name]) > Math.max(before[spread], after[spread], 1);
+}
+
+function difference(before, after) {
+  if (before === undefined) return "new";
+  if (after === undefined) return "gone";
+  const change = ratio(before, after);
+  if (change === null) return "changed";
+  const text = `${change > 0 ? "+" : ""}${(change * 100).toFixed(1)}%`;
+  return Math.abs(change) > MARK_ABOVE ? `⚠️ ${text}` : text;
+}
+
+const shown = (value) => {
+  if (value === undefined) return "-";
+  if (typeof value !== "number") return value.slice(0, 12);
+  return String(Number(value.toFixed(1)));
+};
+
+// `bench` is the result of `task bench BASE=...`, which measures both versions in turns.
+export function comment(base, head, bench) {
+  if (base.format !== head.format) {
+    return `**Numbers:** not compared, because the base has format ${base.format} and this pull request ${head.format}.`;
+  }
+  const before = flatten(bench?.base ? { ...base, rules: bench.base } : base);
+  const after = flatten(bench?.base ? { ...head, rules: bench.current } : head);
+  const names = [...new Set([...Object.keys(after), ...Object.keys(before)])];
+  const rows = names
+    .filter((name) => !SKIPPED.test(name) && changed(name, before, after))
+    .map((name) => {
+      const label = name.replace(/\.value$/, "");
+      return `| \`${label}\` | ${shown(before[name])} | ${shown(after[name])} | ${difference(before[name], after[name])} |`;
+    });
+  if (rows.length === 0) return "**Numbers:** no change from the base.";
+  return ["**Numbers** that changed from the base (`docs/metrics.md`; ⚠️ is a change above 5%):", "",
+    "| Number | Base | This PR | Change |", "| --- | --- | --- | --- |", ...rows].join("\n");
+}
+
+// The few numbers of the README, small enough for a phone. No times: each merge runs on another machine.
+const COLUMNS = {
+  "Download kB": (entry) => Math.round(entry.size.gzip.game / 100) / 10,
+  "Draw calls": (entry) => entry.drawing.main.draw_calls,
+  Nodes: (entry) => entry.drawing.main.nodes,
+  "Code lines": ({ code: { lines } }) => lines.rules + lines.core + lines.features,
+};
+
+function cell(read, entry, previous) {
+  const value = read(entry);
+  const text = read === COLUMNS["Download kB"] ? value.toFixed(1) : String(value);
+  if (!previous) return text;
+  return `${text}<br>${value === read(previous) ? "=" : difference(read(previous), value)}`;
+}
+
+export function readme(entries) {
+  const newest = [...entries].sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
+  const rows = newest.slice(0, SHOWN).map((entry, index) => {
+    const previous = newest.slice(index + 1).find((other) => other.branch === entry.branch && other.format === entry.format);
+    const merge = entry.pull_request ? `#${entry.pull_request}` : `\`${entry.commit.slice(0, 7)}\``;
+    const cells = Object.values(COLUMNS).map((read) => cell(read, entry, previous));
+    return `| ${merge}<br>${entry.date.slice(5, 10)} ${entry.branch} | ${cells.join(" | ")} |`;
+  });
+  return ["# Numbers of every merge", "",
+    "The last 20 merges, newest first. Under each number is the change from the merge before it into the same branch;",
+    "⚠️ marks a change above 5%. Download is the game without the engine, compressed; draw calls and nodes are of the",
+    "game's first screen; code lines are the rules, the core and the features. CI writes this page: do not edit it.", "",
+    `| Merge | ${Object.keys(COLUMNS).join(" | ")} |`, `| --- |${" ---: |".repeat(4)}`, ...rows, ""].join("\n");
+}
+
+const json = (path) => JSON.parse(readFileSync(path, "utf8"));
+
+const ACTIONS = {
+  comment: (base, head, bench) => comment(json(base), json(head), bench && existsSync(bench) ? json(bench) : undefined),
+  entry: (path, pull, branch) => JSON.stringify({ ...json(path), pull_request: Number(pull) || null, branch }, null, 2),
+  readme: (folder) => readme(readdirSync(folder).map((file) => json(join(folder, file)))),
+};
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const [action, ...args] = process.argv.slice(2);
+  console.log(ACTIONS[action](...args));
+}

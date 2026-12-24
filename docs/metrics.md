@@ -42,6 +42,19 @@ uses a temporary copy of the game with a probe (`tools/measure/probe.gd`), so th
 The copy has the developer panel, which some test scenes show. The game itself (`main`) is read without the panel.
 The times that the panel shows are replaced by a fixed text.
 
+## Every merge and pull request
+
+After each push to `develop` and `main`, CI runs `task measure` and saves the file on the branch `metrics`, which has
+only data: `merges/<date>-<commit>.json`, with `pull_request` and `branch` added. CI writes the `README.md` of that
+branch: the last 20 merges with their download size, draw calls, nodes and code lines, and the change from the merge
+before. It shows no times, because each merge runs on another machine.
+
+On a pull request, CI measures the base and the head in one job, and the preview comment lists what changed. A time per
+tick changed when the difference is larger than the spread, and the start time when it is above 10%. If the base cannot
+be measured (it is older than `task measure`, for example), the comment says that there are no numbers.
+
+The `metrics` jobs are not required checks and no deploy waits for them: a failure is red in the run and blocks nothing.
+
 ## Time per tick
 
 How long one tick of the simulation takes, without scene, drawing or file reading.
