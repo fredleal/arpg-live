@@ -46,7 +46,8 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
 - `floor` (optional): walls inside the bounds, as tiles of 1 meter (ADR 0022). Without it all of the bounds is floor.
   A list of texts, one per row of tiles from the lowest `y`, each with one tile per character from the lowest `x`:
   `.` is floor and `#` is wall. With a floor, the four numbers of `bounds` are whole, there are `height` rows of
-  `width` tiles (at most 256 each) and at least one tile is floor. For example `["..#", "..."]` in
+  `width` tiles (at most 256 each) and at least one tile is floor. Two floor
+  tiles never touch only at a corner (`["#.", ".#"]` is refused): one of the two tiles beside both is floor too. For example `["..#", "..."]` in
   `[0, 0, 3, 2]` has a wall from `(2, 0)` to `(3, 1)`.
   - The floor includes its edges: a point on the side of a wall is on the floor.
   - A step goes first along `x`, then along `y`, each as far as the floor goes. So an actor slides along a wall,

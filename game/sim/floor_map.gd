@@ -47,6 +47,19 @@ func nearest(point: Vector2) -> Vector2:
 	return best
 
 
+## The first place where two floor tiles touch only at a corner, as the column and row of the
+## wall in the upper row there, or (-1, -1). A floor must have none: a point could
+## slip through such a corner.
+func corner_gap() -> Vector2i:
+	for y in range(1, rows.size()):
+		for x in range(1, rows[y].length()):
+			var here := _is_floor_tile(x, y)
+			var diagonal := _is_floor_tile(x - 1, y - 1) == here
+			if diagonal and _is_floor_tile(x - 1, y) != here and _is_floor_tile(x, y - 1) != here:
+				return Vector2i(x if not here else x - 1, y)
+	return Vector2i(-1, -1)
+
+
 ## Where a step from a floor point towards `to` ends: first along x, then along y, each one as far
 ## as the floor goes. So a step into a wall slides along it, and no speed jumps over one.
 func slide(from: Vector2, to: Vector2) -> Vector2:

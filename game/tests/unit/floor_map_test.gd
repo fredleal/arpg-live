@@ -15,7 +15,7 @@ func test_the_floor_includes_its_edges_and_nothing_outside() -> void:
 
 func test_the_nearest_point_of_a_tie_is_in_the_first_tile_by_row_then_column() -> void:
 	assert_vector(_map(PILLAR).nearest(Vector2(1.5, 1.5))).is_equal(Vector2(1.5, 1))
-	assert_vector(_map(["#.", ".#"]).nearest(Vector2(0.5, 0.5))).is_equal(Vector2(1, 0.5))
+	assert_vector(_map([".#."]).nearest(Vector2(1.5, 0.5))).is_equal(Vector2(1, 0.5))
 
 
 func test_a_floor_point_is_its_own_nearest_point() -> void:

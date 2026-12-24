@@ -12,6 +12,23 @@ func test_a_floor_that_does_not_fit_its_bounds_is_refused() -> void:
 		assert_array(_errors([0, 0, 2, 1], rows)).is_not_empty()
 
 
+## A point could slip between them.
+func test_floor_tiles_that_touch_only_at_a_corner_are_refused() -> void:
+	for rows: Array in [["#.", ".#"], [".#", "#."]]:
+		assert_str("\n".join(_errors([0, 0, 2, 2], rows))).contains("touch only at a corner")
+	assert_array(_errors([0, 0, 2, 2], ["..", ".#"])).is_empty()
+
+
+func test_the_floors_of_the_robots_have_no_such_corner() -> void:
+	for seed_value in range(2, 200, 2):
+		var simulation := Robot.new(Rng.new(seed_value)).fight(seed_value)
+		var check := DataCheck.new()
+		var data := Recording.of_start(simulation)
+		RunData.read(data, check)
+
+		assert_array(check.errors).is_empty()
+
+
 func test_a_recording_keeps_its_floor() -> void:
 	var data := {"seed": 1, "bounds": [-1, 0, 2, 1], "floor": [".#"], "actors": [], "commands": []}
 	var run := RunData.read(data, DataCheck.new())

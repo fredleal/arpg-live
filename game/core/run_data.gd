@@ -69,7 +69,11 @@ static func _read_floor(data: Dictionary, bounds: Rect2, check: DataCheck) -> Fl
 		var rows := check.list(data, "floor", "run")
 		var fits := func(row: Variant) -> bool: return _is_row(row, size.x)
 		if rows.size() == size.y and rows.all(fits) and "".join(rows).contains(FloorMap.FLOOR):
-			return FloorMap.new(corner, PackedStringArray(rows))
+			var map := FloorMap.new(corner, PackedStringArray(rows))
+			if map.corner_gap() == Vector2i(-1, -1):
+				return map
+			check.fail("run", "'floor' has two floor tiles that touch only at a corner")
+			return null
 		var message := "'floor' must be %d rows of %d tiles, '%s' or '%s', with some floor"
 		check.fail("run", message % [size.y, size.x, FloorMap.FLOOR, FloorMap.WALL])
 	return null
