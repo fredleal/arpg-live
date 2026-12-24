@@ -1,5 +1,6 @@
 // Opens the web build in a browser as a first-time visitor, once per test scene and screen shape, and takes a
 // screenshot of each: wide ones in <screenshot-dir>, upright ones in <screenshot-dir>/upright.
+// Fails if a scene does not show or if anything prints an error to the browser console.
 // Usage: node smoke.mjs <build-dir> <scenes-dir> <screenshot-dir>
 import { createReadStream, existsSync, mkdirSync, readdirSync, rmSync } from "node:fs";
 import { createServer } from "node:http";
@@ -11,6 +12,8 @@ const SHAPES = [
   { folder: ".", viewport: { width: 1280, height: 720 } },
   { folder: "upright", viewport: { width: 720, height: 1280 } },
 ];
+// Printed on every first visit: the page and Godot both register the service worker (ADR 0011).
+const HARMLESS_ERROR = "Error while registering service worker: Error: Service worker already exists.";
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".wasm": "application/wasm", ".png": "image/png", ".json": "application/json" };
 
 const [buildDir, scenesDir, screenshotDir] = process.argv.slice(2).map((path) => resolve(path));
@@ -37,12 +40,19 @@ const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--ena
 // Returns the screenshot of one scene in one screen shape, or throws if it does not show.
 async function capture(scene, { folder, viewport }) {
   const logs = [];
+  const errors = [];
   // A new context has no cache and no service worker.
   const context = await browser.newContext({ viewport });
   try {
     const page = await context.newPage();
-    page.on("console", (message) => logs.push(`[${message.type()}] ${message.text()}`));
-    page.on("pageerror", (error) => logs.push(`[pageerror] ${error.message}`));
+    page.on("console", (message) => {
+      logs.push(`[${message.type()}] ${message.text()}`);
+      if (message.type() === "error" && !message.text().startsWith(HARMLESS_ERROR)) errors.push(message.text());
+    });
+    page.on("pageerror", (error) => {
+      logs.push(`[pageerror] ${error.message}`);
+      errors.push(error.message);
+    });
     const query = scene === "main" ? "" : `?scene=${encodeURIComponent(scene)}`;
     await page.goto(`http://127.0.0.1:${server.address().port}/${query}`);
 
@@ -61,6 +71,8 @@ async function capture(scene, { folder, viewport }) {
       return new Set(new Uint32Array(context.getImageData(0, 0, picture.width, picture.height).data.buffer)).size;
     }, image.toString("base64"));
     if (colors < 2) throw new Error("the game started but the screen is a single flat color");
+    // A scene that fails to load leaves the game on the screen: only the console tells.
+    if (errors.length > 0) throw new Error("the game printed errors to the browser console");
     return image;
   } catch (error) {
     throw new Error(`${scene} at ${viewport.width}x${viewport.height}: ${error.message}\n${logs.join("\n")}`);
@@ -79,7 +91,7 @@ try {
     for (const scene of scenes) {
       const image = await capture(scene, shape);
       if (scene === "start") start = image;
-      // A scene that fails to open leaves the start scene on the screen.
+      // A name that the game does not know opens the start scene.
       if (others.includes(scene) && image.equals(start)) throw new Error(`${scene}: the start scene stayed on the screen`);
     }
   }

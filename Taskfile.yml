@@ -103,7 +103,13 @@ tasks:
     deps: [import, export:panel]
     cmds:
       - mkdir -p build/web
-      - godot --headless --path {{.GAME}} --export-release Web
+      # Godot reuses converted scenes and does not repeat their errors.
+      - rm -rf {{.GAME}}/.godot/exported
+      - |
+        set -o pipefail
+        godot --headless --path {{.GAME}} --export-release Web 2>&1 | tee build/web.log
+      # Godot leaves out what it cannot load, such as a missing script, and still exits with 0.
+      - if grep 'ERROR:' build/web.log; then echo 'The web export printed errors' >&2; exit 1; fi
       - test -s build/web/index.wasm
       - test -s build/web/index.service.worker.js
       # Without this flag the page stays blank on Pages (ADR 0011).
@@ -139,7 +145,7 @@ tasks:
         if ldd "$browser" | grep -q 'not found'; then npx playwright install-deps chromium-headless-shell; fi
 
   test:web:
-    desc: Open every test scene of the web build in a browser, fail if one does not show, save wide and upright screenshots
+    desc: Open every test scene of the web build in a browser, fail if one does not show or prints an error, save wide and upright screenshots
     cmds:
       - node tools/web/smoke.mjs build/web {{.GAME}}/tests/scenes build/evidence
 
