@@ -1,0 +1,9 @@
+class_name AttackStats
+extends Resource
+## The numbers of one attack, so that attacks are data.
+
+@export var damage: int
+## Longest distance that still hits, in meters.
+@export var reach: float
+## Ticks from one attack until the next one is allowed.
+@export var cooldown_ticks: int
