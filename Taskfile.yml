@@ -72,9 +72,19 @@ tasks:
       - task: export:windows
       - task: export:web
 
+  export:panel:
+    desc: Decide if builds get the developer panel (pull requests, develop or DEV_PANEL=1; ADR 0018)
+    cmds:
+      - |
+        if [ "${DEV_PANEL:-}" = 1 ] || [ "${GITHUB_EVENT_NAME:-}" = pull_request ] || [ "${GITHUB_REF:-}" = refs/heads/develop ]; then
+          touch {{.GAME}}/developer_panel.flag
+        else
+          rm -f {{.GAME}}/developer_panel.flag
+        fi
+
   export:linux:
     desc: Export the Linux build
-    deps: [import]
+    deps: [import, export:panel]
     cmds:
       - mkdir -p build/linux
       - godot --headless --path {{.GAME}} --export-release Linux
@@ -82,7 +92,7 @@ tasks:
 
   export:windows:
     desc: Export the Windows build
-    deps: [import]
+    deps: [import, export:panel]
     cmds:
       - mkdir -p build/windows
       - godot --headless --path {{.GAME}} --export-release Windows
@@ -90,7 +100,7 @@ tasks:
 
   export:web:
     desc: Export the web build and check that it can boot on GitHub Pages
-    deps: [import]
+    deps: [import, export:panel]
     cmds:
       - mkdir -p build/web
       - godot --headless --path {{.GAME}} --export-release Web

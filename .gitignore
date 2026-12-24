@@ -21,3 +21,6 @@ game/reports/
 
 node_modules/
 .vercel/
+
+# Written by `task export:panel`
+game/developer_panel.flag
