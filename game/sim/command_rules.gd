@@ -26,13 +26,15 @@ static func why_ignored(simulation: Simulation, command: SimCommand) -> String:
 	if subject.health.is_dead():
 		return DEAD_ACTOR
 	if command.kind == SimCommand.Kind.ORDER and command.order == SimActor.Order.ATTACK:
-		return _why_not_a_target(subject, simulation.actor(command.target))
+		return _why_not_a_target(simulation, subject, command.target)
 	return ""
 
 
-static func _why_not_a_target(attacker: SimActor, target: SimActor) -> String:
+## `targets_of` alone decides who can be attacked. This only names why it said no.
+static func _why_not_a_target(simulation: Simulation, attacker: SimActor, id: int) -> String:
+	var target := simulation.actor(id)
+	if simulation.targets_of(attacker.id).has(target):
+		return ""
 	if target == null:
 		return UNKNOWN_TARGET
-	if target == attacker:
-		return OWN_TARGET
-	return DEAD_TARGET if target.health.is_dead() else ""
+	return OWN_TARGET if target == attacker else DEAD_TARGET
