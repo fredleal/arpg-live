@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://features/developer/range_rings.gd" id="2_rings"]
 [ext_resource type="Script" path="res://features/developer/added_bodies.gd" id="3_bodies"]
 [ext_resource type="Script" path="res://features/developer/situation_tools.gd" id="4_situation"]
+[ext_resource type="Script" path="res://features/developer/time_readout.gd" id="7_times"]
 
 [ext_resource type="Script" path="res://features/developer/situation_box.gd" id="5_box"]
 [ext_resource type="Script" path="res://features/developer/situation_field.gd" id="6_field"]
@@ -30,6 +31,19 @@ offset_bottom = 104.0
 focus_mode = 0
 theme_override_font_sizes/font_size = 36
 text = "Dev"
+
+[node name="Times" type="Label" parent="."]
+visible = false
+anchor_right = 1.0
+offset_left = 16.0
+offset_top = 180.0
+offset_right = -16.0
+offset_bottom = 290.0
+mouse_filter = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 26
+script = ExtResource("7_times")
 
 [node name="Panel" type="PanelContainer" parent="."]
 visible = false

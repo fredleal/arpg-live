@@ -32,6 +32,8 @@ prepare_base() {
   git archive "$commit" game | tar x -C "$out/base"
   rm -rf "$out/base/game/features/bench"
   cp -r game/features/bench "$out/base/game/features/bench"
+  # Shared with the developer panel. A base older than this file needs it too.
+  cp game/core/stats.gd "$out/base/game/core/"
   godot --headless --path "$out/base/game" --import >"$out/base/import.log" 2>&1
 }
 

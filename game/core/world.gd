@@ -5,6 +5,8 @@ extends Node
 
 ## The events of one tick. Emitted once per tick, also when nothing happened.
 signal ticked(events: Array[SimEvent])
+## How long the simulation took for one tick. It is only measured while something is connected.
+signal tick_timed(usec: int)
 
 ## Has no walkable area until `start` gives it one.
 var simulation := Simulation.new(0, Rect2())
@@ -106,12 +108,16 @@ func open(data: Dictionary) -> PackedStringArray:
 
 ## Advances the simulation by one tick. Tests call it directly to run without waiting.
 func step() -> void:
+	if _playback != null and simulation.tick_count >= _playback_ticks:
+		return
+	var timed := tick_timed.has_connections()
+	var start_usec := Time.get_ticks_usec() if timed else 0
 	if _playback == null:
 		_step_live()
-	elif simulation.tick_count < _playback_ticks:
-		_playback.advance()
 	else:
-		return
+		_playback.advance()
+	if timed:
+		tick_timed.emit(Time.get_ticks_usec() - start_usec)
 	ticked.emit(simulation.events)
 
 
