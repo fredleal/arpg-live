@@ -122,9 +122,9 @@ tasks:
         if ldd "$browser" | grep -q 'not found'; then npx playwright install-deps chromium-headless-shell; fi
 
   test:web:
-    desc: Open the exported web build in a browser, fail if it does not boot, save a screenshot
+    desc: Open every test scene of the web build in a browser, fail if one does not show, save screenshots
     cmds:
-      - node tools/web/smoke.mjs build/web build/evidence/screenshot.png
+      - node tools/web/smoke.mjs build/web {{.GAME}}/tests/scenes build/evidence
 
   preview:publish:
     desc: Publish the preview of a pull request (CI only), PR=<number>
