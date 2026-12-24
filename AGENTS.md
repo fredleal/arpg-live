@@ -1,7 +1,7 @@
 # AGENTS.md
 
 Rules for every coding agent working in this repository (Claude Code, Codex or any other).
-Read `docs/HANDOFF.md` for context and `docs/architecture.md` before larger changes.
+Read `docs/architecture.md` before larger changes. `docs/HANDOFF.md` has the history; read it only when you need it.
 
 ## Language
 

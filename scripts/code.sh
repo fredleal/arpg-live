@@ -47,33 +47,32 @@ long_functions() {
   done < <(scripts "$game")
 }
 
-# Names that tie code to a scene, a device, the clock or a file, and mathematics whose last digits
-# can differ between platforms. Random numbers come only from the seeded generator inside `Rng`.
-ENGINE_NAMES='Node|Object|Control|SceneTree|PackedScene|Viewport|Input|InputEvent[A-Za-z]*|InputMap|OS|Engine|Time|DisplayServer|RenderingServer|JavaScriptBridge|FileAccess|DirAccess|ResourceLoader|ResourceSaver|ProjectSettings|RandomNumberGenerator|[A-Z][A-Za-z]*[23]D'
+# The only engine types allowed in the simulation: plain values and data. Everything else is refused, so a
+# class nobody thought of (a timer, a label, a file) is refused too.
+VALUE_TYPES='RefCounted|Resource|String|StringName|Array|Dictionary|Packed[A-Za-z0-9]+Array|Vector[234]i?|Rect2i?|Color|Callable|Variant'
+# Functions that reach a scene, a file or a random seed, or whose last digits can differ between platforms.
 ENGINE_CALLS='get_tree|get_node|get_parent|add_child|load|preload|await|sin|cos|tan|asin|acos|atan|atan2|sinh|cosh|tanh|angle|angle_to|angle_to_point|angle_difference|lerp_angle|rotate_toward|rotated|from_angle|slerp|pow|exp|log|ease|randi|randf|randfn|randi_range|randf_range|randomize|pick_random|shuffle'
 
 engine_use() {
-  local file outside pattern allowed found parent
-  # Classes and autoloads that live outside the simulation.
-  outside=$({
-    scripts "$game" | grep -v "^$game/sim/" | xargs -r sed -nE 's/^class_name ([A-Za-z0-9_]+).*/|\1/p'
-    sed -n '/^\[autoload\]/,/^\[[^a]/p' "$game/project.godot" | sed -nE 's/^([A-Za-z0-9_]+)=.*/|\1/p'
-  } | sort -u | tr -d '\n')
-  pattern='(^|[^A-Za-z0-9_])(('"$ENGINE_NAMES$outside"')([^A-Za-z0-9_]|$)|('"$ENGINE_CALLS"')[ (]|signal |@onready|\$[A-Za-z"])'
+  local file own allowed code found
+  # Classes, enums and constants declared in the simulation itself.
+  own=$(scripts "$game/sim" | xargs -r sed -nE 's/^\t*(class_name|class|enum|const) ([A-Za-z0-9_]+).*/|\2/p' | sort -u | tr -d '\n')
   while read -r file; do
-    allowed='^$'
+    allowed="$VALUE_TYPES$own"
+    # Comments and the text inside quotes do not count.
+    code=$(sed -E 's/"[^"]*"/""/g; s/#.*//' "$file")
+    # Random numbers come only from the seeded generator inside `Rng`.
     if [ "$file" = "$game/sim/rng.gd" ]; then
-      allowed='RandomNumberGenerator\.new|_generator\.(randi|randf|randfn|randi_range|randf_range)\('
+      allowed="$allowed|RandomNumberGenerator"
+      code=$(sed -E 's/_generator\.(randi|randf|randfn|randi_range|randf_range)\(//g' <<<"$code")
     fi
     # grep exits with 1 when it finds nothing, and with 2 on an error.
-    found=$(sed -E "s/#.*//; s/$allowed//g" "$file" | grep -nE "$pattern" || [ $? -eq 1 ])
-    [ -z "$found" ] || sed "s|^|$file:|; s|\$|   <- the simulation cannot use this|" <<<"$found"
-    if grep -qE '^extends ' "$file"; then
-      parent=$(sed -nE 's/^extends ([A-Za-z0-9_]+).*/\1/p' "$file")
-      if [[ ! "$parent" =~ ^(RefCounted|Resource)$ ]] && ! scripts "$game/sim" | xargs grep -qE "^class_name $parent( |\$)"; then
-        echo "$file: extends $parent, but the simulation extends only RefCounted, Resource or its own classes"
-      fi
-    fi
+    found=$(
+      { grep -noE '(^|[^.A-Za-z0-9_])[A-Z][A-Z0-9]*[a-z][A-Za-z0-9]*' <<<"$code" || [ $? -eq 1 ]; } |
+        sed -E 's/:[^A-Za-z]/:/' | { grep -vE ":($allowed)\$" || [ $? -eq 1 ]; }
+      { grep -noE "(^|[^A-Za-z0-9_])(($ENGINE_CALLS) ?\(|await |OS\.|IP\.|signal |@onready|\\\$[A-Za-z\"]|\*\*)" <<<"$code" || [ $? -eq 1 ]; }
+    )
+    [ -z "$found" ] || sed -E "s|^([0-9]+):[^A-Za-z@\$*]?(.*)|$file:\1: the simulation cannot use \2|" <<<"$found"
   done < <(scripts "$game/sim")
 }
 
