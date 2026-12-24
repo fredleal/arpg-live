@@ -46,13 +46,21 @@ func step(commands: Array[SimCommand] = []) -> void:
 			_walk(each, each.order_point)
 			if each.position == each.order_point:
 				each.order = SimActor.Order.NONE
+		elif each.order == SimActor.Order.ATTACK:
+			_fight(each, _actors[each.order_target])
 
 
 func _obey(command: SimCommand) -> void:
 	var subject := actor(command.actor)
 	if subject == null or subject.health.is_dead():
 		return
-	subject.order_point = _inside_bounds(command.point)
+	if command.order == SimActor.Order.ATTACK:
+		var target := actor(command.target)
+		if target == null or target == subject or target.health.is_dead():
+			return
+		subject.order_target = command.target
+	else:
+		subject.order_point = _inside_bounds(command.point)
 	subject.order = command.order
 
 
@@ -66,3 +74,28 @@ func _walk(walker: SimActor, to: Vector2) -> void:
 		walker.position = to
 	else:
 		walker.position += walker.position.direction_to(to) * distance
+
+
+func _fight(attacker: SimActor, target: SimActor) -> void:
+	var attack := attacker.stats.attack
+	if not AttackRules.is_in_reach(attacker.position, target.position, attack.reach):
+		_walk(attacker, target.position)
+	if not AttackRules.is_in_reach(attacker.position, target.position, attack.reach):
+		return
+	if not AttackRules.is_cooldown_over(
+		attacker.last_attack_tick, tick_count, attack.cooldown_ticks
+	):
+		return
+	attacker.last_attack_tick = tick_count
+	target.health.apply_damage(attack.damage)
+	events.append(SimEvent.new(SimEvent.Kind.HIT, attacker.id, target.id, attack.damage))
+	if target.health.is_dead():
+		_die(target)
+
+
+func _die(dead: SimActor) -> void:
+	dead.order = SimActor.Order.NONE
+	for each: SimActor in _actors.values():
+		if each.order == SimActor.Order.ATTACK and each.order_target == dead.id:
+			each.order = SimActor.Order.NONE
+	events.append(SimEvent.new(SimEvent.Kind.DEATH, dead.id))
