@@ -52,7 +52,7 @@ func test_a_click_on_the_panel_does_not_reach_the_game() -> void:
 	await _click(panel.get_node("Toggle"))
 
 	await _click(panel.get_node("Panel/Rows/State"))
-	await get_tree().physics_frame
+	panel.world.step()
 
 	assert_int(hero.order).is_equal(SimActor.Order.NONE)
 
@@ -81,6 +81,15 @@ func test_the_switch_draws_reach_and_detection_on_the_floor() -> void:
 	# The hero's reach, and the enemy's reach and detection.
 	assert_bool(rings.visible).is_true()
 	assert_int(rings.get_child_count()).is_equal(3)
+
+
+func test_the_panel_test_scene_runs_in_a_build_without_the_panel() -> void:
+	DeveloperTools.enabled = false
+
+	var scene := scene_runner("res://tests/scenes/developer_panel.tscn").scene()
+	await get_tree().process_frame
+
+	assert_bool(scene.get_node("World").paused).is_false()
 
 
 ## The panel of the scene, or null when it got none.

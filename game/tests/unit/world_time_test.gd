@@ -37,7 +37,8 @@ func test_the_same_commands_give_the_same_state_at_every_speed() -> void:
 	for speed: float in [0.25, 1.0, 4.0]:
 		var world := _world()
 		world.speed = speed
-		while world.simulation.tick_count < 120:
+		# The actor is still walking at this tick, so a command that came late would show.
+		while world.simulation.tick_count < 88:
 			if world.simulation.tick_count == 40:
 				world.send(SimCommand.move(1, Vector2(-3, 1)))
 			_frames(world, 1)
