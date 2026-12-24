@@ -1,0 +1,13 @@
+{
+  "seed": 1,
+  "bounds": [-8, -8, 16, 16],
+  "ticks": 120,
+  "actors": [
+    {"position": [0, 0], "speed": 4, "max_health": 100, "detection": 0,
+     "attack": {"damage": 10, "reach": 1.5, "cooldown_ticks": 30}}
+  ],
+  "commands": [
+    {"tick": 1, "actor": 1, "move": [3, 0]},
+    {"tick": 60, "actor": 1, "move": [3, 2]}
+  ]
+}

@@ -9,6 +9,10 @@ signal ticked(events: Array[SimEvent])
 var simulation := Simulation.new(0, Rect2())
 
 var _commands: Array[SimCommand] = []
+## Empty while the game is not being recorded.
+var _record: Dictionary = {}
+## The recording being played, or null in a live game.
+var _playback: RunData
 
 
 func _physics_process(_delta: float) -> void:
@@ -19,16 +23,59 @@ func _physics_process(_delta: float) -> void:
 func start(bounds: Rect2, seed_value: int = 0) -> void:
 	simulation = Simulation.new(seed_value, bounds)
 	_commands = []
+	_record = {}
+	_playback = null
 
 
-## The command takes effect on the next tick.
+## The command takes effect on the next tick. A playback ignores it.
 func send(command: SimCommand) -> void:
-	_commands.append(command)
+	if _playback == null:
+		_commands.append(command)
+
+
+## Records the run from here on. Call it once the actors are added and before the first tick:
+## later, or during a playback, it returns false.
+func record() -> bool:
+	if simulation.tick_count > 0 or _playback != null:
+		return false
+	_record = Recording.of_start(simulation)
+	return true
+
+
+## The run recorded so far, or an empty dictionary.
+func recording() -> Dictionary:
+	if _record.is_empty():
+		return {}
+	var data := _record.duplicate(true)
+	data["ticks"] = simulation.tick_count
+	return data
+
+
+## Replaces the run with a recorded one, which then advances with each tick. Returns the problems
+## of `data`: with any, nothing changes.
+func play(data: Dictionary) -> PackedStringArray:
+	var check := DataCheck.new()
+	var run := Recording.read(data, check)
+	if check.errors.is_empty():
+		start(Rect2())
+		simulation = run.simulation
+		_playback = run
+	return check.errors
 
 
 ## Advances the simulation by one tick. Tests call it directly to run without waiting.
 func step() -> void:
+	if _playback == null:
+		_step_live()
+	else:
+		_playback.advance()
+	ticked.emit(simulation.events)
+
+
+func _step_live() -> void:
 	var commands := _commands
 	_commands = []
+	if not _record.is_empty():
+		for command in commands:
+			Recording.add_command(_record, simulation.tick_count + 1, command)
 	simulation.step(commands)
-	ticked.emit(simulation.events)
