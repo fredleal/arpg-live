@@ -10,11 +10,9 @@ var open_scene := func(path: String) -> void: get_tree().change_scene_to_file.ca
 func _ready() -> void:
 	for scene_name in SceneCatalog.names():
 		_add_button(scene_name)
-	if OS.has_feature("web"):
-		var query: String = JavaScriptBridge.eval("window.location.search", true)
-		var path := SceneCatalog.path_for(SceneCatalog.requested_name(query))
-		if path != SceneCatalog.START_SCENE:
-			open_scene.call(path)
+	var path := SceneCatalog.web_request()
+	if path != "" and path != SceneCatalog.START_SCENE:
+		open_scene.call(path)
 
 
 func _add_button(scene_name: String) -> void:

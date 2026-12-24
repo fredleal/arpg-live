@@ -15,12 +15,12 @@ const TYPES = { ".html": "text/html", ".js": "text/javascript", ".wasm": "applic
 
 const [buildDir, scenesDir, screenshotDir] = process.argv.slice(2).map((path) => resolve(path));
 
-// The start scene goes first: the others are compared with it.
+// "main" is the address without `?scene=`. The start scene goes next: the others are compared with it.
 const others = readdirSync(scenesDir)
   .filter((file) => file.endsWith(".tscn") && file !== "start.tscn")
   .map((file) => file.slice(0, -".tscn".length))
   .sort();
-const scenes = ["start", ...others];
+const scenes = ["main", "start", ...others];
 
 // No COOP/COEP headers on purpose: GitHub Pages does not send them either (ADR 0011).
 const server = createServer((request, response) => {
@@ -43,7 +43,7 @@ async function capture(scene, { folder, viewport }) {
     const page = await context.newPage();
     page.on("console", (message) => logs.push(`[${message.type()}] ${message.text()}`));
     page.on("pageerror", (error) => logs.push(`[pageerror] ${error.message}`));
-    const query = scene === "start" ? "" : `?scene=${encodeURIComponent(scene)}`;
+    const query = scene === "main" ? "" : `?scene=${encodeURIComponent(scene)}`;
     await page.goto(`http://127.0.0.1:${server.address().port}/${query}`);
 
     // Godot removes #status once the game has started.
@@ -78,9 +78,9 @@ try {
     let start;
     for (const scene of scenes) {
       const image = await capture(scene, shape);
-      start ??= image;
+      if (scene === "start") start = image;
       // A scene that fails to open leaves the start scene on the screen.
-      if (scene !== "start" && image.equals(start)) throw new Error(`${scene}: the start scene stayed on the screen`);
+      if (others.includes(scene) && image.equals(start)) throw new Error(`${scene}: the start scene stayed on the screen`);
     }
   }
 } catch (error) {
