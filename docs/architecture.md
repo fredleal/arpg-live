@@ -43,10 +43,13 @@ work: the same seed and the same recorded input produce the same state hash, wit
 | Layer | Responsibility | Implementation |
 | --- | --- | --- |
 | Data | Items, monsters, skills, loot, balance | `Resource` files (`.tres`), text |
-| Domain | Pure rules: damage, status effects, loot rolls | Typed GDScript classes with no scene dependency |
-| Simulation | 60 Hz fixed tick, entities, AI state machines, pooling | Nodes as components, a `World` node that owns the tick |
+| Simulation | Rules and state: actors, damage, enemy decisions, loot rolls; advances by a 60 Hz tick | `game/sim/`: plain typed classes, no engine (ADR 0015) |
+| Bridge | Sends commands in, passes state and events out | The `World` node: one step per physics frame, fewer or more when paused or at another speed (ADR 0018) |
 | Presentation | Orthographic isometric camera, animation, VFX, UI | Scenes, `AnimationTree`, shaders |
-| Services | `EventBus`, `GameState`, `Rng`, `InputRecorder`, `Telemetry` | Autoloads with small interfaces |
+| Services | Saving files, sound, `Telemetry` | `game/core/`, autoloads only when needed |
+
+Presentation can be replaced without touching a rule, and the simulation can be rewritten in another language
+and checked against the same recordings.
 
 ### Prototype v0: "one room, one hero, one enemy"
 
@@ -63,7 +66,7 @@ v0 is small on purpose: it proves the whole flow (issue → agent → PR → CI 
 | --- | --- | --- | --- |
 | Godot quality | M0 | gdtoolkit (`gdlint`, `gdformat --check`); gdUnit4 headless via `godot-gdunit-labs/gdUnit4-action` (ADR 0010) | Lint, format or tests fail |
 | Godot build + web deploy | M0 | `godot --headless --export-release` (Linux, Windows, Web) in a **build** job; a separate **deploy** job publishes to Pages on `main`; a **staging** job publishes `develop` (ADR 0013) (ADR 0011) | An export fails |
-| Evidence: screenshot | M1 | Capture `tests/scenes/` with xvfb + Mesa (Compatibility renderer); post in PR comment | A scene fails to render |
+| Evidence: screenshot | M1 | Capture `tests/scenes/` with xvfb + Mesa (Compatibility renderer); post in PR comment | A scene fails to render or prints an error |
 | Reviewer | M1 | claude-code-action, fresh context, receives only the diff and `evidence.json` | Adds a label; does not block |
 | Evidence: replay | M2 | Recorded input + seed, Movie Maker mode → GIF, final state hash | Hash differs from expected |
 | Golden image | M3 | Perceptual diff against baseline | Diff above tolerance without an approved baseline |

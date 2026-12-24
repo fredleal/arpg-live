@@ -1,0 +1,72 @@
+# Scenarios
+
+A scenario is one rule of the game as an example that checks itself. Together they are the contract of the simulation
+(ADR 0015): code that passes all of them is correct, in any language. Each file in `game/tests/scenarios/` is one JSON
+object, and `task test` runs them all. A change to a rule starts with a scenario that fails.
+
+```json
+{
+  "name": "An attacker walks into reach and hits",
+  "seed": 1,
+  "bounds": [-10, -10, 20, 20],
+  "ticks": 25,
+  "actors": [
+    {"position": [0, 0], "speed": 6, "max_health": 10, "detection": 0,
+     "attack": {"damage": 4, "reach": 1, "cooldown_ticks": 30}},
+    {"position": [3, 0], "speed": 6, "max_health": 10, "detection": 0,
+     "attack": {"damage": 4, "reach": 1, "cooldown_ticks": 30}}
+  ],
+  "commands": [{"tick": 1, "actor": 1, "attack": 2}],
+  "expect": [
+    {"tick": 20, "events": [{"kind": "hit", "actor": 1, "target": 2, "damage": 4}]},
+    {"tick": 25, "actor": 1, "position": [2, 0], "order": "attack"},
+    {"tick": 25, "actor": 2, "health": 6}
+  ]
+}
+```
+
+All keys are required unless marked optional. An unknown key, a missing part, a value of the wrong kind, a tick that
+the run never reaches, an empty `expect`, or a folder without scenarios is a failure.
+
+## Run: `seed`, `bounds`, `actors`, `commands`, `developer`
+
+A recording is this part plus `ticks` (`docs/recordings.md`).
+
+- `seed`: whole number for the random source.
+- `bounds`: `[x, y, width, height]` of the walkable area, in meters. Positions are `[x, y]` on the ground plane.
+- `actors`: in the order they act. An actor's id is its place in the list, from 1. A starting position outside the
+  bounds is moved to the nearest point inside.
+  - `position`, `speed` (meters per second), `max_health` (whole number), `detection` (meters).
+  - `attack`: `damage` (whole number), `reach` (meters), `cooldown_ticks` (whole number).
+  - `hunts` (optional): id of another actor. This actor then gives itself its orders.
+- `developer` (optional, `true` or `false`, `false` without it): whether the simulation obeys developer commands.
+- `commands` (may be empty): `tick` (from 1), `actor`, and exactly one of `move` (`[x, y]`), `attack` (actor id) or a
+  developer command. Ids of actors that do not exist are allowed. Commands of the same tick apply in the order listed.
+
+### Developer commands
+
+Ignored unless `developer` is `true`. Those about a dead actor, or one that does not exist, do nothing.
+
+- `invincible` (`true` or `false`): hits still happen, with `damage` 0.
+- `heal` (`true`): all the health back.
+- `kill` (`true`): dies at once, invincible or not, with a `death` event.
+- `teleport` (`[x, y]`): moves at once, to the nearest point inside the bounds, and cancels the order.
+- `add`: an actor written as in `actors`, with the next id. It acts from this tick on. A `hunts` that names no other
+  actor is ignored. This command has no `actor`.
+
+## Checks: `name`, `ticks`, `expect`
+
+- `name`: says in plain English what must happen.
+- `ticks`: how many ticks to run, at 60 per second.
+- `expect` (not empty): each entry has a `tick` from 0 to `ticks` and is checked after that tick ran; tick 0 is the
+  start. It has one of:
+  - `actor` and at least one of `position`, `health`, `order` (`"none"`, `"move"` or `"attack"`);
+  - `events`: everything that happened in that tick, in order; `[]` means nothing. An event is
+    `{"kind": "hit", "actor", "target", "damage"}` or `{"kind": "death", "actor"}`.
+
+A position matches when it is at most **0.001 meters** from the expected one. Everything else must be equal.
+
+## A runner
+
+Start the run, then for each tick from 1 to `ticks` give the simulation the commands of that tick, advance one tick and
+check the expectations of that tick. A failure says the scenario's name, the tick, what was expected and what happened.

@@ -25,6 +25,7 @@ start() {
   mkdir -p build/review
   gh api "repos/$repo/pulls/$PR" --jq '"# \(.title)\n\nBase: \(.base.ref)\nHead: \(.head.ref)\n\n\(.body)"' > build/review/pr.md
   gh pr diff "$PR" --repo "$repo" > build/review/pr.diff
+  scripts/code.sh map > build/review/map.txt
 }
 
 # The action hides why Claude stopped. Print only the final error, never the conversation.
@@ -48,7 +49,7 @@ post() {
   # A PR that edits the reviewer is judged by its own edited copy, so it cannot earn the label. AGENTS.md,
   # CLAUDE.md and .claude/ are not listed: the action restores those from the base branch.
   files=$(gh api --paginate "repos/$repo/pulls/$PR/files" --jq '.[].filename')
-  own_rules=$(grep -E '^(docs/agent-prompts/reviewer\.md|scripts/review\.sh|Taskfile\.yml|\.github/workflows/claude-review\.yml)$' <<<"$files" || true)
+  own_rules=$(grep -E '^(docs/agent-prompts/reviewer\.md|scripts/(review|code)\.sh|Taskfile\.yml|\.github/workflows/claude-review\.yml)$' <<<"$files" || true)
   body=$(jq -er --arg marker "$marker" --arg sha "${HEAD_SHA:0:7}" --arg own "$own_rules" '
     def line: gsub("[\r\n]+"; " ");
     ([.problems[] | select(.blocks_merge)] | length) as $blocking

@@ -18,6 +18,7 @@ tasks:
       - task: export
       - task: lint
       - task: test
+      - task: simulate
 
   setup:lint:
     desc: Install the pinned GDScript linter and formatter
@@ -44,10 +45,17 @@ tasks:
       - godot --headless --path {{.GAME}} --import
 
   lint:
-    desc: Lint and check the format of GDScript
+    desc: Check the style, the format and the organization of the code
     cmds:
       - gdlint {{.GAME}}/
       - gdformat --check {{.GAME}}/
+      - scripts/code.sh check {{.GAME}}
+
+  map:
+    desc: List every class of the game, what it is for and its public functions
+    silent: true
+    cmds:
+      - scripts/code.sh map {{.GAME}}
 
   test:
     desc: Run the unit tests headless
@@ -58,6 +66,22 @@ tasks:
         godot --headless --path {{.GAME}} -s -d --remote-debug tcp://127.0.0.1:0
         res://addons/gdUnit4/bin/GdUnitCmdTool.gd --ignoreHeadlessMode -a res://tests/unit
 
+  simulate:
+    desc: Play random fights headless and check the rules, RUNS=<fights> SEED=<first seed> (docs/simulate.md)
+    deps: [import]
+    vars:
+      RUNS: '{{.RUNS | default 1000}}'
+      SEED: '{{.SEED | default 1}}'
+      OUT: "{{.ROOT_DIR}}/build/simulate"
+    cmds:
+      - rm -f {{.OUT}}/*.json && mkdir -p {{.OUT}}
+      # A script error does not stop Godot, so it fails the task here.
+      - |
+        set -o pipefail
+        godot --headless --path {{.GAME}} -s res://features/simulate/simulate.gd \
+          -- "{{.SEED}}" "{{.RUNS}}" "{{.OUT}}" 2>&1 | tee {{.OUT}}/log.txt
+        ! grep -q 'SCRIPT ERROR' {{.OUT}}/log.txt
+
   export:
     desc: Export every platform
     cmds:
@@ -65,9 +89,19 @@ tasks:
       - task: export:windows
       - task: export:web
 
+  export:panel:
+    desc: Decide if builds get the developer panel (pull requests, develop or DEV_PANEL=1; ADR 0018)
+    cmds:
+      - |
+        if [ "${DEV_PANEL:-}" = 1 ] || [ "${GITHUB_EVENT_NAME:-}" = pull_request ] || [ "${GITHUB_REF:-}" = refs/heads/develop ]; then
+          touch {{.GAME}}/developer_panel.flag
+        else
+          rm -f {{.GAME}}/developer_panel.flag
+        fi
+
   export:linux:
     desc: Export the Linux build
-    deps: [import]
+    deps: [import, export:panel]
     cmds:
       - mkdir -p build/linux
       - godot --headless --path {{.GAME}} --export-release Linux
@@ -75,7 +109,7 @@ tasks:
 
   export:windows:
     desc: Export the Windows build
-    deps: [import]
+    deps: [import, export:panel]
     cmds:
       - mkdir -p build/windows
       - godot --headless --path {{.GAME}} --export-release Windows
@@ -83,10 +117,16 @@ tasks:
 
   export:web:
     desc: Export the web build and check that it can boot on GitHub Pages
-    deps: [import]
+    deps: [import, export:panel]
     cmds:
       - mkdir -p build/web
-      - godot --headless --path {{.GAME}} --export-release Web
+      # Godot reuses converted scenes and does not repeat their errors.
+      - rm -rf {{.GAME}}/.godot/exported
+      - |
+        set -o pipefail
+        godot --headless --path {{.GAME}} --export-release Web 2>&1 | tee build/web.log
+      # Godot leaves out what it cannot load, such as a missing script, and still exits with 0.
+      - if grep 'ERROR:' build/web.log; then echo 'The web export printed errors' >&2; exit 1; fi
       - test -s build/web/index.wasm
       - test -s build/web/index.service.worker.js
       # Without this flag the page stays blank on Pages (ADR 0011).
@@ -109,16 +149,22 @@ tasks:
       - npm ci --ignore-scripts --no-audit --no-fund
 
   setup:browser:
-    desc: Install the browser used by test:web, with its system libraries (asks for sudo)
+    desc: Install the browser used by test:web, and its system libraries if any is missing (asks for sudo)
     deps: [setup:web]
     dir: tools/web
     cmds:
-      - npx playwright install --with-deps chromium-headless-shell
+      - npx playwright install chromium-headless-shell
+      # GitHub runners already have the libraries. Skipping apt there avoids its mirror, which can hang.
+      - |
+        if [ "$(uname)" != Linux ]; then exit 0; fi
+        browser=$(find "${PLAYWRIGHT_BROWSERS_PATH:-$HOME/.cache/ms-playwright}" -name chrome-headless-shell -type f | sort | tail -n 1)
+        test -n "$browser" || exit 1
+        if ldd "$browser" | grep -q 'not found'; then npx playwright install-deps chromium-headless-shell; fi
 
   test:web:
-    desc: Open the exported web build in a browser, fail if it does not boot, save a screenshot
+    desc: Open every test scene of the web build in a browser, fail if one does not show or prints an error, save wide and upright screenshots
     cmds:
-      - node tools/web/smoke.mjs build/web build/evidence/screenshot.png
+      - node tools/web/smoke.mjs build/web {{.GAME}}/tests/scenes build/evidence
 
   preview:publish:
     desc: Publish the preview of a pull request (CI only), PR=<number>
@@ -134,6 +180,12 @@ tasks:
     cmds:
       - scripts/preview.sh remove {{.PR}}
 
+  attribution:remove:
+    desc: Remove the AI footer from a pull request or comment (CI only), TARGET=pulls/<n> or issues/comments/<id>
+    requires: { vars: [TARGET] }
+    cmds:
+      - scripts/attribution.sh {{.TARGET}}
+
   review:start:
     desc: Drop a stale verdict and wait for the required checks (CI only)
     cmds:
@@ -148,6 +200,19 @@ tasks:
     desc: Print why the reviewer agent stopped (CI only)
     cmds:
       - scripts/review.sh explain
+
+  queue:claim:
+    desc: Reserve the next issue for an agent; prints issue=<number> or none
+    silent: true
+    cmds:
+      - scripts/queue.sh claim
+
+  queue:release:
+    desc: Free an issue reserved by queue:claim, ISSUE=<number>
+    silent: true
+    requires: { vars: [ISSUE] }
+    cmds:
+      - scripts/queue.sh release {{.ISSUE}}
 
   staging:publish:
     desc: Update the staging site with the web build of develop (CI only)

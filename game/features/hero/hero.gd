@@ -1,0 +1,27 @@
+class_name Hero
+extends Node3D
+## Draws one actor: copies its position and faces where it walks. The front is -Z.
+
+var _world: World
+var _actor_id: int
+
+
+func _process(_delta: float) -> void:
+	refresh()
+
+
+func follow(world: World, actor_id: int) -> void:
+	_world = world
+	_actor_id = actor_id
+	var start := _world.simulation.actor(_actor_id).position
+	position = Vector3(start.x, 0, start.y)
+
+
+func refresh() -> void:
+	if _world == null:
+		return
+	var on_floor := _world.simulation.actor(_actor_id).position
+	var next := Vector3(on_floor.x, 0, on_floor.y)
+	if not next.is_equal_approx(position):
+		basis = Basis.looking_at(next - position)
+		position = next

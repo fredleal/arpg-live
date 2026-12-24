@@ -1,0 +1,34 @@
+class_name CombatEffects
+extends Node3D
+## Shows a fight: a flash on each hit, and the body of the dead disappears. It only draws.
+
+const FLASH: PackedScene = preload("res://features/combat/hit_flash.tscn")
+## Meters above the floor.
+const HIT_HEIGHT := 0.8
+
+var _world: World
+var _bodies: Dictionary[int, Node3D] = {}
+
+
+func follow(world: World) -> void:
+	_world = world
+	_world.ticked.connect(_show_events)
+
+
+## `body` is what draws this actor.
+func track(actor_id: int, body: Node3D) -> void:
+	_bodies[actor_id] = body
+
+
+func _show_events(events: Array[SimEvent]) -> void:
+	for event: SimEvent in events:
+		if event.kind == SimEvent.Kind.HIT:
+			_flash(_world.simulation.actor(event.target).position)
+		elif _bodies.has(event.actor):
+			_bodies[event.actor].hide()
+
+
+func _flash(on_floor: Vector2) -> void:
+	var flash: HitFlash = FLASH.instantiate()
+	flash.position = Vector3(on_floor.x, HIT_HEIGHT, on_floor.y)
+	add_child(flash)

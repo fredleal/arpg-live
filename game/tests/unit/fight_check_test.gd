@@ -1,0 +1,90 @@
+extends GdUnitTestSuite
+## Each check of the robots, on a state broken on purpose.
+
+var _simulation: Simulation
+var _check: FightCheck
+
+
+## Two actors 5 m apart, out of reach of each other.
+func before_test() -> void:
+	_simulation = Simulation.new(0, Rect2(-10, -10, 20, 20))
+	_simulation.add_actor(Fight.HERO_STATS, Vector2.ZERO)
+	_simulation.add_actor(Fight.ENEMY_STATS, Vector2(5, 0))
+	_check = FightCheck.new(_simulation)
+
+
+func test_an_untouched_fight_passes() -> void:
+	_simulation.step()
+
+	assert_dict(_check.after_tick()).is_empty()
+
+
+func test_health_outside_its_range_is_caught() -> void:
+	_simulation.step()
+	_simulation.actor(2).health._current = 31
+
+	assert_dict(_check.after_tick()).is_equal({"actor": 2, "rule": "health in range"})
+
+
+func test_a_position_that_is_not_a_number_or_outside_the_room_is_caught() -> void:
+	for broken: Vector2 in [Vector2(NAN, 0), Vector2(INF, 0), Vector2(10.5, 0)]:
+		before_test()
+		_simulation.step()
+		_simulation.actor(1).position = broken
+
+		assert_dict(_check.after_tick()).is_equal({"actor": 1, "rule": "position in room"})
+
+
+func test_a_dead_actor_that_moves_is_caught() -> void:
+	_simulation.actor(2).health.apply_damage(1000)
+	_simulation.step()
+	_simulation.events = [SimEvent.new(SimEvent.Kind.DEATH, 2)]
+	assert_dict(_check.after_tick()).is_empty()
+
+	_simulation.step()
+	_simulation.actor(2).position += Vector2.ONE
+
+	assert_dict(_check.after_tick()).is_equal({"actor": 2, "rule": "the dead do not move"})
+
+
+func test_a_hit_by_or_on_the_dead_is_caught() -> void:
+	for pair: Array in [[2, 1], [1, 2]]:
+		before_test()
+		_simulation.actor(2).health.apply_damage(1000)
+		_simulation.step()
+		_simulation.events = [SimEvent.new(SimEvent.Kind.DEATH, 2), _hit(pair[0], pair[1])]
+
+		assert_str(_check.after_tick()["rule"]).is_equal("the dead do not hit or get hit")
+
+
+func test_a_hit_beyond_reach_is_caught() -> void:
+	_simulation.step()
+	_simulation.events = [_hit(1, 2)]
+
+	assert_dict(_check.after_tick()).is_equal({"actor": 1, "rule": "hit within reach"})
+
+
+func test_a_hit_before_the_cooldown_is_over_is_caught() -> void:
+	_simulation.actor(2).position = Vector2(1, 0)
+	_check = FightCheck.new(_simulation)
+	for tick in 2:
+		_simulation.step()
+		_simulation.events = [_hit(1, 2)]
+		var expected := {} if tick == 0 else {"actor": 1, "rule": "hit after cooldown"}
+
+		assert_dict(_check.after_tick()).is_equal(expected)
+
+
+func test_a_death_reported_twice_or_not_at_all_is_caught() -> void:
+	var death := SimEvent.new(SimEvent.Kind.DEATH, 2)
+	for events: Array in [[], [death, death]]:
+		before_test()
+		_simulation.actor(2).health.apply_damage(1000)
+		_simulation.step()
+		_simulation.events.assign(events)
+
+		assert_dict(_check.after_tick()).is_equal({"actor": 2, "rule": "death reported once"})
+
+
+func _hit(actor: int, target: int) -> SimEvent:
+	return SimEvent.new(SimEvent.Kind.HIT, actor, target, 1)

@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/scenes/enemy.gd" id="1_test"]
+[ext_resource type="Script" path="res://core/world.gd" id="2_world"]
+[ext_resource type="PackedScene" path="res://features/room/room.tscn" id="3_room"]
+[ext_resource type="PackedScene" path="res://features/room/iso_camera.tscn" id="4_camera"]
+[ext_resource type="PackedScene" path="res://features/enemy/enemy.tscn" id="5_enemy"]
+[ext_resource type="Script" path="res://sim/actor_stats.gd" id="6_actor"]
+
+[sub_resource type="Resource" id="target_stats"]
+script = ExtResource("6_actor")
+max_health = 100
+
+[sub_resource type="StandardMaterial3D" id="post"]
+albedo_color = Color(0.85, 0.75, 0.3, 1)
+
+[sub_resource type="BoxMesh" id="box"]
+material = SubResource("post")
+size = Vector3(0.9, 0.9, 0.9)
+
+[node name="EnemyTest" type="Node3D"]
+script = ExtResource("1_test")
+target_stats = SubResource("target_stats")
+
+[node name="World" type="Node" parent="."]
+script = ExtResource("2_world")
+
+[node name="Room" parent="." instance=ExtResource("3_room")]
+
+[node name="IsoCamera" parent="." instance=ExtResource("4_camera")]
+
+[node name="Enemy" parent="." node_paths=PackedStringArray("world") instance=ExtResource("5_enemy")]
+world = NodePath("../World")
+
+[node name="Target" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, -1.5)
+
+[node name="Body" type="MeshInstance3D" parent="Target"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+mesh = SubResource("box")
+
+[node name="Health" type="Label3D" parent="Target"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+billboard = 1
+no_depth_test = true
+pixel_size = 0.02
+font_size = 64

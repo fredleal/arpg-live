@@ -1,0 +1,22 @@
+{
+	"name": "Killing takes an actor out, even an invincible one, and ends attacks on it",
+	"seed": 1,
+	"bounds": [-10, -10, 20, 20],
+	"ticks": 2,
+	"developer": true,
+	"actors": [
+		{"position": [0, 0], "speed": 6, "max_health": 10, "detection": 0, "attack": {"damage": 4, "reach": 1, "cooldown_ticks": 30}},
+		{"position": [5, 0], "speed": 6, "max_health": 10, "detection": 0, "attack": {"damage": 4, "reach": 1, "cooldown_ticks": 30}}
+	],
+	"commands": [
+		{"tick": 1, "actor": 2, "invincible": true},
+		{"tick": 1, "actor": 1, "attack": 2},
+		{"tick": 2, "actor": 2, "kill": true}
+	],
+	"expect": [
+		{"tick": 1, "actor": 1, "order": "attack"},
+		{"tick": 2, "events": [{"kind": "death", "actor": 2}]},
+		{"tick": 2, "actor": 2, "health": 0},
+		{"tick": 2, "actor": 1, "order": "none"}
+	]
+}

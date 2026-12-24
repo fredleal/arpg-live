@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://features/scene_browser/scene_navigator.gd" id="1_navigator"]
+
+[node name="Navigator" type="CanvasLayer"]
+layer = 100
+script = ExtResource("1_navigator")
+
+[node name="Back" type="Button" parent="."]
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 160.0
+offset_bottom = 104.0
+focus_mode = 0
+theme_override_font_sizes/font_size = 36
+text = "Menu"

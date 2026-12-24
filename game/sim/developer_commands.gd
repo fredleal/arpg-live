@@ -1,0 +1,30 @@
+class_name DeveloperCommands
+extends RefCounted
+## What each developer command does to a simulation. Commands about an actor that is dead or does
+## not exist do nothing.
+
+
+static func apply(simulation: Simulation, command: SimCommand) -> void:
+	if command.kind == SimCommand.Kind.ADD_ACTOR:
+		_add_actor(simulation, command)
+		return
+	var subject := simulation.actor(command.actor)
+	if subject == null or subject.health.is_dead():
+		return
+	match command.kind:
+		SimCommand.Kind.INVINCIBLE:
+			subject.invincible = command.on
+		SimCommand.Kind.HEAL:
+			subject.health.restore()
+		SimCommand.Kind.KILL:
+			subject.health.apply_damage(subject.health.current)
+			simulation.die(subject)
+		SimCommand.Kind.TELEPORT:
+			subject.position = simulation.inside_bounds(command.point)
+			subject.order = SimActor.Order.NONE
+
+
+static func _add_actor(simulation: Simulation, command: SimCommand) -> void:
+	var id := simulation.add_actor(command.stats, command.point)
+	if command.prey != id and simulation.actor(command.prey) != null:
+		simulation.hunt(id, command.prey)

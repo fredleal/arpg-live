@@ -43,18 +43,14 @@ Non-goals: live streaming, a commercial release, a custom engine on the critical
 | 0010 | Test framework = **gdUnit4** (`godot-gdunit-labs/gdUnit4`) with its official CI action. GUT has wider adoption but no Godot 4.8 support. |
 | 0011 | Web deploy = GitHub Pages with the **PWA cross-origin isolation** workaround; build and deploy are separate jobs so the host stays swappable. |
 
-## 4. Current state (Dec 22, 2026)
+## 4. Current state (Dec 24, 2026)
 
-- Planning is done. This bundle contains docs, ADRs, agent rules, GitHub templates and configs.
-- `fredleal/arpg-live` and `fredleal/ci-workflows` exist on GitHub (private). T3 progress is in the §6 log.
-- PC: Windows 11 Home, build 26300, Ryzen 7 7700, 32 GB RAM, Radeon RX 9070 XT (16 GB).
-- **T0, T1 and T2 are done** (see the log in §6). WSL2 failed to open because the optional component
-  `VirtualMachinePlatform` was disabled; it is now fixed and Ubuntu 24.04 runs with the full
-  toolchain. The engine version moved from 4.6 to **4.8** — see ADR 0001 §Version pin.
-- Work now happens **inside WSL**, at `~/work/arpg-live`. The native Windows Claude Code was only the
-  bootstrap environment and is no longer the place to work.
-- Existing repos (GitHub `fredleal`): `template-saas-ecommerce` (Next.js design system, 1,144 tests;
-  pilot for the web CI lane), `Isometric-ARPG` (C++/OpenGL study repo; later study track).
+- M0 is done except the Discord notifications, which wait for Fred at the computer. M1 (one room, one hero, one
+  enemy) is being built by cloud agents: issues #22 to #37, in the order of their "Depends on" headings.
+- Agents take issues from a queue with at most 3 open at a time (`scripts/queue.sh`). Fred reviews and merges.
+- The game is 3D with an isometric camera. Rules live in `game/sim/`, away from the engine (ADR 0015).
+- Previews for each PR, staging from `develop`, production from `main` (ADRs 0012 and 0013).
+- §5 is the finished setup list, kept as history. Work now comes from the issues and `docs/roadmap.md`.
 
 ## 5. Your task list (do these in order)
 
@@ -111,6 +107,18 @@ Follow `docs/setup.md` Phase 7. Record the Claude usage consumed by the run in t
 ## 6. Log
 
 Append dated entries here (newest first): what was done, versions installed, problems found.
+
+- 2026-12-24 — Code organization, before the hero and the enemy exist. The simulation is separated from the engine
+  (ADR 0015) and issues #26 to #30 were rewritten for it. `task lint` now limits the size of files and functions and
+  checks `game/sim/`; `task map` lists what exists so that parallel agents reuse it.
+
+- 2026-12-24 — First end-to-end run (setup.md Phase 7). A cloud agent took issue #17 to PR #18 in under two
+  minutes; checks, preview, review and daily package worked. The subscription usage was not measured.
+  Found and fixed: cloud sessions add an AI footer that no setting turns off, and the Ubuntu mirror can hang CI.
+  Agents can now run in parallel: `scripts/queue.sh` reserves issues, and agents no longer write in this log.
+
+- 2026-12-24 — Issue #17: the start scene background is now dark green, `Color(0.1, 0.27, 0.18, 1)`, with a unit
+  test for the color.
 
 - 2026-12-22 — Cloud environment `arpg` checked: the setup script takes about 30 s and `task check` 27 s. Cloud
   sessions commit as "Claude" by default, so a `SessionStart` hook sets Fred as the author. The issue

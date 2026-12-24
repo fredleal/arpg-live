@@ -1,0 +1,63 @@
+class_name Recording
+extends RefCounted
+## A run as plain data that can be saved, loaded and replayed: the parts that `RunData` reads,
+## plus `ticks`, how long it lasted. The format is in `docs/recordings.md`.
+
+const KEYS: Array[String] = ["seed", "bounds", "actors", "commands", "ticks"]
+
+
+## A recording of a run that has not advanced yet. It has no `ticks`: add them at the end.
+static func of_start(simulation: Simulation) -> Dictionary:
+	var area := simulation.bounds
+	var data := {
+		"seed": simulation.seed_value,
+		"bounds": [area.position.x, area.position.y, area.size.x, area.size.y],
+		"actors": simulation.actors().map(_actor_data),
+		"commands": [],
+	}
+	if simulation.allows_developer:
+		data["developer"] = true
+	return data
+
+
+static func add_command(data: Dictionary, tick: int, command: SimCommand) -> void:
+	var entry := {"tick": tick}
+	entry.merge(CommandData.write(command))
+	data["commands"].append(entry)
+
+
+## Problems go to `check`: do not advance a run that has any.
+static func read(data: Dictionary, check: DataCheck) -> RunData:
+	check.object(data, "recording", KEYS, RunData.OPTIONAL_KEYS)
+	var run := RunData.read(data, check)
+	if run.last_command_tick > check.integer(data, "ticks", "recording"):
+		check.fail("recording", "a command comes after the last tick")
+	return run
+
+
+## Runs the whole recording as fast as it can. With problems in `check`, it does not advance.
+static func replay(data: Dictionary, check: DataCheck) -> Simulation:
+	var run := read(data, check)
+	if check.errors.is_empty():
+		for tick in int(data["ticks"]):
+			run.advance()
+	return run.simulation
+
+
+## Returns an empty dictionary when the file is missing or is not a JSON object.
+static func load_file(path: String) -> Dictionary:
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	return parsed if parsed is Dictionary else {}
+
+
+static func save_file(path: String, data: Dictionary) -> Error:
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
+		return FileAccess.get_open_error()
+	# Full precision, so that loading gives back exactly the same numbers.
+	file.store_string(JSON.stringify(data, "  ", false, true) + "\n")
+	return file.get_error()
+
+
+static func _actor_data(actor: SimActor) -> Dictionary:
+	return ActorData.write(actor.stats, actor.position, actor.prey)

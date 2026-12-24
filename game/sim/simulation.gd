@@ -1,0 +1,144 @@
+class_name Simulation
+extends RefCounted
+## The game without its looks: takes commands, advances one tick, gives back state and events.
+## Actors act in the order they were added.
+
+const TICKS_PER_SECOND := 60
+## Meters. Absorbs float rounding, so that a move does not take one extra tick to arrive.
+const ARRIVAL_TOLERANCE := 0.0001
+
+var tick_count: int = 0
+var seed_value: int
+## The walkable area.
+var bounds: Rect2
+## Whether developer commands are obeyed. Without it they are ignored.
+var allows_developer: bool
+var rng: Rng
+## What happened in the last tick.
+var events: Array[SimEvent] = []
+
+var _actors: Dictionary[int, SimActor] = {}
+
+
+func _init(run_seed: int, walkable: Rect2, developer: bool = false) -> void:
+	seed_value = run_seed
+	rng = Rng.new(run_seed)
+	bounds = walkable
+	allows_developer = developer
+
+
+## Returns the id of the new actor. Ids start at 1.
+func add_actor(stats: ActorStats, position: Vector2) -> int:
+	var id := _actors.size() + 1
+	_actors[id] = SimActor.new(id, stats, inside_bounds(position))
+	return id
+
+
+## Returns null for an unknown id.
+func actor(id: int) -> SimActor:
+	return _actors.get(id)
+
+
+## In the order they were added.
+func actors() -> Array[SimActor]:
+	return _actors.values()
+
+
+## From now on the hunter gives itself its orders, so commands to it do not last.
+func hunt(hunter_id: int, prey_id: int) -> void:
+	_actors[hunter_id].prey = prey_id
+
+
+## Advances exactly one tick.
+func step(commands: Array[SimCommand] = []) -> void:
+	tick_count += 1
+	events = []
+	for command: SimCommand in commands:
+		_obey(command)
+	for each: SimActor in _actors.values():
+		if each.health.is_dead():
+			continue
+		if each.prey != 0:
+			_decide(each)
+		if each.order == SimActor.Order.MOVE:
+			_walk(each, each.order_point)
+			if each.position == each.order_point:
+				each.order = SimActor.Order.NONE
+		elif each.order == SimActor.Order.ATTACK:
+			_fight(each, _actors[each.order_target])
+
+
+## The actors this one can attack: the others that are alive, in the order they were added.
+func targets_of(attacker_id: int) -> Array[SimActor]:
+	var targets: Array[SimActor] = []
+	for each: SimActor in _actors.values():
+		if each.id != attacker_id and not each.health.is_dead():
+			targets.append(each)
+	return targets
+
+
+## The nearest point of the walkable area.
+func inside_bounds(point: Vector2) -> Vector2:
+	return point.clamp(bounds.position, bounds.end)
+
+
+## Ends every order about an actor that has no health left. `step` calls it, and developer commands.
+func die(dead: SimActor) -> void:
+	dead.order = SimActor.Order.NONE
+	for each: SimActor in _actors.values():
+		if each.order == SimActor.Order.ATTACK and each.order_target == dead.id:
+			each.order = SimActor.Order.NONE
+	events.append(SimEvent.new(SimEvent.Kind.DEATH, dead.id))
+
+
+func _obey(command: SimCommand) -> void:
+	if command.kind != SimCommand.Kind.ORDER:
+		if allows_developer:
+			DeveloperCommands.apply(self, command)
+		return
+	var subject := actor(command.actor)
+	if subject == null or subject.health.is_dead():
+		return
+	if command.order == SimActor.Order.ATTACK:
+		if not targets_of(subject.id).has(actor(command.target)):
+			return
+		subject.order_target = command.target
+	else:
+		subject.order_point = inside_bounds(command.point)
+	subject.order = command.order
+
+
+func _decide(hunter: SimActor) -> void:
+	var prey := _actors[hunter.prey]
+	var detected := (
+		not prey.health.is_dead()
+		and AttackRules.is_in_reach(hunter.position, prey.position, hunter.stats.detection)
+	)
+	hunter.order = SimActor.Order.ATTACK if detected else SimActor.Order.NONE
+	hunter.order_target = prey.id
+
+
+func _walk(walker: SimActor, to: Vector2) -> void:
+	var distance := walker.stats.speed / TICKS_PER_SECOND
+	if walker.position.distance_to(to) <= distance + ARRIVAL_TOLERANCE:
+		walker.position = to
+	else:
+		walker.position += walker.position.direction_to(to) * distance
+
+
+func _fight(attacker: SimActor, target: SimActor) -> void:
+	var attack := attacker.stats.attack
+	if not AttackRules.is_in_reach(attacker.position, target.position, attack.reach):
+		_walk(attacker, target.position)
+	if not AttackRules.is_in_reach(attacker.position, target.position, attack.reach):
+		return
+	if not AttackRules.is_cooldown_over(
+		attacker.last_attack_tick, tick_count, attack.cooldown_ticks
+	):
+		return
+	attacker.last_attack_tick = tick_count
+	var damage := 0 if target.invincible else attack.damage
+	target.health.apply_damage(damage)
+	events.append(SimEvent.new(SimEvent.Kind.HIT, attacker.id, target.id, damage))
+	if target.health.is_dead():
+		die(target)
