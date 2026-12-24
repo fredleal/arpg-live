@@ -1,5 +1,6 @@
 extends "res://features/prototype/prototype.gd"
-## The prototype with the developer panel open, paused and with the ranges visible.
+## The prototype with the developer panel open, paused, with an added enemy and the
+## ranges visible.
 
 
 func _ready() -> void:
@@ -13,5 +14,7 @@ func _open_panel() -> void:
 	for panel: CanvasLayer in _world.find_children("*", "CanvasLayer", false, false):
 		var developer := panel as DeveloperPanel
 		_world.paused = true
+		_world.send(SimCommand.add_actor(Fight.ENEMY_STATS, Vector2(-4, -3), _fight.hero_id))
+		_world.step()
 		developer.get_node("Toggle").pressed.emit()
 		developer.button("Ranges").button_pressed = true

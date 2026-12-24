@@ -1,5 +1,6 @@
 extends Node
-## Autoload `DeveloperTools`: gives every `World` a developer panel, in the builds that have one.
+## Autoload `DeveloperTools`: gives every `World` a developer panel, in the builds that have one,
+## and lets it obey developer commands there.
 
 const PANEL: PackedScene = preload("res://features/developer/developer_panel.tscn")
 ## `task export` writes this file into the builds that get the panel (ADR 0018).
@@ -9,12 +10,14 @@ const FLAG := "res://developer_panel.flag"
 var enabled := OS.has_feature("editor") or FileAccess.file_exists(FLAG)
 
 
-func _ready() -> void:
+# Not `_ready`: by then the nodes of the first scene are already in the tree.
+func _enter_tree() -> void:
 	get_tree().node_added.connect(_on_node_added)
 
 
 func _on_node_added(node: Node) -> void:
 	if node is World and enabled:
+		node.allows_developer = true
 		var panel: DeveloperPanel = PANEL.instantiate()
 		panel.world = node
 		# The world is still being set up: it cannot take a child yet.

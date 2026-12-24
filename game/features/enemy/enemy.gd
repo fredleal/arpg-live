@@ -15,4 +15,4 @@ func _process(_delta: float) -> void:
 func refresh() -> void:
 	var actor := world.simulation.actor(actor_id)
 	if actor:
-		position = Vector3(actor.position.x, 0, actor.position.y)
+		BodyView.show_actor(self, actor)

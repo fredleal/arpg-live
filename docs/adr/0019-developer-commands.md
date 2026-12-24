@@ -12,7 +12,8 @@ run with them must still replay to the same result, and a normal game must not o
 
 - They are `SimCommand`s with a `kind`, applied by `DeveloperCommands` in the tick, like move and attack.
 - A `Simulation` obeys them only when it was created to allow them. The choice is the optional `developer` key of a
-  scenario or recording.
+  scenario or recording. The game allows them only in builds with the panel (`World.allows_developer`, ADR 0018).
+- An actor added by a command is marked `added`, so that the panel draws it: no scene does. It changes no rule.
 
 ## Alternatives considered
 
