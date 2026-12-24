@@ -55,3 +55,15 @@ func test_a_broken_rule_cuts_the_recording_at_its_tick() -> void:
 	var replayed := Recording.replay(fight.recording, check)
 	assert_array(check.errors).is_empty()
 	assert_str(StateHash.of(replayed)).is_equal(failure["hash"])
+
+
+## The recording gets an actor that the fight did not have, so its replay ends elsewhere.
+func test_a_replay_that_ends_in_another_state_is_caught() -> void:
+	var fight := RobotFight.new(5)
+	fight.after_step = func(simulation: Simulation) -> void:
+		if simulation.tick_count == 1:
+			fight.recording["actors"].append(fight.recording["actors"][0].duplicate(true))
+
+	var failure: Dictionary = fight.play()["failure"]
+
+	assert_str(failure.get("rule", "")).is_equal("replay gives the same state")
