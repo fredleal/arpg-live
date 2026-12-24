@@ -27,19 +27,6 @@ static func path_for(scene_name: String) -> String:
 	return START_SCENE
 
 
-## The scene that the address of the web build asks for, or "" without `?scene=`.
-static func web_request() -> String:
-	if not OS.has_feature("web"):
-		return ""
-	return path_from_query(JavaScriptBridge.eval("window.location.search", true))
-
-
-## The scene for an address query, or "" if it asks for none. Unknown names give the start scene.
-static func path_from_query(query: String) -> String:
-	var scene_name := requested_name(query)
-	return "" if scene_name == "" else path_for(scene_name)
-
-
 ## The value of `scene` in an address query such as `?scene=example`, or "" if there is none.
 static func requested_name(query: String) -> String:
 	for pair in query.trim_prefix("?").split("&", false):

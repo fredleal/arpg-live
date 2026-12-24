@@ -1,5 +1,5 @@
 extends Control
-## One button per test scene. On the web, `?scene=<name>` in the address opens that scene at once.
+## One button per test scene. `SceneNavigator` brings the player back here.
 
 ## Replaced by tests, which must not change the scene of the test runner.
 var open_scene := func(path: String) -> void: get_tree().change_scene_to_file.call_deferred(path)
@@ -10,9 +10,6 @@ var open_scene := func(path: String) -> void: get_tree().change_scene_to_file.ca
 func _ready() -> void:
 	for scene_name in SceneCatalog.names():
 		_add_button(scene_name)
-	var path := SceneCatalog.web_request()
-	if path != "" and path != SceneCatalog.START_SCENE:
-		open_scene.call(path)
 
 
 func _add_button(scene_name: String) -> void:

@@ -18,7 +18,6 @@ var _fight: Fight
 
 
 func _ready() -> void:
-	_open_requested_scene()
 	_orders.world = _world
 	_effects.follow(_world)
 	_hud.restart_requested.connect(_start_fight)
@@ -52,10 +51,3 @@ func _show_state() -> void:
 	var enemy := _world.simulation.actor(_fight.enemy_id)
 	_hud.show_health(hero.health, enemy.health)
 	_hud.show_result(_fight.result())
-
-
-## The public link opens here, so `?scene=<name>` in the address has to be followed from here.
-func _open_requested_scene() -> void:
-	var path := SceneCatalog.web_request()
-	if path != "":
-		get_tree().change_scene_to_file.call_deferred(path)

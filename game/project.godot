@@ -10,6 +10,10 @@ run/main_scene="res://features/prototype/prototype.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 config/icon="res://icon.svg"
 
+[autoload]
+
+Navigator="*res://features/scene_browser/scene_navigator.tscn"
+
 [display]
 
 window/size/viewport_width=720

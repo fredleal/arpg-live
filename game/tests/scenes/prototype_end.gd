@@ -13,8 +13,3 @@ func _ready() -> void:
 			break
 		_world.step()
 	_show_state()
-
-
-## This scene is the one the address asked for.
-func _open_requested_scene() -> void:
-	pass
