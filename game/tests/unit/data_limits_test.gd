@@ -88,7 +88,7 @@ func test_an_attack_of_all_zeros_is_read_as_no_attack() -> void:
 
 	var simulation := Recording.replay(data, DataCheck.new())
 
-	assert_object(simulation.actor(1).stats.attack).is_null()
+	assert_bool(simulation.actor(1).stats.has_attack()).is_false()
 	assert_vector(simulation.actor(1).position).is_equal(Vector2(1, 1))
 
 

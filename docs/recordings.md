@@ -16,7 +16,7 @@ advance one tick.
 
 - A recording starts at tick 0: the format cannot describe a run already in progress.
 - An actor without an attack is written with `damage`, `reach` and `cooldown_ticks` at 0, and all
-  zeros is read back as no attack.
+  zeros means no attack.
 - `seed` is read as a JSON number, so it must stay between -2^53 and 2^53.
 - Numbers are written with full precision.
 

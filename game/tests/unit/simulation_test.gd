@@ -48,6 +48,18 @@ func test_an_actor_without_an_attack_ignores_an_attack_order() -> void:
 	assert_int(simulation.actor(id).order).is_equal(SimActor.Order.MOVE)
 
 
+func test_an_attack_left_at_zero_is_no_attack() -> void:
+	var simulation := Simulation.new(1, BOUNDS)
+	var harmless := _stats()
+	harmless.attack = AttackStats.new()
+	var id := simulation.add_actor(harmless, Vector2.ZERO)
+	var target := simulation.add_actor(_stats(), Vector2(5, 0))
+
+	simulation.step([SimCommand.attack(id, target)])
+
+	assert_int(simulation.actor(id).order).is_equal(SimActor.Order.NONE)
+
+
 func test_a_hunter_without_an_attack_gives_itself_no_order() -> void:
 	var simulation := Simulation.new(1, BOUNDS)
 	var harmless := _stats()
