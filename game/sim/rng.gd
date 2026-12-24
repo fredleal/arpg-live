@@ -1,13 +1,13 @@
-extends Node
-## The only source of randomness for gameplay (autoload `Rng`): the same seed gives the same
-## sequence of draws.
+class_name Rng
+extends RefCounted
+## The only source of randomness for gameplay: the same seed gives the same sequence of draws.
 
 var _generator := RandomNumberGenerator.new()
 
 
-func _init() -> void:
+func _init(seed_value: int = 0) -> void:
 	# A new generator is seeded from the clock, which would make runs differ.
-	reseed(0)
+	reseed(seed_value)
 
 
 func reseed(value: int) -> void:

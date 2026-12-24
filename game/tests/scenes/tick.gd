@@ -10,10 +10,10 @@ const DRAWS := 8
 
 
 func _ready() -> void:
-	Rng.reseed(SEED)
+	var rng := Rng.new(SEED)
 	var drawn := PackedStringArray()
 	for i in DRAWS:
-		drawn.append(str(Rng.range_int(1, 100)))
+		drawn.append(str(rng.range_int(1, 100)))
 	_numbers.text = "Seed %d: %s" % [SEED, ", ".join(drawn)]
 	refresh()
 
@@ -23,4 +23,4 @@ func _process(_delta: float) -> void:
 
 
 func refresh() -> void:
-	_ticks.text = "Tick %d" % _world.tick_count
+	_ticks.text = "Tick %d" % _world.simulation.tick_count
