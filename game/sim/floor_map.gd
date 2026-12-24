@@ -18,13 +18,19 @@ func _init(corner: Vector2i, tile_rows: PackedStringArray) -> void:
 
 
 func is_floor(point: Vector2) -> bool:
+	return floor_tile_at(point).x >= 0
+
+
+## A floor tile that contains the point, as column and row from the origin, or (-1, -1). A point on
+## the line between tiles is in both.
+func floor_tile_at(point: Vector2) -> Vector2i:
 	# One number at a time, as `_reach` does: a Vector2 would round to 32 bits and could move a
 	# point out of a wall.
 	for y: int in _tiles_at(point.y - origin.y):
 		for x: int in _tiles_at(point.x - origin.x):
 			if is_floor_tile(x, y):
-				return true
-	return false
+				return Vector2i(x, y)
+	return Vector2i(-1, -1)
 
 
 ## The point itself when it is on the floor. Of several points at the same distance, the one in the

@@ -48,19 +48,9 @@ func _part_of(point: Vector2) -> FloorMap:
 	for row: String in _map.rows:
 		rows.append(FloorMap.WALL.repeat(row.length()))
 	var part := FloorMap.new(_map.origin, rows)
-	_fill(part, _tile_of(point))
+	_fill(part, _map.floor_tile_at(point))
 	_parts.append(part)
 	return part
-
-
-## A floor tile that contains the floor point.
-func _tile_of(point: Vector2) -> Vector2i:
-	var local := point - Vector2(_map.origin)
-	for y: int in [floori(local.y), ceili(local.y) - 1]:
-		for x: int in [floori(local.x), ceili(local.x) - 1]:
-			if _map.is_floor_tile(x, y):
-				return Vector2i(x, y)
-	return Vector2i.ZERO
 
 
 ## Copies into the part every floor tile joined to the first one by their sides.
