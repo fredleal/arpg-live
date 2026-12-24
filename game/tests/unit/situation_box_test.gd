@@ -52,6 +52,16 @@ func test_another_hash_says_that_the_rules_changed() -> void:
 	assert_str(box.message.text).contains("rules changed")
 
 
+func test_the_test_scene_shows_the_copied_moment_paused() -> void:
+	var scene := scene_runner("res://tests/scenes/situation.tscn").scene()
+	for frame in 3:
+		await get_tree().process_frame
+	var world: World = scene.get_node("World")
+
+	assert_bool(world.paused).is_true()
+	assert_int(world.simulation.tick_count).is_equal(235)
+
+
 func _open_box() -> SituationBox:
 	var scene := scene_runner(SCENE).scene()
 	for frame in 3:
