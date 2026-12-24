@@ -36,7 +36,8 @@ func test_a_tap_on_the_enemy_wins_and_one_tap_restarts() -> void:
 	await get_tree().process_frame
 	var first := world.simulation
 
-	_click(camera, camera.unproject_position(enemy.position + Vector3.UP * 0.5))
+	var on_enemy := camera.unproject_position(enemy.position + Vector3.UP * 0.5)
+	PointerInput.click(camera.get_viewport(), on_enemy)
 	for i in 240:
 		await get_tree().physics_frame
 	await get_tree().process_frame
@@ -45,7 +46,7 @@ func test_a_tap_on_the_enemy_wins_and_one_tap_restarts() -> void:
 	assert_str(end.text).starts_with("You won")
 	assert_bool(enemy.visible).is_false()
 
-	_click(camera, end.get_global_rect().get_center())
+	PointerInput.click(camera.get_viewport(), end.get_global_rect().get_center())
 	await get_tree().process_frame
 
 	assert_object(world.simulation).is_not_same(first)
@@ -59,12 +60,3 @@ func test_the_end_test_scene_shows_the_message() -> void:
 	await get_tree().process_frame
 
 	assert_bool(scene.get_node("Hud/End").visible).is_true()
-
-
-func _click(camera: Camera3D, at: Vector2) -> void:
-	for pressed: bool in [true, false]:
-		var event := InputEventMouseButton.new()
-		event.button_index = MOUSE_BUTTON_LEFT
-		event.position = at
-		event.pressed = pressed
-		camera.get_viewport().push_input(event, true)

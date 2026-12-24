@@ -102,10 +102,5 @@ func _open_scene() -> DeveloperPanel:
 
 
 func _click(control: Control) -> void:
-	for pressed: bool in [true, false]:
-		var event := InputEventMouseButton.new()
-		event.button_index = MOUSE_BUTTON_LEFT
-		event.position = control.get_global_rect().get_center()
-		event.pressed = pressed
-		control.get_viewport().push_input(event, true)
+	PointerInput.click(control.get_viewport(), control.get_global_rect().get_center())
 	await get_tree().process_frame

@@ -7,6 +7,9 @@ const TABLET := Vector2i(1024, 768)
 const SQUARE := Vector2i(720, 720)
 const UPRIGHT := Vector2i(720, 1280)
 const PHONE_UPRIGHT := Vector2i(1080, 2340)
+const SCREEN_SIZES: Array[Vector2i] = [
+	SCREEN, PHONE_SIDEWAYS, TABLET, SQUARE, UPRIGHT, PHONE_UPRIGHT
+]
 # The floor plus the walls around it.
 const ROOM_BOX := AABB(Vector3(-8.5, 0, -8.5), Vector3(17, 1, 17))
 
@@ -63,34 +66,15 @@ func test_returns_to_the_room_center_when_the_target_is_freed() -> void:
 	_assert_in_the_middle(camera, Vector3.ZERO, SCREEN)
 
 
-func test_the_whole_room_is_visible_at_1280_by_720() -> void:
-	_assert_whole_room_is_visible(SCREEN)
+func test_the_whole_room_is_visible_at_every_screen_size() -> void:
+	for size: Vector2i in SCREEN_SIZES:
+		_assert_room_is_on_screen(_camera_in(size), size)
 
 
 func test_the_view_at_1280_by_720_is_16_and_a_half_meters_high() -> void:
 	var camera := _camera_in(SCREEN)
 
 	assert_float(camera.size).is_equal_approx(16.5, 0.001)
-
-
-func test_the_whole_room_is_visible_in_a_phone_held_sideways() -> void:
-	_assert_whole_room_is_visible(PHONE_SIDEWAYS)
-
-
-func test_the_whole_room_is_visible_at_1024_by_768() -> void:
-	_assert_whole_room_is_visible(TABLET)
-
-
-func test_the_whole_room_is_visible_at_720_by_720() -> void:
-	_assert_whole_room_is_visible(SQUARE)
-
-
-func test_the_whole_room_is_visible_at_720_by_1280() -> void:
-	_assert_whole_room_is_visible(UPRIGHT)
-
-
-func test_the_whole_room_is_visible_in_a_phone_held_upright() -> void:
-	_assert_whole_room_is_visible(PHONE_UPRIGHT)
 
 
 func test_the_view_adapts_when_the_screen_changes_size_while_running() -> void:
@@ -122,13 +106,10 @@ func _assert_in_the_middle(camera: IsoCamera, point: Vector3, size: Vector2i) ->
 	assert_vector(on_screen).is_equal_approx(Vector2(size) / 2.0, Vector2(0.5, 0.5))
 
 
-func _assert_whole_room_is_visible(size: Vector2i) -> void:
-	_assert_room_is_on_screen(_camera_in(size), size)
-
-
 func _assert_room_is_on_screen(camera: IsoCamera, size: Vector2i) -> void:
 	var screen := Rect2(Vector2.ZERO, Vector2(size))
 
 	for corner in 8:
 		var point := ROOM_BOX.get_endpoint(corner)
-		assert_bool(screen.has_point(camera.unproject_position(point))).is_true()
+		var on_screen := screen.has_point(camera.unproject_position(point))
+		assert_bool(on_screen).append_failure_message("on a %s screen" % size).is_true()

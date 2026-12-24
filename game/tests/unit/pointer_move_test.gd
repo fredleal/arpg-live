@@ -177,17 +177,11 @@ func _screen(floor_point: Vector2) -> Vector2:
 
 
 func _press(at: Vector2, button := MOUSE_BUTTON_LEFT) -> void:
-	var event := InputEventMouseButton.new()
-	event.button_index = button
-	event.position = at
-	event.pressed = true
-	_pointer.handle(event)
+	_pointer.handle(PointerInput.button(at, true, button))
 
 
 func _release() -> void:
-	var event := InputEventMouseButton.new()
-	event.button_index = MOUSE_BUTTON_LEFT
-	_pointer.handle(event)
+	_pointer.handle(PointerInput.button(Vector2.ZERO, false))
 
 
 func _move(to: Vector2) -> void:

@@ -19,14 +19,8 @@ func test_a_tap_on_the_target_walks_to_it_and_destroys_it() -> void:
 	await get_tree().process_frame
 	assert_str(health.text).is_equal("50 / 50")
 
-	var event := InputEventMouseButton.new()
-	event.button_index = MOUSE_BUTTON_LEFT
-	event.position = camera.unproject_position(target.position + Vector3.UP * 0.5)
-	event.pressed = true
-	camera.get_viewport().push_input(event, true)
-	event = event.duplicate()
-	event.pressed = false
-	camera.get_viewport().push_input(event, true)
+	var on_target := camera.unproject_position(target.position + Vector3.UP * 0.5)
+	PointerInput.click(camera.get_viewport(), on_target)
 	for i in 240:
 		await get_tree().physics_frame
 	await get_tree().process_frame
