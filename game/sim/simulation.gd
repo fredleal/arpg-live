@@ -16,6 +16,8 @@ var allows_developer: bool
 var rng: Rng
 ## What happened in the last tick.
 var events: Array[SimEvent] = []
+## The commands the last tick ignored, each as `command` and `reason` (`CommandRules`).
+var ignored: Array[Dictionary] = []
 
 var _actors: Dictionary[int, SimActor] = {}
 
@@ -53,6 +55,7 @@ func hunt(hunter_id: int, prey_id: int) -> void:
 func step(commands: Array[SimCommand] = []) -> void:
 	tick_count += 1
 	events = []
+	ignored = []
 	for command: SimCommand in commands:
 		_obey(command)
 	for each: SimActor in _actors.values():
@@ -92,16 +95,15 @@ func die(dead: SimActor) -> void:
 
 
 func _obey(command: SimCommand) -> void:
+	var reason := CommandRules.why_ignored(self, command)
+	if not reason.is_empty():
+		ignored.append({"command": command, "reason": reason})
+		return
 	if command.kind != SimCommand.Kind.ORDER:
-		if allows_developer:
-			DeveloperCommands.apply(self, command)
+		DeveloperCommands.apply(self, command)
 		return
 	var subject := actor(command.actor)
-	if subject == null or subject.health.is_dead():
-		return
 	if command.order == SimActor.Order.ATTACK:
-		if not targets_of(subject.id).has(actor(command.target)):
-			return
 		subject.order_target = command.target
 	else:
 		subject.order_point = inside_bounds(command.point)

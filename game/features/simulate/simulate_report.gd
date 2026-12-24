@@ -8,14 +8,17 @@ extends RefCounted
 static func run(first_seed: int, runs: int) -> Dictionary:
 	var report := {"seed": first_seed, "runs": runs, "fights": 0, "ticks": 0, "failure": {}}
 	var hashes := ""
+	var total := FightTally.new()
 	for index in runs:
 		var fight := RobotFight.new(first_seed + index)
 		var result := fight.play()
+		total.add_fight(result)
 		report["fights"] += 1
 		report["ticks"] += result["ticks"]
 		hashes += result["hash"]
 		if not result["failure"].is_empty():
 			report["failure"] = result["failure"].merged({"recording": fight.recording})
 			break
+	report["counts"] = total.summary()
 	report["state_hash"] = hashes.sha256_text()
 	return report
