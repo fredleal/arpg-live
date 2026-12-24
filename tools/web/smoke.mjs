@@ -2,9 +2,9 @@
 // screenshot of each: wide ones in <screenshot-dir>, upright ones in <screenshot-dir>/upright.
 // Fails if a scene does not show or if anything prints an error to the browser console.
 // Usage: node smoke.mjs <build-dir> <scenes-dir> <screenshot-dir>
-import { mkdirSync, readdirSync, rmSync } from "node:fs";
+import { mkdirSync, rmSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { openBuild } from "./build.mjs";
+import { openBuild, sceneQuery, testScenes } from "./build.mjs";
 
 const SHAPES = [
   { folder: ".", viewport: { width: 1280, height: 720 } },
@@ -13,18 +13,15 @@ const SHAPES = [
 
 const [buildDir, scenesDir, screenshotDir] = process.argv.slice(2).map((path) => resolve(path));
 
-// "main" is the address without `?scene=`. The start scene goes next: the others are compared with it.
-const others = readdirSync(scenesDir)
-  .filter((file) => file.endsWith(".tscn") && file !== "start.tscn")
-  .map((file) => file.slice(0, -".tscn".length))
-  .sort();
+// The start scene goes right after the game: the others are compared with it.
+const others = testScenes(scenesDir);
 const scenes = ["main", "start", ...others];
 
 const site = await openBuild(buildDir);
 
 // Returns the screenshot of one scene in one screen shape, or throws if it does not show.
 async function capture(scene, { folder, viewport }) {
-  const { page, logs, errors, context } = await site.openPage(viewport, scene === "main" ? "" : `?scene=${encodeURIComponent(scene)}`);
+  const { page, logs, errors, context } = await site.openPage(viewport, sceneQuery(scene));
   try {
     await page.waitForTimeout(1_000);
 

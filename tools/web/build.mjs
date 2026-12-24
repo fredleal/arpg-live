@@ -1,5 +1,6 @@
-// Serves the web build and opens it in a headless browser without a GPU. Shared by smoke.mjs and replay-gif.mjs.
-import { createReadStream, existsSync } from "node:fs";
+// Serves the web build and opens it in a headless browser without a GPU. Shared by smoke.mjs, replay-gif.mjs
+// and measure.mjs.
+import { createReadStream, existsSync, readdirSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname, join } from "node:path";
 import { chromium } from "playwright";
@@ -8,6 +9,16 @@ const BOOT_TIMEOUT_MS = 30_000;
 // Printed on every first visit: the page and Godot both register the service worker (ADR 0011).
 const HARMLESS_ERROR = "Error while registering service worker: Error: Service worker already exists.";
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".wasm": "application/wasm", ".png": "image/png", ".json": "application/json" };
+
+// The test scenes without the start scene.
+export const testScenes = (scenesDir) =>
+  readdirSync(scenesDir)
+    .filter((file) => file.endsWith(".tscn") && file !== "start.tscn")
+    .map((file) => file.slice(0, -".tscn".length))
+    .sort();
+
+// "main" is the game: the address without `?scene=`.
+export const sceneQuery = (scene) => (scene === "main" ? "" : `?scene=${encodeURIComponent(scene)}`);
 
 export async function openBuild(buildDir) {
   // No COOP/COEP headers on purpose: GitHub Pages does not send them either (ADR 0011).
@@ -22,7 +33,8 @@ export async function openBuild(buildDir) {
   const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 
   // A started game at `query`. A new context has no cache and no service worker.
-  // `errors` and `logs` keep growing with what the page prints. Close `context` when done.
+  // `errors` and `logs` keep growing with what the page prints. `startMs` is the time from the address to the
+  // started game. Close `context` when done.
   async function openPage(viewport, query) {
     const logs = [];
     const errors = [];
@@ -37,10 +49,11 @@ export async function openBuild(buildDir) {
         logs.push(`[pageerror] ${error.message}`);
         errors.push(error.message);
       });
+      const before = performance.now();
       await page.goto(`http://127.0.0.1:${server.address().port}/${query}`);
       // Godot removes #status once the game has started.
       await page.waitForFunction(() => document.getElementById("canvas") && !document.getElementById("status"), null, { timeout: BOOT_TIMEOUT_MS });
-      return { page, context, logs, errors };
+      return { page, context, logs, errors, startMs: performance.now() - before };
     } catch (error) {
       await context.close();
       throw new Error(`${error.message}\n${logs.join("\n")}`);
