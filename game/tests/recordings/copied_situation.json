@@ -1,0 +1,25 @@
+{
+"situation": {
+  "format": 1,
+  "summary": [
+    "tick 235",
+    "actor 1: position (0.26, 4.79), health 85/100, order none",
+    "actor 2: position (-0.39, 3.48), health 30/30, order attack"
+  ],
+  "version": "6faf3e9",
+  "scene": "prototype",
+  "hash": "9eeb442ec47ba973bff44a2ed8d846b6747c9d78b7ead6f8a13256fcde184b52"
+},
+"name": "A copied situation",
+"seed": 0,
+"bounds": [-7.199999809265137,-7.199999809265137,14.399999618530273,14.399999618530273],
+"developer": true,
+"ticks": 235,
+"actors": [
+  {"position":[-2.0,2.0],"speed":4.0,"max_health":100,"detection":0.0,"attack":{"damage":10,"reach":1.5,"cooldown_ticks":30}},
+  {"position":[3.0,-3.0],"speed":4.0,"max_health":30,"detection":8.0,"attack":{"damage":5,"reach":1.5,"cooldown_ticks":60},"hunts":1}
+],
+"commands": [
+  {"tick":69,"actor":1,"move":[0.26,4.79]}
+]
+}

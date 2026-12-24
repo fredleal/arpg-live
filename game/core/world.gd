@@ -82,6 +82,30 @@ func play(data: Dictionary) -> PackedStringArray:
 	return check.errors
 
 
+## Shows the last tick of a recording, paused. The game goes on from there, and is still recorded.
+## Returns the problems of `data`: with any, nothing changes. The scene has to set up as many
+## actors as the recording, because it draws them by id.
+func open(data: Dictionary) -> PackedStringArray:
+	var check := DataCheck.new()
+	var run := Recording.read(data, check)
+	var drawn := simulation.actors().filter(func(each: SimActor) -> bool: return not each.added)
+	var count := run.simulation.actors().size()
+	if check.errors.is_empty() and not drawn.is_empty() and count != drawn.size():
+		var message := "it starts with %d actors and this scene has %d: open it where it was copied"
+		check.fail("scene", message % [count, drawn.size()])
+	if check.errors.is_empty():
+		for tick in int(data["ticks"]):
+			run.advance()
+		start(Rect2())
+		simulation = run.simulation
+		_record = data.duplicate(true)
+		_record.erase("ticks")
+		# A packed list cannot grow.
+		_record["commands"] = RunData.command_list(_record, check)
+		paused = true
+	return check.errors
+
+
 ## Advances the simulation by one tick. Tests call it directly to run without waiting.
 func step() -> void:
 	if _playback != null and simulation.tick_count >= _playback_ticks:
@@ -98,6 +122,9 @@ func step() -> void:
 
 
 func _step_live() -> void:
+	# A build with the developer panel can copy the situation at any moment.
+	if allows_developer and _record.is_empty():
+		record()
 	var commands := _commands
 	_commands = []
 	if not _record.is_empty():

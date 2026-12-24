@@ -50,4 +50,5 @@ func _show_state() -> void:
 	var hero := _world.simulation.actor(_fight.hero_id)
 	var enemy := _world.simulation.actor(_fight.enemy_id)
 	_hud.show_health(hero.health, enemy.health)
-	_hud.show_result(_fight.result())
+	# Not `_fight.result()`: opening a situation replaces the simulation of the world.
+	_hud.show_result(Outcome.of(_world.simulation, _fight.hero_id))

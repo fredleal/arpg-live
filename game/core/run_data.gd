@@ -23,10 +23,18 @@ static func read(data: Dictionary, check: DataCheck) -> RunData:
 	var developer := check.boolean(data, "developer", "run")
 	run.simulation = Simulation.new(check.integer(data, "seed", "run"), bounds, developer)
 	run._read_actors(check.list(data, "actors", "run"), check)
-	var commands := check.list(data, "commands", "run")
+	var commands := command_list(data, check)
 	for index in commands.size():
 		run._read_command(commands[index], "command %d" % (index + 1), check)
 	return run
+
+
+## A list, or the text that `CommandPack` makes of a long one.
+static func command_list(data: Dictionary, check: DataCheck) -> Array:
+	var value: Variant = data.get("commands")
+	if value is String:
+		return CommandPack.unpack(value, check)
+	return check.list(data, "commands", "run")
 
 
 ## The `ticks` of a recording or a scenario: how long it lasts.

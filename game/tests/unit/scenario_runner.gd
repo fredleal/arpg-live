@@ -19,7 +19,9 @@ static func run_folder(folder: String) -> PackedStringArray:
 
 static func run(data: Dictionary) -> PackedStringArray:
 	var check := DataCheck.new()
-	check.object(data, "scenario", KEYS + RunData.KEYS, RunData.OPTIONAL_KEYS)
+	# A copied situation keeps its `situation` part, which a scenario does not read.
+	var optional := RunData.OPTIONAL_KEYS + ["situation"]
+	check.object(data, "scenario", KEYS + RunData.KEYS, optional)
 	var title: Variant = data.get("name", "")
 	if not title is String or title.is_empty():
 		check.fail("scenario", "'name' must be a text")
