@@ -26,3 +26,9 @@ They are from this computer and the desktop build of Godot. A phone's processor 
 WebAssembly, and a phone slows down as it gets hot. Drawing is not measured, so this is not the frame time. Use the
 numbers to compare two versions on one machine, not as what a player gets. Other programs running at the same time
 widen the spread and can hide a small change.
+
+## On a phone
+
+The developer panel shows the time per frame and per tick on the device where the game runs, for the last 5 seconds,
+with the same average and 95th percentile. A frame is the time from one frame to the next, so vsync keeps it at the
+screen's refresh time or more. A browser may round its clock, which makes very short ticks show as 0.

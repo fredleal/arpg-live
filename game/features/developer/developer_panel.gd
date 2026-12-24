@@ -11,6 +11,7 @@ var world: World
 @onready var _toggle: Button = $Toggle
 @onready var _panel: PanelContainer = $Panel
 @onready var _state: Label = $Panel/Rows/State
+@onready var _times: TimeReadout = $Times
 @onready var _rings: RangeRings = $Rings
 @onready var _bodies: AddedBodies = $Bodies
 @onready var _situation: SituationTools = $Panel/Rows/Situation
@@ -20,6 +21,7 @@ func _ready() -> void:
 	_rings.world = world
 	_bodies.world = world
 	_situation.world = world
+	_times.watch(world)
 	_toggle.pressed.connect(_open_or_close)
 	button("Pause").toggled.connect(func(on: bool) -> void: world.paused = on)
 	button("Step").pressed.connect(world.step)
@@ -43,6 +45,7 @@ func button(button_name: String) -> Button:
 
 func _open_or_close() -> void:
 	_panel.visible = not _panel.visible
+	_times.visible = _panel.visible
 	if not _panel.visible:
 		_situation.disarm()
 
