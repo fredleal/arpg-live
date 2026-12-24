@@ -197,7 +197,7 @@ tasks:
       - scripts/attribution.sh {{.TARGET}}
 
   review:start:
-    desc: Drop a stale verdict and wait for the required checks (CI only)
+    desc: Drop a stale verdict and wait for the build and quality checks (CI only)
     cmds:
       - scripts/review.sh start
 
