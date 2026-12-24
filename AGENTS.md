@@ -35,7 +35,7 @@ Read `docs/HANDOFF.md` for context and `docs/architecture.md` before larger chan
   runner and calls it. If a step needs new logic, it becomes a `task` target first. This keeps the
   command that runs locally identical to the one that runs in CI, and keeps the CI provider swappable.
 - Follow the official Godot documentation idioms. If you deviate, justify it in the PR.
-- Determinism: all randomness goes through the `Rng` autoload with a seed; simulation advances only
+- Determinism: all randomness goes through the simulation's seeded `Rng`; simulation advances only
   on the fixed tick. Never call `randf()`/`randi()` directly in gameplay code.
 - Content is data: new monsters, items and skills are `.tres` resources, not new code.
 - **The Domain layer imports nothing from the engine.** Pure rules (damage, status effects, loot
