@@ -53,9 +53,9 @@ comment() {
 }
 
 # Screenshots live on the orphan branch `evidence`, so they outlive the preview.
-# Prints the Markdown that shows them, one per scene.
+# Prints the Markdown that shows them, per scene: the wide one and the upright one side by side.
 save_screenshots() {
-  local sha="$1" file scene url_name path tree commit
+  local sha="$1" file scene url_name shot path images width tree commit
   if ! gh api "repos/$repo/git/ref/heads/evidence" --silent 2>/dev/null; then
     tree=$(gh api "repos/$repo/git/trees" -f 'tree[][path]=README.md' -f 'tree[][mode]=100644' -f 'tree[][type]=blob' \
       -f 'tree[][content]=Screenshots posted by CI on pull requests.' --jq .sha)
@@ -67,18 +67,26 @@ save_screenshots() {
   while IFS= read -r file; do
     scene=$(basename "$file" .png)
     url_name=$(jq -rn --arg name "$scene" '$name | @uri')
-    path="pr-$pr/$sha/$url_name.png"
-    # A re-run of the same commit keeps the first screenshot.
-    if ! gh api "repos/$repo/contents/$path?ref=evidence" --silent 2>/dev/null; then
-      # `set -e` is off inside $(...), so a failed upload needs its own exit.
-      jq -n --rawfile image <(base64 -w0 "$file") --arg message "test: screenshot of $scene in PR $pr at ${sha:0:7}" \
-        '{message: $message, content: $image, branch: "evidence"}' |
-        gh api -X PUT "repos/$repo/contents/$path" --input - --silent || exit 1
-    fi
-    printf '\n#### %s\n\n![%s](%s)\n' "$scene" "$scene" "https://raw.githubusercontent.com/$repo/evidence/$path"
+    images=""
+    for shot in "" upright/; do
+      path="pr-$pr/$sha/$shot$url_name.png"
+      # A re-run of the same commit keeps the first screenshot.
+      if ! gh api "repos/$repo/contents/$path?ref=evidence" --silent 2>/dev/null; then
+        # `set -e` is off inside $(...), so a failed upload needs its own exit.
+        jq -n --rawfile image <(base64 -w0 "build/evidence/$shot$scene.png") \
+          --arg message "test: screenshot of $scene in PR $pr at ${sha:0:7}" \
+          '{message: $message, content: $image, branch: "evidence"}' |
+          gh api -X PUT "repos/$repo/contents/$path" --input - --silent || exit 1
+      fi
+      # Widths that fit next to each other in a comment; at full size the upright one drops below.
+      width=600
+      [ -z "$shot" ] || width=190
+      images+="<img width=\"$width\" alt=\"$scene${shot:+ upright}\" src=\"https://raw.githubusercontent.com/$repo/evidence/$path\"> "
+    done
+    printf '\n#### %s\n\n%s\n' "$scene" "${images% }"
   done < <(
     echo build/evidence/start.png
-    find build/evidence -name '*.png' ! -name start.png | sort
+    find build/evidence -maxdepth 1 -name '*.png' ! -name start.png | sort
   )
 }
 
@@ -115,7 +123,7 @@ remove() {
   # The screenshots and their names are kept from the comment that is being replaced.
   images=$(gh api --paginate "repos/$repo/issues/$pr/comments" \
     --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$marker\"))) | .body" |
-    grep -E '^(#### |!\[)' || true)
+    grep -E '^(#### |<img |!\[)' || true)
   comment "### Preview"$'\n\n'"The PR is closed and its preview was deleted. Last commit \`${sha:0:7}\`:"$'\n\n'"$images"
 }
 

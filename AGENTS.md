@@ -49,6 +49,8 @@ Read `docs/architecture.md` before larger changes. `docs/HANDOFF.md` has the his
   per function and 200 lines per file. Split the code instead of raising a limit.
 - Start each script with a `##` line that says what it is for: `task map` prints it.
 - Every new system ships with a test scene in `tests/scenes/` that CI can screenshot and replay.
+- Every scene must work in wide and upright screens, and gameplay reads commands, never a specific device (mouse,
+  touch or gamepad).
 - Greppable names, no clever abstractions without a reason written down.
 - Changes to the simulation tick, shaders or C++ need green replay and golden-image checks and a
   short ADR in `docs/adr/`.
