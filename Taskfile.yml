@@ -47,8 +47,8 @@ tasks:
   lint:
     desc: Check the style, the format and the organization of the code
     cmds:
-      - gdlint {{.GAME}}/
-      - gdformat --check {{.GAME}}/
+      - gdlint {{.GAME}}/ tools/measure/
+      - gdformat --check {{.GAME}}/ tools/measure/
       - scripts/code.sh check {{.GAME}}
 
   map:
@@ -89,6 +89,13 @@ tasks:
       BASE: '{{.BASE | default ""}}'
     cmds:
       - scripts/bench.sh "{{.BASE}}"
+
+  measure:
+    desc: Measure size, drawing, code, rules and start time into build/metrics.json (docs/metrics.md; once before, task setup:browser)
+    deps: [import, setup:web]
+    cmds:
+      - task: bench
+      - scripts/measure.sh
 
   export:
     desc: Export every platform

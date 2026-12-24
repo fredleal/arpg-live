@@ -2,40 +2,21 @@
 // screenshot of each: wide ones in <screenshot-dir>, upright ones in <screenshot-dir>/upright.
 // Fails if a scene does not show or if anything prints an error to the browser console.
 // Usage: node smoke.mjs <build-dir> <scenes-dir> <screenshot-dir>
-import { createReadStream, existsSync, mkdirSync, readdirSync, rmSync } from "node:fs";
-import { createServer } from "node:http";
-import { dirname, extname, join, resolve } from "node:path";
-import { chromium } from "playwright";
+import { mkdirSync, rmSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { HARMLESS_ERROR, launch, sceneQuery, serve, testScenes, waitForGame } from "./browser.mjs";
 
-const BOOT_TIMEOUT_MS = 30_000;
 const SHAPES = [
   { folder: ".", viewport: { width: 1280, height: 720 } },
   { folder: "upright", viewport: { width: 720, height: 1280 } },
 ];
-// Printed on every first visit: the page and Godot both register the service worker (ADR 0011).
-const HARMLESS_ERROR = "Error while registering service worker: Error: Service worker already exists.";
-const TYPES = { ".html": "text/html", ".js": "text/javascript", ".wasm": "application/wasm", ".png": "image/png", ".json": "application/json" };
-
 const [buildDir, scenesDir, screenshotDir] = process.argv.slice(2).map((path) => resolve(path));
 
-// "main" is the address without `?scene=`. The start scene goes next: the others are compared with it.
-const others = readdirSync(scenesDir)
-  .filter((file) => file.endsWith(".tscn") && file !== "start.tscn")
-  .map((file) => file.slice(0, -".tscn".length))
-  .sort();
+// The start scene goes right after the game: the others are compared with it.
+const others = testScenes(scenesDir);
 const scenes = ["main", "start", ...others];
-
-// No COOP/COEP headers on purpose: GitHub Pages does not send them either (ADR 0011).
-const server = createServer((request, response) => {
-  const { pathname } = new URL(request.url, "http://localhost");
-  const file = join(buildDir, pathname === "/" ? "index.html" : pathname);
-  if (!existsSync(file)) return response.writeHead(404).end();
-  response.writeHead(200, { "Content-Type": TYPES[extname(file)] ?? "application/octet-stream" });
-  createReadStream(file).pipe(response);
-});
-await new Promise((ready) => server.listen(0, "127.0.0.1", ready));
-
-const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+const server = await serve(buildDir);
+const browser = await launch();
 
 // Returns the screenshot of one scene in one screen shape, or throws if it does not show.
 async function capture(scene, { folder, viewport }) {
@@ -53,11 +34,9 @@ async function capture(scene, { folder, viewport }) {
       logs.push(`[pageerror] ${error.message}`);
       errors.push(error.message);
     });
-    const query = scene === "main" ? "" : `?scene=${encodeURIComponent(scene)}`;
-    await page.goto(`http://127.0.0.1:${server.address().port}/${query}`);
+    await page.goto(server.url + sceneQuery(scene));
 
-    // Godot removes #status once the game has started.
-    await page.waitForFunction(() => document.getElementById("canvas") && !document.getElementById("status"), null, { timeout: BOOT_TIMEOUT_MS });
+    await waitForGame(page);
     await page.waitForTimeout(1_000);
 
     const image = await page.screenshot({ path: join(screenshotDir, folder, `${scene}.png`) });
