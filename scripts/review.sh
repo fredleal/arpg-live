@@ -25,6 +25,7 @@ start() {
   mkdir -p build/review
   gh api "repos/$repo/pulls/$PR" --jq '"# \(.title)\n\nBase: \(.base.ref)\nHead: \(.head.ref)\n\n\(.body)"' > build/review/pr.md
   gh pr diff "$PR" --repo "$repo" > build/review/pr.diff
+  scripts/code.sh map > build/review/map.txt
 }
 
 # The action hides why Claude stopped. Print only the final error, never the conversation.

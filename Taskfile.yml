@@ -44,10 +44,17 @@ tasks:
       - godot --headless --path {{.GAME}} --import
 
   lint:
-    desc: Lint and check the format of GDScript
+    desc: Check the style, the format and the organization of the code
     cmds:
       - gdlint {{.GAME}}/
       - gdformat --check {{.GAME}}/
+      - scripts/code.sh check {{.GAME}}
+
+  map:
+    desc: List every class of the game, what it is for and its public functions
+    silent: true
+    cmds:
+      - scripts/code.sh map {{.GAME}}
 
   test:
     desc: Run the unit tests headless
