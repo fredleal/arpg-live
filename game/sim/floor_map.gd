@@ -64,6 +64,16 @@ func corner_gap() -> Vector2i:
 	return Vector2i(-1, -1)
 
 
+## Opens one more tile at each corner gap, so that the floor has none. It ends: every turn leaves
+## one wall less.
+func open_corner_gaps() -> void:
+	var gap := corner_gap()
+	while gap != Vector2i(-1, -1):
+		var row := rows[gap.y]
+		rows[gap.y] = row.substr(0, gap.x) + FLOOR + row.substr(gap.x + 1)
+		gap = corner_gap()
+
+
 ## Where a step from a floor point towards `to` ends: first along x, then along y, each one as far
 ## as the floor goes. So a step into a wall slides along it, and no speed jumps over one.
 func slide(from: Vector2, to: Vector2) -> Vector2:

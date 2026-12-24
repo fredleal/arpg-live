@@ -37,4 +37,16 @@ func problem() -> String:
 		return "corridor_width must be from 1 to half of room_side_min"
 	if enemies_min < 1 or enemies_min > enemies_max or enemy == null:
 		return "enemies_min and enemies_max must be at least 1 and in order, of a given enemy"
+	return _hiding_problem()
+
+
+## Every room but the first needs a whole side of tiles that the start cannot be noticed from.
+func _hiding_problem() -> String:
+	if enemies_max >= room_side_min:
+		return "enemies_max must be under room_side_min"
+	# The nearest the farthest side of a room can be: past half a room, 2 tiles of wall and a room.
+	@warning_ignore("integer_division")
+	var hidden := room_side_min + (room_side_min + 1) / 2 + 1
+	if enemy.detection >= hidden:
+		return "the detection of the enemy must be under %d with this room_side_min" % hidden
 	return ""

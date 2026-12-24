@@ -18,6 +18,29 @@ func test_numbers_that_do_not_fit_are_named() -> void:
 	assert_str(rules.problem()).contains("room_side_max")
 
 
+func test_an_enemy_that_would_see_into_every_tile_is_a_problem() -> void:
+	var rules: DungeonRules = RULES.duplicate()
+	rules.enemy = RULES.enemy.duplicate()
+	rules.enemy.detection = 12.0
+
+	assert_str(rules.problem()).contains("detection")
+
+
+func test_more_enemies_than_a_side_of_a_room_is_a_problem() -> void:
+	var rules: DungeonRules = RULES.duplicate()
+	rules.enemies_max = rules.room_side_min
+
+	assert_str(rules.problem()).contains("enemies_max")
+
+
+func test_two_wide_places_joined_by_one_tile_are_a_narrow_passage() -> void:
+	var dungeon := DungeonGenerator.generate(RULES, 1)
+	var shifted := PackedStringArray(["..##", "....", "##..", "####"])
+
+	assert_bool(DungeonFaults._has_narrow_floor(shifted, 2)).is_true()
+	assert_bool(DungeonFaults._has_narrow_floor(dungeon.rows, 2)).is_false()
+
+
 func test_the_same_seed_gives_the_same_dungeon() -> void:
 	var first := DungeonGenerator.generate(RULES, 7)
 

@@ -12,8 +12,9 @@ static func generate(rules: DungeonRules, seed_value: int) -> Dungeon:
 	var grid := TileGrid.new(rules.size)
 	var dungeon := Dungeon.new()
 	_add_rooms(rules, rng, grid, dungeon)
-	_open_corner_gaps(grid)
-	dungeon.rows = grid.rows()
+	var map := FloorMap.new(Vector2i.ZERO, grid.rows())
+	map.open_corner_gaps()
+	dungeon.rows = map.rows
 	_place_start_and_exit(dungeon)
 	_place_enemies(rules, rng, dungeon)
 	return dungeon
@@ -73,14 +74,6 @@ static func _join(grid: TileGrid, from: Vector2i, to: Vector2i, width: int) -> v
 	var length := (to - from).abs() + Vector2i(width, width)
 	grid.carve(Rect2i(mini(from.x, to.x), from.y, length.x, width))
 	grid.carve(Rect2i(to.x, mini(from.y, to.y), width, length.y))
-
-
-## A `FloorMap` refuses floor tiles that touch only at a corner, so one more tile is opened there.
-static func _open_corner_gaps(grid: TileGrid) -> void:
-	var gap := FloorMap.new(Vector2i.ZERO, grid.rows()).corner_gap()
-	while gap.x >= 0:
-		grid.carve(Rect2i(gap, Vector2i.ONE))
-		gap = FloorMap.new(Vector2i.ZERO, grid.rows()).corner_gap()
 
 
 ## The exit is in the middle of the room that is the most steps away from the start.

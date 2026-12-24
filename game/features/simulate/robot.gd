@@ -47,18 +47,9 @@ func _walled(seed_value: int) -> Simulation:
 		rows.append(row)
 	var free := _rng.range_int(0, size.y - 1)
 	rows[free] = FloorMap.FLOOR + rows[free].substr(1)
-	simulation.floor_map = _without_corner_gaps(FloorMap.new(corner, rows))
+	simulation.floor_map = FloorMap.new(corner, rows)
+	simulation.floor_map.open_corner_gaps()
 	return simulation
-
-
-## Opens a wall at each corner gap. It ends: every turn leaves one wall less.
-func _without_corner_gaps(map: FloorMap) -> FloorMap:
-	var gap := map.corner_gap()
-	while gap != Vector2i(-1, -1):
-		var row := map.rows[gap.y]
-		map.rows[gap.y] = row.substr(0, gap.x) + FloorMap.FLOOR + row.substr(gap.x + 1)
-		gap = map.corner_gap()
-	return map
 
 
 ## Valid and strange ones: unknown actors and targets, the actor itself, the dead, points outside.

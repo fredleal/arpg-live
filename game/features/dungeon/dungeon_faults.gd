@@ -41,16 +41,26 @@ static func _check_enemies(rules: DungeonRules, dungeon: Dungeon, faults: Array[
 				faults.append("an enemy sees the start")
 
 
-## Whether some floor tile is in no square of floor as wide as a corridor.
+## Whether some floor tile is in no square of floor as wide as a corridor, or some such square
+## cannot be reached from another by moving one tile at a time, which keeps the whole way that wide.
 static func _has_narrow_floor(rows: PackedStringArray, width: int) -> bool:
 	var wide := TileGrid.new(rows.size())
+	var corners := TileGrid.new(rows.size())
+	var first := Vector2i(-1, -1)
 	var square := FloorMap.FLOOR.repeat(width)
 	for y in rows.size() - width + 1:
 		for x in rows[y].length() - width + 1:
 			# Most tiles are wall, and this skips them quickly.
 			if rows[y].unicode_at(x) == square.unicode_at(0) and _is_square(rows, x, y, square):
 				wide.carve(Rect2i(x, y, width, width))
-	return wide.rows() != rows
+				corners.carve(Rect2i(x, y, 1, 1))
+				first = Vector2i(x, y)
+	return wide.rows() != rows or _is_split(corners.rows(), first)
+
+
+static func _is_split(rows: PackedStringArray, start: Vector2i) -> bool:
+	var reached := TileSteps.from(rows, start)
+	return reached.size() - reached.count(-1) != "".join(rows).count(FloorMap.FLOOR)
 
 
 static func _is_square(rows: PackedStringArray, x: int, y: int, square: String) -> bool:
