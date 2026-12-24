@@ -23,6 +23,18 @@ func _steps(simulation: Simulation, ticks: int) -> Array[SimEvent]:
 	return events
 
 
+func test_an_actor_killed_from_outside_stops_walking() -> void:
+	var simulation := Simulation.new(1, BOUNDS)
+	var id := simulation.add_actor(_stats(), Vector2.ZERO)
+	simulation.step([SimCommand.move(id, Vector2(5, 0))])
+	var position := simulation.actor(id).position
+
+	simulation.actor(id).health.apply_damage(10)
+	simulation.step()
+
+	assert_vector(simulation.actor(id).position).is_equal(position)
+
+
 func test_same_seed_and_commands_end_in_the_same_state() -> void:
 	assert_array(_run()).is_equal(_run())
 
