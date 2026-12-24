@@ -10,6 +10,7 @@ func test_commands_reach_the_next_tick_only_once() -> void:
 	var stats := ActorStats.new()
 	stats.speed = 6.0
 	stats.max_health = 10
+	world.start(Rect2(-8, -8, 16, 16))
 	var id := world.simulation.add_actor(stats, Vector2.ZERO)
 	world.send(SimCommand.move(id, Vector2(1, 0)))
 	world.step()
@@ -30,6 +31,17 @@ func test_emits_one_signal_per_tick_with_its_events() -> void:
 
 	assert_int(ticks.size()).is_equal(2)
 	assert_array(ticks[0]).is_empty()
+
+
+func test_start_takes_the_walkable_area_from_the_caller() -> void:
+	var world: World = auto_free(World.new())
+	var stats := ActorStats.new()
+	stats.max_health = 10
+
+	world.start(Rect2(-2, -3, 4, 6))
+	var id := world.simulation.add_actor(stats, Vector2(100, 100))
+
+	assert_that(world.simulation.actor(id).position).is_equal(Vector2(2, 3))
 
 
 func test_each_physics_frame_advances_one_tick() -> void:
