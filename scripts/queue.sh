@@ -36,10 +36,11 @@ reserved() {
 
 # Appends one entry. Returns 1 if another agent wrote first; stops the script on any other failure.
 record() {
+  # `set -e` is off here, because callers test the result: every step that can fail needs its own exit.
   local tip commit output
-  tip=$(git rev-parse "origin/$queue")
+  tip=$(git rev-parse --verify "origin/$queue") || exit 1
   # The random line keeps two agents from building the very same commit, which git would accept twice.
-  commit=$(git commit-tree "$tip^{tree}" -p "$tip" -m "chore: $1 issue $2" -m "$(date +%s)-$$-$RANDOM$RANDOM$RANDOM")
+  commit=$(git commit-tree "$tip^{tree}" -p "$tip" -m "chore: $1 issue $2" -m "$(date +%s)-$$-$RANDOM$RANDOM$RANDOM") || exit 1
   if output=$(git push --quiet origin "$commit:refs/heads/$queue" 2>&1); then
     return 0
   fi
@@ -54,9 +55,10 @@ record() {
 
 # Prints the first issue that can start now.
 next_issue() {
-  local prs="$1" held="$2" number body dependency blocked
-  for number in $(gh api --paginate "repos/$repo/issues?labels=agent:ready&state=open&creator=$owner&sort=created&direction=asc&per_page=100" \
-    --jq '.[] | select(.pull_request | not) | .number'); do
+  local prs="$1" held="$2" ready number body dependency blocked
+  ready=$(gh api --paginate "repos/$repo/issues?labels=agent:ready&state=open&creator=$owner&sort=created&direction=asc&per_page=100" \
+    --jq '.[] | select(.pull_request | not) | .number') || exit 1
+  for number in $ready; do
     if jq -r '.body // ""' <<<"$prs" | grep -qiE "(close[sd]?|fix(e[sd])?|resolve[sd]?) #$number([^0-9]|\$)" || is_merged "$number"; then
       continue
     fi
@@ -64,7 +66,7 @@ next_issue() {
       echo "skipped #$number: another agent has it" >&2
       continue
     fi
-    body=$(gh api "repos/$repo/issues/$number" --jq '.body // ""')
+    body=$(gh api "repos/$repo/issues/$number" --jq '.body // ""') || exit 1
     blocked=""
     for dependency in $(dependencies <<<"$body"); do
       is_merged "$dependency" || blocked="$blocked #$dependency"
@@ -100,9 +102,10 @@ claim() {
       break
     fi
   done
-  gh api "repos/$repo/issues/$number/labels" -f 'labels[]=agent:working' --silent
-  gh api -X DELETE "repos/$repo/issues/$number/labels/agent:ready" --silent
+  # The reservation counts from here, so print it first. The labels only show it to people.
   echo "issue=$number"
+  gh api "repos/$repo/issues/$number/labels" -f 'labels[]=agent:working' --silent || echo "Could not add agent:working" >&2
+  gh api -X DELETE "repos/$repo/issues/$number/labels/agent:ready" --silent || echo "Could not remove agent:ready" >&2
 }
 
 release() {
