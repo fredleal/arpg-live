@@ -1,7 +1,7 @@
-# ADR 0014 — Fixed simulation tick and seeded random numbers
+# ADR 0014: Fixed simulation tick and seeded random numbers
 
-**Status:** Accepted
-**Date:** 2026-12-24
+- **Status:** Accepted
+- **Date:** 2026-12-24
 
 ## Context
 
