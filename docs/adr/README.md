@@ -18,5 +18,6 @@
 | [0014](0014-fixed-tick-and-seeded-rng.md) | Fixed simulation tick and seeded random numbers | Accepted, partly replaced by 0015 |
 | [0015](0015-simulation-without-a-scene.md) | The simulation runs without a scene | Accepted |
 | [0016](0016-screen-shapes.md) | One game for any screen shape | Accepted |
+| [0017](0017-enemy-decisions-in-the-tick.md) | Enemies decide inside the tick | Accepted |
 
 New ADRs copy the structure of an existing one: Status, Date, Context, Decision, Alternatives considered, Rationale.
