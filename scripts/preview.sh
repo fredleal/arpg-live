@@ -52,6 +52,23 @@ comment() {
   fi
 }
 
+# Adds one file to a branch. Two pull requests that save at the same moment build on the same commit, and GitHub
+# refuses one of them with 409: that one waits a little and tries again. Any other error stops at once.
+save_file() {
+  local branch="$1" path="$2" message="$3" file="$4" attempt output
+  for attempt in 1 2 3 4 5 6 7 8; do
+    if output=$(jq -n --rawfile content <(base64 -w0 "$file") --arg message "$message" --arg branch "$branch" \
+      '{message: $message, content: $content, branch: $branch}' |
+      gh api -X PUT "repos/$repo/contents/$path" --input - --silent 2>&1); then
+      return
+    fi
+    [[ "$output" == *"HTTP 409"* ]] || break
+    sleep "$((RANDOM % attempt + 1)).$((RANDOM % 10))"
+  done
+  echo "Could not save $path after $attempt attempts: $output" >&2
+  return 1
+}
+
 # Screenshots live on the orphan branch `evidence`, so they outlive the preview.
 # Prints the Markdown that shows them, per scene: the wide one and the upright one side by side.
 save_screenshots() {
@@ -73,10 +90,8 @@ save_screenshots() {
       # A re-run of the same commit keeps the first screenshot.
       if ! gh api "repos/$repo/contents/$path?ref=evidence" --silent 2>/dev/null; then
         # `set -e` is off inside $(...), so a failed upload needs its own exit.
-        jq -n --rawfile image <(base64 -w0 "build/evidence/$shot$scene.png") \
-          --arg message "test: screenshot of $scene in PR $pr at ${sha:0:7}" \
-          '{message: $message, content: $image, branch: "evidence"}' |
-          gh api -X PUT "repos/$repo/contents/$path" --input - --silent || exit 1
+        save_file evidence "$path" "test: screenshot of $scene in PR $pr at ${sha:0:7}" \
+          "build/evidence/$shot$scene.png" || exit 1
       fi
       # Widths that fit next to each other in a comment; at full size the upright one drops below.
       width=600
