@@ -3,13 +3,14 @@ extends GdUnitTestSuite
 ## The hero walks two legs. The hash is the SHA-256 of the text that docs/recordings.md describes.
 const WALK := "res://tests/recordings/hero_walk.json"
 const WALK_TEXT := "tick 120\nactor 1 3000 2000 100\n"
+const WALK_HASH := "a0ced706ef6c00c02e14d9bed3329913d3266f4c869fa45824c13fc645a4d671"
 
 
 func test_the_committed_walk_replays_to_the_expected_state() -> void:
 	var simulation := _replay(Recording.load_file(WALK))
 
 	assert_str(StateHash.text(simulation)).is_equal(WALK_TEXT)
-	assert_str(StateHash.of(simulation)).is_equal(WALK_TEXT.sha256_text())
+	assert_str(StateHash.of(simulation)).is_equal(WALK_HASH)
 
 
 func test_save_and_load_give_the_same_data() -> void:
@@ -20,7 +21,12 @@ func test_save_and_load_give_the_same_data() -> void:
 
 	assert_int(Recording.save_file(path, data)).is_equal(OK)
 
-	assert_dict(Recording.load_file(path)).is_equal(_as_parsed(data))
+	var loaded := Recording.load_file(path)
+	# Exact comparisons: a number that loses precision on the way must fail.
+	assert_bool(loaded["actors"][0]["speed"] == 1.0 / 3.0).is_true()
+	assert_bool(loaded["commands"][0]["move"] == [0.1, -1.0 / 7.0]).is_true()
+	assert_array(loaded.keys()).contains_exactly_in_any_order(data.keys())
+	assert_int(int(loaded["ticks"])).is_equal(120)
 
 
 func test_two_replays_give_the_same_hash() -> void:
@@ -60,8 +66,3 @@ func _replay(data: Dictionary) -> Simulation:
 	var simulation := Recording.replay(data, check)
 	assert_array(check.errors).is_empty()
 	return simulation
-
-
-## JSON has one kind of number, so whole numbers come back as floats.
-func _as_parsed(data: Dictionary) -> Dictionary:
-	return JSON.parse_string(JSON.stringify(data, "", false, true))
