@@ -171,3 +171,17 @@ func _run() -> Array:
 		var actor := simulation.actor(id)
 		state.append_array([actor.position, actor.health.current, actor.order])
 	return state
+
+
+func test_the_targets_of_an_actor_are_the_others_that_are_alive() -> void:
+	var simulation := Simulation.new(1, BOUNDS)
+	var hero := simulation.add_actor(_stats(), Vector2.ZERO)
+	var weak := simulation.add_actor(_stats(1), Vector2(0.5, 0))
+	var other := simulation.add_actor(_stats(), Vector2(5, 5))
+	assert_array(simulation.targets_of(hero)).contains_exactly(
+		[simulation.actor(weak), simulation.actor(other)]
+	)
+
+	simulation.step([SimCommand.attack(hero, weak)])
+
+	assert_array(simulation.targets_of(hero)).contains_exactly([simulation.actor(other)])

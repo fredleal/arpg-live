@@ -1,0 +1,35 @@
+extends GdUnitTestSuite
+
+const SCENE := "res://tests/scenes/melee.tscn"
+const STATS: ActorStats = preload("res://features/hero/hero.tres")
+
+
+func test_the_hero_can_attack() -> void:
+	assert_int(STATS.attack.damage).is_greater(0)
+	assert_float(STATS.attack.reach).is_greater(0.0)
+	assert_int(STATS.attack.cooldown_ticks).is_greater(0)
+
+
+func test_a_tap_on_the_target_walks_to_it_and_destroys_it() -> void:
+	var runner := scene_runner(SCENE)
+	var scene := runner.scene()
+	var camera: IsoCamera = scene.get_node("IsoCamera")
+	var target: Node3D = scene.get_node("Target")
+	var health: Label3D = scene.get_node("Target/Health")
+	await get_tree().process_frame
+	assert_str(health.text).is_equal("50 / 50")
+
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.position = camera.unproject_position(target.position + Vector3.UP * 0.5)
+	event.pressed = true
+	camera.get_viewport().push_input(event, true)
+	event = event.duplicate()
+	event.pressed = false
+	camera.get_viewport().push_input(event, true)
+	for i in 240:
+		await get_tree().physics_frame
+	await get_tree().process_frame
+
+	assert_str(health.text).is_equal("0 / 50")
+	assert_bool(target.visible).is_false()

@@ -1,0 +1,62 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/scenes/melee.gd" id="1_scene"]
+[ext_resource type="PackedScene" path="res://features/room/room.tscn" id="2_room"]
+[ext_resource type="Script" path="res://core/world.gd" id="3_world"]
+[ext_resource type="PackedScene" path="res://features/hero/hero.tscn" id="4_hero"]
+[ext_resource type="PackedScene" path="res://features/hero/destination_marker.tscn" id="5_marker"]
+[ext_resource type="Script" path="res://features/hero/hero_orders.gd" id="6_orders"]
+[ext_resource type="Script" path="res://features/hero/pointer_move.gd" id="7_pointer"]
+[ext_resource type="PackedScene" path="res://features/room/iso_camera.tscn" id="8_camera"]
+[ext_resource type="PackedScene" path="res://features/combat/combat_effects.tscn" id="9_effects"]
+[ext_resource type="Script" path="res://sim/actor_stats.gd" id="10_actor"]
+
+[sub_resource type="Resource" id="target_stats"]
+script = ExtResource("10_actor")
+max_health = 50
+
+[sub_resource type="StandardMaterial3D" id="post"]
+albedo_color = Color(0.75, 0.35, 0.75, 1)
+
+[sub_resource type="BoxMesh" id="box"]
+material = SubResource("post")
+size = Vector3(0.9, 1.2, 0.9)
+
+[node name="MeleeTest" type="Node3D"]
+script = ExtResource("1_scene")
+target_stats = SubResource("target_stats")
+
+[node name="Room" parent="." instance=ExtResource("2_room")]
+
+[node name="World" type="Node" parent="."]
+script = ExtResource("3_world")
+
+[node name="Hero" parent="." instance=ExtResource("4_hero")]
+
+[node name="DestinationMarker" parent="." instance=ExtResource("5_marker")]
+
+[node name="HeroOrders" type="Node" parent="."]
+script = ExtResource("6_orders")
+
+[node name="PointerMove" type="Node" parent="." node_paths=PackedStringArray("camera", "orders")]
+script = ExtResource("7_pointer")
+camera = NodePath("../IsoCamera")
+orders = NodePath("../HeroOrders")
+
+[node name="IsoCamera" parent="." instance=ExtResource("8_camera")]
+
+[node name="CombatEffects" parent="." instance=ExtResource("9_effects")]
+
+[node name="Target" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, -3)
+
+[node name="Body" type="MeshInstance3D" parent="Target"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+mesh = SubResource("box")
+
+[node name="Health" type="Label3D" parent="Target"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 0)
+billboard = 1
+no_depth_test = true
+pixel_size = 0.02
+font_size = 64
