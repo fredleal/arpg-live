@@ -7,7 +7,7 @@ and plays a recording back, stopping after its last tick.
 ## Format
 
 One JSON object with the run part of a scenario (`seed`, `bounds`, `actors`, `commands`: see `docs/scenarios.md`)
-and `ticks`: how many ticks the run lasted, at 60 per second. All five keys are required, `developer` is optional, and no
+and `ticks`: how many ticks the run lasted, at 60 per second. All five keys are required, `floor` and `developer` are optional, and no
 command may come after the last tick. `ticks` is from 0 to **216000** (one hour), in scenarios too; a longer run is
 refused. The limits of the other numbers are in `docs/scenarios.md`. `game/tests/recordings/hero_walk.json` is an example.
 

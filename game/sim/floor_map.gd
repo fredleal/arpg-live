@@ -18,9 +18,10 @@ func _init(corner: Vector2i, tile_rows: PackedStringArray) -> void:
 
 
 func is_floor(point: Vector2) -> bool:
-	var local := point - Vector2(origin)
-	for y: int in _tiles_at(local.y):
-		for x: int in _tiles_at(local.x):
+	# One number at a time, as `_reach` does: a Vector2 would round to 32 bits and could move a
+	# point out of a wall.
+	for y: int in _tiles_at(point.y - origin.y):
+		for x: int in _tiles_at(point.x - origin.x):
 			if _is_floor_tile(x, y):
 				return true
 	return false

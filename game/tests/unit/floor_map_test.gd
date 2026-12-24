@@ -50,5 +50,14 @@ func test_a_floor_starts_at_the_corner_of_its_room() -> void:
 	assert_bool(map.is_floor(Vector2(-0.5, -0.5))).is_false()
 
 
+## `point - origin` as a Vector2 would round this point onto the edge of the floor.
+func test_a_point_barely_inside_a_wall_is_not_floor() -> void:
+	var map := FloorMap.new(Vector2i(0, -1), PackedStringArray(["#", "."]))
+	var inside := Vector2(0.5, -0.000000001)
+
+	assert_bool(map.is_floor(inside)).is_false()
+	assert_vector(map.nearest(inside)).is_equal(Vector2(0.5, 0))
+
+
 func _map(rows: Array) -> FloorMap:
 	return FloorMap.new(Vector2i.ZERO, PackedStringArray(rows))
