@@ -1,8 +1,16 @@
 class_name FightHud
 extends CanvasLayer
-## Draws the health of both sides and, at the end, who won. One tap on the message asks to restart.
+## Draws the health of both sides and, at the end, who won. One tap on the message asks to restart,
+## but not right after it appears: a player still tapping the enemy would not read it.
 
 signal restart_requested
+
+## How long the message takes no press after it appears.
+const DEAF_SECONDS := 0.5
+
+var _deaf_left := 0.0
+## True while the press on the message is one that started after the deaf time.
+var _press_counts := false
 
 @onready var _hero: Label = $HeroHealth
 @onready var _enemy: Label = $EnemyHealth
@@ -10,7 +18,13 @@ signal restart_requested
 
 
 func _ready() -> void:
-	_end.pressed.connect(restart_requested.emit)
+	# Not `disabled`: a disabled button still remembers a press, and takes its release later.
+	_end.button_down.connect(_on_end_down)
+	_end.pressed.connect(_on_end_pressed)
+
+
+func _process(delta: float) -> void:
+	advance(delta)
 
 
 func show_health(hero: Health, enemy: Health) -> void:
@@ -19,6 +33,24 @@ func show_health(hero: Health, enemy: Health) -> void:
 
 
 func show_result(result: Outcome.Result) -> void:
-	_end.visible = result != Outcome.Result.ONGOING
+	var ended := result != Outcome.Result.ONGOING
+	if ended and not _end.visible:
+		_deaf_left = DEAF_SECONDS
+		_press_counts = false
+	_end.visible = ended
 	var message := "You won!" if result == Outcome.Result.WON else "You lost!"
 	_end.text = message + "\nTap to play again"
+
+
+## Lets this much time pass for the end message.
+func advance(seconds: float) -> void:
+	_deaf_left -= seconds
+
+
+func _on_end_down() -> void:
+	_press_counts = _deaf_left <= 0.0
+
+
+func _on_end_pressed() -> void:
+	if _press_counts:
+		restart_requested.emit()
