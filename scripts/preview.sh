@@ -55,7 +55,7 @@ comment() {
 # Screenshots live on the orphan branch `evidence`, so they outlive the preview.
 # Prints the Markdown that shows them, per scene: the wide one and the upright one side by side.
 save_screenshots() {
-  local sha="$1" file scene url_name shot path images tree commit
+  local sha="$1" file scene url_name shot path images width tree commit
   if ! gh api "repos/$repo/git/ref/heads/evidence" --silent 2>/dev/null; then
     tree=$(gh api "repos/$repo/git/trees" -f 'tree[][path]=README.md' -f 'tree[][mode]=100644' -f 'tree[][type]=blob' \
       -f 'tree[][content]=Screenshots posted by CI on pull requests.' --jq .sha)
@@ -78,7 +78,10 @@ save_screenshots() {
           '{message: $message, content: $image, branch: "evidence"}' |
           gh api -X PUT "repos/$repo/contents/$path" --input - --silent || exit 1
       fi
-      images+="![$scene${shot:+ upright}](https://raw.githubusercontent.com/$repo/evidence/$path) "
+      # Widths that fit next to each other in a comment; at full size the upright one drops below.
+      width=600
+      [ -z "$shot" ] || width=190
+      images+="<img width=\"$width\" alt=\"$scene${shot:+ upright}\" src=\"https://raw.githubusercontent.com/$repo/evidence/$path\"> "
     done
     printf '\n#### %s\n\n%s\n' "$scene" "${images% }"
   done < <(
@@ -120,7 +123,7 @@ remove() {
   # The screenshots and their names are kept from the comment that is being replaced.
   images=$(gh api --paginate "repos/$repo/issues/$pr/comments" \
     --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$marker\"))) | .body" |
-    grep -E '^(#### |!\[)' || true)
+    grep -E '^(#### |<img |!\[)' || true)
   comment "### Preview"$'\n\n'"The PR is closed and its preview was deleted. Last commit \`${sha:0:7}\`:"$'\n\n'"$images"
 }
 
