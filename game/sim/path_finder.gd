@@ -105,7 +105,7 @@ func _bends(index: int, point: Vector2) -> bool:
 func _add_corner(x: int, y: int) -> void:
 	var walls: Array[Vector2] = []
 	for tile: Vector2i in [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(0, 0)]:
-		if _map.rows[y + tile.y][x + tile.x] == FloorMap.WALL:
+		if not _map.is_floor_tile(x + tile.x, y + tile.y):
 			walls.append(Vector2(tile * 2 + Vector2i.ONE))
 	if walls.size() == 1:
 		_corners.append(Vector2(_map.origin + Vector2i(x, y)))

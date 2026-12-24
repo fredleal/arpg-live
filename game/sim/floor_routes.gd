@@ -58,7 +58,7 @@ func _tile_of(point: Vector2) -> Vector2i:
 	var local := point - Vector2(_map.origin)
 	for y: int in [floori(local.y), ceili(local.y) - 1]:
 		for x: int in [floori(local.x), ceili(local.x) - 1]:
-			if _is_floor(_map, Vector2i(x, y)):
+			if _map.is_floor_tile(x, y):
 				return Vector2i(x, y)
 	return Vector2i.ZERO
 
@@ -68,16 +68,10 @@ func _fill(part: FloorMap, first: Vector2i) -> void:
 	var waiting: Array[Vector2i] = [first]
 	while not waiting.is_empty():
 		var tile: Vector2i = waiting.pop_back()
-		if not _is_floor(_map, tile) or _is_floor(part, tile):
+		if not _map.is_floor_tile(tile.x, tile.y) or part.is_floor_tile(tile.x, tile.y):
 			continue
 		part.rows[tile.y] = (
 			part.rows[tile.y].left(tile.x) + FloorMap.FLOOR + part.rows[tile.y].substr(tile.x + 1)
 		)
 		for side: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
 			waiting.append(tile + side)
-
-
-static func _is_floor(map: FloorMap, tile: Vector2i) -> bool:
-	if tile.y < 0 or tile.y >= map.rows.size() or tile.x < 0 or tile.x >= map.rows[tile.y].length():
-		return false
-	return map.rows[tile.y][tile.x] == FloorMap.FLOOR

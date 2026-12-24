@@ -22,7 +22,7 @@ func is_floor(point: Vector2) -> bool:
 	# point out of a wall.
 	for y: int in _tiles_at(point.y - origin.y):
 		for x: int in _tiles_at(point.x - origin.x):
-			if _is_floor_tile(x, y):
+			if is_floor_tile(x, y):
 				return true
 	return false
 
@@ -36,7 +36,7 @@ func nearest(point: Vector2) -> Vector2:
 	var best_distance := INF
 	for y in rows.size():
 		for x in rows[y].length():
-			if not _is_floor_tile(x, y):
+			if not is_floor_tile(x, y):
 				continue
 			var corner := Vector2(origin + Vector2i(x, y))
 			var candidate := point.clamp(corner, corner + Vector2.ONE)
@@ -54,9 +54,9 @@ func nearest(point: Vector2) -> Vector2:
 func corner_gap() -> Vector2i:
 	for y in range(1, rows.size()):
 		for x in range(1, rows[y].length()):
-			var here := _is_floor_tile(x, y)
-			var diagonal := _is_floor_tile(x - 1, y - 1) == here
-			if diagonal and _is_floor_tile(x - 1, y) != here and _is_floor_tile(x, y - 1) != here:
+			var here := is_floor_tile(x, y)
+			var diagonal := is_floor_tile(x - 1, y - 1) == here
+			if diagonal and is_floor_tile(x - 1, y) != here and is_floor_tile(x, y - 1) != here:
 				return Vector2i(x if not here else x - 1, y)
 	return Vector2i(-1, -1)
 
@@ -88,7 +88,7 @@ func _any_floor(along: int, lanes: Array[int], axis: int) -> bool:
 	for lane in lanes:
 		var x := along if axis == Vector2.AXIS_X else lane
 		var y := lane if axis == Vector2.AXIS_X else along
-		if _is_floor_tile(x, y):
+		if is_floor_tile(x, y):
 			return true
 	return false
 
@@ -101,5 +101,6 @@ func _tiles_at(coordinate: float) -> Array[int]:
 	return [tile]
 
 
-func _is_floor_tile(x: int, y: int) -> bool:
+## Whether the tile at this column and row, counted from the origin, is floor. Outside them is wall.
+func is_floor_tile(x: int, y: int) -> bool:
 	return y >= 0 and y < rows.size() and x >= 0 and x < rows[y].length() and rows[y][x] == FLOOR
