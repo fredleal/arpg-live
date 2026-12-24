@@ -15,7 +15,7 @@ func on_moved(callback: Callable) -> void:
 	_window().addEventListener("popstate", _listener)
 
 
-## The value of `scene` in the address, or "" on the menu.
+## The value of `scene` in the address, or "" on the game.
 func scene_name() -> String:
 	return SceneCatalog.requested_name(str(_window().location.search))
 
@@ -26,7 +26,8 @@ func is_scene_entry() -> bool:
 
 ## Turns the current entry into the menu.
 func show_menu() -> void:
-	_window().history.replaceState("", "", _window().location.pathname)
+	var menu := SceneCatalog.START_SCENE.get_file().get_basename()
+	_window().history.replaceState("", "", "%s?scene=%s" % [_window().location.pathname, menu])
 
 
 func push_scene(scene: String) -> void:

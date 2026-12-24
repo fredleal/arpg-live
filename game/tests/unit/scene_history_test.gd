@@ -3,6 +3,7 @@ extends GdUnitTestSuite
 
 const NAVIGATOR := "res://features/scene_browser/scene_navigator.tscn"
 const EXAMPLE := "res://tests/scenes/example.tscn"
+const GAME := "res://features/prototype/prototype.tscn"
 
 
 ## Stands for the address bar and the history of a browser.
@@ -24,7 +25,7 @@ class FakeAddress:
 		return at > 0
 
 	func show_menu() -> void:
-		entries[at] = ""
+		entries[at] = "start"
 
 	func push_scene(scene: String) -> void:
 		entries = entries.slice(0, at + 1)
@@ -52,7 +53,26 @@ func test_a_direct_link_opens_its_scene_with_the_menu_behind_it() -> void:
 	await get_tree().process_frame
 
 	assert_array(_opened).contains_exactly([EXAMPLE])
-	assert_array(address.entries).contains_exactly(["", "example"])
+	assert_array(address.entries).contains_exactly(["start", "example"])
+
+
+func test_an_address_without_a_scene_stays_on_the_game() -> void:
+	var address := _attach([""])
+
+	await get_tree().process_frame
+	_navigator.follow(GAME)
+
+	assert_array(_opened).is_empty()
+	assert_array(address.entries).contains_exactly([""])
+
+
+func test_the_address_can_ask_for_the_menu() -> void:
+	var address := _attach(["start"])
+
+	await get_tree().process_frame
+
+	assert_array(_opened).contains_exactly([SceneCatalog.START_SCENE])
+	assert_array(address.entries).contains_exactly(["start"])
 
 
 func test_an_unknown_name_in_the_address_shows_the_menu() -> void:
@@ -60,31 +80,31 @@ func test_an_unknown_name_in_the_address_shows_the_menu() -> void:
 
 	await get_tree().process_frame
 
-	assert_array(_opened).is_empty()
-	assert_array(address.entries).contains_exactly([""])
+	assert_array(_opened).contains_exactly([SceneCatalog.START_SCENE])
+	assert_array(address.entries).contains_exactly(["start"])
 
 
 func test_the_address_follows_the_scene_and_back_returns_to_the_menu() -> void:
-	var address := _attach([""])
+	var address := _attach(["start"])
 	_navigator.follow(EXAMPLE)
 
 	_button().pressed.emit()
 	_button().pressed.emit()
 
-	assert_array(address.entries).contains_exactly(["", "example"])
+	assert_array(address.entries).contains_exactly(["start", "example"])
 	assert_int(address.backs).is_equal(1)
 
 
 func test_moving_in_the_history_opens_the_scene_of_the_address() -> void:
-	var address := _attach([""])
+	var address := _attach(["start"])
 	address.push_scene("example")
 
 	address.moved.call()
 	await get_tree().process_frame
 	_navigator.follow(EXAMPLE)
 
-	assert_array(_opened).contains_exactly([EXAMPLE])
-	assert_array(address.entries).contains_exactly(["", "example"])
+	assert_array(_opened).contains_exactly([SceneCatalog.START_SCENE, EXAMPLE])
+	assert_array(address.entries).contains_exactly(["start", "example"])
 
 
 func _attach(entries: Array[String]) -> FakeAddress:

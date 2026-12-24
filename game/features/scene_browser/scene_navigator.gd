@@ -1,6 +1,6 @@
 class_name SceneNavigator
 extends CanvasLayer
-## The way back from any scene to the menu: a button, `Esc` and, on the web, the browser's history.
+## The way from a test scene to the menu: a button, `Esc` and, on the web, the browser history.
 ## It is an autoload, so a new scene gets all of it without code of its own.
 
 ## Replaced by tests, which must not change the scene of the test runner.
@@ -36,13 +36,15 @@ func _unhandled_input(event: InputEvent) -> void:
 func attach(address: BrowserAddress) -> void:
 	_address = address
 	_address.on_moved(_open_address)
-	var path := SceneCatalog.path_for(_address.scene_name())
+	var scene := _address.scene_name()
+	# Without a scene in the address, the game is already open.
+	if scene.is_empty():
+		return
+	var path := SceneCatalog.path_for(scene)
 	if path == SceneCatalog.START_SCENE:
 		_address.show_menu()
-		return
 	# A direct link: put the menu behind the scene, so that back goes there first.
-	if not _address.is_scene_entry():
-		var scene := _address.scene_name()
+	elif not _address.is_scene_entry():
 		_address.show_menu()
 		_address.push_scene(scene)
 	change_scene.call(path)
@@ -62,22 +64,27 @@ func follow(path: String) -> void:
 	show_for(path)
 	if _address == null:
 		return
-	var scene := "" if path == SceneCatalog.START_SCENE else path.get_file().get_basename()
+	var scene := "" if path == _game_scene() else path.get_file().get_basename()
 	if scene == _address.scene_name():
 		return
-	if scene.is_empty():
+	if path == SceneCatalog.START_SCENE:
 		_address.show_menu()
 	else:
 		_address.push_scene(scene)
 
 
 func show_for(path: String) -> void:
-	_button.visible = path != SceneCatalog.START_SCENE
+	_button.visible = path != SceneCatalog.START_SCENE and path != _game_scene()
 
 
 func _open_address() -> void:
 	_going_back = false
-	change_scene.call(SceneCatalog.path_for(_address.scene_name()))
+	var scene := _address.scene_name()
+	change_scene.call(_game_scene() if scene.is_empty() else SceneCatalog.path_for(scene))
+
+
+func _game_scene() -> String:
+	return ProjectSettings.get_setting("application/run/main_scene")
 
 
 func _show_for_open_scene() -> void:

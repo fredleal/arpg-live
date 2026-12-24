@@ -46,6 +46,11 @@ func handle(event: InputEvent) -> void:
 		_following = _following or _pointer.distance_to(_pressed_at) > DRAG_DISTANCE
 
 
+## Forgets a press that is still held.
+func release() -> void:
+	_held = false
+
+
 func advance(delta: float) -> void:
 	if not _held:
 		return

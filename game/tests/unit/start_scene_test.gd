@@ -1,10 +1,11 @@
 extends GdUnitTestSuite
 
 const START_SCENE := "res://tests/scenes/start.tscn"
+const MAIN_SCENE := "res://features/prototype/prototype.tscn"
 
 
-func test_start_scene_is_the_main_scene() -> void:
-	assert_str(ProjectSettings.get_setting("application/run/main_scene")).is_equal(START_SCENE)
+func test_the_game_opens_in_the_prototype() -> void:
+	assert_str(ProjectSettings.get_setting("application/run/main_scene")).is_equal(MAIN_SCENE)
 
 
 func test_start_scene_has_an_opaque_full_screen_background() -> void:
@@ -89,7 +90,8 @@ func test_buttons_are_visible_and_easy_to_tap_in_a_390_by_844_screen() -> void:
 		list.ensure_control_visible(button)
 		await get_tree().process_frame
 		var rect := button.get_global_rect()
-		assert_bool(Rect2(Vector2.ZERO, viewport.size).encloses(rect)).is_true()
+		# Scrolling stops at whole units, so the last button can stick out by less than one.
+		assert_bool(Rect2(Vector2.ZERO, viewport.size).grow(1.0).encloses(rect)).is_true()
 		# 44 points is the usual smallest comfortable touch target.
 		assert_float(rect.size.y * scale).is_greater_equal(44.0)
 

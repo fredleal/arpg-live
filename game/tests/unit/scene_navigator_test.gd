@@ -41,6 +41,14 @@ func test_the_menu_does_not_show_the_button() -> void:
 	assert_bool(_button().is_visible_in_tree()).is_false()
 
 
+func test_the_game_does_not_show_the_button() -> void:
+	_viewport.add_child(_navigator)
+
+	_navigator.show_for("res://features/prototype/prototype.tscn")
+
+	assert_bool(_button().is_visible_in_tree()).is_false()
+
+
 func test_the_game_runs_with_the_navigator() -> void:
 	assert_object(get_tree().root.get_node_or_null("Navigator")).is_instanceof(SceneNavigator)
 
