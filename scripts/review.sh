@@ -90,7 +90,7 @@ area() {
 explain() {
   jq -r '[.. | objects | select(.type? == "result")] | last
     | "::error::Reviewer stopped (\(.subtype), API status \(.api_error_status // "none")): \((.result // (.errors // [] | tostring))[0:300] | gsub("[\r\n]+"; " "))"' \
-    "${RUNNER_TEMP}/claude-execution-output.json"
+    "${RUNNER_TEMP}/claude-execution-output.json" || echo "The reviewer stopped before it wrote why."
   echo "::error::There was no review, so this check stays red. If the subscription is at its limit, run this job again after it renews."
 }
 
