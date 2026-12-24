@@ -81,9 +81,13 @@ func test_buttons_are_visible_and_easy_to_tap_in_a_390_by_844_screen() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 
+	var list: ScrollContainer = scene.get_node("SceneList")
 	var buttons := scene.get_node("SceneList/Scenes").get_children()
 	assert_array(buttons).is_not_empty()
 	for button: Button in buttons:
+		# The list scrolls, so more scenes than fit on the screen are still reachable.
+		list.ensure_control_visible(button)
+		await get_tree().process_frame
 		var rect := button.get_global_rect()
 		assert_bool(Rect2(Vector2.ZERO, viewport.size).encloses(rect)).is_true()
 		# 44 points is the usual smallest comfortable touch target.
