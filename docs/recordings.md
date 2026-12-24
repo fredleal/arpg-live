@@ -2,7 +2,8 @@
 
 A recording is one run as plain data, so that it can be repeated with exactly the same result, with or without
 graphics. It is a JSON text file. `Recording` (`game/core/`) saves, loads and replays it; `World` records a live game
-and plays a recording back.
+and plays a recording back, stopping after its
+last tick.
 
 ## Format
 

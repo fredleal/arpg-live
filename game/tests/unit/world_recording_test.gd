@@ -30,6 +30,27 @@ func test_playback_ignores_live_input() -> void:
 	)
 
 
+func test_playback_stops_where_the_recording_ends() -> void:
+	var world := _live_game()
+	var played: World = auto_free(World.new())
+	played.play(world.recording())
+
+	for tick: int in world.simulation.tick_count + 30:
+		played.step()
+
+	assert_str(StateHash.text(played.simulation)).is_equal(StateHash.text(world.simulation))
+
+
+func test_a_saved_game_replays_to_the_same_state() -> void:
+	var world := _live_game()
+	var path := create_temp_dir("recording").path_join("live.json")
+	Recording.save_file(path, world.recording())
+
+	var replayed := Recording.replay(Recording.load_file(path), DataCheck.new())
+
+	assert_str(StateHash.text(replayed)).is_equal(StateHash.text(world.simulation))
+
+
 func test_a_new_start_ends_the_playback() -> void:
 	var world: World = auto_free(World.new())
 	world.play(_live_game().recording())
