@@ -3,9 +3,9 @@ extends RefCounted
 ## Pure rules that decide whether an attack may happen.
 
 
-static func is_in_reach(from: Vector3, to: Vector3, reach: float) -> bool:
+static func is_in_reach(from: Vector2, to: Vector2, reach: float) -> bool:
 	var distance := from.distance_to(to)
-	# Vector3 is less precise than float, so a target exactly at reach can measure slightly beyond.
+	# Vector2 is less precise than float, so a target exactly at reach can measure slightly beyond.
 	return distance <= reach or is_equal_approx(distance, reach)
 
 

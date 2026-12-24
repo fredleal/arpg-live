@@ -13,23 +13,23 @@ func test_attack_stats_hold_damage_reach_and_cooldown() -> void:
 
 
 func test_target_at_exact_reach_can_be_hit() -> void:
-	assert_bool(AttackRules.is_in_reach(Vector3.ZERO, Vector3(1.5, 0, 0), 1.5)).is_true()
+	assert_bool(AttackRules.is_in_reach(Vector2.ZERO, Vector2(1.5, 0), 1.5)).is_true()
 
 
 func test_exact_reach_survives_vector_rounding() -> void:
-	# Vector3 is less precise than float: this distance measures 1.10000002.
-	assert_bool(AttackRules.is_in_reach(Vector3.ZERO, Vector3(1.1, 0, 0), 1.1)).is_true()
+	# Vector2 is less precise than float: this distance measures 1.10000002.
+	assert_bool(AttackRules.is_in_reach(Vector2.ZERO, Vector2(1.1, 0), 1.1)).is_true()
 
 
 func test_target_just_beyond_reach_cannot_be_hit() -> void:
-	assert_bool(AttackRules.is_in_reach(Vector3.ZERO, Vector3(1.501, 0, 0), 1.5)).is_false()
+	assert_bool(AttackRules.is_in_reach(Vector2.ZERO, Vector2(1.501, 0), 1.5)).is_false()
 
 
 func test_reach_is_a_distance_in_every_direction() -> void:
-	var from := Vector3(1, 0, 1)
+	var from := Vector2(1, 1)
 
-	assert_bool(AttackRules.is_in_reach(from, Vector3(-2, 0, -3), 5.0)).is_true()
-	assert_bool(AttackRules.is_in_reach(from, Vector3(-2, 0, -3), 4.9)).is_false()
+	assert_bool(AttackRules.is_in_reach(from, Vector2(-2, -3), 5.0)).is_true()
+	assert_bool(AttackRules.is_in_reach(from, Vector2(-2, -3), 4.9)).is_false()
 
 
 func test_cooldown_is_still_running_on_its_last_tick() -> void:

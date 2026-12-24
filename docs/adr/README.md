@@ -15,7 +15,8 @@
 | [0011](0011-web-deployment-pages-cross-origin-isolation.md) | Web deployment: GitHub Pages with cross-origin isolation | Accepted |
 | [0012](0012-pr-previews-on-vercel.md) | Pull request previews on Vercel | Accepted |
 | [0013](0013-develop-and-staging.md) | `develop` branch and staging environment | Accepted |
-| [0014](0014-fixed-tick-and-seeded-rng.md) | Fixed simulation tick and seeded random numbers | Accepted |
+| [0014](0014-fixed-tick-and-seeded-rng.md) | Fixed simulation tick and seeded random numbers | Accepted, partly replaced by 0015 |
+| [0015](0015-simulation-without-a-scene.md) | The simulation runs without a scene | Accepted |
 | [0016](0016-screen-shapes.md) | One game for any screen shape | Accepted |
 
 New ADRs copy the structure of an existing one: Status, Date, Context, Decision, Alternatives considered, Rationale.

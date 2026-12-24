@@ -1,0 +1,68 @@
+class_name Simulation
+extends RefCounted
+## The game without its looks: takes commands, advances one tick, gives back state and events.
+## Actors act in the order they were added.
+
+const TICKS_PER_SECOND := 60
+## Meters. Absorbs float rounding, so that a move does not take one extra tick to arrive.
+const ARRIVAL_TOLERANCE := 0.0001
+
+var tick_count: int = 0
+var rng: Rng
+## What happened in the last tick.
+var events: Array[SimEvent] = []
+
+var _bounds: Rect2
+var _actors: Dictionary[int, SimActor] = {}
+
+
+func _init(seed_value: int, bounds: Rect2) -> void:
+	rng = Rng.new(seed_value)
+	_bounds = bounds
+
+
+## Returns the id of the new actor. Ids start at 1.
+func add_actor(stats: ActorStats, position: Vector2) -> int:
+	var id := _actors.size() + 1
+	_actors[id] = SimActor.new(id, stats, _inside_bounds(position))
+	return id
+
+
+## Returns null for an unknown id.
+func actor(id: int) -> SimActor:
+	return _actors.get(id)
+
+
+## Advances exactly one tick.
+func step(commands: Array[SimCommand] = []) -> void:
+	tick_count += 1
+	events = []
+	for command: SimCommand in commands:
+		_obey(command)
+	for each: SimActor in _actors.values():
+		if each.health.is_dead():
+			continue
+		if each.order == SimActor.Order.MOVE:
+			_walk(each, each.order_point)
+			if each.position == each.order_point:
+				each.order = SimActor.Order.NONE
+
+
+func _obey(command: SimCommand) -> void:
+	var subject := actor(command.actor)
+	if subject == null or subject.health.is_dead():
+		return
+	subject.order_point = _inside_bounds(command.point)
+	subject.order = command.order
+
+
+func _inside_bounds(point: Vector2) -> Vector2:
+	return point.clamp(_bounds.position, _bounds.end)
+
+
+func _walk(walker: SimActor, to: Vector2) -> void:
+	var distance := walker.stats.speed / TICKS_PER_SECOND
+	if walker.position.distance_to(to) <= distance + ARRIVAL_TOLERANCE:
+		walker.position = to
+	else:
+		walker.position += walker.position.direction_to(to) * distance

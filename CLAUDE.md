@@ -2,7 +2,8 @@
 
 ## Claude Code specifics
 
-- Start every new session by reading `docs/HANDOFF.md` §4 (current state) and §5 (task list).
+- Start every new session by reading `docs/HANDOFF.md` §4 (current state). Cloud issue workers skip it: their
+  issue, `AGENTS.md` and `task map` are enough.
 - Use plan mode before any change touching more than 3 files.
 - Prefer subagents for broad exploration so the main context stays small.
 - Large logs (CI output, Godot errors): summarize first, then act on the summary.
