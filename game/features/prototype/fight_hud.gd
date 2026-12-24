@@ -18,7 +18,7 @@ func show_health(hero: Health, enemy: Health) -> void:
 	_enemy.text = "Enemy %d / %d" % [enemy.current, enemy.maximum]
 
 
-func show_result(result: Fight.Result) -> void:
-	_end.visible = result != Fight.Result.ONGOING
-	var message := "You won!" if result == Fight.Result.WON else "You lost!"
+func show_result(result: Outcome.Result) -> void:
+	_end.visible = result != Outcome.Result.ONGOING
+	var message := "You won!" if result == Outcome.Result.WON else "You lost!"
 	_end.text = message + "\nTap to play again"

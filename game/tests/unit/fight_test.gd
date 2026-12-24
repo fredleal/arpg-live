@@ -12,7 +12,7 @@ func test_a_fight_starts_undecided_with_the_enemy_hunting_the_hero() -> void:
 
 	simulation.step()
 
-	assert_int(fight.result()).is_equal(Fight.Result.ONGOING)
+	assert_int(fight.result()).is_equal(Outcome.Result.ONGOING)
 	assert_int(simulation.actor(fight.enemy_id).order_target).is_equal(fight.hero_id)
 	assert_int(simulation.actor(fight.enemy_id).order).is_equal(SimActor.Order.ATTACK)
 
@@ -24,7 +24,7 @@ func test_a_hero_that_attacks_wins_the_whole_fight() -> void:
 
 	_play(simulation, fight)
 
-	assert_int(fight.result()).is_equal(Fight.Result.WON)
+	assert_int(fight.result()).is_equal(Outcome.Result.WON)
 	assert_bool(simulation.actor(fight.hero_id).health.is_dead()).is_false()
 
 
@@ -34,7 +34,7 @@ func test_a_hero_that_stands_still_loses_the_whole_fight() -> void:
 
 	_play(simulation, fight)
 
-	assert_int(fight.result()).is_equal(Fight.Result.LOST)
+	assert_int(fight.result()).is_equal(Outcome.Result.LOST)
 	assert_bool(simulation.actor(fight.enemy_id).health.is_dead()).is_false()
 
 
@@ -50,7 +50,7 @@ func test_a_restart_has_the_same_initial_state() -> void:
 
 
 func _play(simulation: Simulation, fight: Fight) -> void:
-	while fight.result() == Fight.Result.ONGOING and simulation.tick_count < LIMIT:
+	while fight.result() == Outcome.Result.ONGOING and simulation.tick_count < LIMIT:
 		simulation.step()
 
 
