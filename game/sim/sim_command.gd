@@ -5,6 +5,7 @@ extends RefCounted
 var actor: int
 var order: SimActor.Order
 var point: Vector2
+var target: int
 
 
 static func move(actor_id: int, to: Vector2) -> SimCommand:
@@ -12,4 +13,12 @@ static func move(actor_id: int, to: Vector2) -> SimCommand:
 	command.actor = actor_id
 	command.order = SimActor.Order.MOVE
 	command.point = to
+	return command
+
+
+static func attack(actor_id: int, target_id: int) -> SimCommand:
+	var command := SimCommand.new()
+	command.actor = actor_id
+	command.order = SimActor.Order.ATTACK
+	command.target = target_id
 	return command
