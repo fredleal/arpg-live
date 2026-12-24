@@ -152,10 +152,11 @@ remove() {
     remove_previews_except ""
   fi
   sha=$(gh api "repos/$repo/pulls/$pr" --jq .head.sha)
-  # The screenshots and their names are kept from the comment that is being replaced.
+  # The screenshots and their names are kept from the comment that is being replaced. `sed G` puts a blank line
+  # after each: without one, GitHub shows what follows an <img> line as plain text.
   images=$(gh api --paginate "repos/$repo/issues/$pr/comments" \
     --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$marker\"))) | .body" |
-    grep -E '^(#### |<img |!\[|Hash )' || true)
+    grep -E '^(#### |<img |!\[|Hash )' | sed G || true)
   comment "### Preview"$'\n\n'"The PR is closed and its preview was deleted. Last commit \`${sha:0:7}\`:"$'\n\n'"$images"
 }
 
