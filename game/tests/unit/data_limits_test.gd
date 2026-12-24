@@ -78,6 +78,20 @@ func test_a_scenario_has_the_same_limits_on_ticks() -> void:
 	assert_array(ScenarioRunner.run(data)).contains(["n: scenario: 'ticks' must be at most 216000"])
 
 
+func test_an_attack_of_all_zeros_is_read_as_no_attack() -> void:
+	var data := _recording()
+	var target: Dictionary = data["actors"][0].duplicate(true)
+	target["position"] = [4, 1]
+	data["actors"].append(target)
+	data["commands"] = [{"tick": 1, "actor": 1, "attack": 2}]
+	data["actors"][0]["speed"] = 6
+
+	var simulation := Recording.replay(data, DataCheck.new())
+
+	assert_object(simulation.actor(1).stats.attack).is_null()
+	assert_vector(simulation.actor(1).position).is_equal(Vector2(1, 1))
+
+
 func _errors(data: Dictionary) -> PackedStringArray:
 	var check := DataCheck.new()
 	Recording.read(data, check)

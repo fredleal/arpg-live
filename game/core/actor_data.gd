@@ -14,16 +14,24 @@ static func read_stats(data: Dictionary, where: String, check: DataCheck) -> Act
 	var attack := check.object(
 		data.get("attack", {}), where + " attack", ["damage", "reach", "cooldown_ticks"]
 	)
-	stats.attack = AttackStats.new()
-	stats.attack.damage = check.integer(attack, "damage", where)
-	stats.attack.reach = check.number(attack, "reach", where)
-	stats.attack.cooldown_ticks = check.integer(attack, "cooldown_ticks", where)
+	stats.attack = _read_attack(attack, where, check)
 	for key: String in ["speed", "detection"]:
 		check.at_least(data, key, 0, where)
 	check.at_least(data, "max_health", 1, where)
 	for key: String in ["damage", "reach", "cooldown_ticks"]:
 		check.at_least(attack, key, 0, where)
 	return stats
+
+
+## All zeros means no attack, which is how `write` saves it, so that a replay matches the live run.
+static func _read_attack(data: Dictionary, where: String, check: DataCheck) -> AttackStats:
+	var attack := AttackStats.new()
+	attack.damage = check.integer(data, "damage", where)
+	attack.reach = check.number(data, "reach", where)
+	attack.cooldown_ticks = check.integer(data, "cooldown_ticks", where)
+	if attack.damage == 0 and attack.reach == 0 and attack.cooldown_ticks == 0:
+		return null
+	return attack
 
 
 ## A `prey` of 0 means that the actor hunts nobody.
@@ -40,7 +48,7 @@ static func write(stats: ActorStats, position: Vector2, prey: int) -> Dictionary
 	return data
 
 
-## An actor without an attack, such as a training target, is written with one that does nothing.
+## An actor without an attack, such as a training target, is written with all zeros.
 static func _attack_data(attack: AttackStats) -> Dictionary:
 	if attack == null:
 		return {"damage": 0, "reach": 0, "cooldown_ticks": 0}

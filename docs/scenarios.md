@@ -39,6 +39,7 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
   - `position`, `speed` (meters per second), `max_health` (whole number), `detection` (meters).
   - `attack`: `damage` (whole number), `reach` (meters), `cooldown_ticks` (whole number).
   - `max_health` is at least 1; `speed`, `detection`, `damage`, `reach` and `cooldown_ticks` are never negative.
+    An `attack` with all three at 0 is no attack: the actor ignores attack orders.
   - `hunts` (optional): id of another actor. This actor then gives itself its orders.
 - `developer` (optional, `true` or `false`, `false` without it): whether the simulation obeys developer commands.
 - `commands` (may be empty): `tick` (from 1), `actor`, and exactly one of `move` (`[x, y]`), `attack` (actor id) or a
