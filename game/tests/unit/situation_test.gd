@@ -139,6 +139,19 @@ func test_over_the_limit_the_oldest_lines_go_first_and_the_recording_stays() -> 
 	assert_int(lines["events"].size()).is_equal(20)
 
 
+func test_lines_stay_when_the_recording_alone_is_over_the_limit() -> void:
+	var world := _fight(1)
+	var recording := world.recording()
+	recording["actors"] = range(1000).map(
+		func(_i: int) -> Dictionary: return recording["actors"][0]
+	)
+
+	var text := Situation.write(recording, world.simulation, {"events": ["tick 1: kept"]})
+
+	assert_int(text.length()).is_greater(Situation.ISSUE_LIMIT)
+	assert_str(text).contains("tick 1: kept")
+
+
 ## A hero whose destination changes every tick, as with a held pointer, and an enemy.
 func _fight(ticks: int) -> World:
 	var world := _new_world()

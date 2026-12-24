@@ -31,6 +31,5 @@ func _log_error(
 ) -> void:
 	var message := rationale if rationale else code
 	# Only a script of the game: other files are of the engine.
-	if file.begins_with("res://"):
-		message += " (%s:%d)" % [file, line]
-	_history.add_error(LEVELS.get(error_type, "error"), message)
+	var place := "%s:%d" % [file, line] if file.begins_with("res://") else ""
+	_history.add_error(LEVELS.get(error_type, "error"), message, place)

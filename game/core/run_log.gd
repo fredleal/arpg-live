@@ -26,9 +26,12 @@ func add_tick(of_tick: int, events: Array[SimEvent], ignored: Array[Dictionary])
 		_add_event(of_tick, _ignored_text(each["command"], each["reason"]))
 
 
-## `level` is "warning" or a kind of error. A message equal to the one before only counts.
-func add_error(level: String, message: String) -> void:
+## `level` is "warning" or a kind of error. `place` is a `res://` file and line, or empty: it is
+## never cut. A line equal to the one before only counts.
+func add_error(level: String, message: String, place: String = "") -> void:
 	var text := "%s: %s" % [level, PrivateText.hide(message).left(MAX_MESSAGE)]
+	if place:
+		text += " (%s)" % place
 	_lock.lock()
 	if level != "warning":
 		_error_count += 1

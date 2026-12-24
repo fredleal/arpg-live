@@ -81,6 +81,10 @@ func test_nothing_about_the_person_stays_in_a_line() -> void:
 		"host fe80:0:0:0:1:2:3:4 is down": "host <address> is down",
 		"~/games/a is gone": "<path>",
 		"two\n/home/john": "two <path>",
+		"file:/home/john/a": "file:<path>",
+		"at:/home/john": "at:<path>",
+		"host fe80::1 is down": "host <address> is down",
+		"local ::1 refused": "local <address> refused",
 	}
 	for raw: String in secrets:
 		assert_str(PrivateText.hide(raw)).is_equal(secrets[raw])
@@ -133,3 +137,28 @@ func test_an_error_names_its_script_but_no_other_file() -> void:
 	assert_array(history.errors()).contains_exactly(
 		["tick 0: script error: code (res://a.gd:3)", "tick 0: error: why"]
 	)
+
+
+func test_a_script_keeps_its_line_after_a_hidden_path_or_a_long_message() -> void:
+	var history := RunLog.new()
+	var capture := ErrorCapture.new(history)
+
+	for why: String in ["No node /root/World", "x".repeat(300)]:
+		capture._log_error("f", "res://a.gd", 3, "code", why, false, 0, [])
+
+	for line: String in history.errors():
+		assert_str(line).ends_with(" (res://a.gd:3)")
+
+
+func test_an_error_right_after_opening_has_the_tick_of_the_opened_moment() -> void:
+	var source: World = auto_free(World.new())
+	source.start(Rect2(-8, -8, 16, 16))
+	source.record()
+	source.step()
+	source.step()
+	var world: World = auto_free(World.new())
+
+	world.open(source.recording())
+	world.history.add_error("error", "broke")
+
+	assert_array(world.history.errors()).contains_exactly(["tick 2: error: broke"])

@@ -106,6 +106,7 @@ func open(data: Dictionary) -> PackedStringArray:
 		# A packed list cannot grow.
 		_record["commands"] = RunData.command_list(_record, check)
 		paused = true
+		history.tick = simulation.tick_count
 	return check.errors
 
 

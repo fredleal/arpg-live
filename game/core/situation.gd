@@ -10,6 +10,7 @@ const ISSUE_LIMIT := 65_536
 const MAX_LENGTH := 4_000_000
 ## The lists of a `RunLog`, for a person to read. Nothing reads them back.
 const LOG_KEYS: Array[String] = ["events", "errors"]
+const NO_LINES := {"events": [], "errors": []}
 const OPTIONAL_ABOUT: Array[String] = ["summary", "version", "scene", "events", "errors"]
 
 
@@ -28,7 +29,9 @@ static func write(recording: Dictionary, simulation: Simulation, about: Dictiona
 		var short: Array = lines.map(JSON.parse_string)
 		var packed := JSON.stringify(CommandPack.pack(short))
 		text = _document(situation, recording, packed)
-		while text.length() > ISSUE_LIMIT and _drop_oldest(situation):
+		# Lines only go when that can make the text fit: else it becomes a file, with all of them.
+		var fits := _document(situation.merged(NO_LINES, true), recording, packed).length()
+		while text.length() > ISSUE_LIMIT and fits <= ISSUE_LIMIT and _drop_oldest(situation):
 			text = _document(situation, recording, packed)
 	return text
 

@@ -31,7 +31,8 @@ writes and reads. It has two more keys: `name`, so that it is nearly a scenario,
 - `events` and `errors`: what led to the moment, from `RunLog` (`game/core/`). The last 50 hits, deaths and ignored
   commands, and the last 20 errors and warnings of the engine and of scripts. Each line starts with its tick.
   Addresses, emails and paths of the computer are taken out. Nothing reads them back, and a text may have neither.
-  In a text over the issue limit, the oldest lines go first, never the recording.
+  In a text over the issue limit, the oldest lines go first, never the recording. When the recording alone is over
+  it, the text is saved as a file and keeps all the lines.
 - `hash`: the state hash at the last tick. When opening gives another one, the rules have changed.
 
 A text that would not fit in a GitHub issue (65,536 characters) has `commands` as one string: the JSON of the list,
