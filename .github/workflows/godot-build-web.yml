@@ -100,9 +100,27 @@ jobs:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
 
   # Knows only the `web` artifact, never how it was built (ADR 0011).
-  deploy:
+  # Its own job, because GitHub can take a moment to list a new package and the deploy looks only once.
+  package:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: godot-build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      # A new name for each attempt: the deploy refuses two packages with the same one.
+      name: github-pages-${{ github.run_attempt }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: web
+          path: web
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          name: github-pages-${{ github.run_attempt }}
+          path: web
+
+  deploy:
+    needs: package
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -115,12 +133,7 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: web
-          path: web
-      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
-        with:
-          path: web
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        with:
+          artifact_name: ${{ needs.package.outputs.name }}

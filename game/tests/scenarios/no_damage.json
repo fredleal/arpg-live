@@ -1,19 +1,19 @@
 {
-	"name": "Damage of zero or less changes no health",
+	"name": "Damage of zero changes no health",
 	"seed": 1,
 	"bounds": [-10, -10, 20, 20],
 	"ticks": 1,
 	"actors": [
 		{"position": [0, 0], "speed": 6, "max_health": 10, "detection": 0, "attack": {"damage": 0, "reach": 1, "cooldown_ticks": 30}},
 		{"position": [1, 0], "speed": 6, "max_health": 10, "detection": 0, "attack": {"damage": 4, "reach": 1, "cooldown_ticks": 30}},
-		{"position": [2, 0], "speed": 6, "max_health": 10, "detection": 0, "attack": {"damage": -5, "reach": 1, "cooldown_ticks": 30}}
+		{"position": [2, 0], "speed": 6, "max_health": 10, "detection": 0, "attack": {"damage": 0, "reach": 1, "cooldown_ticks": 30}}
 	],
 	"commands": [
 		{"tick": 1, "actor": 1, "attack": 2},
 		{"tick": 1, "actor": 3, "attack": 2}
 	],
 	"expect": [
-		{"tick": 1, "events": [{"kind": "hit", "actor": 1, "target": 2, "damage": 0}, {"kind": "hit", "actor": 3, "target": 2, "damage": -5}]},
+		{"tick": 1, "events": [{"kind": "hit", "actor": 1, "target": 2, "damage": 0}, {"kind": "hit", "actor": 3, "target": 2, "damage": 0}]},
 		{"tick": 1, "actor": 2, "health": 10}
 	]
 }

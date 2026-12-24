@@ -5,6 +5,8 @@ extends RefCounted
 
 const KEYS: Array[String] = ["seed", "bounds", "actors", "commands"]
 const OPTIONAL_KEYS: Array[String] = ["developer"]
+## One hour at 60 ticks per second. A longer run would freeze the game while it is replayed.
+const MAX_TICKS := 216000
 
 var simulation: Simulation
 ## The highest tick that has a command.
@@ -17,8 +19,7 @@ var _commands: Dictionary[int, Array] = {}
 ## missing `KEYS` and `OPTIONAL_KEYS`.
 static func read(data: Dictionary, check: DataCheck) -> RunData:
 	var run := RunData.new()
-	var area := check.numbers(data, "bounds", "run", 4)
-	var bounds := Rect2(area[0], area[1], area[2], area[3])
+	var bounds := _read_bounds(data, check)
 	var developer := check.boolean(data, "developer", "run")
 	run.simulation = Simulation.new(check.integer(data, "seed", "run"), bounds, developer)
 	run._read_actors(check.list(data, "actors", "run"), check)
@@ -26,6 +27,22 @@ static func read(data: Dictionary, check: DataCheck) -> RunData:
 	for index in commands.size():
 		run._read_command(commands[index], "command %d" % (index + 1), check)
 	return run
+
+
+## The `ticks` of a recording or a scenario: how long it lasts.
+static func read_ticks(data: Dictionary, where: String, check: DataCheck) -> int:
+	var ticks := check.integer(data, "ticks", where)
+	check.at_least(data, "ticks", 0, where)
+	if ticks > MAX_TICKS:
+		check.fail(where, "'ticks' must be at most %d" % MAX_TICKS)
+	return ticks
+
+
+static func _read_bounds(data: Dictionary, check: DataCheck) -> Rect2:
+	var area := check.numbers(data, "bounds", "run", 4)
+	if data.has("bounds") and (area[2] <= 0 or area[3] <= 0):
+		check.fail("run", "'bounds' must have a width and a height above 0")
+	return Rect2(area[0], area[1], area[2], area[3])
 
 
 ## Steps the simulation once, with the commands of the tick that it runs.

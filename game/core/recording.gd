@@ -30,7 +30,7 @@ static func add_command(data: Dictionary, tick: int, command: SimCommand) -> voi
 static func read(data: Dictionary, check: DataCheck) -> RunData:
 	check.object(data, "recording", KEYS, RunData.OPTIONAL_KEYS)
 	var run := RunData.read(data, check)
-	if run.last_command_tick > check.integer(data, "ticks", "recording"):
+	if run.last_command_tick > maxi(RunData.read_ticks(data, "recording", check), 0):
 		check.fail("recording", "a command comes after the last tick")
 	return run
 
