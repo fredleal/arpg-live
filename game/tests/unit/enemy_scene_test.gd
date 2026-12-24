@@ -43,3 +43,22 @@ func test_developer_commands_work_in_the_scene() -> void:
 	world.step()
 
 	assert_vector(world.simulation.actor(1).position).is_equal(Vector2(3, 2))
+
+
+func test_a_teleported_or_killed_target_is_drawn_so() -> void:
+	var scene := _scene()
+	var world: World = scene.get_node("World")
+	var target: Node3D = scene.get_node("Target")
+
+	world.send(SimCommand.teleport(1, Vector2(3, 2)))
+	world.step()
+	scene.refresh()
+	assert_vector(target.position).is_equal(Vector3(3, 0, 2))
+
+	world.send(SimCommand.kill(1))
+	world.send(SimCommand.kill(2))
+	world.step()
+	scene.refresh()
+	scene.get_node("Enemy").refresh()
+	assert_bool(target.visible).is_false()
+	assert_bool(scene.get_node("Enemy").visible).is_false()

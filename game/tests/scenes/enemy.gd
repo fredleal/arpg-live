@@ -30,5 +30,7 @@ func _process(_delta: float) -> void:
 
 
 func refresh() -> void:
-	var health := _world.simulation.actor(_target_id).health
+	var actor := _world.simulation.actor(_target_id)
+	BodyView.show_actor(_target, actor)
+	var health := actor.health
 	_health.text = "%d / %d" % [health.current, health.maximum]

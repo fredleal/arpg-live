@@ -20,9 +20,7 @@ func refresh() -> void:
 			_bodies[each] = _new_body(each.id)
 	for each: SimActor in _bodies.keys():
 		# A new run has its own actors.
-		if actors.has(each):
-			_bodies[each].visible = not each.health.is_dead()
-		else:
+		if not actors.has(each):
 			_bodies[each].queue_free()
 			_bodies.erase(each)
 
