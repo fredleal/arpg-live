@@ -46,6 +46,7 @@ func test_a_tap_on_the_enemy_wins_and_one_tap_restarts() -> void:
 	assert_str(end.text).starts_with("You won")
 	assert_bool(enemy.visible).is_false()
 
+	(scene.get_node("Hud") as FightHud).advance(FightHud.DEAF_SECONDS)
 	PointerInput.click(camera.get_viewport(), end.get_global_rect().get_center())
 	await get_tree().process_frame
 
