@@ -11,7 +11,7 @@ looked at how the changes work together, and there were no numbers to tell later
 ## Decision
 
 - Pull requests into `main` have their own reviewer (`release-review.yml`), with a stronger model. It gets the diff by
-  area, the criteria of the issues, and the problems that earlier reviews reported. It cannot block or merge.
+  area, the criteria of the issues, and the problems that earlier reviews reported. It cannot merge.
 - Every merge will save its numbers, and every release will have a version and a page that compares it with the last
   one (issues #70 to #73).
 - Numbers that do not depend on the machine (download size, draw calls, lines) are compared over time. Times are only

@@ -2,7 +2,8 @@
 
 Used by `.github/workflows/release-review.yml` on every pull request into `main`, after the required checks pass.
 Each change was already reviewed alone, so this review looks at the whole. The answer is structured;
-`scripts/review.sh` turns it into one comment. The reviewer has read-only tools and cannot block or merge.
+`scripts/review.sh` turns it into one comment. The reviewer has read-only tools and cannot merge.
+While it asks for changes, the `review` check is red (ADR 0007).
 
 ```text
 Review one pull request of fredleal/arpg-live that goes to `main`: a release, or a hotfix. After the merge, anyone
