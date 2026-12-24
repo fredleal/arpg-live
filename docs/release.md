@@ -29,5 +29,6 @@ own review.
    `main`. The old version is published again.
 2. From `develop`, make a branch, run `git merge origin/main` and then `git revert <commit of step 1>`, and open one pull
    request into `develop`. Both in the same pull request: the merge alone would remove the work of the release from
-   `develop`, and without them the next release would leave that work out.
+   `develop`, and without them the next release would leave that work out. It shows no changed files, which is right.
+   Merge it with **Create a merge commit**, never squash or rebase: `develop` needs the history of `main`.
 3. Fix the problem on `develop` and make a new release.
