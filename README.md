@@ -33,8 +33,8 @@ The scripts in `game/tests/unit/` show errors in the editor until the test tool 
 it. To download it and run the tests, use Linux or WSL with [Task](https://taskfile.dev) and `godot` in the PATH, and
 run `task test`.
 
-To change something by hand, create a branch from `develop`, commit and open a pull request into `develop`. The same
-checks run for people and for agents.
+To change something by hand, Fred and the people he authorizes create a branch from `develop` in this repository,
+commit and open a pull request into `develop`. The same checks run for people and for agents.
 
 ## License
 
@@ -44,4 +44,4 @@ license.
 
 ## Status
 
-Foundation phase (December 2026). Target: a playable prototype in the browser by mid-January 2027.
+Playable prototype (December 2026): one room, one hero and one enemy. Next: tools that reveal bugs, then a dungeon.
