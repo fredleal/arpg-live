@@ -30,6 +30,11 @@ func content() -> String:
 	return str(_area.value) if _area else text
 
 
+# Leaving the scene frees this control without hiding it, and the page would keep the area.
+func _exit_tree() -> void:
+	_remove_area()
+
+
 func _follow_visibility() -> void:
 	if not OS.has_feature("web"):
 		return
@@ -38,6 +43,11 @@ func _follow_visibility() -> void:
 		_area = document.createElement("textarea")
 		_area.style.cssText = AREA_STYLE
 		document.body.appendChild(_area)
-	elif not is_visible_in_tree() and _area:
+	elif not is_visible_in_tree():
+		_remove_area()
+
+
+func _remove_area() -> void:
+	if _area:
 		_area.remove()
 		_area = null
