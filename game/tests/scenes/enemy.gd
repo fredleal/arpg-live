@@ -11,7 +11,7 @@ var _target_id: int
 @onready var _world: World = $World
 @onready var _enemy: Enemy = $Enemy
 @onready var _target: Node3D = $Target
-@onready var _health: Label3D = $Target/Health
+@onready var _health: HealthLabel = $Target/Health
 
 
 func _ready() -> void:
@@ -20,13 +20,8 @@ func _ready() -> void:
 	_enemy.actor_id = _world.simulation.add_actor(ENEMY_STATS, ENEMY_START)
 	_world.simulation.hunt(_enemy.actor_id, _target_id)
 	_enemy.refresh()
-	refresh()
-
-
-func _process(_delta: float) -> void:
-	refresh()
+	_health.follow(_world, _target_id)
 
 
 func refresh() -> void:
-	var health := _world.simulation.actor(_target_id).health
-	_health.text = "%d / %d" % [health.current, health.maximum]
+	_health.refresh()

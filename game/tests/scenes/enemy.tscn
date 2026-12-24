@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://features/room/iso_camera.tscn" id="4_camera"]
 [ext_resource type="PackedScene" path="res://features/enemy/enemy.tscn" id="5_enemy"]
 [ext_resource type="Script" path="res://sim/actor_stats.gd" id="6_actor"]
+[ext_resource type="Script" path="res://features/combat/health_label.gd" id="7_label"]
 
 [sub_resource type="Resource" id="target_stats"]
 script = ExtResource("6_actor")
@@ -45,3 +46,4 @@ billboard = 1
 no_depth_test = true
 pixel_size = 0.02
 font_size = 64
+script = ExtResource("7_label")

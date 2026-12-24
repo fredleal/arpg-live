@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://features/room/iso_camera.tscn" id="8_camera"]
 [ext_resource type="PackedScene" path="res://features/combat/combat_effects.tscn" id="9_effects"]
 [ext_resource type="Script" path="res://sim/actor_stats.gd" id="10_actor"]
+[ext_resource type="Script" path="res://features/combat/health_label.gd" id="11_label"]
 
 [sub_resource type="Resource" id="target_stats"]
 script = ExtResource("10_actor")
@@ -60,3 +61,4 @@ billboard = 1
 no_depth_test = true
 pixel_size = 0.02
 font_size = 64
+script = ExtResource("11_label")
