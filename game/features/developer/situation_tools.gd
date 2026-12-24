@@ -31,6 +31,10 @@ func _process(_delta: float) -> void:
 	if _chosen > world.simulation.actors().size():
 		_chosen = HERO_ID
 	$Target.text = "Actor #%d" % _chosen
+	# Without a 3D camera there is no floor to tap.
+	var no_floor := get_viewport().get_camera_3d() == null
+	$Teleport.disabled = no_floor
+	$Enemy.disabled = no_floor
 
 
 ## Stops waiting for a tap on the floor.
