@@ -48,8 +48,8 @@ tasks:
   lint:
     desc: Check the style, the format and the organization of the code
     cmds:
-      - gdlint {{.GAME}}/
-      - gdformat --check {{.GAME}}/
+      - gdlint {{.GAME}}/ tools/measure/
+      - gdformat --check {{.GAME}}/ tools/measure/
       - scripts/code.sh check {{.GAME}}
 
   map:
@@ -104,6 +104,13 @@ tasks:
     cmds:
       - scripts/bench.sh "{{.BASE}}"
 
+  measure:
+    desc: Measure size, drawing, code, rules and start time into build/metrics.json (docs/metrics.md; once before, task setup:browser)
+    deps: [import, setup:web]
+    cmds:
+      - task: bench
+      - scripts/measure.sh
+
   export:
     desc: Export every platform
     cmds:
@@ -143,14 +150,7 @@ tasks:
     desc: Export the web build and check that it can boot on GitHub Pages
     deps: [import, export:panel]
     cmds:
-      - mkdir -p build/web
-      # Godot reuses converted scenes and does not repeat their errors.
-      - rm -rf {{.GAME}}/.godot/exported
-      - |
-        set -o pipefail
-        godot --headless --path {{.GAME}} --export-release Web 2>&1 | tee build/web.log
-      # Godot leaves out what it cannot load, such as a missing script, and still exits with 0.
-      - if grep 'ERROR:' build/web.log; then echo 'The web export printed errors' >&2; exit 1; fi
+      - scripts/export-web.sh {{.GAME}} build/web
       - test -s build/web/index.wasm
       - test -s build/web/index.service.worker.js
       # Without this flag the page stays blank on Pages (ADR 0011).

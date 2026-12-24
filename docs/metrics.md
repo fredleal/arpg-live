@@ -1,4 +1,48 @@
-# Time per tick
+# Metrics
+
+## The numbers of a version
+
+```bash
+task setup:browser   # once
+task measure         # about 2 minutes
+```
+
+It writes `build/metrics.json`. A number that cannot be read fails the command and no file is written. Measuring the
+same commit twice gives the same values, except for the times.
+
+"Any machine" means that the values can be compared between computers and over months, with the same Godot version.
+
+| Number | Unit | What it is | Comparable on |
+| --- | --- | --- | --- |
+| `format` | version | The shape of this file. It changes when a number is renamed or changes meaning | - |
+| `commit`, `date` | git hash, ISO 8601 | The commit that was measured, and its date | - |
+| `modified` | true or false | The working tree had changes that are not in `commit` | - |
+| `size.raw.engine`, `size.gzip.engine` | bytes | The engine in the web build: `.wasm` and its scripts | any machine |
+| `size.raw.game`, `size.gzip.game` | bytes | Everything else in the web build: the game package, page, icons, service worker | any machine |
+| `drawing.<scene>.objects` | count | Objects drawn in one frame | any machine |
+| `drawing.<scene>.draw_calls` | count | Draw calls in one frame | any machine |
+| `drawing.<scene>.primitives` | count | Triangles and other shapes drawn in one frame | any machine |
+| `drawing.<scene>.nodes` | count | Nodes in the scene tree, autoloads included | any machine |
+| `code.lines.<area>` | lines | All lines, blank ones included (areas below) | any machine |
+| `code.unit_tests` | count | `test_` functions in `game/tests/unit/` | any machine |
+| `rules.<actors>.average`, `.p95` | µs | Time per tick, with its spread: the result of `task bench` | same machine |
+| `rules.<actors>.hash` | text | The final state of that fight. It changes when the rules do | any machine |
+| `start_time.median_ms` | ms | From opening the page to the game on the screen, median of 5 first visits | same machine |
+
+The areas of `code.lines`: `rules` is `game/sim/`, `core` is `game/core/`, `features` is `game/features/` (GDScript
+only), `tests` is `game/tests/` (GDScript and JSON), `scenes` is every `.tscn` of the game, `scripts` is `scripts/`
+and the code in `tools/`, and `docs` is the Markdown in `docs/`.
+
+**Size and start time** are of the web build as published from `main`, without the developer panel. Gzip is level 9,
+file by file. The time and random number that the export writes in the service worker are read as zeros. Nodes
+without an id in a scene file get a fixed one, because Godot would give them a random one.
+
+**Drawing** is read for the game (`main`) and each test scene, at 1280x720, 30 ticks after it opens, then paused. It
+uses a temporary copy of the game with a probe (`tools/measure/probe.gd`), so the published game does not have it.
+The copy has the developer panel, which some test scenes show. The game itself (`main`) is read without the panel.
+The times that the panel shows are replaced by a fixed text.
+
+## Time per tick
 
 How long one tick of the simulation takes, without scene, drawing or file reading.
 
@@ -20,14 +64,14 @@ hunt each other in a ring. The results are printed and saved as `build/bench/res
 `BASE` takes any git ref. The working tree is not touched: the version is copied to `build/bench/base/`, and it is
 measured with the current benchmark code. A version whose simulation that code cannot drive fails with an error.
 
-## What the numbers do not say
+### What the numbers do not say
 
-They are from this computer and the desktop build of Godot. A phone's processor is slower, the web build runs through
-WebAssembly, and a phone slows down as it gets hot. Drawing is not measured, so this is not the frame time. Use the
-numbers to compare two versions on one machine, not as what a player gets. Other programs running at the same time
-widen the spread and can hide a small change.
+The times of `task bench` are from this computer and the desktop build of Godot. A phone's processor is slower, the web
+build runs through WebAssembly, and a phone slows down as it gets hot. The benchmark does not draw, so this is not the
+frame time. Use the numbers to compare two versions on one machine, not as what a player gets. Other programs running
+at the same time widen the spread and can hide a small change.
 
-## On a phone
+### On a phone
 
 The developer panel shows the time per frame and per tick on the device where the game runs, for the last 5 seconds,
 with the same average and 95th percentile. A frame is the time from one frame to the next, so vsync keeps it at the
