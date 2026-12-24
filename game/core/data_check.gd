@@ -10,6 +10,13 @@ func fail(where: String, message: String) -> void:
 	errors.append("%s: %s" % [where, message])
 
 
+## Refuses a number below `minimum`. Missing keys and other kinds are for the getters.
+func at_least(data: Dictionary, key: String, minimum: int, where: String) -> void:
+	var value: Variant = data.get(key)
+	if (value is float or value is int) and value < minimum:
+		fail(where, "'%s' must be at least %d" % [key, minimum])
+
+
 ## Returns an empty dictionary when `value` is not one.
 func object(value: Variant, where: String, required: Array, optional: Array = []) -> Dictionary:
 	if not value is Dictionary:

@@ -18,6 +18,11 @@ static func read_stats(data: Dictionary, where: String, check: DataCheck) -> Act
 	stats.attack.damage = check.integer(attack, "damage", where)
 	stats.attack.reach = check.number(attack, "reach", where)
 	stats.attack.cooldown_ticks = check.integer(attack, "cooldown_ticks", where)
+	for key: String in ["speed", "detection"]:
+		check.at_least(data, key, 0, where)
+	check.at_least(data, "max_health", 1, where)
+	for key: String in ["damage", "reach", "cooldown_ticks"]:
+		check.at_least(attack, key, 0, where)
 	return stats
 
 

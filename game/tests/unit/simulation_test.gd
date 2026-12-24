@@ -35,6 +35,32 @@ func test_an_actor_killed_from_outside_stops_walking() -> void:
 	assert_vector(simulation.actor(id).position).is_equal(position)
 
 
+func test_an_actor_without_an_attack_ignores_an_attack_order() -> void:
+	var simulation := Simulation.new(1, BOUNDS)
+	var harmless := _stats()
+	harmless.attack = null
+	var id := simulation.add_actor(harmless, Vector2.ZERO)
+	var target := simulation.add_actor(_stats(), Vector2(5, 0))
+	simulation.step([SimCommand.move(id, Vector2(0, 5))])
+
+	simulation.step([SimCommand.attack(id, target)])
+
+	assert_int(simulation.actor(id).order).is_equal(SimActor.Order.MOVE)
+
+
+func test_a_hunter_without_an_attack_gives_itself_no_order() -> void:
+	var simulation := Simulation.new(1, BOUNDS)
+	var harmless := _stats()
+	harmless.attack = null
+	harmless.detection = 10.0
+	var id := simulation.add_actor(harmless, Vector2.ZERO)
+	simulation.hunt(id, simulation.add_actor(_stats(), Vector2(5, 0)))
+
+	simulation.step()
+
+	assert_int(simulation.actor(id).order).is_equal(SimActor.Order.NONE)
+
+
 func test_same_seed_and_commands_end_in_the_same_state() -> void:
 	assert_array(_run()).is_equal(_run())
 

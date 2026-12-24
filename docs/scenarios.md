@@ -33,11 +33,12 @@ the run never reaches, an empty `expect`, or a folder without scenarios is a fai
 A recording is this part plus `ticks` (`docs/recordings.md`).
 
 - `seed`: whole number for the random source.
-- `bounds`: `[x, y, width, height]` of the walkable area, in meters. Positions are `[x, y]` on the ground plane.
+- `bounds`: `[x, y, width, height]` of the walkable area, in meters; width and height above 0. Positions are `[x, y]` on the ground plane.
 - `actors`: in the order they act. An actor's id is its place in the list, from 1. A starting position outside the
   bounds is moved to the nearest point inside.
   - `position`, `speed` (meters per second), `max_health` (whole number), `detection` (meters).
   - `attack`: `damage` (whole number), `reach` (meters), `cooldown_ticks` (whole number).
+  - `max_health` is at least 1; `speed`, `detection`, `damage`, `reach` and `cooldown_ticks` are never negative.
   - `hunts` (optional): id of another actor. This actor then gives itself its orders.
 - `developer` (optional, `true` or `false`, `false` without it): whether the simulation obeys developer commands.
 - `commands` (may be empty): `tick` (from 1), `actor`, and exactly one of `move` (`[x, y]`), `attack` (actor id) or a
@@ -57,7 +58,7 @@ Ignored unless `developer` is `true`. Those about a dead actor, or one that does
 ## Checks: `name`, `ticks`, `expect`
 
 - `name`: says in plain English what must happen.
-- `ticks`: how many ticks to run, at 60 per second.
+- `ticks`: how many ticks to run, at 60 per second, from 0 to 216000.
 - `expect` (not empty): each entry has a `tick` from 0 to `ticks` and is checked after that tick ran; tick 0 is the
   start. It has one of:
   - `actor` and at least one of `position`, `health`, `order` (`"none"`, `"move"` or `"attack"`);
