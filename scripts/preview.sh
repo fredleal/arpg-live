@@ -55,7 +55,7 @@ comment() {
 # Screenshots live on the orphan branch `evidence`, so they outlive the preview.
 # Prints the Markdown that shows them, one per scene.
 save_screenshots() {
-  local sha="$1" file scene path tree commit
+  local sha="$1" file scene url_name path tree commit
   if ! gh api "repos/$repo/git/ref/heads/evidence" --silent 2>/dev/null; then
     tree=$(gh api "repos/$repo/git/trees" -f 'tree[][path]=README.md' -f 'tree[][mode]=100644' -f 'tree[][type]=blob' \
       -f 'tree[][content]=Screenshots posted by CI on pull requests.' --jq .sha)
@@ -63,9 +63,11 @@ save_screenshots() {
     gh api "repos/$repo/git/refs" -f ref=refs/heads/evidence -f sha="$commit" --silent
   fi
   # The start scene first, then the others by name.
-  for file in build/evidence/start.png $(find build/evidence -name '*.png' ! -name start.png | sort); do
+  # Read line by line, so a name with a space stays whole.
+  while IFS= read -r file; do
     scene=$(basename "$file" .png)
-    path="pr-$pr/$sha/$scene.png"
+    url_name=$(jq -rn --arg name "$scene" '$name | @uri')
+    path="pr-$pr/$sha/$url_name.png"
     # A re-run of the same commit keeps the first screenshot.
     if ! gh api "repos/$repo/contents/$path?ref=evidence" --silent 2>/dev/null; then
       # `set -e` is off inside $(...), so a failed upload needs its own exit.
@@ -74,7 +76,10 @@ save_screenshots() {
         gh api -X PUT "repos/$repo/contents/$path" --input - --silent || exit 1
     fi
     printf '\n#### %s\n\n![%s](%s)\n' "$scene" "$scene" "https://raw.githubusercontent.com/$repo/evidence/$path"
-  done
+  done < <(
+    echo build/evidence/start.png
+    find build/evidence -name '*.png' ! -name start.png | sort
+  )
 }
 
 publish() {
