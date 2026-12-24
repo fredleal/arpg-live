@@ -35,7 +35,9 @@ To add one:
 
 1. Put the recording, or a copied situation, in `game/tests/recordings/<name>.json`.
 2. Create `<name>.hash` with any text and run `task test`: the failure prints the hash that came out.
-3. Watch `task replay:gif` to see that the run is what you meant, then write that hash into `<name>.hash`.
+3. Write that hash into `<name>.hash`.
+4. Run `task export:web` and `task replay:gif`, and watch the GIF: is the run what you meant? `replay:gif` draws
+   only a recording that ends in the hash of its file.
 
 To accept a new hash on purpose, when a change of the rules is meant to change a result: run `task test`, replace the
 text of `<name>.hash` with the hash that came out, and say in the pull request why the result changed. The `hash`

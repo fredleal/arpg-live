@@ -24,8 +24,10 @@ const site = await openBuild(buildDir);
 
 // Returns the screenshot of one scene in one screen shape, or throws if it does not show.
 async function capture(scene, { folder, viewport }) {
-  const { page, logs, errors, context } = await site.openPage(viewport, scene === "main" ? "" : `?scene=${encodeURIComponent(scene)}`);
+  let opened;
   try {
+    opened = await site.openPage(viewport, scene === "main" ? "" : `?scene=${encodeURIComponent(scene)}`);
+    const { page, errors } = opened;
     await page.waitForTimeout(1_000);
 
     const image = await page.screenshot({ path: join(screenshotDir, folder, `${scene}.png`) });
@@ -43,9 +45,11 @@ async function capture(scene, { folder, viewport }) {
     if (errors.length > 0) throw new Error("the game printed errors to the browser console");
     return image;
   } catch (error) {
-    throw new Error(`${scene} at ${viewport.width}x${viewport.height}: ${error.message}\n${logs.join("\n")}`);
+    // Without `opened`, the game did not start, and the message already has what the page printed.
+    const printed = opened ? `\n${opened.logs.join("\n")}` : "";
+    throw new Error(`${scene} at ${viewport.width}x${viewport.height}: ${error.message}${printed}`);
   } finally {
-    await context.close();
+    await opened?.context.close();
   }
 }
 
