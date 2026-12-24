@@ -41,14 +41,15 @@ func test_developer_must_be_true_or_false() -> void:
 
 
 func test_a_switch_that_is_not_a_switch_is_a_problem() -> void:
-	var data := Recording.of_start(_simulation(true))
-	data["commands"] = [{"tick": 1, "actor": 1, "kill": false}]
-	data["ticks"] = 1
-	var check := DataCheck.new()
+	for value: Variant in [false, "yes", 1, null]:
+		var data := Recording.of_start(_simulation(true))
+		data["commands"] = [{"tick": 1, "actor": 1, "kill": value}]
+		data["ticks"] = 1
+		var check := DataCheck.new()
 
-	Recording.read(data, check)
+		Recording.read(data, check)
 
-	assert_array(check.errors).contains_exactly(["command 1: 'kill' must be true"])
+		assert_array(check.errors).contains_exactly(["command 1: 'kill' must be true"])
 
 
 func _simulation(developer: bool) -> Simulation:

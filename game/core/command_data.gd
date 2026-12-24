@@ -55,7 +55,7 @@ static func _read_order(
 			return SimCommand.teleport(actor, check.point(data, kind, where))
 		"invincible":
 			return SimCommand.invincible(actor, check.boolean(data, kind, where))
-	if data[kind] != true:
+	if not (data[kind] is bool and data[kind]):
 		check.fail(where, "'%s' must be true" % kind)
 	return SimCommand.heal(actor) if kind == "heal" else SimCommand.kill(actor)
 
