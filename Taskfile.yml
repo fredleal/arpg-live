@@ -65,6 +65,22 @@ tasks:
         godot --headless --path {{.GAME}} -s -d --remote-debug tcp://127.0.0.1:0
         res://addons/gdUnit4/bin/GdUnitCmdTool.gd --ignoreHeadlessMode -a res://tests/unit
 
+  simulate:
+    desc: Play random fights headless and check the rules, RUNS=<fights> SEED=<first seed> (docs/simulate.md)
+    deps: [import]
+    vars:
+      RUNS: '{{.RUNS | default 1000}}'
+      SEED: '{{.SEED | default 1}}'
+      OUT: "{{.ROOT_DIR}}/build/simulate"
+    cmds:
+      - rm -f {{.OUT}}/*.json && mkdir -p {{.OUT}}
+      # A script error does not stop Godot, so it fails the task here.
+      - |
+        set -o pipefail
+        godot --headless --path {{.GAME}} -s res://features/simulate/simulate.gd \
+          -- "{{.SEED}}" "{{.RUNS}}" "{{.OUT}}" 2>&1 | tee {{.OUT}}/log.txt
+        ! grep -q 'SCRIPT ERROR' {{.OUT}}/log.txt
+
   export:
     desc: Export every platform
     cmds:
