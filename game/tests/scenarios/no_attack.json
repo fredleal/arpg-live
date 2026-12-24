@@ -1,0 +1,12 @@
+{
+	"name": "An actor without an attack ignores an attack order",
+	"seed": 1,
+	"bounds": [-10, -10, 20, 20],
+	"ticks": 2,
+	"actors": [
+		{"position": [0, 0], "speed": 6, "max_health": 10, "detection": 0, "attack": {"damage": 0, "reach": 0, "cooldown_ticks": 0}},
+		{"position": [5, 0], "speed": 6, "max_health": 10, "detection": 0, "attack": {"damage": 4, "reach": 1, "cooldown_ticks": 30}}
+	],
+	"commands": [{"tick": 1, "actor": 1, "attack": 2}],
+	"expect": [{"tick": 2, "actor": 1, "position": [0, 0], "order": "none"}]
+}

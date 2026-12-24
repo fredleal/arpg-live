@@ -158,6 +158,16 @@ func test_holding_on_a_target_does_not_cancel_the_attack() -> void:
 	assert_array(_orders.sent).is_empty()
 
 
+func test_a_released_press_sends_nothing_more() -> void:
+	_press(_screen(Vector2(2, 1)))
+
+	_pointer.release()
+	_camera.position += Vector3(1, 0, 0)
+	_pointer.advance(1.0)
+
+	assert_int(_orders.sent.size()).is_equal(1)
+
+
 func _add_target(id: int, at: Vector2) -> void:
 	_orders.attackable.append(SimActor.new(id, ActorStats.new(), at))
 

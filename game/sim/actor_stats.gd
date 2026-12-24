@@ -8,3 +8,10 @@ extends Resource
 ## Longest distance at which an actor that hunts notices its prey, in meters.
 @export var detection: float
 @export var attack: AttackStats
+
+
+## No attack at all, or one with every number at 0, which is how data writes "no attack".
+func has_attack() -> bool:
+	if attack == null:
+		return false
+	return attack.damage != 0 or attack.reach != 0 or attack.cooldown_ticks != 0
