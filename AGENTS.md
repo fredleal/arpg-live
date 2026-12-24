@@ -30,6 +30,7 @@ Read `docs/architecture.md` before larger changes. `docs/HANDOFF.md` has the his
 ## Engineering rules
 
 - **Red/green TDD** for game logic: write a failing test, make it pass, refactor.
+- A change to a rule of the game starts with a scenario that fails (`docs/scenarios.md`).
 - Run `task check` before every push. Do not open a PR with a failing check.
 - **CI jobs contain no logic.** Every CI step calls a `task` target; the workflow YAML only sets up the
   runner and calls it. If a step needs new logic, it becomes a `task` target first. This keeps the

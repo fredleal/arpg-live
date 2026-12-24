@@ -1,0 +1,18 @@
+{
+	"name": "An enemy stops when the target gets away",
+	"seed": 1,
+	"bounds": [-10, -10, 20, 20],
+	"ticks": 30,
+	"actors": [
+		{"position": [0, 0], "speed": 6, "max_health": 10, "detection": 5, "attack": {"damage": 4, "reach": 1, "cooldown_ticks": 30}, "hunts": 2},
+		{"position": [4, 0], "speed": 600, "max_health": 10, "detection": 0, "attack": {"damage": 4, "reach": 1, "cooldown_ticks": 30}}
+	],
+	"commands": [
+		{"tick": 2, "actor": 2, "move": [10, 0]}
+	],
+	"expect": [
+		{"tick": 2, "actor": 1, "position": [0.2, 0], "order": "attack"},
+		{"tick": 3, "actor": 1, "position": [0.2, 0], "order": "none"},
+		{"tick": 30, "actor": 1, "position": [0.2, 0], "order": "none"}
+	]
+}
