@@ -2,11 +2,16 @@
 # Work queue for the issue workers. Several can run at the same time.
 # Usage: scripts/queue.sh claim            prints `issue=<number>`, or `none: <reason>`
 #        scripts/queue.sh release <number> frees the issue when its PR is open or the work stopped
-# Uses `gh api` and git: `gh issue`, `gh pr` and creating branches through the API fail in cloud sessions.
+#
+# Reservations are empty commits on the branch `agent-queue`: "claim issue N" or "release issue N". Two agents
+# that write at the same time build on the same commit, so git accepts the first push and refuses the second,
+# which then starts over. Labels cannot do this, because concurrent requests all succeed.
+# Cloud sessions cannot use `gh issue` or `gh pr`, create branches through the API or delete branches.
 set -euo pipefail
 
 repo="${GITHUB_REPOSITORY:-fredleal/arpg-live}"
 owner="${repo%%/*}"
+queue=agent-queue
 limit=3 # PRs waiting for Fred plus issues in progress (ADR 0007).
 
 # Issues listed under the "Depends on" heading of an issue body.
@@ -19,47 +24,44 @@ is_merged() {
   [ -n "$(git log origin/develop --extended-regexp --regexp-ignore-case --grep="(close[sd]?|fix(e[sd])?|resolve[sd]?) #$1([^0-9]|\$)" --format=%h -n 1)" ]
 }
 
-in_progress() {
-  git ls-remote origin 'refs/heads/claim/issue-*' | wc -l
+fetch_queue() {
+  git fetch --quiet origin "+refs/heads/$queue:refs/remotes/origin/$queue"
 }
 
-# Takes the lock on an issue: a branch with a commit of its own. The first push creates the branch, and the
-# others are refused because their commits are unrelated. Removing a label does not work as a lock, because
-# concurrent requests all succeed.
-lock() {
-  local commit output
-  commit=$(git commit-tree "origin/develop^{tree}" -m "chore: claim issue $1" -m "$(cat /proc/sys/kernel/random/uuid)")
-  if output=$(git push --quiet origin "$commit:refs/heads/claim/issue-$1" 2>&1); then
+# Numbers of the issues that agents have right now.
+reserved() {
+  git log --reverse --format=%s "origin/$queue" |
+    awk '$2 == "claim" { held[$4] = 1 } $2 == "release" { delete held[$4] } END { for (issue in held) print issue }'
+}
+
+# Appends one entry. Returns 1 if another agent wrote first; stops the script on any other failure.
+record() {
+  local tip commit output
+  tip=$(git rev-parse "origin/$queue")
+  # The random line keeps two agents from building the very same commit, which git would accept twice.
+  commit=$(git commit-tree "$tip^{tree}" -p "$tip" -m "chore: $1 issue $2" -m "$(date +%s)-$$-$RANDOM$RANDOM$RANDOM")
+  if output=$(git push --quiet origin "$commit:refs/heads/$queue" 2>&1); then
     return 0
   fi
-  if [ -z "$(git ls-remote origin "refs/heads/claim/issue-$1")" ]; then
-    echo "Could not reserve #$1: $output" >&2
+  fetch_queue
+  if [ "$(git rev-parse "origin/$queue")" = "$tip" ]; then
+    echo "Could not $1 #$2: $output" >&2
     exit 1
   fi
+  sleep "$((RANDOM % 3)).$((RANDOM % 10))"
   return 1
 }
 
-unlock() {
-  git push --quiet origin --delete "refs/heads/claim/issue-$1"
-}
-
-claim() {
-  local prs waiting working number body dependency blocked
-  if [ "$(git rev-parse --is-shallow-repository)" = true ]; then
-    git fetch --quiet --unshallow origin
-  fi
-  git fetch --quiet origin +refs/heads/develop:refs/remotes/origin/develop
-  prs=$(gh api --paginate "repos/$repo/pulls?state=open&per_page=100" --jq '.[] | {labels: [.labels[].name], body}')
-  waiting=$(jq -s '[.[] | select(.labels | index("waiting-for-fred"))] | length' <<<"$prs")
-  working=$(in_progress)
-  if [ $((waiting + working)) -ge "$limit" ]; then
-    echo "none: $waiting pull requests wait for Fred and $working issues are in progress (limit $limit)"
-    return
-  fi
-
+# Prints the first issue that can start now.
+next_issue() {
+  local prs="$1" held="$2" number body dependency blocked
   for number in $(gh api --paginate "repos/$repo/issues?labels=agent:ready&state=open&creator=$owner&sort=created&direction=asc&per_page=100" \
     --jq '.[] | select(.pull_request | not) | .number'); do
     if jq -r '.body // ""' <<<"$prs" | grep -qiE "(close[sd]?|fix(e[sd])?|resolve[sd]?) #$number([^0-9]|\$)" || is_merged "$number"; then
+      continue
+    fi
+    if grep -qx "$number" <<<"$held"; then
+      echo "skipped #$number: another agent has it" >&2
       continue
     fi
     body=$(gh api "repos/$repo/issues/$number" --jq '.body // ""')
@@ -71,29 +73,46 @@ claim() {
       echo "skipped #$number: waits for$blocked" >&2
       continue
     fi
-    if ! lock "$number"; then
-      echo "skipped #$number: another agent has it" >&2
-      continue
-    fi
-    # Agents that start together all passed the first count, so count again now that the lock is visible.
-    if [ $((waiting + $(in_progress))) -gt "$limit" ]; then
-      unlock "$number"
-      echo "none: other agents filled the queue (limit $limit)"
-      return
-    fi
-    gh api "repos/$repo/issues/$number/labels" -f 'labels[]=agent:working' --silent
-    gh api -X DELETE "repos/$repo/issues/$number/labels/agent:ready" --silent
-    echo "issue=$number"
+    echo "$number"
     return
   done
-  echo "none: no issue is ready"
+}
+
+claim() {
+  local prs waiting held working number
+  while true; do
+    fetch_queue
+    git fetch --quiet origin +refs/heads/develop:refs/remotes/origin/develop
+    prs=$(gh api --paginate "repos/$repo/pulls?state=open&per_page=100" --jq '.[] | {labels: [.labels[].name], body}')
+    waiting=$(jq -s '[.[] | select(.labels | index("waiting-for-fred"))] | length' <<<"$prs")
+    held=$(reserved)
+    working=$(grep -c . <<<"$held" || true)
+    if [ $((waiting + working)) -ge "$limit" ]; then
+      echo "none: $waiting pull requests wait for Fred and $working issues are in progress (limit $limit)"
+      return
+    fi
+    number=$(next_issue "$prs" "$held")
+    if [ -z "$number" ]; then
+      echo "none: no issue is ready"
+      return
+    fi
+    if record claim "$number"; then
+      break
+    fi
+  done
+  gh api "repos/$repo/issues/$number/labels" -f 'labels[]=agent:working' --silent
+  gh api -X DELETE "repos/$repo/issues/$number/labels/agent:ready" --silent
+  echo "issue=$number"
 }
 
 release() {
   gh api -X DELETE "repos/$repo/issues/$1/labels/agent:working" --silent 2>/dev/null || true
-  if [ -n "$(git ls-remote origin "refs/heads/claim/issue-$1")" ]; then
-    unlock "$1"
-  fi
+  while true; do
+    fetch_queue
+    if ! reserved | grep -qx "$1" || record release "$1"; then
+      break
+    fi
+  done
   echo "released #$1"
 }
 
