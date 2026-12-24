@@ -82,6 +82,14 @@ tasks:
           -- "{{.SEED}}" "{{.RUNS}}" "{{.OUT}}" 2>&1 | tee {{.OUT}}/log.txt
         ! grep -q 'SCRIPT ERROR' {{.OUT}}/log.txt
 
+  bench:
+    desc: Measure the time per tick, BASE=<git ref> to compare with another version (docs/metrics.md)
+    deps: [import]
+    vars:
+      BASE: '{{.BASE | default ""}}'
+    cmds:
+      - scripts/bench.sh "{{.BASE}}"
+
   export:
     desc: Export every platform
     cmds:
