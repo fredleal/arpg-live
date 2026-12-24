@@ -48,8 +48,8 @@ Non-goals: live streaming, a commercial release, a custom engine on the critical
 - M0 is done except the Discord notifications, which wait for Fred at the computer. The M1 prototype (one room, one
   hero, one enemy, win and lose) is playable and goes to `main` with the release of Dec 24. The subscription
   decision of M1 is still open (ADR 0006).
-- Next: the rest of the developer panel (#49), copying a situation (#50), then the tools that reveal bugs: robot
-  fights (#57, #60), time per frame and tick (#58), last events and errors (#59). After them, the M2 dungeon.
+- Next: copying a situation (#50), the tools that reveal bugs (#58, #59), the numbers of each version (#71 to #73) and
+  the M2 dungeon (#78 to #87). In the dungeon, most tasks wait for the floor with walls (#79).
 - Agents take issues from a queue with at most 3 open at a time (`scripts/queue.sh`). Fred reviews and merges.
 - The game is 3D with an isometric camera. Rules live in `game/sim/`, away from the engine (ADR 0015).
 - Previews for each PR, staging from `develop`, production from `main` (ADRs 0012 and 0013).
@@ -110,6 +110,14 @@ Follow `docs/setup.md` Phase 7. Record the Claude usage consumed by the run in t
 ## 6. Log
 
 Append dated entries here (newest first): what was done, versions installed, problems found.
+
+- 2026-12-24 — First release (#63) merged, and releases now have their own review (ADR 0021, `docs/release.md`). The
+  prompt was tried on #63: about 2 minutes, and it found a test scene in which the enemy did not chase, which every
+  earlier review had missed.
+  Problems found: the merge did not publish the game, because GitHub Pages did not see the new package in time and a
+  second attempt found two with the same name (fixed by #69). Two pull requests that save screenshots together could
+  fail (fixed by #75).
+  When the subscription limit is reached, the reviewer job fails; run it again after the limit renews.
 
 - 2026-12-24 — M1 prototype done, ahead of the dates in the roadmap. Cloud agents built it in parallel: tick and
   seeded numbers, health, room, hero, enemy, melee attack, any screen shape, menu navigation, scenarios, recordings

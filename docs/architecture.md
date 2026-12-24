@@ -29,7 +29,7 @@ system at two points only: the issues he prepares and the merges he approves.
 | Issue worker | Implements one `agent:ready` issue, runs `task check`, opens a PR | Claude Code cloud scheduled task (GitHub trigger) |
 | Daily package | Summarizes PRs, blockers, questions and usage; posts to the "Agent diary" issue; a workflow forwards it to Discord | Claude Code cloud scheduled task (weekdays 18:00) |
 | CI lanes | Lint, tests, exports, screenshots, replays, performance | GitHub Actions |
-| Reviewer | Fresh-context review against the checklist; adds `pre-approved` or requests changes | `anthropics/claude-code-action` in GitHub Actions |
+| Reviewer | Fresh-context review against the checklist; adds `pre-approved` or requests changes. A release has its own (ADR 0021) | `anthropics/claude-code-action` in GitHub Actions |
 | Local lab | Interactive work, Godot editor via MCP, GPU-only checks, local model scripts | Fred's PC, WSL2 |
 | Discord channel | Talk to a running local Claude Code session from the phone (bot DMs) | Official Claude Code channel plugin |
 | Discord notifications | Daily package and CI alerts in the `ARPG Live` server (`#agent-diary`, `#ci-alerts`) | Discord webhooks called from GitHub Actions |

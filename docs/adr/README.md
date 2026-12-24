@@ -22,5 +22,6 @@
 | [0018](0018-developer-panel-time-and-builds.md) | Developer panel: time control and builds | Accepted |
 | [0019](0019-developer-commands.md) | Developer commands, off unless allowed | Accepted |
 | [0020](0020-ignored-commands.md) | The simulation reports ignored commands | Accepted |
+| [0021](0021-release-review-and-metrics.md) | Review and measure each release as a whole | Accepted |
 
 New ADRs copy the structure of an existing one: Status, Date, Context, Decision, Alternatives considered, Rationale.

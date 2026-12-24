@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Glue around the reviewer agent (docs/agent-prompts/reviewer.md).
-# Usage: scripts/review.sh start|explain|post
+# Glue around the reviewer agents (docs/agent-prompts/reviewer.md and release-reviewer.md).
+# Usage: scripts/review.sh start|release|explain|post
+#        `release` runs after `start` and needs a checkout with the merge commit and its parent
 # Needs GH_TOKEN, GITHUB_REPOSITORY and PR; `post` also needs REVIEW (JSON) and HEAD_SHA.
 set -euo pipefail
 
@@ -28,6 +29,46 @@ start() {
   scripts/code.sh map > build/review/map.txt
 }
 
+# What only a release needs: the diff by area, the issues it closes and what earlier reviews reported.
+release() {
+  if [ "${HAS_CLAUDE_TOKEN:-}" != true ]; then
+    return
+  fi
+  local numbers number
+  rm -f build/review/pr.diff
+  mkdir -p build/review/diff
+  area rules game/sim game/core
+  area features game ':!game/sim' ':!game/core' ':!game/tests'
+  area tests game/tests
+  area pipeline .github scripts tools Taskfile.yml .claude docs/agent-prompts
+  area docs docs README.md AGENTS.md CLAUDE.md LICENSE ':!docs/agent-prompts'
+  area other . ':!game' ':!.github' ':!scripts' ':!tools' ':!Taskfile.yml' ':!.claude' ':!docs' ':!*.md' ':!LICENSE'
+  git diff --stat=160 HEAD^1 HEAD > build/review/files.txt
+
+  # The issues that the description closes, and then the pull requests that were merged into this one.
+  numbers=$(gh api "repos/$repo/pulls/$PR" --jq '.body // ""' |
+    grep -oiE '(close[sd]?|fix(e[sd])?|resolve[sd]?) #[0-9]+' | grep -oE '[0-9]+' | sort -un || true)
+  for number in $numbers; do
+    gh api "repos/$repo/issues/$number" --jq '"# #\(.number) \(.title)\n\n\(.body)\n"'
+  done > build/review/issues.md
+
+  numbers=$(gh api --paginate "repos/$repo/pulls/$PR/commits" --jq '.[].commit.message' |
+    sed -nE 's/^Merge pull request #([0-9]+) from .*/\1/p' | sort -un)
+  for number in $numbers; do
+    printf '# From the review of #%s\n\n' "$number"
+    gh api --paginate "repos/$repo/issues/$number/comments" \
+      --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$marker\"))) | .body" |
+      awk '/^\*\*Problems\*\*/ { on = 1; next } /^\*\*Try it\*\*/ { on = 0 } on && NF'
+  done > build/review/notes.md
+}
+
+# One diff per area, so that the reviewer can read it in parts. The .uid files are generated.
+area() {
+  local name="$1"
+  shift
+  git diff HEAD^1 HEAD -- "$@" ':!*.uid' > "build/review/diff/$name.diff"
+}
+
 # The action hides why Claude stopped. Print only the final error, never the conversation.
 explain() {
   jq -r '[.. | objects | select(.type? == "result")] | last
@@ -49,7 +90,7 @@ post() {
   # A PR that edits the reviewer is judged by its own edited copy, so it cannot earn the label. AGENTS.md,
   # CLAUDE.md and .claude/ are not listed: the action restores those from the base branch.
   files=$(gh api --paginate "repos/$repo/pulls/$PR/files" --jq '.[].filename')
-  own_rules=$(grep -E '^(docs/agent-prompts/reviewer\.md|scripts/(review|code)\.sh|Taskfile\.yml|\.github/workflows/claude-review\.yml)$' <<<"$files" || true)
+  own_rules=$(grep -E '^(docs/agent-prompts/reviewer\.md|docs/agent-prompts/release-reviewer\.md|scripts/(review|code)\.sh|Taskfile\.yml|\.github/workflows/(claude|release)-review\.yml)$' <<<"$files" || true)
   body=$(jq -er --arg marker "$marker" --arg sha "${HEAD_SHA:0:7}" --arg own "$own_rules" '
     def line: gsub("[\r\n]+"; " ");
     ([.problems[] | select(.blocks_merge)] | length) as $blocking
@@ -57,11 +98,13 @@ post() {
        (if .verdict == "pre-approved" and $blocking == 0 then "### Review: nothing blocks the merge" else "### Review: changes needed" end),
        "", .summary,
        (if $own == "" then empty else "", "**This PR changes the reviewer itself**, so it does not get `pre-approved`. Check these files yourself: \($own | split("\n") | map("`" + . + "`") | join(", "))." end),
+       (if .areas then "", "**Risk by area**", "", (.areas[] | "- **\(.area | line): \(.risk).** \(.why | line)") else empty end),
        "", "**Problems**", "",
        (if (.problems | length) == 0 then "None found."
         else (.problems | sort_by(.blocks_merge | not)[] | "- \(if .blocks_merge then "**Blocks the merge.** " else "" end)`\(.file):\(.line)` \(.description | line)") end),
        "", "**Try it**", "",
        (.try_it | to_entries[] | "\(.key + 1). \(.value | line)"),
+       (if .undo then "", "**If something goes wrong**", "", (.undo | line) else empty end),
        "", "Automated review of `\($sha)`. Fred decides."]
     | join("\n")' <<<"$REVIEW")
   verdict=$(jq -r 'if .verdict == "pre-approved" and ([.problems[] | select(.blocks_merge)] | length) == 0 then "yes" else "no" end' <<<"$REVIEW")
@@ -80,6 +123,7 @@ post() {
 
 case "$1" in
   start) start ;;
+  release) release ;;
   explain) explain ;;
   post) post ;;
   *) echo "Unknown action: $1" >&2; exit 2 ;;
