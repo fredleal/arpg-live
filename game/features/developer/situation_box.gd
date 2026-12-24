@@ -37,6 +37,8 @@ func copy() -> void:
 		return
 	var scene := world.owner.scene_file_path.get_file().get_basename() if world.owner else ""
 	var about := {"version": _version(), "scene": scene}
+	about["events"] = world.history.events()
+	about["errors"] = world.history.errors()
 	_hand_over(Situation.write(recording, world.simulation, about))
 
 

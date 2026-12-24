@@ -69,6 +69,23 @@ func test_shows_the_tick_the_seed_and_each_actor() -> void:
 	assert_str(text).contains("#1: 100/100 none").contains("#2: 30/30 attack")
 
 
+func test_shows_the_last_events_and_errors_and_how_many_errors() -> void:
+	var panel := await _open_scene()
+	var world: World = panel.world
+	world.paused = true
+	for number in 5:
+		world.send(SimCommand.move(10 + number, Vector2.ZERO))
+		world.step()
+		world.history.add_error("error", "broke %d" % number)
+
+	await _click(panel.get_node("Toggle"))
+
+	var text: String = panel.get_node("Log").text
+	assert_str(text).contains("Errors: 5")
+	assert_str(text).contains("actor 14").contains("actor 12").not_contains("actor 11")
+	assert_str(text).contains("broke 4").contains("broke 2").not_contains("broke 1")
+
+
 func test_the_switch_draws_reach_and_detection_on_the_floor() -> void:
 	var panel := await _open_scene()
 	var rings: RangeRings = panel.get_node("Rings")

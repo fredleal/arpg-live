@@ -16,6 +16,8 @@ var speed := 1.0
 var paused := false
 ## Whether the runs that `start` begins obey developer commands. `DeveloperTools` turns it on.
 var allows_developer := false
+## What happened lately in this run. Every new run empties it.
+var history := RunLog.new()
 
 var _commands: Array[SimCommand] = []
 ## Empty while the game is not being recorded.
@@ -43,6 +45,7 @@ func start(bounds: Rect2, seed_value: int = 0) -> void:
 	_record = {}
 	_playback = null
 	_due = 0.0
+	history.clear()
 
 
 ## The command takes effect on the next tick. A playback ignores it.
@@ -110,6 +113,7 @@ func open(data: Dictionary) -> PackedStringArray:
 func step() -> void:
 	if _playback != null and simulation.tick_count >= _playback_ticks:
 		return
+	history.tick = simulation.tick_count + 1
 	var timed := tick_timed.has_connections()
 	var start_usec := Time.get_ticks_usec() if timed else 0
 	if _playback == null:
@@ -118,6 +122,7 @@ func step() -> void:
 		_playback.advance()
 	if timed:
 		tick_timed.emit(Time.get_ticks_usec() - start_usec)
+	history.add_tick(simulation.tick_count, simulation.events, simulation.ignored)
 	ticked.emit(simulation.events)
 
 

@@ -18,7 +18,15 @@ func _enter_tree() -> void:
 func _on_node_added(node: Node) -> void:
 	if node is World and enabled:
 		node.allows_developer = true
+		_capture_errors(node)
 		var panel: DeveloperPanel = PANEL.instantiate()
 		panel.world = node
 		# The world is still being set up: it cannot take a child yet.
 		node.add_child.call_deferred(panel)
+
+
+## Collects the errors for as long as the world is in the tree, also the ones of its setup.
+func _capture_errors(world: World) -> void:
+	var capture := ErrorCapture.new(world.history)
+	OS.add_logger(capture)
+	world.tree_exited.connect(OS.remove_logger.bind(capture), CONNECT_ONE_SHOT)

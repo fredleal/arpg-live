@@ -8,6 +8,7 @@
 
 [ext_resource type="Script" path="res://features/developer/situation_box.gd" id="5_box"]
 [ext_resource type="Script" path="res://features/developer/situation_field.gd" id="6_field"]
+[ext_resource type="Script" path="res://features/developer/log_readout.gd" id="8_log"]
 
 [sub_resource type="ButtonGroup" id="floor"]
 allow_unpress = true
@@ -44,6 +45,21 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 8
 theme_override_font_sizes/font_size = 26
 script = ExtResource("7_times")
+
+[node name="Log" type="Label" parent="."]
+visible = false
+anchor_right = 1.0
+offset_left = 16.0
+offset_top = 296.0
+offset_right = -16.0
+offset_bottom = 496.0
+mouse_filter = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 20
+clip_text = true
+text_overrun_behavior = 3
+script = ExtResource("8_log")
 
 [node name="Panel" type="PanelContainer" parent="."]
 visible = false
