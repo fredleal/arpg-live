@@ -4,9 +4,10 @@
 set -euo pipefail
 
 project="$1"
-out="$(realpath -m "$2")"
+# Absolute, because Godot reads a relative path from the project. `realpath -m` is not on macOS.
+mkdir -p "$2"
+out="$(cd "$2" && pwd)"
 
-mkdir -p "$out"
 # Godot reuses converted scenes and does not repeat their errors.
 rm -rf "$project/.godot/exported"
 godot --headless --path "$project" --export-release Web "$out/index.html" 2>&1 | tee "$out.log"
