@@ -1,0 +1,17 @@
+{
+	"name": "An idle enemy wakes up when the target comes close",
+	"seed": 1,
+	"bounds": [-10, -10, 20, 20],
+	"ticks": 12,
+	"actors": [
+		{"position": [0, 0], "speed": 6, "max_health": 10, "detection": 5, "attack": {"damage": 4, "reach": 1, "cooldown_ticks": 30}, "hunts": 2},
+		{"position": [5.5, 0], "speed": 6, "max_health": 10, "detection": 0, "attack": {"damage": 4, "reach": 1, "cooldown_ticks": 30}}
+	],
+	"commands": [
+		{"tick": 2, "actor": 2, "move": [4, 0]}
+	],
+	"expect": [
+		{"tick": 1, "actor": 1, "order": "none"},
+		{"tick": 12, "actor": 1, "order": "attack"}
+	]
+}

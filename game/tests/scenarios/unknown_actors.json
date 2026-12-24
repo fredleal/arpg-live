@@ -1,0 +1,22 @@
+{
+	"name": "A command with an unknown actor or target changes nothing",
+	"seed": 1,
+	"bounds": [-10, -10, 20, 20],
+	"ticks": 2,
+	"actors": [
+		{"position": [0, 0], "speed": 6, "max_health": 10, "detection": 0, "attack": {"damage": 4, "reach": 1, "cooldown_ticks": 30}},
+		{"position": [3, 0], "speed": 6, "max_health": 10, "detection": 0, "attack": {"damage": 4, "reach": 1, "cooldown_ticks": 30}}
+	],
+	"commands": [
+		{"tick": 1, "actor": 1, "move": [0, 5]},
+		{"tick": 2, "actor": 1, "attack": 99},
+		{"tick": 2, "actor": 1, "attack": 1},
+		{"tick": 2, "actor": 99, "move": [0, 0]},
+		{"tick": 2, "actor": 99, "attack": 2}
+	],
+	"expect": [
+		{"tick": 2, "actor": 1, "position": [0, 0.2], "order": "move"},
+		{"tick": 2, "actor": 2, "position": [3, 0], "order": "none", "health": 10},
+		{"tick": 2, "events": []}
+	]
+}

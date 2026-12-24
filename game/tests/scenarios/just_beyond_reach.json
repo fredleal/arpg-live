@@ -1,0 +1,18 @@
+{
+	"name": "A target just beyond reach is not hit",
+	"seed": 1,
+	"bounds": [-10, -10, 20, 20],
+	"ticks": 60,
+	"actors": [
+		{"position": [0, 0], "speed": 0, "max_health": 10, "detection": 0, "attack": {"damage": 4, "reach": 1.5, "cooldown_ticks": 30}},
+		{"position": [1.501, 0], "speed": 6, "max_health": 10, "detection": 0, "attack": {"damage": 4, "reach": 1, "cooldown_ticks": 30}}
+	],
+	"commands": [
+		{"tick": 1, "actor": 1, "attack": 2}
+	],
+	"expect": [
+		{"tick": 1, "events": []},
+		{"tick": 60, "actor": 2, "health": 10},
+		{"tick": 60, "actor": 1, "order": "attack"}
+	]
+}

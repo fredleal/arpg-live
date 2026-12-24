@@ -1,0 +1,17 @@
+{
+	"name": "A target exactly at reach is hit without a step",
+	"seed": 1,
+	"bounds": [-10, -10, 20, 20],
+	"ticks": 1,
+	"actors": [
+		{"position": [0, 0], "speed": 0, "max_health": 10, "detection": 0, "attack": {"damage": 4, "reach": 1.1, "cooldown_ticks": 30}},
+		{"position": [1.1, 0], "speed": 6, "max_health": 10, "detection": 0, "attack": {"damage": 4, "reach": 1, "cooldown_ticks": 30}}
+	],
+	"commands": [
+		{"tick": 1, "actor": 1, "attack": 2}
+	],
+	"expect": [
+		{"tick": 1, "events": [{"kind": "hit", "actor": 1, "target": 2, "damage": 4}]},
+		{"tick": 1, "actor": 1, "position": [0, 0]}
+	]
+}
