@@ -44,9 +44,9 @@ work: the same seed and the same recorded input produce the same state hash, wit
 | --- | --- | --- |
 | Data | Items, monsters, skills, loot, balance | `Resource` files (`.tres`), text |
 | Domain | Pure rules: damage, status effects, loot rolls | Typed GDScript classes with no scene dependency |
-| Simulation | 60 Hz fixed tick, entities, AI state machines, pooling | Nodes as components, a `World` node that owns the tick |
+| Simulation | 60 Hz fixed tick, actors, orders, seeded `Rng` | Plain classes in `game/sim/`; a `World` node bridges them to the scene (ADR 0015) |
 | Presentation | Orthographic isometric camera, animation, VFX, UI | Scenes, `AnimationTree`, shaders |
-| Services | `EventBus`, `GameState`, `Rng`, `InputRecorder`, `Telemetry` | Autoloads with small interfaces |
+| Services | `EventBus`, `GameState`, `InputRecorder`, `Telemetry` | Autoloads with small interfaces |
 
 ### Prototype v0: "one room, one hero, one enemy"
 

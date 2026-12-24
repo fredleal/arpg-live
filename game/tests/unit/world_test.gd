@@ -1,97 +1,44 @@
 extends GdUnitTestSuite
 
 
-class Probe:
-	extends Node
-
-	var calls: Array
-
-	func _init(probe_name: String, shared_calls: Array, simulated := true) -> void:
-		name = probe_name
-		calls = shared_calls
-		if simulated:
-			add_to_group(World.SIMULATED_GROUP)
-
-	func tick() -> void:
-		calls.append(String(name))
-
-
 func test_physics_runs_at_60_ticks_per_second() -> void:
-	assert_int(Engine.physics_ticks_per_second).is_equal(60)
+	assert_int(Engine.physics_ticks_per_second).is_equal(Simulation.TICKS_PER_SECOND)
 
 
-func test_60_steps_tick_each_simulated_node_60_times() -> void:
-	var calls := []
+func test_commands_reach_the_next_tick_only_once() -> void:
 	var world: World = auto_free(World.new())
-	world.add_child(Probe.new("A", calls))
-
-	for i in 60:
-		world.step()
-
-	assert_int(world.tick_count).is_equal(60)
-	assert_int(calls.count("A")).is_equal(60)
-
-
-func test_ticks_descendants_in_scene_tree_order() -> void:
-	var calls := []
-	var world: World = auto_free(World.new())
-	var first := Probe.new("First", calls)
-	var plain := Probe.new("NotSimulated", calls, false)
-	first.add_child(Probe.new("FirstChild", calls))
-	plain.add_child(Probe.new("Nested", calls))
-	world.add_child(first)
-	world.add_child(plain)
-	world.add_child(Probe.new("Last", calls))
+	var stats := ActorStats.new()
+	stats.speed = 6.0
+	stats.max_health = 10
+	var id := world.simulation.add_actor(stats, Vector2.ZERO)
+	world.send(SimCommand.move(id, Vector2(1, 0)))
+	world.step()
+	world.simulation.actor(id).order = SimActor.Order.NONE
 
 	world.step()
 
-	assert_array(calls).contains_exactly(["First", "FirstChild", "Nested", "Last"])
+	assert_float(world.simulation.actor(id).position.x).is_equal_approx(0.1, 0.001)
 
 
-func test_does_not_tick_nodes_outside_the_world() -> void:
-	var calls := []
+func test_emits_one_signal_per_tick_with_its_events() -> void:
 	var world: World = auto_free(World.new())
-	var outsider: Probe = auto_free(Probe.new("Outsider", calls))
-	add_child(outsider)
-	add_child(world)
+	var ticks: Array[Array] = []
+	world.ticked.connect(func(events: Array[SimEvent]) -> void: ticks.append(events))
 
 	world.step()
-
-	assert_array(calls).is_empty()
-
-
-func test_a_node_removed_during_a_tick_is_not_ticked() -> void:
-	var calls := []
-	var world: World = auto_free(World.new())
-	var victim := Probe.new("Victim", calls)
-	var remover := Remover.new("Remover", calls)
-	remover.victim = victim
-	world.add_child(remover)
-	world.add_child(victim)
-
 	world.step()
 
-	assert_array(calls).contains_exactly(["Remover"])
+	assert_int(ticks.size()).is_equal(2)
+	assert_array(ticks[0]).is_empty()
 
 
 func test_each_physics_frame_advances_one_tick() -> void:
 	var world: World = auto_free(World.new())
 	add_child(world)
 	await get_tree().physics_frame
-	var before := world.tick_count
+	var before := world.simulation.tick_count
 
 	for i in 5:
 		await get_tree().physics_frame
 
-	assert_int(world.tick_count - before).is_equal(5)
-
-
-class Remover:
-	extends Probe
-
-	var victim: Node
-
-	func tick() -> void:
-		super()
-		if is_instance_valid(victim):
-			victim.free()
+	assert_int(world.simulation.tick_count - before).is_equal(5)
