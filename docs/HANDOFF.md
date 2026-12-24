@@ -113,7 +113,7 @@ Append dated entries here (newest first): what was done, versions installed, pro
 
 - 2026-12-24 — The free plan of Vercel allows 100 deployments a day, and with several agents they ran out. Previews and
   staging are now published only when the game changed, and the limit no longer makes a pull request red (#104, ADR 0012).
-  #105 was merged before its review ended: a change to the export tasks alone went unnoticed. Fixed right after it.
+  #105 was merged while its review asked for changes: a change to the export tasks alone went unnoticed. Fixed after it.
 
 - 2026-12-24 — The `review` check is now red when the review asks for changes or did not run (#98, ADR 0007), because six
   pull requests were merged before their review ended or its problems were fixed. It blocks a merge only after Fred
