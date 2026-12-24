@@ -23,5 +23,11 @@ own review.
 2. In **Actions**, "Godot build and web deploy" on `main` must have `deploy` green. A merge alone publishes nothing.
 3. Open https://fredleal.github.io/arpg-live/ and play one fight.
 
-To undo a release, revert its merge commit with a pull request into `main`. Before the next release, revert that
-revert: otherwise git treats the changes as already merged and leaves them out.
+## To undo a release
+
+1. From `main`, make a `hotfix/` branch, run `git revert -m 1 <merge commit of the release>` and open a pull request into
+   `main`. The old version is published again.
+2. From `develop`, make a branch, run `git merge origin/main` and then `git revert <commit of step 1>`, and open one pull
+   request into `develop`. Both in the same pull request: the merge alone would remove the work of the release from
+   `develop`, and without them the next release would leave that work out.
+3. Fix the problem on `develop` and make a new release.
