@@ -33,6 +33,11 @@ func actor(id: int) -> SimActor:
 	return _actors.get(id)
 
 
+## From now on the hunter gives itself its orders, so commands to it do not last.
+func hunt(hunter_id: int, prey_id: int) -> void:
+	_actors[hunter_id].prey = prey_id
+
+
 ## Advances exactly one tick.
 func step(commands: Array[SimCommand] = []) -> void:
 	tick_count += 1
@@ -42,6 +47,8 @@ func step(commands: Array[SimCommand] = []) -> void:
 	for each: SimActor in _actors.values():
 		if each.health.is_dead():
 			continue
+		if each.prey != 0:
+			_decide(each)
 		if each.order == SimActor.Order.MOVE:
 			_walk(each, each.order_point)
 			if each.position == each.order_point:
@@ -62,6 +69,16 @@ func _obey(command: SimCommand) -> void:
 	else:
 		subject.order_point = _inside_bounds(command.point)
 	subject.order = command.order
+
+
+func _decide(hunter: SimActor) -> void:
+	var prey := _actors[hunter.prey]
+	var detected := (
+		not prey.health.is_dead()
+		and AttackRules.is_in_reach(hunter.position, prey.position, hunter.stats.detection)
+	)
+	hunter.order = SimActor.Order.ATTACK if detected else SimActor.Order.NONE
+	hunter.order_target = prey.id
 
 
 func _inside_bounds(point: Vector2) -> Vector2:
