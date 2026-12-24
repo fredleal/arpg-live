@@ -3,7 +3,9 @@
   "private": true,
   "type": "module",
   "dependencies": {
+    "gifenc": "1.0.3",
     "playwright": "1.66.1",
+    "pngjs": "7.0.0",
     "vercel": "69.7.0"
   }
 }

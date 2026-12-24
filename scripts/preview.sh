@@ -105,8 +105,24 @@ save_screenshots() {
   )
 }
 
+# The replays of `task replay:gif`, saved like the screenshots. Prints the Markdown that shows each with its hash.
+save_replays() {
+  local sha="$1" file name url_name path
+  while IFS= read -r file; do
+    name=$(basename "$file" .gif)
+    url_name=$(jq -rn --arg name "$name" '$name | @uri')
+    path="pr-$pr/$sha/replays/$url_name.gif"
+    if ! gh api "repos/$repo/contents/$path?ref=evidence" --silent 2>/dev/null; then
+      save_file evidence "$path" "test: replay of $name in PR $pr at ${sha:0:7}" "$file" || exit 1
+    fi
+    printf '\n#### Replay: %s\n\n<img width="320" alt="replay of %s" src="https://raw.githubusercontent.com/%s/evidence/%s">\n' \
+      "$name" "$name" "$repo" "$path"
+    printf '\nHash `%s`\n' "$(cat "${file%.gif}.hash")"
+  done < <(find build/evidence/replays -name '*.gif' | sort)
+}
+
 publish() {
-  local state sha images host link
+  local state sha images replays host link
   read -r state sha < <(gh api "repos/$repo/pulls/$pr" --jq '"\(.state) \(.head.sha)"')
   if [ "$state" != open ]; then
     echo "PR $pr is closed; nothing to publish."
@@ -114,6 +130,7 @@ publish() {
   fi
   sha="${HEAD_SHA:-$sha}"
   images=$(save_screenshots "$sha")
+  replays=$(save_replays "$sha")
 
   if [ -n "${VERCEL_TOKEN:-}" ]; then
     ensure_project
@@ -126,7 +143,7 @@ publish() {
   else
     link="No preview URL: the \`VERCEL_TOKEN\` secret is not set."
   fi
-  comment "### Preview"$'\n\n'"$link"$'\n\n'"Commit \`${sha:0:7}\`, opened by CI in a browser as a first-time visitor:"$'\n'"$images"
+  comment "### Preview"$'\n\n'"$link"$'\n\n'"Commit \`${sha:0:7}\`, opened by CI in a browser as a first-time visitor:"$'\n'"$images"$'\n'"$replays"
 }
 
 remove() {
@@ -138,7 +155,7 @@ remove() {
   # The screenshots and their names are kept from the comment that is being replaced.
   images=$(gh api --paginate "repos/$repo/issues/$pr/comments" \
     --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$marker\"))) | .body" |
-    grep -E '^(#### |<img |!\[)' || true)
+    grep -E '^(#### |<img |!\[|Hash )' || true)
   comment "### Preview"$'\n\n'"The PR is closed and its preview was deleted. Last commit \`${sha:0:7}\`:"$'\n\n'"$images"
 }
 

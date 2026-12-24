@@ -2,19 +2,14 @@
 // screenshot of each: wide ones in <screenshot-dir>, upright ones in <screenshot-dir>/upright.
 // Fails if a scene does not show or if anything prints an error to the browser console.
 // Usage: node smoke.mjs <build-dir> <scenes-dir> <screenshot-dir>
-import { createReadStream, existsSync, mkdirSync, readdirSync, rmSync } from "node:fs";
-import { createServer } from "node:http";
-import { dirname, extname, join, resolve } from "node:path";
-import { chromium } from "playwright";
+import { mkdirSync, readdirSync, rmSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { openBuild } from "./build.mjs";
 
-const BOOT_TIMEOUT_MS = 30_000;
 const SHAPES = [
   { folder: ".", viewport: { width: 1280, height: 720 } },
   { folder: "upright", viewport: { width: 720, height: 1280 } },
 ];
-// Printed on every first visit: the page and Godot both register the service worker (ADR 0011).
-const HARMLESS_ERROR = "Error while registering service worker: Error: Service worker already exists.";
-const TYPES = { ".html": "text/html", ".js": "text/javascript", ".wasm": "application/wasm", ".png": "image/png", ".json": "application/json" };
 
 const [buildDir, scenesDir, screenshotDir] = process.argv.slice(2).map((path) => resolve(path));
 
@@ -25,39 +20,12 @@ const others = readdirSync(scenesDir)
   .sort();
 const scenes = ["main", "start", ...others];
 
-// No COOP/COEP headers on purpose: GitHub Pages does not send them either (ADR 0011).
-const server = createServer((request, response) => {
-  const { pathname } = new URL(request.url, "http://localhost");
-  const file = join(buildDir, pathname === "/" ? "index.html" : pathname);
-  if (!existsSync(file)) return response.writeHead(404).end();
-  response.writeHead(200, { "Content-Type": TYPES[extname(file)] ?? "application/octet-stream" });
-  createReadStream(file).pipe(response);
-});
-await new Promise((ready) => server.listen(0, "127.0.0.1", ready));
-
-const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+const site = await openBuild(buildDir);
 
 // Returns the screenshot of one scene in one screen shape, or throws if it does not show.
 async function capture(scene, { folder, viewport }) {
-  const logs = [];
-  const errors = [];
-  // A new context has no cache and no service worker.
-  const context = await browser.newContext({ viewport });
+  const { page, logs, errors, context } = await site.openPage(viewport, scene === "main" ? "" : `?scene=${encodeURIComponent(scene)}`);
   try {
-    const page = await context.newPage();
-    page.on("console", (message) => {
-      logs.push(`[${message.type()}] ${message.text()}`);
-      if (message.type() === "error" && !message.text().startsWith(HARMLESS_ERROR)) errors.push(message.text());
-    });
-    page.on("pageerror", (error) => {
-      logs.push(`[pageerror] ${error.message}`);
-      errors.push(error.message);
-    });
-    const query = scene === "main" ? "" : `?scene=${encodeURIComponent(scene)}`;
-    await page.goto(`http://127.0.0.1:${server.address().port}/${query}`);
-
-    // Godot removes #status once the game has started.
-    await page.waitForFunction(() => document.getElementById("canvas") && !document.getElementById("status"), null, { timeout: BOOT_TIMEOUT_MS });
     await page.waitForTimeout(1_000);
 
     const image = await page.screenshot({ path: join(screenshotDir, folder, `${scene}.png`) });
@@ -98,8 +66,7 @@ try {
 } catch (error) {
   failure = error.message;
 }
-await browser.close();
-server.close();
+await site.close();
 
 if (failure) {
   console.error(`Web build did not boot: ${failure}`);
