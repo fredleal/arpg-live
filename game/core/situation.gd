@@ -9,18 +9,28 @@ const ISSUE_LIMIT := 65_536
 ## A longer text is refused before it is parsed.
 const MAX_LENGTH := 4_000_000
 const ORDERS: Array[String] = ["none", "move", "attack"]
+## The lists of a `RunLog`, for a person to read. Nothing reads them back.
+const LOG_KEYS: Array[String] = ["events", "errors"]
+const OPTIONAL_ABOUT: Array[String] = ["summary", "version", "scene", "events", "errors"]
 
 
-## `about` has the `version` of the game and the `scene`.
+## `about` has the `version` of the game and the `scene`, and can have the last `events` and
+## `errors` of a `RunLog`, which lose their oldest lines in a text over the limit.
 static func write(recording: Dictionary, simulation: Simulation, about: Dictionary) -> String:
 	var situation := {"format": FORMAT, "summary": _summary(simulation)}
 	situation.merge(about)
+	for key: String in LOG_KEYS:
+		if about.has(key):
+			situation[key] = Array(about[key]).duplicate()
 	situation["hash"] = StateHash.of(simulation)
 	var lines: Array = recording["commands"].map(_command_line)
 	var text := _document(situation, recording, _list(lines))
 	if text.length() > ISSUE_LIMIT:
 		var short: Array = lines.map(JSON.parse_string)
-		text = _document(situation, recording, JSON.stringify(CommandPack.pack(short)))
+		var packed := JSON.stringify(CommandPack.pack(short))
+		text = _document(situation, recording, packed)
+		while text.length() > ISSUE_LIMIT and _drop_oldest(situation):
+			text = _document(situation, recording, packed)
 	return text
 
 
@@ -39,7 +49,7 @@ static func read(text: String, check: DataCheck) -> Dictionary:
 static func _read_parts(data: Dictionary, check: DataCheck) -> Dictionary:
 	check.object(data, "text", ["situation"], Recording.KEYS + RunData.OPTIONAL_KEYS + ["name"])
 	var about := check.object(
-		data.get("situation", {}), "situation", ["format", "hash"], ["summary", "version", "scene"]
+		data.get("situation", {}), "situation", ["format", "hash"], OPTIONAL_ABOUT
 	)
 	if about.has("format") and check.integer(about, "format", "situation") != FORMAT:
 		check.fail("situation", "unknown format %s" % str(about["format"]))
@@ -50,6 +60,23 @@ static func _read_parts(data: Dictionary, check: DataCheck) -> Dictionary:
 		Recording.read(recording, check)
 	var version := str(about.get("version", "?"))
 	return {"recording": recording, "hash": str(about.get("hash")), "version": version}
+
+
+## Each line starts with "tick <number>:". Returns false when no line is left.
+static func _drop_oldest(situation: Dictionary) -> bool:
+	var oldest: Array = []
+	for key: String in LOG_KEYS:
+		var lines: Array = situation.get(key, [])
+		if not lines.is_empty() and (oldest.is_empty() or _tick_of(lines[0]) < _tick_of(oldest[0])):
+			oldest = lines
+	if oldest.is_empty():
+		return false
+	oldest.pop_front()
+	return true
+
+
+static func _tick_of(line: String) -> int:
+	return line.get_slice(" ", 1).to_int()
 
 
 static func _summary(simulation: Simulation) -> Array[String]:

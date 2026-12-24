@@ -11,6 +11,7 @@ var world: World
 @onready var _toggle: Button = $Toggle
 @onready var _panel: PanelContainer = $Panel
 @onready var _state: Label = $Panel/Rows/State
+@onready var _log: LogReadout = $Log
 @onready var _rings: RangeRings = $Rings
 @onready var _bodies: AddedBodies = $Bodies
 @onready var _situation: SituationTools = $Panel/Rows/Situation
@@ -39,6 +40,7 @@ func _process(_delta: float) -> void:
 		button(speed_name).set_pressed_no_signal(world.speed == SPEEDS[speed_name])
 	if _panel.visible:
 		_state.text = _describe(world.simulation)
+		_log.present(world.history)
 
 
 func button(button_name: String) -> Button:
@@ -47,6 +49,7 @@ func button(button_name: String) -> Button:
 
 func _open_or_close() -> void:
 	_panel.visible = not _panel.visible
+	_log.visible = _panel.visible
 	if not _panel.visible:
 		_situation.disarm()
 

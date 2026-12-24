@@ -107,6 +107,38 @@ func test_a_game_with_developer_commands_is_recorded_from_its_first_tick() -> vo
 	assert_int(world.recording()["ticks"]).is_equal(1)
 
 
+func test_the_text_tells_what_happened_and_opens_with_or_without_it() -> void:
+	var world := _fight(10)
+	var lines := {"events": ["tick 3: actor 2 died"], "errors": ["tick 4: error: broke"]}
+	var text := Situation.write(world.recording(), world.simulation, lines)
+	var told := JSON.parse_string(text)["situation"] as Dictionary
+
+	assert_array(told["events"]).is_equal(lines["events"])
+	assert_array(told["errors"]).is_equal(lines["errors"])
+	for each: String in [text, _copy(world)]:
+		assert_array(_new_world().open(_read(each))).is_empty()
+
+
+func test_over_the_limit_the_oldest_lines_go_first_and_the_recording_stays() -> void:
+	var world := _fight(10)
+	var filler := "x".repeat(2000)
+	var lines := {"events": [], "errors": []}
+	for tick in range(1, 41):
+		var key: String = "events" if tick % 2 else "errors"
+		lines[key].append("tick %d: %s" % [tick, filler])
+
+	var text := Situation.write(world.recording(), world.simulation, lines)
+
+	var told := JSON.parse_string(text)["situation"] as Dictionary
+	var kept: Array = told["events"] + told["errors"]
+	var ticks := kept.map(func(line: String) -> int: return line.get_slice(" ", 1).to_int())
+	assert_int(text.length()).is_less_equal(Situation.ISSUE_LIMIT)
+	assert_array(ticks).contains([40]).not_contains([1])
+	assert_int(ticks.min()).is_equal(41 - ticks.size())
+	assert_int(RunData.command_list(_read(text), DataCheck.new()).size()).is_equal(10)
+	assert_int(lines["events"].size()).is_equal(20)
+
+
 ## A hero whose destination changes every tick, as with a held pointer, and an enemy.
 func _fight(ticks: int) -> World:
 	var world := _new_world()
