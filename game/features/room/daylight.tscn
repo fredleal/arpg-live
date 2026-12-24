@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[sub_resource type="Environment" id="environment"]
+background_mode = 1
+background_color = Color(0.07, 0.07, 0.09, 1)
+ambient_light_source = 2
+ambient_light_color = Color(1, 1, 1, 1)
+ambient_light_energy = 0.4
+
+[node name="Daylight" type="Node3D"]
+
+[node name="Light" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.959931, -0.349066, 0)
+light_energy = 0.9
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("environment")

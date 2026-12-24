@@ -16,6 +16,8 @@ const TAP_RADIUS := 1.5
 
 @export var camera: Camera3D
 @export var orders: HeroOrders
+## With walls on the screen, a tap on one must not reach the floor behind it.
+@export var floor_view: FloorView
 
 var _held := false
 var _following := false
@@ -57,7 +59,7 @@ func advance(delta: float) -> void:
 	_held_seconds += delta
 	_following = _following or _held_seconds >= HOLD_SECONDS
 	if _following:
-		var point := FloorPoint.under(camera, _pointer)
+		var point := _point_at(_pointer)
 		if point.distance_to(_sent) > MIN_CHANGE:
 			_send(point)
 
@@ -83,9 +85,15 @@ func _press(at: Vector2) -> void:
 	_pointer = at
 	_following = false
 	_held_seconds = 0.0
-	_send(FloorPoint.under(camera, at))
+	_send(_point_at(at))
 
 
 func _send(point: Vector2) -> void:
 	_sent = point
 	orders.move_to(point)
+
+
+func _point_at(on_screen: Vector2) -> Vector2:
+	if floor_view:
+		return floor_view.point_under(camera, on_screen)
+	return FloorPoint.under(camera, on_screen)

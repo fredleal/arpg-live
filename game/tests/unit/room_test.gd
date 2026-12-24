@@ -32,7 +32,7 @@ func test_low_walls_stand_on_the_ground_just_outside_the_bounds() -> void:
 func test_room_has_a_light() -> void:
 	var room: Room = auto_free(load(ROOM).instantiate())
 
-	assert_object(room.get_node("Light")).is_instanceof(DirectionalLight3D)
+	assert_object(room.get_node("Daylight/Light")).is_instanceof(DirectionalLight3D)
 
 
 func _box_of(room: Room, node_name: String) -> AABB:
