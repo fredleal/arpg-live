@@ -34,12 +34,14 @@ ensure_project() {
 }
 
 # Names the game in a commit: the same name means the same web build, except for the commit written in it.
-# It covers the files that the export reads, how it exports and the version of Godot.
+# It covers the files that the export reads, the tasks and the script that export, and the version of Godot.
+# Only those tasks: the rest of Taskfile.yml changes often and never changes the build.
 game_id() {
-  local files godot
+  local files tasks godot
   files=$(git ls-tree -r "$1" -- game scripts/export-web.sh | grep -vE '\sgame/tests/unit/|\.md$')
+  tasks=$(git show "$1:Taskfile.yml" | awk '/^  [a-z]/ { on = /^  export:(web|panel):/ } on' | grep .)
   godot=$(git show "$1:.github/workflows/godot-build-web.yml" | grep -A 3 'setup-godot@' | grep 'version:')
-  sha256sum <<<"$files$godot" | cut -c1-16
+  sha256sum <<<"$files$tasks$godot" | cut -c1-16
 }
 
 # Deploys build/web and prints what Vercel answers. Returns 3 when the daily limit of the free plan is reached;
@@ -163,18 +165,22 @@ save_replays() {
 # Prints the Markdown with the link to play. A preview also leaves a hidden line for the next run: its address, game
 # and commit. $1 is the commit of the PR and $2 the branch it goes into.
 play_link() {
-  local sha="$1" base="$2" game base_game old_host old_game old_sha
+  local sha="$1" base="$2" game base_game served old_host old_game old_sha
   game=$(game_id HEAD)
   base_game=$(game_id HEAD^1)
+  served=$(staging_game)
   read -r old_host old_game old_sha < <(read_comment | sed -nE 's/^<!-- preview (\S+) (\S+) (\S+) -->\r?$/\1 \2 \3/p') || true
 
   if [ "$game" = "$base_game" ] && [ "$base" = main ]; then
     remove_previews_except ""
     echo "**This pull request does not change the game.** Play it at the [published address]($production_url)."
+  elif [ "$game" = "$base_game" ] && [ "$game" = "$served" ]; then
+    remove_previews_except ""
+    echo "**This pull request does not change the game.** Play it on [staging]($staging_url), which has the same game."
   elif [ "$game" = "$base_game" ]; then
     remove_previews_except ""
-    echo "**This pull request does not change the game.** Play it on [staging]($staging_url), which has the latest \`develop\`."
-  elif [ "$game" = "$(staging_game)" ]; then
+    echo "**This pull request does not change the game.** [Staging]($staging_url) had another version when this was written, probably an older one: it is still updating, or Vercel refused its last update."
+  elif [ "$game" = "$served" ]; then
     remove_previews_except ""
     echo "**[Play this version on staging]($staging_url)**: it has the same game."
   elif [ "$game" = "$old_game" ]; then
