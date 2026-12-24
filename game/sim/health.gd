@@ -1,6 +1,6 @@
 class_name Health
 extends RefCounted
-## Health of anything that can be damaged. It only goes down, and zero means dead.
+## Health of anything that can be damaged. Zero means dead.
 
 var current: int:
 	get:
@@ -22,6 +22,10 @@ func apply_damage(amount: int) -> void:
 	if amount <= 0:
 		return
 	_current = maxi(_current - amount, 0)
+
+
+func restore() -> void:
+	_current = _maximum
 
 
 func is_dead() -> bool:
