@@ -44,6 +44,8 @@ Read `docs/HANDOFF.md` for context and `docs/architecture.md` before larger chan
   engine change.
 - Folders by feature (`game/features/combat`, `game/features/loot`), not by file type.
 - Every new system ships with a test scene in `tests/scenes/` that CI can screenshot and replay.
+- Every scene must work in wide and upright screens, and gameplay reads commands, never a specific device (mouse,
+  touch or gamepad).
 - Small units, greppable names, no clever abstractions without a reason written down.
 - Changes to the simulation tick, shaders or C++ need green replay and golden-image checks and a
   short ADR in `docs/adr/`.
