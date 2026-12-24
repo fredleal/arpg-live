@@ -1,6 +1,6 @@
 # ADR 0014: Fixed simulation tick and seeded random numbers
 
-- **Status:** Partly replaced by ADR 0015
+- **Status:** Accepted. ADR 0015 replaces how `World` ticks nodes.
 - **Date:** 2026-12-24
 
 ## Context

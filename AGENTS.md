@@ -1,7 +1,7 @@
 # AGENTS.md
 
 Rules for every coding agent working in this repository (Claude Code, Codex or any other).
-Read `docs/HANDOFF.md` for context and `docs/architecture.md` before larger changes.
+Read `docs/architecture.md` before larger changes. `docs/HANDOFF.md` has the history; read it only when you need it.
 
 ## Language
 
@@ -35,16 +35,21 @@ Read `docs/HANDOFF.md` for context and `docs/architecture.md` before larger chan
   runner and calls it. If a step needs new logic, it becomes a `task` target first. This keeps the
   command that runs locally identical to the one that runs in CI, and keeps the CI provider swappable.
 - Follow the official Godot documentation idioms. If you deviate, justify it in the PR.
-- Determinism: all randomness goes through the simulation's seeded `Rng`; simulation advances only
+- Determinism: all randomness goes through `Rng` with a seed; simulation advances only
   on the fixed tick. Never call `randf()`/`randi()` directly in gameplay code.
 - Content is data: new monsters, items and skills are `.tres` resources, not new code.
-- **The Domain layer imports nothing from the engine.** Pure rules (damage, status effects, loot
-  rolls) take data in and return data out: no `Node`, no `get_tree()`, no scene access. This is what
-  lets the rules be tested headless in milliseconds, and it is the only layer that would survive an
-  engine change.
-- Folders by feature (`game/features/combat`, `game/features/loot`), not by file type.
+- **The simulation runs without the engine** (ADR 0015). `game/sim/` holds the rules and the state:
+  commands go in, state and events come out. No nodes, autoloads, signals, input, clock or files there.
+  Scenes only draw the state and send commands.
+- Folders by feature (`game/features/hero`, `game/features/room`), not by file type.
+- **Look before you write.** `task map` lists every class and its public functions; reuse them. Code stays in
+  its feature until a second one needs it, then it moves to `game/sim/` (rules) or `game/core/` (the rest).
+  Never copy it, and build nothing generic for a need that does not exist yet.
+- One function does one thing and gets what it needs as parameters. `task lint` allows 25 lines and 5 parameters
+  per function and 200 lines per file. Split the code instead of raising a limit.
+- Start each script with a `##` line that says what it is for: `task map` prints it.
 - Every new system ships with a test scene in `tests/scenes/` that CI can screenshot and replay.
-- Small units, greppable names, no clever abstractions without a reason written down.
+- Greppable names, no clever abstractions without a reason written down.
 - Changes to the simulation tick, shaders or C++ need green replay and golden-image checks and a
   short ADR in `docs/adr/`.
 
@@ -66,8 +71,8 @@ Read `docs/HANDOFF.md` for context and `docs/architecture.md` before larger chan
 | Task | Command |
 | --- | --- |
 | All local checks | `task check` |
-| Lint GDScript | `gdlint game/` |
-| Format check | `gdformat --check game/` |
+| Lint, format and code organization | `task lint` |
+| What already exists in the code | `task map` |
 | Headless export (web) | `task export:web` |
 | Run tests | `task test` |
 | Play the web build locally | `task preview:web` |

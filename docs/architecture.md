@@ -43,10 +43,13 @@ work: the same seed and the same recorded input produce the same state hash, wit
 | Layer | Responsibility | Implementation |
 | --- | --- | --- |
 | Data | Items, monsters, skills, loot, balance | `Resource` files (`.tres`), text |
-| Domain | Pure rules: damage, status effects, loot rolls | Typed GDScript classes with no scene dependency |
-| Simulation | 60 Hz fixed tick, actors, orders, seeded `Rng` | Plain classes in `game/sim/`; a `World` node bridges them to the scene (ADR 0015) |
+| Simulation | Rules and state: actors, damage, enemy decisions, loot rolls; advances by a 60 Hz tick | `game/sim/`: plain typed classes, no engine (ADR 0015) |
+| Bridge | Sends commands in, passes state and events out | The `World` node, one step per physics frame |
 | Presentation | Orthographic isometric camera, animation, VFX, UI | Scenes, `AnimationTree`, shaders |
-| Services | `EventBus`, `GameState`, `InputRecorder`, `Telemetry` | Autoloads with small interfaces |
+| Services | Saving files, sound, `Telemetry` | `game/core/`, autoloads only when needed |
+
+Presentation can be replaced without touching a rule, and the simulation can be rewritten in another language
+and checked against the same recordings.
 
 ### Prototype v0: "one room, one hero, one enemy"
 
