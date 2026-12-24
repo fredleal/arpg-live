@@ -19,6 +19,7 @@ tasks:
       - task: lint
       - task: test
       - task: simulate
+      - task: dungeon
 
   setup:lint:
     desc: Install the pinned GDScript linter and formatter
@@ -81,6 +82,19 @@ tasks:
         godot --headless --path {{.GAME}} -s res://features/simulate/simulate.gd \
           -- "{{.SEED}}" "{{.RUNS}}" "{{.OUT}}" 2>&1 | tee {{.OUT}}/log.txt
         ! grep -q 'SCRIPT ERROR' {{.OUT}}/log.txt
+
+  dungeon:
+    desc: Print three dungeons and check those of many seeds, SEEDS=<how many>
+    deps: [import]
+    vars:
+      SEEDS: '{{.SEEDS | default 10000}}'
+    cmds:
+      - mkdir -p build
+      # A script error does not stop Godot, so it fails the task here.
+      - |
+        set -o pipefail
+        godot --headless --path {{.GAME}} -s res://features/dungeon/dungeon_check.gd -- "{{.SEEDS}}" 2>&1 | tee build/dungeon.log
+        ! grep -q 'SCRIPT ERROR' build/dungeon.log
 
   bench:
     desc: Measure the time per tick, BASE=<git ref> to compare with another version (docs/metrics.md)

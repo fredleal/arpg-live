@@ -1,0 +1,31 @@
+extends SceneTree
+## `task dungeon`: prints the first three dungeons and checks those of many seeds, in limited time.
+## Arguments after `--`: how many seeds.
+
+const RULES: DungeonRules = preload("res://features/dungeon/dungeon.tres")
+const PRINTED := 3
+const LIMIT_SECONDS := 60.0
+
+
+func _init() -> void:
+	var count := int(OS.get_cmdline_user_args()[0])
+	if count < 1 or not RULES.problem().is_empty():
+		printerr("Nothing to check: %d seeds. %s" % [count, RULES.problem()])
+		quit(1)
+		return
+	for seed_value in range(1, mini(count, PRINTED) + 1):
+		print("Seed %d\n%s\n" % [seed_value, DungeonGenerator.generate(RULES, seed_value).text()])
+	quit(0 if _check(count) else 1)
+
+
+func _check(count: int) -> bool:
+	var started := Time.get_ticks_msec()
+	var failed := 0
+	for seed_value in range(1, count + 1):
+		var faults := DungeonFaults.of(RULES, DungeonGenerator.generate(RULES, seed_value))
+		if not faults.is_empty():
+			failed += 1
+			printerr("Seed %d: %s" % [seed_value, ", ".join(faults)])
+	var seconds := (Time.get_ticks_msec() - started) / 1000.0
+	print("Checked %d seeds in %.1f s: %d with faults" % [count, seconds, failed])
+	return failed == 0 and seconds < LIMIT_SECONDS

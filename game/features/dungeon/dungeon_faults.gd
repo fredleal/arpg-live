@@ -1,0 +1,70 @@
+class_name DungeonFaults
+extends RefCounted
+## What a generated dungeon gets wrong, for the tests and `task dungeon`. A good one has no faults.
+
+
+static func of(rules: DungeonRules, dungeon: Dungeon) -> Array[String]:
+	var faults: Array[String] = []
+	if dungeon.rooms.size() < rules.rooms_min or dungeon.rooms.size() > rules.rooms_max:
+		faults.append("wrong number of rooms")
+	if dungeon.rows.size() != rules.size or dungeon.rows[0].length() != rules.size:
+		faults.append("wrong size of the map")
+	if dungeon.floor_map().corner_gap().x >= 0:
+		faults.append("floor tiles touch only at a corner")
+	if _has_narrow_floor(dungeon.rows, rules.corridor_width):
+		faults.append("a passage is too narrow")
+	_check_ways(dungeon, faults)
+	_check_enemies(rules, dungeon, faults)
+	return faults
+
+
+static func _check_ways(dungeon: Dungeon, faults: Array[String]) -> void:
+	var steps := TileSteps.from(dungeon.rows, Vector2i(dungeon.start.floor()))
+	var width := dungeon.rows[0].length()
+	var ways: Array[int] = []
+	for room: Rect2i in dungeon.rooms:
+		var middle := room.position + room.size / 2
+		ways.append(steps[middle.y * width + middle.x])
+	if ways.has(-1):
+		faults.append("a room cannot be reached")
+	if ways[dungeon.exit_room] != ways.max():
+		faults.append("the exit is not the farthest from the start")
+
+
+static func _check_enemies(rules: DungeonRules, dungeon: Dungeon, faults: Array[String]) -> void:
+	for index in dungeon.enemies.size():
+		var count := dungeon.enemies[index].size()
+		if index > 0 and (count < rules.enemies_min or count > rules.enemies_max):
+			faults.append("a room has the wrong number of enemies")
+		for position: Vector2 in dungeon.enemies[index]:
+			if AttackRules.is_in_reach(position, dungeon.start, rules.enemy.detection):
+				faults.append("an enemy sees the start")
+
+
+## Whether some floor tile is in no square of floor as wide as a corridor, or some such square
+## cannot be reached from another by moving one tile at a time, which keeps the whole way that wide.
+static func _has_narrow_floor(rows: PackedStringArray, width: int) -> bool:
+	var wide := TileGrid.new(rows.size())
+	var corners := TileGrid.new(rows.size())
+	var first := Vector2i(-1, -1)
+	var square := FloorMap.FLOOR.repeat(width)
+	for y in rows.size() - width + 1:
+		for x in rows[y].length() - width + 1:
+			# Most tiles are wall, and this skips them quickly.
+			if rows[y].unicode_at(x) == square.unicode_at(0) and _is_square(rows, x, y, square):
+				wide.carve(Rect2i(x, y, width, width))
+				corners.carve(Rect2i(x, y, 1, 1))
+				first = Vector2i(x, y)
+	return wide.rows() != rows or _is_split(corners.rows(), first)
+
+
+static func _is_split(rows: PackedStringArray, start: Vector2i) -> bool:
+	var reached := TileSteps.from(rows, start)
+	return reached.size() - reached.count(-1) != "".join(rows).count(FloorMap.FLOOR)
+
+
+static func _is_square(rows: PackedStringArray, x: int, y: int, square: String) -> bool:
+	for row in range(y, y + square.length()):
+		if rows[row].substr(x, square.length()) != square:
+			return false
+	return true
