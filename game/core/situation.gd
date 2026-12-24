@@ -8,7 +8,6 @@ const FORMAT := 1
 const ISSUE_LIMIT := 65_536
 ## A longer text is refused before it is parsed.
 const MAX_LENGTH := 4_000_000
-const ORDERS: Array[String] = ["none", "move", "attack"]
 
 
 ## `about` has the `version` of the game and the `scene`.
@@ -56,7 +55,8 @@ static func _summary(simulation: Simulation) -> Array[String]:
 	var summary: Array[String] = ["tick %d" % simulation.tick_count]
 	for each: SimActor in simulation.actors():
 		var values := [each.id, each.position.x, each.position.y]
-		values += [each.health.current, each.health.maximum, ORDERS[each.order]]
+		var order: String = SimActor.Order.find_key(each.order)
+		values += [each.health.current, each.health.maximum, order.to_lower()]
 		summary.append("actor %d: position (%.2f, %.2f), health %d/%d, order %s" % values)
 	return summary
 

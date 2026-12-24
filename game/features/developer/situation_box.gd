@@ -6,6 +6,8 @@ extends ColorRect
 const VERSION_FILE := "res://version.txt"
 const COPIED := "Copied. If pasting gives nothing, copy the selected text by hand."
 const TOO_LONG := "Too long for a GitHub issue: saved as the file %s."
+const NOT_RECORDED := "This run is not recorded, so there is nothing to copy."
+const RUN_TOO_LONG := "Nothing copied: after %d ticks the run is too long to open again."
 const PASTE := "Paste a copied situation above, then press Load."
 const CHANGED := (
 	"Careful: the rules changed since version %s. "
@@ -28,13 +30,23 @@ func copy() -> void:
 	# Still possible before the first tick, when nothing has recorded the run yet.
 	world.record()
 	var recording := world.recording()
-	if recording.is_empty():
+	var problem := _why_not(recording)
+	if problem:
 		field.present("")
-		message.text = "This run is not recorded, so there is nothing to copy."
+		message.text = problem
 		return
 	var scene := world.owner.scene_file_path.get_file().get_basename() if world.owner else ""
 	var about := {"version": _version(), "scene": scene}
 	_hand_over(Situation.write(recording, world.simulation, about))
+
+
+## Empty when `recording` can be copied.
+static func _why_not(recording: Dictionary) -> String:
+	if recording.is_empty():
+		return NOT_RECORDED
+	if recording["ticks"] > RunData.MAX_TICKS:
+		return RUN_TOO_LONG % RunData.MAX_TICKS
+	return ""
 
 
 func ask() -> void:
