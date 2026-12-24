@@ -109,11 +109,16 @@ tasks:
       - npm ci --ignore-scripts --no-audit --no-fund
 
   setup:browser:
-    desc: Install the browser used by test:web, with its system libraries (asks for sudo)
+    desc: Install the browser used by test:web, and its system libraries if any is missing (asks for sudo)
     deps: [setup:web]
     dir: tools/web
     cmds:
-      - npx playwright install --with-deps chromium-headless-shell
+      - npx playwright install chromium-headless-shell
+      # GitHub runners already have the libraries. Skipping apt there avoids its mirror, which can hang.
+      - |
+        browser=$(find "${PLAYWRIGHT_BROWSERS_PATH:-$HOME/.cache/ms-playwright}" -name chrome-headless-shell -type f | sort | tail -n 1)
+        test -n "$browser" || exit 1
+        if ldd "$browser" | grep -q 'not found'; then npx playwright install-deps chromium-headless-shell; fi
 
   test:web:
     desc: Open the exported web build in a browser, fail if it does not boot, save a screenshot
@@ -133,6 +138,12 @@ tasks:
     requires: { vars: [PR] }
     cmds:
       - scripts/preview.sh remove {{.PR}}
+
+  attribution:remove:
+    desc: Remove the AI footer from a pull request or comment (CI only), TARGET=pulls/<n> or issues/comments/<id>
+    requires: { vars: [TARGET] }
+    cmds:
+      - scripts/attribution.sh {{.TARGET}}
 
   review:start:
     desc: Drop a stale verdict and wait for the required checks (CI only)
