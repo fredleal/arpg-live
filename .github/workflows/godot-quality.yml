@@ -31,9 +31,17 @@ jobs:
       - run: task setup:lint
       - run: task lint
       - run: task test
+      - run: task simulate RUNS=1000 SEED=1
+        timeout-minutes: 2
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: test-report
           path: game/reports/
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: simulate
+          path: build/simulate/
           if-no-files-found: ignore

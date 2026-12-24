@@ -9,7 +9,7 @@ func _ready() -> void:
 	super()
 	_orders.attack(_fight.enemy_id)
 	for tick in LIMIT:
-		if _fight.result() != Fight.Result.ONGOING:
+		if _fight.result() != Outcome.Result.ONGOING:
 			break
 		_world.step()
 	_show_state()

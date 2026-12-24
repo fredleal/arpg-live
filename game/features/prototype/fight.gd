@@ -2,8 +2,6 @@ class_name Fight
 extends RefCounted
 ## One hero against one enemy that hunts it: sets both up in a new simulation and tells who won.
 
-enum Result { ONGOING, WON, LOST }
-
 const HERO_STATS: ActorStats = preload("res://features/hero/hero.tres")
 const ENEMY_STATS: ActorStats = preload("res://features/enemy/enemy.tres")
 const HERO_START := Vector2(-2, 2)
@@ -24,9 +22,5 @@ func _init(simulation: Simulation) -> void:
 	simulation.hunt(enemy_id, hero_id)
 
 
-func result() -> Result:
-	if _simulation.actor(hero_id).health.is_dead():
-		return Result.LOST
-	if _simulation.actor(enemy_id).health.is_dead():
-		return Result.WON
-	return Result.ONGOING
+func result() -> Outcome.Result:
+	return Outcome.of(_simulation, hero_id)
