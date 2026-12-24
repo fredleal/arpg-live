@@ -1,0 +1,21 @@
+extends Node
+## Autoload `DeveloperTools`: gives every `World` a developer panel, in the builds that have one.
+
+const PANEL: PackedScene = preload("res://features/developer/developer_panel.tscn")
+## `task export` writes this file into the builds that get the panel (ADR 0018).
+const FLAG := "res://developer_panel.flag"
+
+## Tests turn it off to act as a build without the panel.
+var enabled := OS.has_feature("editor") or FileAccess.file_exists(FLAG)
+
+
+func _ready() -> void:
+	get_tree().node_added.connect(_on_node_added)
+
+
+func _on_node_added(node: Node) -> void:
+	if node is World and enabled:
+		var panel: DeveloperPanel = PANEL.instantiate()
+		panel.world = node
+		# The world is still being set up: it cannot take a child yet.
+		node.add_child.call_deferred(panel)

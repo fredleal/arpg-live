@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://features/prototype/prototype.tscn" id="1_prototype"]
+[ext_resource type="Script" path="res://tests/scenes/developer_panel.gd" id="2_panel"]
+
+[node name="DeveloperPanelTest" instance=ExtResource("1_prototype")]
+script = ExtResource("2_panel")

@@ -1,22 +1,34 @@
 class_name World
 extends Node
-## The only bridge between the scene and the `Simulation`: one tick per physics frame.
+## The only bridge between the scene and the `Simulation`: one tick per physics frame, unless
+## `speed` or `paused` say otherwise.
 
 ## The events of one tick. Emitted once per tick, also when nothing happened.
 signal ticked(events: Array[SimEvent])
 
 ## Has no walkable area until `start` gives it one.
 var simulation := Simulation.new(0, Rect2())
+## Ticks per physics frame. Below 1, some frames have none. The simulation only sees whole ticks.
+var speed := 1.0
+## Stops the physics frames from advancing the run. `step` still does.
+var paused := false
 
 var _commands: Array[SimCommand] = []
 ## Empty while the game is not being recorded.
 var _record: Dictionary = {}
 ## The recording being played, or null in a live game.
 var _playback: RunData
+## The part of a tick that the frames so far have not reached.
+var _due := 0.0
 
 
 func _physics_process(_delta: float) -> void:
-	step()
+	if paused:
+		return
+	_due += speed
+	while _due >= 1.0:
+		_due -= 1.0
+		step()
 
 
 ## Begins a new run, without actors. `bounds` is the walkable area of the room.
@@ -25,6 +37,7 @@ func start(bounds: Rect2, seed_value: int = 0) -> void:
 	_commands = []
 	_record = {}
 	_playback = null
+	_due = 0.0
 
 
 ## The command takes effect on the next tick. A playback ignores it.
