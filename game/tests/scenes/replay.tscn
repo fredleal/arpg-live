@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://features/replay/replay.gd" id="1_replay"]
+[ext_resource type="PackedScene" path="res://features/room/room.tscn" id="2_room"]
+[ext_resource type="Script" path="res://core/world.gd" id="3_world"]
+[ext_resource type="PackedScene" path="res://features/room/iso_camera.tscn" id="4_camera"]
+[ext_resource type="PackedScene" path="res://features/combat/combat_effects.tscn" id="5_effects"]
+[ext_resource type="PackedScene" path="res://features/prototype/fight_hud.tscn" id="6_hud"]
+
+[node name="ReplayTest" type="Node3D"]
+script = ExtResource("1_replay")
+
+[node name="Room" parent="." instance=ExtResource("2_room")]
+
+[node name="World" type="Node" parent="."]
+script = ExtResource("3_world")
+
+[node name="IsoCamera" parent="." instance=ExtResource("4_camera")]
+
+[node name="CombatEffects" parent="." instance=ExtResource("5_effects")]
+
+[node name="Hud" parent="." instance=ExtResource("6_hud")]

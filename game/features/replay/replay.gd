@@ -1,0 +1,153 @@
+class_name Replay
+extends Node3D
+## Draws a recording: every actor in it, the hits, and the health of a fight of two. In the web
+## build, `task replay:gif` drives it from the page, a few ticks per picture.
+
+const HERO: PackedScene = preload("res://features/hero/hero.tscn")
+## The first actor of a fight is its hero.
+const HERO_ID := 1
+const DEFAULT_RECORDING := "res://tests/recordings/prototype_win.json"
+
+var _bodies: Dictionary[int, Node3D] = {}
+var _ticks := 0
+## The recording on the screen, to start it again.
+var _text := ""
+## Kept, because the browser drops a callback that nothing references.
+var _page_calls: Array[JavaScriptObject] = []
+
+@onready var _world: World = $World
+@onready var _effects: CombatEffects = $CombatEffects
+@onready var _hud: FightHud = $Hud
+
+
+func _ready() -> void:
+	_effects.follow(_world)
+	_hud.restart_requested.connect(func() -> void: open(_text))
+	open(FileAccess.get_file_as_string(DEFAULT_RECORDING))
+	if OS.has_feature("web"):
+		_listen_to_the_page()
+
+
+## The recording in `text`, which is one or a copied situation. Problems go to `check`.
+static func recording_in(text: String, check: DataCheck) -> Dictionary:
+	var data: Variant = JSON.parse_string(text)
+	if data is Dictionary and data.has("situation"):
+		return Situation.read(text, check).get("recording", {})
+	return data if data is Dictionary else {}
+
+
+## Starts the recording in `text` from its first tick. Returns its problems.
+func open(text: String) -> PackedStringArray:
+	var check := DataCheck.new()
+	var data := recording_in(text, check)
+	var errors := check.errors if not check.errors.is_empty() else _world.play(data)
+	if errors.is_empty():
+		_ticks = data["ticks"]
+		_text = text
+		_clear_bodies()
+		_show_state()
+	return errors
+
+
+func advance(ticks: int) -> void:
+	for tick in ticks:
+		_world.step()
+	_show_state()
+
+
+func ticks_left() -> int:
+	return _ticks - _world.simulation.tick_count
+
+
+func state_hash() -> String:
+	return StateHash.of(_world.simulation)
+
+
+## What draws each actor, by its id.
+func bodies() -> Dictionary[int, Node3D]:
+	return _bodies
+
+
+func _process(_delta: float) -> void:
+	_show_state()
+
+
+func _clear_bodies() -> void:
+	for body: Node3D in _bodies.values():
+		body.queue_free()
+	_bodies.clear()
+
+
+func _show_state() -> void:
+	var actors := _world.simulation.actors()
+	for each: SimActor in actors:
+		if not _bodies.has(each.id):
+			_add_body(each.id)
+		_refresh_body(each.id)
+	_show_fight(actors)
+
+
+func _add_body(actor_id: int) -> void:
+	if actor_id == HERO_ID:
+		var hero: Hero = HERO.instantiate()
+		add_child(hero)
+		hero.follow(_world, actor_id)
+		_bodies[actor_id] = hero
+	else:
+		_bodies[actor_id] = Enemy.add_to(self, _world, actor_id)
+
+
+func _refresh_body(actor_id: int) -> void:
+	var body := _bodies[actor_id]
+	if body is Hero:
+		body.refresh()
+	else:
+		(body as Enemy).refresh()
+
+
+## The health and the end message are of one hero against one enemy.
+func _show_fight(actors: Array[SimActor]) -> void:
+	_hud.visible = actors.size() == 2
+	if _hud.visible:
+		_hud.show_health(actors[0].health, actors[1].health)
+		_hud.show_result(Outcome.of(_world.simulation, HERO_ID))
+
+
+## The page calls `replayOpen(text)` and then `replayStep(ticks, seconds)`, once per picture.
+func _listen_to_the_page() -> void:
+	var window := JavaScriptBridge.get_interface("window")
+	_page_calls = [
+		JavaScriptBridge.create_callback(_open_for_page),
+		JavaScriptBridge.create_callback(_step_for_page),
+	]
+	window.replayOpen = _page_calls[0]
+	window.replayStep = _page_calls[1]
+
+
+func _open_for_page(arguments: Array) -> void:
+	# The page decides when the run advances, and the hit flashes advance with it.
+	_world.paused = true
+	Engine.time_scale = 0.0
+	var errors := open(str(arguments[0]))
+	for error in errors:
+		push_error(error)
+	_answer_page()
+
+
+func _step_for_page(arguments: Array) -> void:
+	for tween in get_tree().get_processed_tweens():
+		tween.custom_step(float(arguments[1]))
+	advance(int(arguments[0]))
+	_answer_page()
+
+
+## Answers once the new state is on the screen.
+func _answer_page() -> void:
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var window := JavaScriptBridge.get_interface("window")
+	window.replayState = JSON.stringify({"left": ticks_left(), "hash": state_hash()})
+
+
+func _exit_tree() -> void:
+	Engine.time_scale = 1.0
