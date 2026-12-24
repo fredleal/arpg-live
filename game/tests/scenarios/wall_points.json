@@ -1,0 +1,25 @@
+{
+	"name": "A start, an order, a teleport and an added actor in a wall go to the nearest floor",
+	"seed": 1,
+	"bounds": [0, 0, 3, 1],
+	"floor": [
+		".#."
+	],
+	"ticks": 20,
+	"developer": true,
+	"actors": [
+		{"position": [1.5, 0.5], "speed": 6, "max_health": 10, "detection": 0, "attack": {"damage": 4, "reach": 1, "cooldown_ticks": 30}},
+		{"position": [2.8, 0.5], "speed": 6, "max_health": 10, "detection": 0, "attack": {"damage": 4, "reach": 1, "cooldown_ticks": 30}}
+	],
+	"commands": [
+		{"tick": 1, "actor": 2, "move": [1.6, 0.5]},
+		{"tick": 2, "actor": 1, "teleport": [1.8, 0.5]},
+		{"tick": 3, "add": {"position": [1.5, 0.5], "speed": 6, "max_health": 10, "detection": 0, "attack": {"damage": 4, "reach": 1, "cooldown_ticks": 30}}}
+	],
+	"expect": [
+		{"tick": 0, "actor": 1, "position": [1, 0.5]},
+		{"tick": 2, "actor": 1, "position": [2, 0.5], "order": "none"},
+		{"tick": 3, "actor": 3, "position": [1, 0.5]},
+		{"tick": 20, "actor": 2, "position": [2, 0.5], "order": "none"}
+	]
+}

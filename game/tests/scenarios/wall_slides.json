@@ -1,0 +1,21 @@
+{
+	"name": "An actor that walks into a wall at an angle slides along it to the gap",
+	"seed": 1,
+	"bounds": [0, 0, 5, 3],
+	"floor": [
+		"..#..",
+		"..#..",
+		"....."
+	],
+	"ticks": 90,
+	"actors": [
+		{"position": [1.5, 0.5], "speed": 6, "max_health": 10, "detection": 0, "attack": {"damage": 4, "reach": 1, "cooldown_ticks": 30}}
+	],
+	"commands": [
+		{"tick": 1, "actor": 1, "move": [3.5, 2.5]}
+	],
+	"expect": [
+		{"tick": 10, "actor": 1, "position": [2, 1.2021], "order": "move"},
+		{"tick": 90, "actor": 1, "position": [3.5, 2.5], "order": "none"}
+	]
+}

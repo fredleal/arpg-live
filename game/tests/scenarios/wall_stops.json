@@ -1,0 +1,24 @@
+{
+	"name": "An actor that walks straight into a wall stops at it, also a very fast one",
+	"seed": 1,
+	"bounds": [0, 0, 5, 3],
+	"floor": [
+		"..#..",
+		"..#..",
+		"....."
+	],
+	"ticks": 60,
+	"actors": [
+		{"position": [0.5, 0.5], "speed": 6, "max_health": 10, "detection": 0, "attack": {"damage": 4, "reach": 1, "cooldown_ticks": 30}},
+		{"position": [0.5, 1.5], "speed": 600, "max_health": 10, "detection": 0, "attack": {"damage": 4, "reach": 1, "cooldown_ticks": 30}}
+	],
+	"commands": [
+		{"tick": 1, "actor": 1, "move": [4.5, 0.5]},
+		{"tick": 1, "actor": 2, "move": [4.5, 1.5]}
+	],
+	"expect": [
+		{"tick": 1, "actor": 2, "position": [2, 1.5], "order": "move"},
+		{"tick": 60, "actor": 1, "position": [2, 0.5], "order": "move"},
+		{"tick": 60, "actor": 2, "position": [2, 1.5], "order": "move"}
+	]
+}

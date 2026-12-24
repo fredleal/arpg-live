@@ -11,6 +11,8 @@ var tick_count: int = 0
 var seed_value: int
 ## The walkable area.
 var bounds: Rect2
+## The walls inside `bounds`, or null when all of it is floor. Set it before adding actors.
+var floor_map: FloorMap
 ## Whether developer commands are obeyed. Without it they are ignored.
 var allows_developer: bool
 var rng: Rng
@@ -82,6 +84,8 @@ func targets_of(attacker_id: int) -> Array[SimActor]:
 
 ## The nearest point of the walkable area.
 func inside_bounds(point: Vector2) -> Vector2:
+	if floor_map != null:
+		return floor_map.nearest(point)
 	return point.clamp(bounds.position, bounds.end)
 
 
@@ -123,10 +127,10 @@ func _decide(hunter: SimActor) -> void:
 
 func _walk(walker: SimActor, to: Vector2) -> void:
 	var distance := walker.stats.speed / TICKS_PER_SECOND
-	if walker.position.distance_to(to) <= distance + ARRIVAL_TOLERANCE:
-		walker.position = to
-	else:
-		walker.position += walker.position.direction_to(to) * distance
+	var next := to
+	if walker.position.distance_to(to) > distance + ARRIVAL_TOLERANCE:
+		next = walker.position + walker.position.direction_to(to) * distance
+	walker.position = next if floor_map == null else floor_map.slide(walker.position, next)
 
 
 func _fight(attacker: SimActor, target: SimActor) -> void:

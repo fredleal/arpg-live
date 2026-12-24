@@ -1,0 +1,20 @@
+{
+	"name": "An actor walks through a corridor one tile wide and stays between its walls",
+	"seed": 1,
+	"bounds": [0, 0, 6, 3],
+	"floor": [
+		"######",
+		"......",
+		"######"
+	],
+	"ticks": 90,
+	"actors": [
+		{"position": [0.5, 1.2], "speed": 6, "max_health": 10, "detection": 0, "attack": {"damage": 4, "reach": 1, "cooldown_ticks": 30}}
+	],
+	"commands": [
+		{"tick": 1, "actor": 1, "move": [5.5, 3]}
+	],
+	"expect": [
+		{"tick": 90, "actor": 1, "position": [5.5, 2], "order": "none"}
+	]
+}

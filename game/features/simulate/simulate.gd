@@ -29,7 +29,7 @@ func _simulate(first_seed: int, runs: int, folder: String) -> bool:
 
 
 func _print(report: Dictionary) -> void:
-	for key: String in ["seed", "runs", "fights", "ticks", "state_hash"]:
+	for key: String in ["seed", "runs", "fights", "fights_with_walls", "ticks", "state_hash"]:
 		print("%-32s %s" % [key, report[key]])
 	_print_counts(report["counts"])
 	var failure: Dictionary = report["failure"]
