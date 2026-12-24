@@ -22,6 +22,11 @@ func test_a_floor_point_is_its_own_nearest_point() -> void:
 	assert_vector(_map(PILLAR).nearest(Vector2(0.3, 2.7))).is_equal(Vector2(0.3, 2.7))
 
 
+## Its squared distance to every tile is infinite.
+func test_a_point_very_far_away_still_goes_to_the_floor() -> void:
+	assert_bool(_map(PILLAR).is_floor(_map(PILLAR).nearest(Vector2(1e20, 1e20)))).is_true()
+
+
 func test_a_free_step_ends_exactly_where_it_aims() -> void:
 	var to := Vector2(0.9, 2.7)
 

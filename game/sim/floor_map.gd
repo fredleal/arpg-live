@@ -41,7 +41,8 @@ func nearest(point: Vector2) -> Vector2:
 			var corner := Vector2(origin + Vector2i(x, y))
 			var candidate := point.clamp(corner, corner + Vector2.ONE)
 			var distance := point.distance_squared_to(candidate)
-			if distance < best_distance:
+			# `best == point`: the first tile counts even at an infinite distance.
+			if best == point or distance < best_distance:
 				best = candidate
 				best_distance = distance
 	return best
