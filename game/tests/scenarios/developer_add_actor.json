@@ -1,0 +1,16 @@
+{
+	"name": "An added actor takes the next id, stands inside the room and can hunt",
+	"seed": 1,
+	"bounds": [-10, -10, 20, 20],
+	"ticks": 1,
+	"developer": true,
+	"actors": [
+		{"position": [0, 0], "speed": 6, "max_health": 10, "detection": 0, "attack": {"damage": 4, "reach": 1, "cooldown_ticks": 30}}
+	],
+	"commands": [
+		{"tick": 1, "add": {"position": [30, 0], "speed": 6, "max_health": 10, "detection": 40, "attack": {"damage": 4, "reach": 1, "cooldown_ticks": 30}, "hunts": 1}}
+	],
+	"expect": [
+		{"tick": 1, "actor": 2, "position": [9.9, 0], "health": 10, "order": "attack"}
+	]
+}

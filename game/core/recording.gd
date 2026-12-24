@@ -9,26 +9,26 @@ const KEYS: Array[String] = ["seed", "bounds", "actors", "commands", "ticks"]
 ## A recording of a run that has not advanced yet. It has no `ticks`: add them at the end.
 static func of_start(simulation: Simulation) -> Dictionary:
 	var area := simulation.bounds
-	return {
+	var data := {
 		"seed": simulation.seed_value,
 		"bounds": [area.position.x, area.position.y, area.size.x, area.size.y],
 		"actors": simulation.actors().map(_actor_data),
 		"commands": [],
 	}
+	if simulation.allows_developer:
+		data["developer"] = true
+	return data
 
 
 static func add_command(data: Dictionary, tick: int, command: SimCommand) -> void:
-	var entry := {"tick": tick, "actor": command.actor}
-	if command.order == SimActor.Order.ATTACK:
-		entry["attack"] = command.target
-	else:
-		entry["move"] = [command.point.x, command.point.y]
+	var entry := {"tick": tick}
+	entry.merge(CommandData.write(command))
 	data["commands"].append(entry)
 
 
 ## Problems go to `check`: do not advance a run that has any.
 static func read(data: Dictionary, check: DataCheck) -> RunData:
-	check.object(data, "recording", KEYS)
+	check.object(data, "recording", KEYS, RunData.OPTIONAL_KEYS)
 	var run := RunData.read(data, check)
 	if run.last_command_tick > check.integer(data, "ticks", "recording"):
 		check.fail("recording", "a command comes after the last tick")
@@ -60,20 +60,4 @@ static func save_file(path: String, data: Dictionary) -> Error:
 
 
 static func _actor_data(actor: SimActor) -> Dictionary:
-	var data := {
-		"position": [actor.position.x, actor.position.y],
-		"speed": actor.stats.speed,
-		"max_health": actor.stats.max_health,
-		"detection": actor.stats.detection,
-		"attack": _attack_data(actor.stats.attack),
-	}
-	if actor.prey != 0:
-		data["hunts"] = actor.prey
-	return data
-
-
-## An actor without an attack, such as a training target, is written with one that does nothing.
-static func _attack_data(attack: AttackStats) -> Dictionary:
-	if attack == null:
-		return {"damage": 0, "reach": 0, "cooldown_ticks": 0}
-	return {"damage": attack.damage, "reach": attack.reach, "cooldown_ticks": attack.cooldown_ticks}
+	return ActorData.write(actor.stats, actor.position, actor.prey)

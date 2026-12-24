@@ -1,11 +1,21 @@
 class_name SimCommand
 extends RefCounted
-## Plain data that replaces the order of one actor.
+## Plain data that changes one tick: a new order for an actor, or a developer command, which only a
+## simulation that allows them obeys.
 
+enum Kind { ORDER, INVINCIBLE, HEAL, KILL, TELEPORT, ADD_ACTOR }
+
+var kind := Kind.ORDER
+## Who the command is about. 0 for `ADD_ACTOR`.
 var actor: int
 var order: SimActor.Order
 var point: Vector2
 var target: int
+## Only for `INVINCIBLE`: on or off.
+var on: bool
+## Only for `ADD_ACTOR`: the new actor's numbers, and the id it hunts, or 0.
+var stats: ActorStats
+var prey: int
 
 
 static func move(actor_id: int, to: Vector2) -> SimCommand:
@@ -21,4 +31,39 @@ static func attack(actor_id: int, target_id: int) -> SimCommand:
 	command.actor = actor_id
 	command.order = SimActor.Order.ATTACK
 	command.target = target_id
+	return command
+
+
+static func invincible(actor_id: int, turned_on: bool) -> SimCommand:
+	var command := _developer(Kind.INVINCIBLE, actor_id)
+	command.on = turned_on
+	return command
+
+
+static func heal(actor_id: int) -> SimCommand:
+	return _developer(Kind.HEAL, actor_id)
+
+
+static func kill(actor_id: int) -> SimCommand:
+	return _developer(Kind.KILL, actor_id)
+
+
+static func teleport(actor_id: int, to: Vector2) -> SimCommand:
+	var command := _developer(Kind.TELEPORT, actor_id)
+	command.point = to
+	return command
+
+
+static func add_actor(actor_stats: ActorStats, at: Vector2, hunted: int = 0) -> SimCommand:
+	var command := _developer(Kind.ADD_ACTOR, 0)
+	command.stats = actor_stats
+	command.point = at
+	command.prey = hunted
+	return command
+
+
+static func _developer(command_kind: Kind, actor_id: int) -> SimCommand:
+	var command := SimCommand.new()
+	command.kind = command_kind
+	command.actor = actor_id
 	return command

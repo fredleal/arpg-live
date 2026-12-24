@@ -1,0 +1,18 @@
+{
+	"name": "A teleport moves an actor at once, inside the room, and cancels its order",
+	"seed": 1,
+	"bounds": [-10, -10, 20, 20],
+	"ticks": 3,
+	"developer": true,
+	"actors": [
+		{"position": [0, 0], "speed": 6, "max_health": 10, "detection": 0, "attack": {"damage": 4, "reach": 1, "cooldown_ticks": 30}}
+	],
+	"commands": [
+		{"tick": 1, "actor": 1, "move": [5, 0]},
+		{"tick": 2, "actor": 1, "teleport": [30, -4]}
+	],
+	"expect": [
+		{"tick": 2, "actor": 1, "position": [10, -4], "order": "none"},
+		{"tick": 3, "actor": 1, "position": [10, -4]}
+	]
+}

@@ -11,6 +11,8 @@ var tick_count: int = 0
 var seed_value: int
 ## The walkable area.
 var bounds: Rect2
+## Whether developer commands are obeyed. Without it they are ignored.
+var allows_developer: bool
 var rng: Rng
 ## What happened in the last tick.
 var events: Array[SimEvent] = []
@@ -18,16 +20,17 @@ var events: Array[SimEvent] = []
 var _actors: Dictionary[int, SimActor] = {}
 
 
-func _init(run_seed: int, walkable: Rect2) -> void:
+func _init(run_seed: int, walkable: Rect2, developer: bool = false) -> void:
 	seed_value = run_seed
 	rng = Rng.new(run_seed)
 	bounds = walkable
+	allows_developer = developer
 
 
 ## Returns the id of the new actor. Ids start at 1.
 func add_actor(stats: ActorStats, position: Vector2) -> int:
 	var id := _actors.size() + 1
-	_actors[id] = SimActor.new(id, stats, _inside_bounds(position))
+	_actors[id] = SimActor.new(id, stats, inside_bounds(position))
 	return id
 
 
@@ -74,7 +77,25 @@ func targets_of(attacker_id: int) -> Array[SimActor]:
 	return targets
 
 
+## The nearest point of the walkable area.
+func inside_bounds(point: Vector2) -> Vector2:
+	return point.clamp(bounds.position, bounds.end)
+
+
+## Ends every order about an actor that has no health left. `step` calls it, and developer commands.
+func die(dead: SimActor) -> void:
+	dead.order = SimActor.Order.NONE
+	for each: SimActor in _actors.values():
+		if each.order == SimActor.Order.ATTACK and each.order_target == dead.id:
+			each.order = SimActor.Order.NONE
+	events.append(SimEvent.new(SimEvent.Kind.DEATH, dead.id))
+
+
 func _obey(command: SimCommand) -> void:
+	if command.kind != SimCommand.Kind.ORDER:
+		if allows_developer:
+			DeveloperCommands.apply(self, command)
+		return
 	var subject := actor(command.actor)
 	if subject == null or subject.health.is_dead():
 		return
@@ -83,7 +104,7 @@ func _obey(command: SimCommand) -> void:
 			return
 		subject.order_target = command.target
 	else:
-		subject.order_point = _inside_bounds(command.point)
+		subject.order_point = inside_bounds(command.point)
 	subject.order = command.order
 
 
@@ -95,10 +116,6 @@ func _decide(hunter: SimActor) -> void:
 	)
 	hunter.order = SimActor.Order.ATTACK if detected else SimActor.Order.NONE
 	hunter.order_target = prey.id
-
-
-func _inside_bounds(point: Vector2) -> Vector2:
-	return point.clamp(bounds.position, bounds.end)
 
 
 func _walk(walker: SimActor, to: Vector2) -> void:
@@ -120,15 +137,8 @@ func _fight(attacker: SimActor, target: SimActor) -> void:
 	):
 		return
 	attacker.last_attack_tick = tick_count
-	target.health.apply_damage(attack.damage)
-	events.append(SimEvent.new(SimEvent.Kind.HIT, attacker.id, target.id, attack.damage))
+	var damage := 0 if target.invincible else attack.damage
+	target.health.apply_damage(damage)
+	events.append(SimEvent.new(SimEvent.Kind.HIT, attacker.id, target.id, damage))
 	if target.health.is_dead():
-		_die(target)
-
-
-func _die(dead: SimActor) -> void:
-	dead.order = SimActor.Order.NONE
-	for each: SimActor in _actors.values():
-		if each.order == SimActor.Order.ATTACK and each.order_target == dead.id:
-			each.order = SimActor.Order.NONE
-	events.append(SimEvent.new(SimEvent.Kind.DEATH, dead.id))
+		die(target)

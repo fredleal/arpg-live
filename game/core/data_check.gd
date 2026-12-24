@@ -48,6 +48,14 @@ func integer(data: Dictionary, key: String, where: String) -> int:
 	return 0
 
 
+func boolean(data: Dictionary, key: String, where: String) -> bool:
+	var value: Variant = data.get(key, false)
+	if value is bool:
+		return value
+	fail(where, "'%s' must be true or false" % key)
+	return false
+
+
 ## A list of exactly `size` numbers.
 func numbers(data: Dictionary, key: String, where: String, size: int) -> Array:
 	var zeros := []

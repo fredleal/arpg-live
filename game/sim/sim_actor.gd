@@ -16,6 +16,8 @@ var order_point: Vector2
 var order_target: int
 ## Actor id this one attacks on its own while it can detect it. 0 means it only obeys commands.
 var prey: int
+## Takes hits without losing health. Only a developer command turns it on.
+var invincible := false
 var last_attack_tick: int
 
 

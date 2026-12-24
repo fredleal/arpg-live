@@ -28,7 +28,7 @@ object, and `task test` runs them all. A change to a rule starts with a scenario
 All keys are required unless marked optional. An unknown key, a missing part, a value of the wrong kind, a tick that
 the run never reaches, an empty `expect`, or a folder without scenarios is a failure.
 
-## Run: `seed`, `bounds`, `actors`, `commands`
+## Run: `seed`, `bounds`, `actors`, `commands`, `developer`
 
 A recording is this part plus `ticks` (`docs/recordings.md`).
 
@@ -39,8 +39,20 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
   - `position`, `speed` (meters per second), `max_health` (whole number), `detection` (meters).
   - `attack`: `damage` (whole number), `reach` (meters), `cooldown_ticks` (whole number).
   - `hunts` (optional): id of another actor. This actor then gives itself its orders.
-- `commands` (may be empty): `tick` (from 1), `actor`, and exactly one of `move` (`[x, y]`) or `attack` (actor id).
-  Ids of actors that do not exist are allowed. Commands of the same tick apply in the order listed.
+- `developer` (optional, `true` or `false`, `false` without it): whether the simulation obeys developer commands.
+- `commands` (may be empty): `tick` (from 1), `actor`, and exactly one of `move` (`[x, y]`), `attack` (actor id) or a
+  developer command. Ids of actors that do not exist are allowed. Commands of the same tick apply in the order listed.
+
+### Developer commands
+
+Ignored unless `developer` is `true`. Those about a dead actor, or one that does not exist, do nothing.
+
+- `invincible` (`true` or `false`): hits still happen, with `damage` 0.
+- `heal` (`true`): all the health back.
+- `kill` (`true`): dies at once, invincible or not, with a `death` event.
+- `teleport` (`[x, y]`): moves at once, to the nearest point inside the bounds, and cancels the order.
+- `add`: an actor written as in `actors`, with the next id. It acts from this tick on. A `hunts` that names no other
+  actor is ignored. This command has no `actor`.
 
 ## Checks: `name`, `ticks`, `expect`
 

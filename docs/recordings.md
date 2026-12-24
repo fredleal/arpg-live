@@ -7,8 +7,8 @@ and plays a recording back, stopping after its last tick.
 ## Format
 
 One JSON object with the run part of a scenario (`seed`, `bounds`, `actors`, `commands`: see `docs/scenarios.md`)
-and `ticks`: how many ticks the run lasted, at 60 per second. All five keys are required, and no command may come
-after the last tick. `game/tests/recordings/hero_walk.json` is an example.
+and `ticks`: how many ticks the run lasted, at 60 per second. All five keys are required, `developer` is optional, and no
+command may come after the last tick. `game/tests/recordings/hero_walk.json` is an example.
 
 To replay it, start the run, then for each tick from 1 to `ticks` give the simulation the commands of that tick and
 advance one tick.

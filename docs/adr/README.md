@@ -20,5 +20,6 @@
 | [0016](0016-screen-shapes.md) | One game for any screen shape | Accepted |
 | [0017](0017-enemy-decisions-in-the-tick.md) | Enemies decide inside the tick | Accepted |
 | [0018](0018-developer-panel-time-and-builds.md) | Developer panel: time control and builds | Accepted |
+| [0019](0019-developer-commands.md) | Developer commands, off unless allowed | Accepted |
 
 New ADRs copy the structure of an existing one: Status, Date, Context, Decision, Alternatives considered, Rationale.
