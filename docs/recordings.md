@@ -20,6 +20,19 @@ advance one tick.
 - `seed` is read as a JSON number, so it must stay between -2^53 and 2^53.
 - Numbers are written with full precision.
 
+## Copied situation
+
+"Copy situation" in the developer panel gives a recording up to the current tick, which `Situation` (`game/core/`)
+writes and reads. It has two more keys: `name`, so that it is nearly a scenario, and first of all `situation`:
+
+- `format`: 1. Any other number is refused.
+- `summary`: lines for a person to read. Nothing reads them back.
+- `version` and `scene`: the commit of the game and the scene where it was copied.
+- `hash`: the state hash at the last tick. When opening gives another one, the rules have changed.
+
+A text that would not fit in a GitHub issue (65,536 characters) has `commands` as one string: the JSON of the list,
+compressed with gzip, in base64. Recordings and scenarios both read it.
+
 ## State hash
 
 `StateHash` (`game/sim/`) is the SHA-256, as 64 lowercase hexadecimal digits, of this text in UTF-8:

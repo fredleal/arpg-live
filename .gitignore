@@ -24,3 +24,4 @@ node_modules/
 
 # Written by `task export:panel`
 game/developer_panel.flag
+game/version.txt

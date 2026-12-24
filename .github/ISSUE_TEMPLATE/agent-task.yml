@@ -33,6 +33,12 @@ body:
       description: What the agent must not change.
     validations:
       required: true
+  - type: textarea
+    id: situation
+    attributes:
+      label: Situation
+      description: Optional. The text of "Copy situation" in the developer panel, to reproduce a moment of the game.
+      render: json
   - type: dropdown
     id: size
     attributes:

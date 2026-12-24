@@ -14,12 +14,16 @@ var world: World
 @onready var _rings: RangeRings = $Rings
 @onready var _bodies: AddedBodies = $Bodies
 @onready var _situation: SituationTools = $Panel/Rows/Situation
+@onready var _box: SituationBox = $SituationBox
 
 
 func _ready() -> void:
 	_rings.world = world
 	_bodies.world = world
 	_situation.world = world
+	_box.world = world
+	button("Copy").pressed.connect(_box.copy)
+	button("Open").pressed.connect(_box.ask)
 	_toggle.pressed.connect(_open_or_close)
 	button("Pause").toggled.connect(func(on: bool) -> void: world.paused = on)
 	button("Step").pressed.connect(world.step)
