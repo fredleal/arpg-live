@@ -44,4 +44,4 @@ license.
 
 ## Status
 
-Foundation phase (December 2026). Target: a playable prototype in the browser by mid-January 2027.
+Playable prototype (December 2026): one room, one hero and one enemy. Next: tools that reveal bugs, then a dungeon.
