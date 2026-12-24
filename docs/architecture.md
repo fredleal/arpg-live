@@ -44,7 +44,7 @@ work: the same seed and the same recorded input produce the same state hash, wit
 | --- | --- | --- |
 | Data | Items, monsters, skills, loot, balance | `Resource` files (`.tres`), text |
 | Simulation | Rules and state: actors, damage, enemy decisions, loot rolls; advances by a 60 Hz tick | `game/sim/`: plain typed classes, no engine (ADR 0015) |
-| Bridge | Sends commands in, passes state and events out | The `World` node, one step per physics frame |
+| Bridge | Sends commands in, passes state and events out | The `World` node: one step per physics frame, fewer or more when paused or at another speed (ADR 0018) |
 | Presentation | Orthographic isometric camera, animation, VFX, UI | Scenes, `AnimationTree`, shaders |
 | Services | Saving files, sound, `Telemetry` | `game/core/`, autoloads only when needed |
 
