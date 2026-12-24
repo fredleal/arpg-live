@@ -112,6 +112,9 @@ Follow `docs/setup.md` Phase 7. Record the Claude usage consumed by the run in t
 
 Append dated entries here (newest first): what was done, versions installed, problems found.
 
+- 2026-12-24 — Issue #17: the start scene background is now dark green, `Color(0.1, 0.27, 0.18, 1)`, with a unit
+  test for the color.
+
 - 2026-12-22 — Cloud environment `arpg` checked: the setup script takes about 30 s and `task check` 27 s. Cloud
   sessions commit as "Claude" by default, so a `SessionStart` hook sets Fred as the author. The issue
   worker prompt sets it too. The scheduled tasks "issue worker" and "daily package" exist, start from
