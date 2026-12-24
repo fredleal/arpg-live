@@ -73,6 +73,15 @@ func test_a_new_click_changes_the_destination() -> void:
 	assert_vector(_orders.sent[1]).is_equal_approx(Vector2(-4, 0), Vector2.ONE * 0.01)
 
 
+func test_a_released_press_stops_following() -> void:
+	_press(_screen(Vector2(2, 1)))
+	_pointer.release()
+	_move(_screen(Vector2(5, 5)))
+	_pointer.advance(1.0)
+
+	assert_int(_orders.sent.size()).is_equal(1)
+
+
 func test_holding_follows_a_dragged_pointer() -> void:
 	_press(_screen(Vector2(2, 1)))
 	_move(_screen(Vector2(5, 5)))

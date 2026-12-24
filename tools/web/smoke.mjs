@@ -50,6 +50,9 @@ async function capture(scene, { folder, viewport }) {
     await page.waitForFunction(() => document.getElementById("canvas") && !document.getElementById("status"), null, { timeout: BOOT_TIMEOUT_MS });
     await page.waitForTimeout(1_000);
 
+    // A scene that fails to open leaves another one on the screen; only the engine's log tells.
+    if (logs.some((log) => /^\[error\] (SCRIPT )?ERROR:/.test(log))) throw new Error("the engine reported an error");
+
     const image = await page.screenshot({ path: join(screenshotDir, folder, `${scene}.png`) });
     const colors = await page.evaluate(async (data) => {
       const picture = new Image();
@@ -79,7 +82,7 @@ try {
     for (const scene of scenes) {
       const image = await capture(scene, shape);
       if (scene === "start") start = image;
-      // A scene that fails to open leaves the start scene on the screen.
+      // A name the game does not know leaves the start scene on the screen.
       if (others.includes(scene) && image.equals(start)) throw new Error(`${scene}: the start scene stayed on the screen`);
     }
   }
