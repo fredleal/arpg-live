@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Glue around the reviewer agents (docs/agent-prompts/reviewer.md and release-reviewer.md).
 # Usage: scripts/review.sh start|release|explain|post
-#        `release` runs after `start` and needs a checkout with the merge commit and its parent
+#        `release` runs after `start` and needs a checkout with the merge commit and the history of both sides
 # Needs GH_TOKEN, GITHUB_REPOSITORY and PR; `post` also needs REVIEW (JSON) and HEAD_SHA.
 set -euo pipefail
 
@@ -25,7 +25,10 @@ start() {
 
   mkdir -p build/review
   gh api "repos/$repo/pulls/$PR" --jq '"# \(.title)\n\nBase: \(.base.ref)\nHead: \(.head.ref)\n\n\(.body)"' > build/review/pr.md
-  gh pr diff "$PR" --repo "$repo" > build/review/pr.diff
+  # GitHub refuses the diff of a big release. `release` makes its own, by area.
+  if [ "$(sed -n 3p build/review/pr.md)" != 'Base: main' ]; then
+    gh pr diff "$PR" --repo "$repo" > build/review/pr.diff
+  fi
   scripts/code.sh map > build/review/map.txt
 }
 
@@ -35,7 +38,6 @@ release() {
     return
   fi
   local numbers number
-  rm -f build/review/pr.diff
   mkdir -p build/review/diff
   area rules game/sim game/core
   area features game ':!game/sim' ':!game/core' ':!game/tests'
@@ -52,7 +54,8 @@ release() {
     gh api "repos/$repo/issues/$number" --jq '"# #\(.number) \(.title)\n\n\(.body)\n"'
   done > build/review/issues.md
 
-  numbers=$(gh api --paginate "repos/$repo/pulls/$PR/commits" --jq '.[].commit.message' |
+  # From git, because GitHub lists only the first 250 commits of a pull request.
+  numbers=$(git log --merges --format=%s HEAD^1..HEAD^2 |
     sed -nE 's/^Merge pull request #([0-9]+) from .*/\1/p' | sort -un)
   for number in $numbers; do
     printf '# From the review of #%s\n\n' "$number"

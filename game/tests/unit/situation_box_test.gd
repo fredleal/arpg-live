@@ -52,6 +52,17 @@ func test_another_hash_says_that_the_rules_changed() -> void:
 	assert_str(box.message.text).contains("rules changed")
 
 
+func test_a_run_too_long_to_open_is_not_copied() -> void:
+	var box := await _open_box()
+	box.world.paused = true
+	box.world.simulation.tick_count = RunData.MAX_TICKS + 1
+
+	box.copy()
+
+	assert_str(box.field.content()).is_empty()
+	assert_str(box.message.text).contains("too long to open again")
+
+
 func test_the_test_scene_shows_the_copied_moment_paused() -> void:
 	var scene := scene_runner("res://tests/scenes/situation.tscn").scene()
 	for frame in 3:

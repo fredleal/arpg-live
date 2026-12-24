@@ -11,6 +11,7 @@ var world: World
 @onready var _toggle: Button = $Toggle
 @onready var _panel: PanelContainer = $Panel
 @onready var _state: Label = $Panel/Rows/State
+@onready var _times: TimeReadout = $Times
 @onready var _log: LogReadout = $Log
 @onready var _rings: RangeRings = $Rings
 @onready var _bodies: AddedBodies = $Bodies
@@ -22,6 +23,7 @@ func _ready() -> void:
 	_rings.world = world
 	_bodies.world = world
 	_situation.world = world
+	_times.watch(world)
 	_box.world = world
 	button("Copy").pressed.connect(_box.copy)
 	button("Open").pressed.connect(_box.ask)
@@ -49,6 +51,7 @@ func button(button_name: String) -> Button:
 
 func _open_or_close() -> void:
 	_panel.visible = not _panel.visible
+	_times.visible = _panel.visible
 	_log.visible = _panel.visible
 	if not _panel.visible:
 		_situation.disarm()

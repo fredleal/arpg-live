@@ -1,8 +1,8 @@
 # Prompt: reviewer
 
-Used by `.github/workflows/claude-review.yml` on every pull request, after the required checks pass. The
-answer is structured; `scripts/review.sh` turns it into one comment and the `pre-approved` label. The
-reviewer has read-only tools and cannot block or merge.
+Used by `.github/workflows/claude-review.yml` on every pull request into `develop`, after the required checks pass
+(into `main`: `release-reviewer.md`). The answer is structured; `scripts/review.sh` turns it into one comment and the
+`pre-approved` label. The reviewer has read-only tools and cannot block or merge.
 
 ```text
 Review one pull request of fredleal/arpg-live. You did not write it. Read AGENTS.md, then the PR

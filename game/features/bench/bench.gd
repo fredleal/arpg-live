@@ -27,8 +27,8 @@ func _round(path: String) -> bool:
 		var times: PackedFloat64Array = repetition["times"]
 		result[str(size)] = {
 			"hash": repetition["hash"],
-			"average": BenchStats.average(times),
-			"p95": BenchStats.percentile_95(times),
+			"average": Stats.average(times),
+			"p95": Stats.percentile_95(times),
 		}
 	return _save(path, result)
 
