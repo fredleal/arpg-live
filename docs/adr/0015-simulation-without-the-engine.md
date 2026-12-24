@@ -13,11 +13,12 @@ the graphics. Until now only pure rules were separate; position and health would
 
 - `game/sim/` is the brain. It holds all rules and all state that affects the result of a run.
 - `game/features/` and `game/core/` are the body: scenes, camera, input, sound, interface, files.
+- Random numbers come from the seeded `Rng` in `game/sim/rng.gd`, the only file there that may hold a generator.
 - They meet in one place, the `World` node. **Commands go in** ("actor 1, move to this point"). **State and events
   come out** ("actor 2 took 5 damage"). The body never changes the state in another way.
 - `game/sim/` extends only `RefCounted` and `Resource`, and uses no node, autoload, signal, input, clock or file.
   Built-in value types (`Vector2`, `Rect2`) are allowed, because every language has an equivalent.
-- No trigonometry in `game/sim/`: its last digits can differ between platforms, which would break replays.
+- No trigonometry, powers or logarithms in `game/sim/`: their last digits can differ between platforms, which would break replays.
 - `task lint` fails when these rules are broken (`scripts/code.sh`).
 
 This replaces the part of ADR 0014 where `World` ticks nodes in a group. The fixed tick and the seed stay.

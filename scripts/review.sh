@@ -49,7 +49,7 @@ post() {
   # A PR that edits the reviewer is judged by its own edited copy, so it cannot earn the label. AGENTS.md,
   # CLAUDE.md and .claude/ are not listed: the action restores those from the base branch.
   files=$(gh api --paginate "repos/$repo/pulls/$PR/files" --jq '.[].filename')
-  own_rules=$(grep -E '^(docs/agent-prompts/reviewer\.md|scripts/review\.sh|Taskfile\.yml|\.github/workflows/claude-review\.yml)$' <<<"$files" || true)
+  own_rules=$(grep -E '^(docs/agent-prompts/reviewer\.md|scripts/(review|code)\.sh|Taskfile\.yml|\.github/workflows/claude-review\.yml)$' <<<"$files" || true)
   body=$(jq -er --arg marker "$marker" --arg sha "${HEAD_SHA:0:7}" --arg own "$own_rules" '
     def line: gsub("[\r\n]+"; " ");
     ([.problems[] | select(.blocks_merge)] | length) as $blocking
