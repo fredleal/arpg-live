@@ -191,6 +191,11 @@ tasks:
     cmds:
       - scripts/review.sh start
 
+  review:release:
+    desc: Collect what the review of a release needs, after review:start (CI only)
+    cmds:
+      - scripts/review.sh release
+
   review:post:
     desc: Post the reviewer agent's answer on the pull request (CI only)
     cmds:
