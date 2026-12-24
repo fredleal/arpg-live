@@ -24,5 +24,6 @@ static func apply(simulation: Simulation, command: SimCommand) -> void:
 
 static func _add_actor(simulation: Simulation, command: SimCommand) -> void:
 	var id := simulation.add_actor(command.stats, command.point)
+	simulation.actor(id).added = true
 	if command.prey != id and simulation.actor(command.prey) != null:
 		simulation.hunt(id, command.prey)

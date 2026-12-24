@@ -113,7 +113,8 @@ func _obey(command: SimCommand) -> void:
 func _decide(hunter: SimActor) -> void:
 	var prey := _actors[hunter.prey]
 	var detected := (
-		not prey.health.is_dead()
+		hunter.stats.has_attack()
+		and not prey.health.is_dead()
 		and AttackRules.is_in_reach(hunter.position, prey.position, hunter.stats.detection)
 	)
 	hunter.order = SimActor.Order.ATTACK if detected else SimActor.Order.NONE

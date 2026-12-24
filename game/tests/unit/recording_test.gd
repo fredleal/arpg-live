@@ -22,11 +22,8 @@ func test_save_and_load_give_the_same_data() -> void:
 	assert_int(Recording.save_file(path, data)).is_equal(OK)
 
 	var loaded := Recording.load_file(path)
-	# Exact comparisons: a number that loses precision on the way must fail.
-	assert_bool(loaded["actors"][0]["speed"] == 1.0 / 3.0).is_true()
-	assert_bool(loaded["commands"][0]["move"] == [0.1, -1.0 / 7.0]).is_true()
-	assert_array(loaded.keys()).contains_exactly_in_any_order(data.keys())
-	assert_int(int(loaded["ticks"])).is_equal(120)
+	# Exact comparison of everything: a number that loses precision on the way must fail.
+	assert_bool(loaded == data).override_failure_message("%s\n%s" % [loaded, data]).is_true()
 
 
 func test_two_replays_give_the_same_hash() -> void:

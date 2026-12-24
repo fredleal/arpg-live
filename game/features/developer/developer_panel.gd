@@ -1,6 +1,7 @@
 class_name DeveloperPanel
 extends CanvasLayer
-## A button that opens the developer tools of one world: control of time, ranges and state.
+## A button that opens the developer tools of one world: control of time, ranges, state and
+## the situation of the fight.
 
 const ORDERS: Array[String] = ["none", "move", "attack"]
 const SPEEDS: Dictionary[String, float] = {"Slow": 0.25, "Normal": 1.0, "Fast": 4.0}
@@ -11,11 +12,15 @@ var world: World
 @onready var _panel: PanelContainer = $Panel
 @onready var _state: Label = $Panel/Rows/State
 @onready var _rings: RangeRings = $Rings
+@onready var _bodies: AddedBodies = $Bodies
+@onready var _situation: SituationTools = $Panel/Rows/Situation
 
 
 func _ready() -> void:
 	_rings.world = world
-	_toggle.pressed.connect(func() -> void: _panel.visible = not _panel.visible)
+	_bodies.world = world
+	_situation.world = world
+	_toggle.pressed.connect(_open_or_close)
 	button("Pause").toggled.connect(func(on: bool) -> void: world.paused = on)
 	button("Step").pressed.connect(world.step)
 	button("Ranges").toggled.connect(func(on: bool) -> void: _rings.visible = on)
@@ -36,6 +41,12 @@ func button(button_name: String) -> Button:
 	return get_node("Panel/Rows/Buttons/" + button_name)
 
 
+func _open_or_close() -> void:
+	_panel.visible = not _panel.visible
+	if not _panel.visible:
+		_situation.disarm()
+
+
 func _describe(simulation: Simulation) -> String:
 	var parts := PackedStringArray(
 		["Tick %d, seed %d" % [simulation.tick_count, simulation.seed_value]]
@@ -43,5 +54,5 @@ func _describe(simulation: Simulation) -> String:
 	for each: SimActor in simulation.actors():
 		var health := each.health
 		var values := [each.id, health.current, health.maximum, ORDERS[each.order]]
-		parts.append("#%d: %d/%d %s" % values)
+		parts.append("#%d: %d/%d %s" % values + (" god" if each.invincible else ""))
 	return "  |  ".join(parts)

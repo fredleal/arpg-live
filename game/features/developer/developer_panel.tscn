@@ -2,10 +2,20 @@
 
 [ext_resource type="Script" path="res://features/developer/developer_panel.gd" id="1_panel"]
 [ext_resource type="Script" path="res://features/developer/range_rings.gd" id="2_rings"]
+[ext_resource type="Script" path="res://features/developer/added_bodies.gd" id="3_bodies"]
+[ext_resource type="Script" path="res://features/developer/situation_tools.gd" id="4_situation"]
+
+[sub_resource type="ButtonGroup" id="floor"]
+allow_unpress = true
 
 [node name="DeveloperPanel" type="CanvasLayer"]
 layer = 50
 script = ExtResource("1_panel")
+
+[node name="Picker" type="Control" parent="."]
+visible = false
+anchor_right = 1.0
+anchor_bottom = 1.0
 
 [node name="Toggle" type="Button" parent="."]
 anchor_left = 1.0
@@ -38,7 +48,7 @@ autowrap_mode = 3
 layout_mode = 2
 
 [node name="Pause" type="Button" parent="Panel/Rows/Buttons"]
-custom_minimum_size = Vector2(150, 80)
+custom_minimum_size = Vector2(130, 80)
 layout_mode = 2
 focus_mode = 0
 toggle_mode = true
@@ -46,14 +56,14 @@ theme_override_font_sizes/font_size = 32
 text = "Pause"
 
 [node name="Step" type="Button" parent="Panel/Rows/Buttons"]
-custom_minimum_size = Vector2(150, 80)
+custom_minimum_size = Vector2(130, 80)
 layout_mode = 2
 focus_mode = 0
 theme_override_font_sizes/font_size = 32
 text = "+1 tick"
 
 [node name="Slow" type="Button" parent="Panel/Rows/Buttons"]
-custom_minimum_size = Vector2(150, 80)
+custom_minimum_size = Vector2(130, 80)
 layout_mode = 2
 focus_mode = 0
 toggle_mode = true
@@ -61,7 +71,7 @@ theme_override_font_sizes/font_size = 32
 text = "x 1/4"
 
 [node name="Normal" type="Button" parent="Panel/Rows/Buttons"]
-custom_minimum_size = Vector2(150, 80)
+custom_minimum_size = Vector2(130, 80)
 layout_mode = 2
 focus_mode = 0
 toggle_mode = true
@@ -69,7 +79,7 @@ theme_override_font_sizes/font_size = 32
 text = "x 1"
 
 [node name="Fast" type="Button" parent="Panel/Rows/Buttons"]
-custom_minimum_size = Vector2(150, 80)
+custom_minimum_size = Vector2(130, 80)
 layout_mode = 2
 focus_mode = 0
 toggle_mode = true
@@ -77,13 +87,74 @@ theme_override_font_sizes/font_size = 32
 text = "x 4"
 
 [node name="Ranges" type="Button" parent="Panel/Rows/Buttons"]
-custom_minimum_size = Vector2(150, 80)
+custom_minimum_size = Vector2(130, 80)
 layout_mode = 2
 focus_mode = 0
 toggle_mode = true
 theme_override_font_sizes/font_size = 32
 text = "Ranges"
 
+[node name="Situation" type="HFlowContainer" parent="Panel/Rows" node_paths=PackedStringArray("picker")]
+layout_mode = 2
+script = ExtResource("4_situation")
+picker = NodePath("../../../Picker")
+
+[node name="Target" type="Button" parent="Panel/Rows/Situation"]
+custom_minimum_size = Vector2(130, 80)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 32
+text = "Actor #1"
+
+[node name="GodOn" type="Button" parent="Panel/Rows/Situation"]
+custom_minimum_size = Vector2(130, 80)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 32
+text = "God on"
+
+[node name="GodOff" type="Button" parent="Panel/Rows/Situation"]
+custom_minimum_size = Vector2(130, 80)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 32
+text = "God off"
+
+[node name="Heal" type="Button" parent="Panel/Rows/Situation"]
+custom_minimum_size = Vector2(130, 80)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 32
+text = "Heal"
+
+[node name="Kill" type="Button" parent="Panel/Rows/Situation"]
+custom_minimum_size = Vector2(130, 80)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 32
+text = "Kill"
+
+[node name="Teleport" type="Button" parent="Panel/Rows/Situation"]
+custom_minimum_size = Vector2(130, 80)
+layout_mode = 2
+focus_mode = 0
+toggle_mode = true
+button_group = SubResource("floor")
+theme_override_font_sizes/font_size = 32
+text = "Teleport"
+
+[node name="Enemy" type="Button" parent="Panel/Rows/Situation"]
+custom_minimum_size = Vector2(130, 80)
+layout_mode = 2
+focus_mode = 0
+toggle_mode = true
+button_group = SubResource("floor")
+theme_override_font_sizes/font_size = 32
+text = "+ Enemy"
+
 [node name="Rings" type="Node3D" parent="."]
 visible = false
 script = ExtResource("2_rings")
+
+[node name="Bodies" type="Node3D" parent="."]
+script = ExtResource("3_bodies")

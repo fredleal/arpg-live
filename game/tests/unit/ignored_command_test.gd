@@ -28,6 +28,16 @@ func test_each_ignored_command_has_its_reason() -> void:
 		assert_array(_simulation.ignored).is_equal(expected)
 
 
+func test_an_attack_order_to_an_actor_without_an_attack_has_its_reason() -> void:
+	var harmless := ActorStats.new()
+	harmless.max_health = 1
+	var order := SimCommand.attack(_simulation.add_actor(harmless, Vector2.ZERO), 1)
+
+	_simulation.step([order])
+
+	assert_array(_simulation.ignored).is_equal([{"command": order, "reason": "no attack"}])
+
+
 func test_developer_commands_need_a_living_actor() -> void:
 	_simulation.allows_developer = true
 

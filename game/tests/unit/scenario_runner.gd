@@ -25,8 +25,8 @@ static func run(data: Dictionary) -> PackedStringArray:
 		check.fail("scenario", "'name' must be a text")
 		title = "scenario"
 	var run_data := RunData.read(data, check)
-	var ticks := check.integer(data, "ticks", "scenario")
-	if run_data.last_command_tick > ticks:
+	var ticks := RunData.read_ticks(data, "scenario", check)
+	if run_data.last_command_tick > maxi(ticks, 0):
 		check.fail("command", "tick %d is never reached" % run_data.last_command_tick)
 	var expectations := _read_expectations(data, ticks, check)
 	var failures := check.errors

@@ -42,7 +42,7 @@ func test_a_point_on_the_screen_becomes_the_point_on_the_floor_under_it() -> voi
 	for floor_point: Vector2 in [Vector2.ZERO, Vector2(3, -2), Vector2(-7, 6)]:
 		var on_screen := _camera.unproject_position(Vector3(floor_point.x, 0, floor_point.y))
 
-		var found := PointerMove.floor_point(_camera, on_screen)
+		var found := FloorPoint.under(_camera, on_screen)
 
 		assert_vector(found).is_equal_approx(floor_point, Vector2.ONE * 0.01)
 
@@ -156,6 +156,16 @@ func test_holding_on_a_target_does_not_cancel_the_attack() -> void:
 	_pointer.advance(1.0)
 
 	assert_array(_orders.sent).is_empty()
+
+
+func test_a_released_press_sends_nothing_more() -> void:
+	_press(_screen(Vector2(2, 1)))
+
+	_pointer.release()
+	_camera.position += Vector3(1, 0, 0)
+	_pointer.advance(1.0)
+
+	assert_int(_orders.sent.size()).is_equal(1)
 
 
 func _add_target(id: int, at: Vector2) -> void:
