@@ -12,6 +12,8 @@ var simulation := Simulation.new(0, Rect2())
 var speed := 1.0
 ## Stops the physics frames from advancing the run. `step` still does.
 var paused := false
+## Whether the runs that `start` begins obey developer commands. `DeveloperTools` turns it on.
+var allows_developer := false
 
 var _commands: Array[SimCommand] = []
 ## Empty while the game is not being recorded.
@@ -34,7 +36,7 @@ func _physics_process(_delta: float) -> void:
 
 ## Begins a new run, without actors. `bounds` is the walkable area of the room.
 func start(bounds: Rect2, seed_value: int = 0) -> void:
-	simulation = Simulation.new(seed_value, bounds)
+	simulation = Simulation.new(seed_value, bounds, allows_developer)
 	_commands = []
 	_record = {}
 	_playback = null

@@ -42,7 +42,7 @@ func test_a_point_on_the_screen_becomes_the_point_on_the_floor_under_it() -> voi
 	for floor_point: Vector2 in [Vector2.ZERO, Vector2(3, -2), Vector2(-7, 6)]:
 		var on_screen := _camera.unproject_position(Vector3(floor_point.x, 0, floor_point.y))
 
-		var found := PointerMove.floor_point(_camera, on_screen)
+		var found := FloorPoint.under(_camera, on_screen)
 
 		assert_vector(found).is_equal_approx(floor_point, Vector2.ONE * 0.01)
 

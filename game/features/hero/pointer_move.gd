@@ -57,17 +57,9 @@ func advance(delta: float) -> void:
 	_held_seconds += delta
 	_following = _following or _held_seconds >= HOLD_SECONDS
 	if _following:
-		var point := floor_point(camera, _pointer)
+		var point := FloorPoint.under(camera, _pointer)
 		if point.distance_to(_sent) > MIN_CHANGE:
 			_send(point)
-
-
-## The point of the floor (y = 0) under a point of the screen, for a camera that looks down.
-static func floor_point(from: Camera3D, on_screen: Vector2) -> Vector2:
-	var origin := from.project_ray_origin(on_screen)
-	var normal := from.project_ray_normal(on_screen)
-	var hit := origin - normal * (origin.y / normal.y)
-	return Vector2(hit.x, hit.z)
 
 
 ## Attacks the target closest to this point of the screen, if one is close enough.
@@ -91,7 +83,7 @@ func _press(at: Vector2) -> void:
 	_pointer = at
 	_following = false
 	_held_seconds = 0.0
-	_send(floor_point(camera, at))
+	_send(FloorPoint.under(camera, at))
 
 
 func _send(point: Vector2) -> void:

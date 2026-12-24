@@ -18,6 +18,8 @@ var order_target: int
 var prey: int
 ## Takes hits without losing health. Only a developer command turns it on.
 var invincible := false
+## A developer command added it: no scene set it up, so no scene draws it.
+var added := false
 var last_attack_tick: int
 
 
