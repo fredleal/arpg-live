@@ -13,6 +13,7 @@ var _commands: Array[SimCommand] = []
 var _record: Dictionary = {}
 ## The recording being played, or null in a live game.
 var _playback: RunData
+var _playback_ticks := 0
 
 
 func _physics_process(_delta: float) -> void:
@@ -51,8 +52,8 @@ func recording() -> Dictionary:
 	return data
 
 
-## Replaces the run with a recorded one, which then advances with each tick. Returns the problems
-## of `data`: with any, nothing changes.
+## Replaces the run with a recorded one, which then advances with each tick and stops
+## where the recording ends. Returns the problems of `data`: with any, nothing changes.
 func play(data: Dictionary) -> PackedStringArray:
 	var check := DataCheck.new()
 	var run := Recording.read(data, check)
@@ -60,6 +61,7 @@ func play(data: Dictionary) -> PackedStringArray:
 		start(Rect2())
 		simulation = run.simulation
 		_playback = run
+		_playback_ticks = data["ticks"]
 	return check.errors
 
 
@@ -67,8 +69,10 @@ func play(data: Dictionary) -> PackedStringArray:
 func step() -> void:
 	if _playback == null:
 		_step_live()
-	else:
+	elif simulation.tick_count < _playback_ticks:
 		_playback.advance()
+	else:
+		return
 	ticked.emit(simulation.events)
 
 
