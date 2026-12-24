@@ -149,6 +149,19 @@ tasks:
     cmds:
       - scripts/review.sh explain
 
+  queue:claim:
+    desc: Reserve the next issue for an agent; prints issue=<number> or none
+    silent: true
+    cmds:
+      - scripts/queue.sh claim
+
+  queue:release:
+    desc: Free an issue reserved by queue:claim, ISSUE=<number>
+    silent: true
+    requires: { vars: [ISSUE] }
+    cmds:
+      - scripts/queue.sh release {{.ISSUE}}
+
   staging:publish:
     desc: Update the staging site with the web build of develop (CI only)
     deps: [setup:web]

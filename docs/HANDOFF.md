@@ -112,6 +112,11 @@ Follow `docs/setup.md` Phase 7. Record the Claude usage consumed by the run in t
 
 Append dated entries here (newest first): what was done, versions installed, problems found.
 
+- 2026-12-24 — First end-to-end run (setup.md Phase 7). A cloud agent took issue #17 to PR #18 in under two
+  minutes; checks, preview, review and daily package worked. The subscription usage was not measured.
+  Found and fixed: cloud sessions add an AI footer that no setting turns off, and the Ubuntu mirror can hang CI.
+  Agents can now run in parallel: `scripts/queue.sh` reserves issues, and agents no longer write in this log.
+
 - 2026-12-24 — Issue #17: the start scene background is now dark green, `Color(0.1, 0.27, 0.18, 1)`, with a unit
   test for the color.
 
