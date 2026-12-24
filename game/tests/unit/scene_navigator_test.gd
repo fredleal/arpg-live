@@ -107,7 +107,7 @@ func test_a_tap_on_the_button_never_walks_the_hero() -> void:
 	var start := hero.position
 
 	assert_bool(_button().is_visible_in_tree()).is_true()
-	_click(_button().get_global_rect().get_center())
+	PointerInput.click(_viewport, _button().get_global_rect().get_center())
 	for i in 10:
 		await get_tree().physics_frame
 	await get_tree().process_frame
@@ -126,12 +126,3 @@ func _press_esc() -> void:
 	event.physical_keycode = KEY_ESCAPE
 	event.pressed = true
 	_viewport.push_input(event, true)
-
-
-func _click(at: Vector2) -> void:
-	for pressed: bool in [true, false]:
-		var event := InputEventMouseButton.new()
-		event.button_index = MOUSE_BUTTON_LEFT
-		event.position = at
-		event.pressed = pressed
-		_viewport.push_input(event, true)
