@@ -20,6 +20,16 @@ func test_the_seed_chooses_the_look() -> void:
 	assert_int(seen.size()).is_equal(DungeonLooks.ALL.size())
 
 
+func test_the_light_is_the_one_of_the_daylight_scene() -> void:
+	var day: Node = auto_free(load("res://features/room/daylight.tscn").instantiate())
+	var sun: DirectionalLight3D = day.get_node("Light")
+	var world: WorldEnvironment = day.get_node("Environment")
+
+	assert_float(sun.light_energy).is_equal_approx(DungeonLook.SUN_ENERGY, 0.001)
+	var ambient := world.environment.ambient_light_energy
+	assert_float(ambient).is_equal_approx(DungeonLook.AMBIENT_ENERGY, 0.001)
+
+
 func test_items_and_the_exit_stand_out_in_every_look() -> void:
 	var marks: Array[Color] = [
 		_color("res://features/loot/item_marker.tscn", "Weapon/Blade"),

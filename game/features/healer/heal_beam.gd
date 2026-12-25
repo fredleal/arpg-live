@@ -19,15 +19,5 @@ func show_actor(actor: SimActor, tick: int) -> void:
 	var friend := _healer.world.simulation.actor(actor.preparing)
 	var way := friend.position - actor.position
 	var left := float(actor.strike_tick - tick) / actor.attack.prepare_ticks
-	_place(_area, way, AREA_HEIGHT)
-	_place(_fill, way * clampf(1.0 - left, 0.05, 1.0), FILL_HEIGHT)
-
-
-## From the healer outward, as long as `way`. The mesh is 1 m long.
-func _place(lane: Node3D, way: Vector2, height: float) -> void:
-	var forward := Vector3(way.x, 0, way.y)
-	# On top of each other there is no direction to draw.
-	lane.visible = not way.is_zero_approx()
-	if lane.visible:
-		lane.basis = Basis.looking_at(forward) * Basis.from_scale(Vector3(1, 1, way.length()))
-	lane.position = forward / 2 + Vector3(0, height, 0)
+	FloorLane.lay(_area, way, AREA_HEIGHT)
+	FloorLane.lay(_fill, way * clampf(1.0 - left, 0.05, 1.0), FILL_HEIGHT)

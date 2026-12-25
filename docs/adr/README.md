@@ -36,3 +36,4 @@
 | [0032](0032-healer.md) | A healer: a second attack that heals a friend | Accepted |
 
 New ADRs copy the structure of an existing one: Status, Date, Context, Decision, Alternatives considered, Rationale.
+| [0032](0032-a-win-is-final.md) | A win is final in the simulation | Accepted |

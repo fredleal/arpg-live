@@ -1,0 +1,24 @@
+{
+  "name": "A win is final: the winner takes no damage and cannot lose",
+  "seed": 1,
+  "bounds": [-10, -10, 20, 20],
+  "exit": {"position": [3, 0], "radius": 1},
+  "ticks": 90,
+  "actors": [
+    {"position": [0, 0], "speed": 6, "max_health": 10, "detection": 0,
+     "attack": {"damage": 1, "reach": 1, "cooldown_ticks": 30}},
+    {"position": [2, 1], "speed": 6, "max_health": 10, "detection": 0,
+     "attack": {"damage": 10, "reach": 1, "cooldown_ticks": 30}}
+  ],
+  "commands": [
+    {"tick": 1, "actor": 1, "move": [3, 0]},
+    {"tick": 30, "actor": 2, "attack": 1},
+    {"tick": 60, "actor": 1, "move": [-5, 0]}
+  ],
+  "expect": [
+    {"tick": 20, "outcome": "won"},
+    {"tick": 59, "actor": 1, "health": 10},
+    {"tick": 59, "outcome": "won"},
+    {"tick": 90, "outcome": "won"}
+  ]
+}

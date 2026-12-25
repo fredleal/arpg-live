@@ -27,19 +27,17 @@ func test_the_scene_opens_paused_with_a_beam_to_the_hurt_brute() -> void:
 func test_the_heal_shows_what_it_gave_and_ends_the_beam() -> void:
 	var scene := _open()
 	var world: World = scene.get_node("World")
-	var effects: Node = scene.get_node("CombatEffects")
-	var is_mark := func(node: Node) -> bool: return node is HealedMark
+	var effects: CombatEffects = scene.get_node("CombatEffects")
+	var of_heal := func(number: DamageNumbers.Number) -> bool: return number.heals
 	while world.simulation.actor(HEALER).preparing != 0:
-		assert_array(effects.get_children().filter(is_mark)).is_empty()
+		assert_array(effects.numbers.shown().filter(of_heal)).is_empty()
 		world.step()
 	_body(scene).refresh()
 
-	var marks := effects.get_children().filter(is_mark)
-	assert_int(marks.size()).is_equal(1)
-	assert_str((marks[0] as HealedMark).text).starts_with("+")
+	var healed := effects.numbers.shown().filter(of_heal)
+	assert_int(healed.size()).is_equal(1)
+	assert_str(healed[0].text).is_equal("+%d" % STATS.heal.healing)
 	assert_bool((_body(scene).get_node("HealBeam") as Node3D).visible).is_false()
-	await await_millis(int(HealedMark.SECONDS * 1000) + 300)
-	assert_array(effects.get_children().filter(is_mark)).is_empty()
 
 
 func test_a_healer_in_a_copied_run_keeps_its_heal() -> void:

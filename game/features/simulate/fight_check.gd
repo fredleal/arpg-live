@@ -12,14 +12,16 @@ var _killers: Dictionary[int, int] = {}
 var _last_hits: Dictionary[int, int] = {}
 ## Actors that traded places in this tick.
 var _swapped: Dictionary[int, bool] = {}
-## For each actor that prepared an attack or a heal: the tick it is due, at whom, and the tick it
-## began.
+## For each actor that prepared an attack or a heal: the tick it is due, at whom, and after how
+## many ticks.
 var _due: Dictionary[int, Vector3i] = {}
+var _attacks: FightAttacks
 
 
 ## `simulation` has its actors and has not advanced.
 func _init(simulation: Simulation) -> void:
 	_simulation = simulation
+	_attacks = FightAttacks.new(simulation)
 	_remember()
 
 
@@ -39,11 +41,13 @@ func after_tick() -> Dictionary:
 func _remember() -> void:
 	for each: SimActor in _simulation.actors():
 		_positions[each.id] = each.position
+	_attacks.remember()
 
 
 func _check_events() -> Dictionary:
 	_killers = {}
 	_swapped = {}
+	_attacks.count_landed()
 	var killer := 0
 	for event: SimEvent in _simulation.events:
 		if event.kind == SimEvent.Kind.DEATH:
@@ -53,8 +57,8 @@ func _check_events() -> Dictionary:
 			_killers[event.actor] = killer
 			continue
 		if event.kind == SimEvent.Kind.PREPARE:
-			var due := _simulation.tick_count + HealCheck.wait_of(_simulation, event)
-			_due[event.actor] = Vector3i(due, event.target, _simulation.tick_count)
+			var wait := _attacks.used(_simulation.actor(event.actor)).prepare_ticks
+			_due[event.actor] = Vector3i(_simulation.tick_count + wait, event.target, wait)
 			continue
 		if event.kind == SimEvent.Kind.SWAP:
 			_trade(event.actor, event.target)
@@ -71,40 +75,39 @@ func _broken_by_act(event: SimEvent) -> String:
 	return _broken_by_hit(event) if event.kind == SimEvent.Kind.HIT else _broken_by_heal(event)
 
 
+## A heal also keeps the rules of a blow: its reach, its preparation and its cooldown.
 func _broken_by_heal(heal: SimEvent) -> String:
 	if _dead.has(heal.actor) or _dead.has(heal.target):
 		return "the dead do not heal or get healed"
-	var due: int = _due.get(heal.actor, Vector3i.ZERO).x
-	return HealCheck.broken_by(_simulation, heal, due, _apart_when_acting(heal))
-
-
-## Meters between the two: actors act in id order, so a target with a higher id had not moved yet. 0
-## when a trade later in the tick moved one of them, which hides where they were.
-func _apart_when_acting(event: SimEvent) -> float:
-	if _swapped.has(event.actor) or _swapped.has(event.target):
-		return 0.0
-	var at := _positions[event.target]
-	if event.target < event.actor:
-		at = _simulation.actor(event.target).position
-	return _simulation.actor(event.actor).position.distance_to(at)
+	var rule := HealCheck.broken_by(_simulation, heal)
+	return rule if rule else _broken_by_blow(heal, _simulation.actor(heal.actor))
 
 
 func _broken_by_hit(hit: SimEvent) -> String:
 	var attacker := _simulation.actor(hit.actor)
-	# An arrow hits when it arrives, so reach and times say nothing, and its archer may have died.
-	var arrow: bool = attacker.stats.attack.arrow_speed > 0.0
+	var arrow := _attacks.is_arrow(attacker)
 	if _dead.has(hit.target) or (not arrow and _dead.has(hit.actor)):
 		return "the dead do not hit or get hit"
-	if arrow:
-		return ""
-	var reach := attacker.stats.attack.reach + Simulation.ARRIVAL_TOLERANCE
-	if _apart_when_acting(hit) > reach:
+	return "" if arrow else _broken_by_blow(hit, attacker)
+
+
+func _broken_by_blow(hit: SimEvent, attacker: SimActor) -> String:
+	# Actors act in id order: a target with a higher id had not moved yet.
+	var aimed_at := _positions[hit.target]
+	if hit.target < hit.actor:
+		aimed_at = _simulation.actor(hit.target).position
+	var used := _attacks.used(attacker)
+	var reach := used.reach + Simulation.ARRIVAL_TOLERANCE
+	# A trade later in the tick moves them away from where the hit was.
+	var moved: bool = _swapped.has(hit.actor) or _swapped.has(hit.target)
+	if not moved and attacker.position.distance_to(aimed_at) > reach:
 		return "hit within reach"
-	var prepare := attacker.stats.attack.prepare_ticks
+	var prepare := used.prepare_ticks
 	if prepare > 0 and _due.get(hit.actor, Vector3i.ZERO).x != _simulation.tick_count:
 		return "hit after preparing"
-	# A prepared attack also waits its preparation after the cooldown.
-	var wait := maxi(attacker.stats.attack.cooldown_ticks, 1) + prepare
+	# A prepared attack also waits its preparation after the cooldown, which haste shortens.
+	var cooldown := roundi(used.cooldown_ticks / maxf(attacker.stats.haste, 1.0))
+	var wait := maxi(cooldown, 1) + prepare
 	if _simulation.tick_count - _last_hits.get(hit.actor, -wait) < wait:
 		return "hit after cooldown"
 	_last_hits[hit.actor] = _simulation.tick_count
@@ -170,13 +173,11 @@ func _is_preparing(actor: int) -> bool:
 	if not _due.has(actor):
 		return false
 	var due := _due[actor]
-	var now := _simulation.tick_count
-	if (
-		HealCheck.is_for_friend(_simulation, actor, due.y)
-		and _simulation.actor(actor).preparing == 0
-	):
+	if HealCheck.gave_up(_simulation, actor, due.y):
 		return false
-	return now > due.z and now <= due.x and not _dead.has(due.y)
+	var began := due.x - due.z
+	var now := _simulation.tick_count
+	return now > began and now <= due.x and not _dead.has(due.y)
 
 
 ## Looks at the tiles around the point itself, without the rules of `FloorMap`.

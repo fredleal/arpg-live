@@ -73,6 +73,8 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
 - `exit` (optional): `{"position": [x, y], "radius": meters}`, with a radius above 0. The hero then wins by being
   alive within the radius (the edge included) of that point, also with enemies alive, and killing every enemy does
   not win. Without an exit the hero wins when it is the last one alive. A dead hero loses in both cases.
+  A win is final: it is taken at the end of a tick, and from then on the winner takes hits with `damage` 0 and
+  stays the winner. Without an exit, a hero who is the only actor of the run has had nothing to win yet.
   Like other points, an exit in a wall or outside the bounds becomes the nearest point of the floor.
 - `actors`: in the order they act. An actor's id is its place in the list, from 1. A starting position outside the
   floor is moved to the nearest point of it.
@@ -171,7 +173,7 @@ Ignored unless `developer` is `true`. Those about a dead actor, or one that does
   - `floor`: all the items on the floor, as `{"item": <name>, "position": [x, y]}`, in the order they got there;
   - `events`: everything that happened in that tick, in order; `[]` means nothing. An event is
     `{"kind": "hit", "actor", "target", "damage"}`, `{"kind": "prepare", "actor", "target"}`,
-    `{"kind": "heal", "actor", "target", "healing"}` (what the target really got back),
+    `{"kind": "heal", "actor", "target", "healing"}` (what the target really got back, above 0),
     `{"kind": "death", "actor"}` or `{"kind": "swap", "actor", "target"}`;
   - `outcome`: `"ongoing"`, `"won"` or `"lost"`, for actor 1 as the hero.
 
