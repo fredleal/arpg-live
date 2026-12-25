@@ -12,9 +12,9 @@ const REACH := 6.0
 const BLADE_PLACE := Vector2(1, -1)
 ## Each is [item, place, bonuses]: at the top of the screen, at the left and at the right.
 const ON_FLOOR: Array = [
-	[SWORD, Vector2(-2.8, -2.8), {}],
-	[COAT, Vector2(-3, 3), {Item.Stat.ARMOR: 2}],
-	[CHARM, Vector2(3, -3), {Item.Stat.ATTACK_SPEED: 10, Item.Stat.REACH: 20}],
+	[SWORD, Vector2(-3.8, -3.8), {}],
+	[COAT, Vector2(-0.5, 5.5), {Item.Stat.ARMOR: 2}],
+	[CHARM, Vector2(4.2, -1.8), {Item.Stat.ATTACK_SPEED: 10, Item.Stat.REACH: 20}],
 ]
 const ENEMY_PLACE := Vector2(2.5, 2.5)
 const WALK_TO := Vector2(0.5, -4)

@@ -33,6 +33,8 @@ func show_item(found: FloorItem, worn: Item) -> void:
 	_title.text = _words.title(found.item)
 	_title.self_modulate = ItemText.color(found.item)
 	_adds.text = _words.adds(found.item)
+	# With nothing worn, the comparison already lists all that the item adds.
+	_adds.visible = worn != null
 	_comparison.text = _words.comparison(found.item, worn)
 	var color := COLORS[ItemText.verdict(found.item, worn)]
 	_comparison.self_modulate = color
