@@ -41,13 +41,7 @@ func nearest(point: Vector2) -> Vector2:
 	var best := point
 	var best_distance := INF
 	for y in rows.size():
-		var across := point.y - clampf(point.y, origin.y + y, origin.y + y + 1)
-		# No tile of a row this far is nearer. A crowd on a large floor would take seconds.
-		if across * across > best_distance:
-			continue
-		for x: int in _columns_within(point.x, best_distance - across * across, y):
-			if not is_floor_tile(x, y):
-				continue
+		for x: int in _nearest_columns(point.x - origin.x, y):
 			var corner := Vector2(origin + Vector2i(x, y))
 			var candidate := point.clamp(corner, corner + Vector2.ONE)
 			var distance := point.distance_squared_to(candidate)
@@ -58,16 +52,17 @@ func nearest(point: Vector2) -> Vector2:
 	return best
 
 
-## The columns of a row with a tile whose squared distance along x from `at` can be at most `limit`.
-func _columns_within(at: float, limit: float, y: int) -> Array:
-	var width := rows[y].length()
-	if not is_finite(limit) or not is_finite(at):
-		return range(width)
-	# One column more on each side, because a Vector2 rounds.
-	var away := sqrt(maxf(limit, 0.0)) + 1.0
-	var first := clampf(floorf(at - origin.x - away), 0, width)
-	var last := clampf(ceilf(at - origin.x + away), 0, width)
-	return range(int(first), int(last))
+## The floor tiles of a row that can be the nearest ones to `at`, lowest column first: the last
+## one left of it and the first one from there on. A crowd that looked at every tile of a large
+## floor would take seconds.
+func _nearest_columns(at: float, y: int) -> Array[int]:
+	var column := int(clampf(floorf(at), 0, maxi(rows[y].length() - 1, 0)))
+	var found: Array[int] = []
+	# From -1, `rfind` would search from the end.
+	if column > 0:
+		found.append(rows[y].rfind(FLOOR, column - 1))
+	found.append(rows[y].find(FLOOR, column))
+	return found.filter(func(x: int) -> bool: return x >= 0)
 
 
 ## The first place where two floor tiles touch only at a corner, as the column and row of the

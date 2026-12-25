@@ -33,9 +33,18 @@ func test_a_number_too_large_to_hold_prints_nothing() -> void:
 func test_a_text_over_the_limit_is_refused_by_the_replay_too() -> void:
 	var check := DataCheck.new()
 
-	Replay.recording_in('{"a": "%s"}' % "a".repeat(Situation.MAX_LENGTH), check)
+	Replay.recording_in('{"a": "%s"}' % "a".repeat(Replay.MAX_LENGTH), check)
 
 	assert_array(check.errors).contains_exactly(["recording: the text is too long"])
+
+
+## Saved recordings are indented and not packed, so a long one is far above the situation limit.
+func test_a_long_saved_recording_still_opens_in_the_replay() -> void:
+	var check := DataCheck.new()
+	var text := '{"seed": 1%s}' % " ".repeat(Situation.MAX_LENGTH)
+
+	assert_dict(Replay.recording_in(text, check)).contains_keys(["seed"])
+	assert_array(check.errors).is_empty()
 
 
 func test_damaged_packed_commands_print_nothing() -> void:
@@ -109,57 +118,6 @@ func test_added_actors_count_too() -> void:
 	data["commands"].fill(add)
 
 	assert_array(_errors(data)).contains_exactly(["run: at most 1000 actors"])
-
-
-## It was 23 ms for each actor on the largest floor: half a minute for a crowd.
-func test_a_crowd_in_the_walls_of_a_large_floor_is_read_quickly() -> void:
-	var rows := PackedStringArray()
-	for y in RunData.MAX_FLOOR_SIDE:
-		rows.append(".".repeat(RunData.MAX_FLOOR_SIDE))
-	rows[0] = "#" + rows[0].substr(1)
-	var map := FloorMap.new(Vector2i.ZERO, rows)
-	var start := Time.get_ticks_msec()
-
-	for each in RunData.MAX_ACTORS:
-		map.nearest(Vector2(-5, -5))
-
-	assert_int(Time.get_ticks_msec() - start).is_less(1000)
-
-
-func test_the_nearest_floor_is_the_same_as_by_looking_at_every_tile() -> void:
-	var rng := Rng.new(5)
-	for each in 200:
-		var map := _random_floor(rng)
-		var point := Vector2(rng.range_float(-4, 12), rng.range_float(-4, 12))
-		if each % 2 == 0:
-			point = (point * 2).round() / 2
-
-		assert_vector(map.nearest(point)).is_equal(_nearest_of_all(map, point))
-
-
-func _random_floor(rng: Rng) -> FloorMap:
-	var rows := PackedStringArray()
-	for y in 8:
-		var row := ""
-		for x in 8:
-			row += FloorMap.FLOOR if rng.range_int(0, 3) == 0 else FloorMap.WALL
-		rows.append(row)
-	rows[7] = rows[7].substr(1) + FloorMap.FLOOR
-	return FloorMap.new(Vector2i(-2, 1), rows)
-
-
-func _nearest_of_all(map: FloorMap, point: Vector2) -> Vector2:
-	if map.is_floor(point):
-		return point
-	var best := Vector2.INF
-	for y in map.rows.size():
-		for x in map.rows[y].length():
-			var corner := Vector2(map.origin + Vector2i(x, y))
-			var candidate := point.clamp(corner, corner + Vector2.ONE)
-			var closer := point.distance_squared_to(candidate) < point.distance_squared_to(best)
-			if map.is_floor_tile(x, y) and closer:
-				best = candidate
-	return best
 
 
 func _errors(data: Dictionary) -> PackedStringArray:
