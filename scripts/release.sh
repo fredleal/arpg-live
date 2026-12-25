@@ -42,8 +42,8 @@ measurable() { # <ref>
 }
 
 measure() { # <ref> <tag of the last version, or nothing>
-  git worktree prune
   rm -rf build/head
+  git worktree prune
   git worktree add --quiet --detach build/head "$1"
   if [ -n "$2" ] && measurable "$2"; then
     scripts/metrics.sh versions "$2" build/head
