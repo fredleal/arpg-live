@@ -47,11 +47,13 @@ Non-goals: live streaming, a commercial release, a custom engine on the critical
 
 - M0 is done except the Discord notifications, which wait for Fred at the computer. M1 is released. Its subscription
   decision is still open (ADR 0006).
-- M2 is built and waits in the branch `night` for Fred. The game opens in a dungeon made from a seed: three kinds of
-  enemies, items, a small map, sounds, English and Portuguese, with mouse, touch, keyboard or gamepad.
-- Three parts exist only as test scenes, not in the game: the boss (`boss`), the light of a dungeon (`light`) and
-  remembering the player (`player_save`). No issue covers putting them in the game yet.
-- The dungeon is hard: the robot, which never dodges, wins 31 of 200 (`task simulate`). No person has judged it yet.
+- M2 is in `develop` since the first night. The second package adds most of M3: the boss guards a shut exit, torches,
+  dash, a blow all around, potions, chests, items with bonuses, two more enemies (healer and charger), characters,
+  music, a title, a pause, options, the summary of a run and progress that goes on.
+- A win leads to the next seed, one higher. Seeds do not get harder: every dungeon has 6 to 10 rooms and a boss. Three
+  floors that get harder are #219.
+- **The dungeon is too hard for the simple robot now:** it wins 3 of 200 (`task simulate`), 35 before the boss and the
+  charger. It never dodges, so this is no measure of a person. #214 adds a robot that does, and #220 sets the numbers.
 - Agents take issues from a queue (`scripts/queue.sh`) and open pull requests into `night`. CI merges what passes there;
   only Fred merges `night` into `develop` (ADR 0026). At most 14 may be open until 2027-01-03, then 3 again.
 - The game is 3D with an isometric camera. Rules live in `game/sim/`, away from the engine (ADR 0015).
@@ -113,6 +115,25 @@ Follow `docs/setup.md` Phase 7. Record the Claude usage consumed by the run in t
 ## 6. Log
 
 Append dated entries here (newest first): what was done, versions installed, problems found.
+
+- 2026-12-25 — Fred chose a direction for the game: a dungeon with hordes and a companion that fights by itself
+  (`docs/game-design.md`). #256 to #265 replace the batch of Saturday: first the rules lose what locks them to one hero
+  against everyone, then a prototype in a test scene. #233 to #238 wait until Fred has played it.
+  Problems found: #214 and #247 passed alone and failed together, so `night` was red until #268: a test had the number
+  of kinds of enemies written in it. The review of the second package (#255) stopped at its limit of 40 steps, which is
+  100 now, and then found that a second finger could not drink a potion (#269).
+
+- 2026-12-25 (evening) — **Second package: `night` into `develop`.**
+
+  32 pull requests since the first package, frozen at `cd8da5d8`. Checked together: lint, 734 tests, the simulations,
+  10,000 dungeons and the web export. `task bench` with 200 bodies takes 3.1 ms per tick on Fred's computer.
+
+  **Lessons.** (1) 17 of 22 red quality checks were time limits on slow machines, not faults; #245 gives them room and
+  #218 is the lasting fix. (2) An agent that stops at a usage limit before it opens a pull request never comes back;
+  `task night:retry` now gives its issue back after 4 hours (#243, #244). (3) #243 was merged while its review was red,
+  because the note to Fred only spoke of the expected red `night-merge`. A red `review` always means: do not merge.
+
+  **Next.** Issues #217 to #242 are released in four batches by scheduled tasks until Sunday, Dec 27, 12:00.
 
 - 2026-12-25 — First night with the branch `night` (ADR 0026). Agents opened the pull requests and CI merged 24 of them,
   from #127 to #168. Work stopped from 23:35 to 02:37 because the subscription limit was reached.

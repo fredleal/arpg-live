@@ -31,6 +31,9 @@ enemies are dead. A boss waits at the end.
 A companion is worth having when it changes **how one plays**, not only how much damage is done. If each hero has one
 perfect partner, there is no choice left, so every pair must have a use.
 
+The healer is the exception on purpose: it never attacks and leaves no mark. What it prepares is the shield, and the
+blow that spends it is the finish.
+
 ## Elements and reactions
 
 A hit of the companion leaves a mark for a short time. An ability of the hero that has an element uses up the mark and
@@ -42,7 +45,9 @@ sets off the reaction. Normal hits never do, so the player decides when.
 | **Lightning** | Shock that jumps to others | Stuns | Explodes |
 | **Fire** | Steam that blinds | Explodes | Burns strongly |
 
-The order does not matter. Bosses feel a reaction for a shorter time, so none can be held still for good.
+The order does not matter. No companion of the prototype has fire. It comes from the hero, whose element is chosen
+before the run, and from a power-up that turns the marks of the companion into fire. Only that power-up makes fire and
+fire possible in the prototype. Bosses feel a reaction for a shorter time, so none can be held still for good.
 
 ## Loot
 
