@@ -54,10 +54,17 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
     or stops at it.
   - An actor with a wall between it and where it goes (a `move` or a target) walks the shortest way there,
     turning at the corners of walls (ADR 0023). With a clear straight line it walks as without walls.
-    Attacks and detection still only measure distance.
+    With a wall between them, nothing is noticed or hit (below).
   - A `move` to a point that cannot be walked to becomes a move to the closest point that can.
   - A point in a wall (a starting position, a `move`, a `teleport`, an added actor) becomes the nearest point of
     the floor. Of several, the one in the lowest row, then the lowest column.
+- Sight: two points see each other when the straight line between them stays on the floor. It may run along a wall
+  or touch its corner; a part inside a wall shorter than 1 mm does not count. It is the same from both ends.
+  - A hunter notices its prey only when they see each other and the prey is within `detection`.
+  - An attack happens only when the target is within `reach` and they see each other. Until then the attacker walks.
+  - A hunter that had noticed its prey and no longer sees it moves to where the prey was when it last noticed it
+    (its order is `move`), then stops. On the way it notices the prey again as usual. A prey that only gets
+    farther than `detection`, still in sight, is given up at once. A `teleport` of the hunter ends the search.
 - `actors`: in the order they act. An actor's id is its place in the list, from 1. A starting position outside the
   floor is moved to the nearest point of it.
   - `position`, `speed` (meters per second), `max_health` (whole number), `detection` (meters).

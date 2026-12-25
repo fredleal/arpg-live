@@ -65,12 +65,16 @@ compressed with gzip, in base64. Recordings and scenarios both read it.
 ```
 tick <tick count>
 actor <id> <x> <y> <health>
+sees <id> <x> <y>
 ```
 
 - One `actor` line per actor, dead ones too, in order of id.
 - `x` and `y` are the position on the ground plane in **whole millimeters**: meters times 1000, rounded to the nearest
   integer, halves away from zero. Zero has no minus sign.
 - `health` is the current health.
+- After all the `actor` lines, one line for each hunter that remembers its prey (only on a floor with walls), in order
+  of id: `sees` while it notices it, `seeks` while it walks to where it last saw it (`docs/scenarios.md`). `x` and
+  `y` are that place, in millimeters.
 - All numbers are decimal integers, fields are separated by one space, and every line, the last one too, ends with `\n`.
 
 For example, the committed walk ends as `tick 120\nactor 1 3000 2000 100\n`.

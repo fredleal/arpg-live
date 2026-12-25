@@ -1,0 +1,42 @@
+class_name HuntRules
+extends RefCounted
+## What a hunter does with its prey: attacks it while it notices it, and walks to where it last
+## saw it when a wall gets in the way.
+
+
+static func decide(simulation: Simulation, hunter: SimActor) -> void:
+	var prey := simulation.actor(hunter.prey)
+	var able := hunter.stats.has_attack() and not prey.health.is_dead()
+	var seen := able and simulation.sees(hunter.position, prey.position)
+	if seen and AttackRules.is_in_reach(hunter.position, prey.position, hunter.stats.detection):
+		_chase(simulation, hunter, prey)
+	elif able and _searches(hunter, seen):
+		_search(simulation, hunter)
+	else:
+		hunter.memory = SimActor.Memory.NONE
+		hunter.order = SimActor.Order.NONE
+
+
+static func _chase(simulation: Simulation, hunter: SimActor, prey: SimActor) -> void:
+	hunter.order = SimActor.Order.ATTACK
+	hunter.order_target = prey.id
+	# Without walls sight is never lost, so there is nothing to remember.
+	if simulation.floor_map != null:
+		hunter.memory = SimActor.Memory.SEES
+		hunter.seen_at = prey.position
+
+
+## Whether it goes on to where it saw its prey. A search starts only when a wall hides the prey: one
+## that only got too far away is given up.
+static func _searches(hunter: SimActor, seen: bool) -> bool:
+	if hunter.memory == SimActor.Memory.SEES:
+		return not seen
+	return hunter.memory == SimActor.Memory.SEEKS
+
+
+static func _search(simulation: Simulation, hunter: SimActor) -> void:
+	var there := simulation.destination(hunter, hunter.seen_at)
+	var arrived := hunter.position == there
+	hunter.memory = SimActor.Memory.NONE if arrived else SimActor.Memory.SEEKS
+	hunter.order = SimActor.Order.NONE if arrived else SimActor.Order.MOVE
+	hunter.order_point = there

@@ -7,6 +7,9 @@ const SLACK := 0.001
 
 
 static func is_clear(map: FloorMap, from: Vector2, to: Vector2) -> bool:
+	# Always measured from the same end, so that rounding cannot make one see and not the other.
+	if to < from:
+		return is_clear(map, to, from)
 	# The line is cut where it crosses from tile to tile, as fractions of its length.
 	var cuts: Array[float] = [0.0, 1.0]
 	_add_crossings(cuts, from.x - map.origin.x, to.x - map.origin.x)

@@ -1,0 +1,25 @@
+{
+	"name": "An enemy that loses sight goes to where it last saw its prey, then stops",
+	"seed": 1,
+	"bounds": [0, 0, 6, 3],
+	"floor": [
+		"......",
+		".####.",
+		"......"
+	],
+	"developer": true,
+	"ticks": 120,
+	"actors": [
+		{"position": [0.5, 0.5], "speed": 6, "max_health": 10, "detection": 10, "attack": {"damage": 4, "reach": 1, "cooldown_ticks": 30}, "hunts": 2},
+		{"position": [5.5, 0.5], "speed": 6, "max_health": 10, "detection": 0, "attack": {"damage": 4, "reach": 1, "cooldown_ticks": 30}}
+	],
+	"commands": [
+		{"tick": 3, "actor": 2, "teleport": [2.5, 2.5]}
+	],
+	"expect": [
+		{"tick": 2, "actor": 1, "position": [0.7, 0.5], "order": "attack"},
+		{"tick": 3, "actor": 1, "position": [0.8, 0.5], "order": "move"},
+		{"tick": 60, "actor": 1, "position": [5.5, 0.5], "order": "none"},
+		{"tick": 120, "actor": 1, "position": [5.5, 0.5], "order": "none"}
+	]
+}

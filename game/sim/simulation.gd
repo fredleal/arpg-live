@@ -65,7 +65,7 @@ func step(commands: Array[SimCommand] = []) -> void:
 		if each.health.is_dead():
 			continue
 		if each.prey != 0:
-			_decide(each)
+			HuntRules.decide(self, each)
 		if each.order == SimActor.Order.MOVE:
 			_walk(each, each.order_point)
 			if each.position == each.order_point:
@@ -90,6 +90,11 @@ func inside_bounds(point: Vector2) -> Vector2:
 	return point.clamp(bounds.position, bounds.end)
 
 
+## Whether no wall is between the two points.
+func sees(from: Vector2, to: Vector2) -> bool:
+	return floor_map == null or FloorSight.is_clear(floor_map, from, to)
+
+
 ## The ways around walls. Null when all of the bounds is floor.
 func routes() -> FloorRoutes:
 	if _routes == null and floor_map != null:
@@ -100,6 +105,7 @@ func routes() -> FloorRoutes:
 ## Ends every order about an actor that has no health left. `step` calls it, and developer commands.
 func die(dead: SimActor) -> void:
 	dead.order = SimActor.Order.NONE
+	dead.memory = SimActor.Memory.NONE
 	for each: SimActor in _actors.values():
 		if each.order == SimActor.Order.ATTACK and each.order_target == dead.id:
 			each.order = SimActor.Order.NONE
@@ -118,34 +124,23 @@ func _obey(command: SimCommand) -> void:
 	if command.order == SimActor.Order.ATTACK:
 		subject.order_target = command.target
 	else:
-		subject.order_point = _destination(subject, command.point)
+		subject.order_point = destination(subject, command.point)
 		subject.route.clear()
 	subject.order = command.order
 
 
 ## The point itself, or the closest one the walker can get to.
-func _destination(walker: SimActor, point: Vector2) -> Vector2:
+func destination(walker: SimActor, point: Vector2) -> Vector2:
 	if floor_map == null:
 		return inside_bounds(point)
 	return routes().reachable(walker.position, point)
-
-
-func _decide(hunter: SimActor) -> void:
-	var prey := _actors[hunter.prey]
-	var detected := (
-		hunter.stats.has_attack()
-		and not prey.health.is_dead()
-		and AttackRules.is_in_reach(hunter.position, prey.position, hunter.stats.detection)
-	)
-	hunter.order = SimActor.Order.ATTACK if detected else SimActor.Order.NONE
-	hunter.order_target = prey.id
 
 
 func _walk(walker: SimActor, to: Vector2) -> void:
 	var distance := walker.stats.speed / TICKS_PER_SECOND
 	var aim := to
 	if floor_map != null:
-		aim = routes().heading(walker, _destination(walker, to))
+		aim = routes().heading(walker, destination(walker, to))
 	var next := aim
 	if walker.position.distance_to(aim) > distance + ARRIVAL_TOLERANCE:
 		next = walker.position + walker.position.direction_to(aim) * distance
@@ -154,9 +149,9 @@ func _walk(walker: SimActor, to: Vector2) -> void:
 
 func _fight(attacker: SimActor, target: SimActor) -> void:
 	var attack := attacker.stats.attack
-	if not AttackRules.is_in_reach(attacker.position, target.position, attack.reach):
+	if not _can_hit(attacker, target):
 		_walk(attacker, target.position)
-	if not AttackRules.is_in_reach(attacker.position, target.position, attack.reach):
+	if not _can_hit(attacker, target):
 		return
 	if not AttackRules.is_cooldown_over(
 		attacker.last_attack_tick, tick_count, attack.cooldown_ticks
@@ -168,3 +163,10 @@ func _fight(attacker: SimActor, target: SimActor) -> void:
 	events.append(SimEvent.new(SimEvent.Kind.HIT, attacker.id, target.id, damage))
 	if target.health.is_dead():
 		die(target)
+
+
+## In reach, and with no wall between.
+func _can_hit(attacker: SimActor, target: SimActor) -> bool:
+	var reach := attacker.stats.attack.reach
+	var near := AttackRules.is_in_reach(attacker.position, target.position, reach)
+	return near and sees(attacker.position, target.position)
