@@ -1,0 +1,19 @@
+{
+	"name": "A dash that steps back from a body at a wall corner does not end inside the wall",
+	"seed": 1,
+	"bounds": [0, 0, 3, 3],
+	"floor": [
+		"...",
+		"#..",
+		"..."
+	],
+	"ticks": 2,
+	"actors": [
+		{"position": [0.9, 0.95], "speed": 4, "max_health": 100, "detection": 0, "body_radius": 0.4, "attack": {"damage": 10, "reach": 1.5, "cooldown_ticks": 30}, "dash": {"distance": 0.254558, "ticks": 1, "cooldown_ticks": 90}},
+		{"position": [1.52, 1.57], "speed": 0, "max_health": 10, "detection": 0, "body_radius": 0.4, "attack": {"damage": 0, "reach": 0, "cooldown_ticks": 0}}
+	],
+	"commands": [{"tick": 1, "actor": 1, "dash": [1, 1]}],
+	"expect": [
+		{"tick": 2, "actor": 1, "position": [0.936, 0.986]}
+	]
+}

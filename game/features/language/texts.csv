@@ -50,6 +50,7 @@ STAT_SPEED,speed,de velocidade
 Rusty sword,Rusty sword,Espada enferrujada
 Padded coat,Padded coat,Casaco acolchoado
 Swift charm,Swift charm,Amuleto veloz
+DASH,DASH,ESQUIVA
 STAT_ATTACK_SPEED,attack speed,de velocidade de ataque
 STAT_REACH,reach,de alcance
 STAT_ARMOR,armor,de armadura
@@ -77,3 +78,6 @@ Plated coat,Plated coat,Casaco reforçado
 Winged charm,Winged charm,Amuleto alado
 CHEST_GUARDED,Shut: enemies left %d,Fechado: inimigos restantes %d
 CHEST_READY,Tap or attack to open,Toque ou ataque para abrir
+POTION_BUTTON,Potion %d,Poção %d
+POTION_HEALS,Heals %d,Cura %d
+Healing potion,Healing potion,Poção de cura

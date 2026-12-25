@@ -1,4 +1,4 @@
-# ADR 0037: The exit can have a guard
+# ADR 0040: The exit can have a guard
 
 - Status: Accepted
 - Date: 2026-12-25

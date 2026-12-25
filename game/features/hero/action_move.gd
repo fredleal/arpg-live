@@ -1,7 +1,7 @@
 class_name ActionMove
 extends Node
 ## Turns keys, gamepad buttons and a stick into orders, through the actions of the input map:
-## walk the way they point on the screen, attack or open, or take an item. The last order wins:
+## walk the way they point, attack or open, take an item, or drink a potion. The last order wins:
 ## after another one, such as a click, a direction held since before says nothing until it changes.
 
 ## In meters. How far ahead of the hero a destination is put, unless a wall is closer.
@@ -35,6 +35,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_attack()
 	elif event.is_action_pressed("take"):
 		_take()
+	elif event.is_action_pressed("drink") and not orders.is_over():
+		orders.drink()
 
 
 func _process(_delta: float) -> void:
@@ -53,10 +55,18 @@ func advance() -> void:
 	# The rules ignore the orders of the dead, but the recording and the log would keep them.
 	if orders.hero().health.is_dead():
 		release()
+	elif orders.is_dashing():
+		return
 	elif not pushed.is_zero_approx():
 		_walk(_on_floor(pushed))
 	else:
 		_stop()
+
+
+## The direction on the floor that the keys or the stick point, or zero.
+func heading() -> Vector2:
+	var pushed := _pushed()
+	return Vector2.ZERO if pushed.is_zero_approx() else _on_floor(pushed)
 
 
 ## The closest target in the half of the floor that `facing` points to, else the closest one.
@@ -170,7 +180,8 @@ func _take() -> void:
 		return
 	var closest: FloorItem = null
 	for found: FloorItem in orders.items():
-		if not Loot.in_reach(hero_actor, found):
+		# A potion is taken by walking over it: it must not hide an item that can be swapped.
+		if found.item.kind == Item.Kind.POTION or not Loot.in_reach(hero_actor, found):
 			continue
 		var distance := hero_actor.position.distance_squared_to(found.position)
 		if closest == null or distance < hero_actor.position.distance_squared_to(closest.position):

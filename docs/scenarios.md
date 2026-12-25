@@ -77,7 +77,7 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
   stays the winner. Without an exit, a hero who is the only actor of the run has had nothing to win yet.
   Like other points, an exit in a wall or outside the bounds becomes the nearest point of the floor.
   With `guard` (optional: the id of an actor other than the hero) the exit is shut while that actor lives: the hero
-  does not win there until it dies, and then also wins if it already stands within the radius (ADR 0037).
+  does not win there until it dies, and then also wins if it already stands within the radius (ADR 0040).
 - `actors`: in the order they act. An actor's id is its place in the list, from 1. A starting position outside the
   floor is moved to the nearest point of it.
   - `position`, `speed` (meters per second), `max_health` (whole number), `detection` (meters).
@@ -97,6 +97,16 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
     - Closer to its prey than `keep_distance`, it steps away before anything else.
     - It uses `attack` only while it sees no friend within `detection`. With all three numbers of `attack` at 0 it then
       only keeps away.
+  - `dash` (optional): `{"distance": meters, "ticks", "cooldown_ticks"}`, what a `dash` command does (ADR 0037).
+    Without it the actor cannot dash. `distance` is from 0 to 100, `ticks` from 1 to 600 and `cooldown_ticks` never
+    negative.
+    - For `ticks` ticks, from the tick of the command, the actor covers `distance` in equal steps in the direction of
+      the command. Walls stop it or let it slide, as a walk, and bodies do not.
+    - Blows and arrows miss it on all of those ticks. An arrow flies on. A heal still reaches it.
+    - It drops its order and what it was preparing. Orders that arrive meanwhile are obeyed afterwards.
+    - On the last tick, if it would stand on a body, it ends at the first free spot back along the way it came,
+      trying five per step, or else at a free spot nearby.
+    - The next dash is allowed `cooldown_ticks` after the command of this one, and never while it lasts.
   - `haste` (optional, never negative, 0 without it): below half of its maximum health the actor walks this many times
     as fast, and each `cooldown_ticks` is divided by it. Preparations stay as long.
   - `room` (optional, `[x, y, width, height]` in meters): the actor starts inside it and never leaves it. A hunter whose
@@ -131,14 +141,16 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
     most one of each kind. It starts at full health, with what they add.
   - `picks_up` (optional, `true` or `false`, `false` without it): the actor picks items up (see "Items").
   - `drops` (optional): what it may drop when it dies, as `{"nothing": 4, "items": [...]}`. Each item has `weight`,
-    `name`, `kind` (`"weapon"`, `"armor"` or `"charm"`) and, optional, what it adds: `damage`, `max_health` (whole
-    numbers) and `speed` (meters per second). `nothing` and the weights are whole numbers, never negative. An item may
-    also have `bonuses`, as below, and `drops` may have `rarity` (see "Items").
+    `name`, `kind` (`"weapon"`, `"armor"`, `"charm"` or `"potion"`) and, optional, what it adds: `damage`, `max_health` (whole
+    numbers) and `speed` (meters per second). A potion also needs `heals` and `carry` (see "Potions"). `nothing` and the
+    weights are whole numbers, never negative. An item may also have `bonuses`, as below, and `drops` may have `rarity`
+    (see "Items").
 - `chests` (optional): see "Chests". Each is `{"position": [x, y], "guards": [actor ids], "drops": {...}}`, with `drops` as
   of an actor. A position in a wall becomes the nearest point of the floor.
 - `developer` (optional, `true` or `false`, `false` without it): whether the simulation obeys developer commands.
 - `commands` (may be empty, or one packed string, see `docs/recordings.md`): `tick` (from 1), `actor`, and exactly one of `move` (`[x, y]`), `attack` (actor id),
-  `take` (item id, see "Items"), `open` (chest id, see "Chests") or a developer command. Ids of actors that do not exist are allowed. Commands of the same tick apply in the order listed.
+  `dash` (`[x, y]`, a direction of any length; `[0, 0]` is taken as `[1, 0]`),
+  `take` (item id, see "Items"), `open` (chest id, see "Chests"), `drink` (`true`, see "Potions") or a developer command. Ids of actors that do not exist are allowed. Commands of the same tick apply in the order listed.
 
 ### Developer commands
 
@@ -174,6 +186,15 @@ Ignored unless `developer` is `true`. Those about a dead actor, or one that does
 - A change of maximum health keeps the damage taken, so swapping back and forth does not heal. It never kills: health
   stays at least 1, and the rest of the damage counts again when the maximum grows.
 
+## Potions
+
+- A potion is an item of the kind `potion`, dropped like any other, but it never draws a rarity. `heals` is the health that drinking it gives back
+  and `carry` the most that an actor can carry, both whole numbers above 0. It is never worn.
+- An actor with `picks_up` takes it by walking over it, or with a `take` order, while it carries fewer than `carry`.
+  Otherwise it stays on the floor.
+- A `drink` command uses one potion up and gives back `heals` health, up to the maximum, at once. It is not an order:
+  the actor goes on with what it does. With no potion, or with full health, it is ignored.
+
 ## Chests
 
 - Chests have ids from 1, in the order listed. A chest is not a body: actors walk over it.
@@ -189,8 +210,8 @@ Ignored unless `developer` is `true`. Those about a dead actor, or one that does
 - `ticks`: how many ticks to run, at 60 per second, from 0 to 216000.
 - `expect` (not empty): each entry has a `tick` from 0 to `ticks` and is checked after that tick ran; tick 0 is the
   start. It has one of:
-  - `actor` and at least one of `position`, `health`, `max_health`, `order` (`"none"`, `"move"`, `"attack"`, `"take"` or `"open"`) or
-    `wears` (the names of its items, weapon first, then armor and charm);
+  - `actor` and at least one of `position`, `health`, `max_health`, `potions` (the number carried), `order` (`"none"`, `"move"`, `"attack"`, `"take"` or
+    `"open"`) or `wears` (the names of its items, weapon first, then armor and charm);
   - `floor`: all the items on the floor, as `{"item": <name>, "position": [x, y]}`, in the order they got there;
   - `events`: everything that happened in that tick, in order; `[]` means nothing. An event is
     `{"kind": "hit", "actor", "target", "damage"}`, `{"kind": "prepare", "actor", "target"}`,

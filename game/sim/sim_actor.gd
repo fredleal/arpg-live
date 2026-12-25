@@ -43,6 +43,8 @@ var invincible := false
 ## A developer command added it: no scene set it up, so no scene draws it.
 var added := false
 var last_attack_tick: int
+## Its last dash, or null before the first one.
+var dash: Dash
 ## The attack it uses now. Only a boss and a healer change it.
 var attack: AttackStats
 ## The last attack it prepared, or null.
@@ -55,6 +57,9 @@ var preparing: int
 var strike_tick: int
 ## At most one item of each kind.
 var worn: Dictionary[Item.Kind, Item] = {}
+## How many potions it carries, and of which one (`Potions`).
+var potions: int
+var potion: Item
 
 
 ## The name of an order as text shows it, such as "move".
@@ -74,6 +79,26 @@ func _init(actor_id: int, actor_stats: ActorStats, start: Vector2) -> void:
 	for each: AttackStats in [stats.attack, stats.heal]:
 		if each != null:
 			last_attack_tick = mini(last_attack_tick, -each.cooldown_ticks)
+
+
+## Whether a dash is under way on that tick.
+func is_dashing(tick: int) -> bool:
+	return dash != null and tick <= dash.end
+
+
+## Drops the order and what it was doing for it: the walk, the search and the preparation.
+func halt() -> void:
+	order = Order.NONE
+	memory = Memory.NONE
+	preparing = 0
+	route.clear()
+	turn = 0
+
+
+## Brings it back into its room. Without one it goes anywhere.
+func stay_in_room() -> void:
+	if room.has_area():
+		position = position.clamp(room.position, room.end)
 
 
 ## Meters per second, with what is worn.

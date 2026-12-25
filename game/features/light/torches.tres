@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="TorchRules" format=3]
+
+[ext_resource type="Script" path="res://features/light/torch_rules.gd" id="1_rules"]
+
+[resource]
+script = ExtResource("1_rules")
+lights_on = 4
+fade = 3.0

@@ -31,6 +31,10 @@ func show_places(places: Array[Vector2]) -> void:
 		add_child(light)
 
 
+func set_shadows(on: bool) -> void:
+	_hero_light.shadow_enabled = on
+
+
 ## The light of the hero first, then those of the places.
 func lights() -> Array[OmniLight3D]:
 	var found: Array[OmniLight3D] = []

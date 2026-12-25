@@ -3,7 +3,8 @@
 [ext_resource type="Script" path="res://features/dungeon/dungeon_game.gd" id="1_test"]
 [ext_resource type="Script" path="res://core/world.gd" id="2_world"]
 [ext_resource type="PackedScene" path="res://features/room/floor_view.tscn" id="3_view"]
-[ext_resource type="PackedScene" path="res://features/room/daylight.tscn" id="4_daylight"]
+[ext_resource type="PackedScene" path="res://features/light/dungeon_light.tscn" id="4_light"]
+[ext_resource type="PackedScene" path="res://features/light/torch_view.tscn" id="26_torches"]
 [ext_resource type="PackedScene" path="res://features/room/iso_camera.tscn" id="5_camera"]
 [ext_resource type="PackedScene" path="res://features/hero/hero.tscn" id="6_hero"]
 [ext_resource type="PackedScene" path="res://features/hero/destination_marker.tscn" id="7_marker"]
@@ -23,6 +24,9 @@
 [ext_resource type="PackedScene" path="res://features/looks/dungeon_look_view.tscn" id="24_looks"]
 [ext_resource type="PackedScene" path="res://features/menu/game_menu.tscn" id="26_menu"]
 [ext_resource type="PackedScene" path="res://features/chest/chest_view.tscn" id="24_chests"]
+[ext_resource type="PackedScene" path="res://features/dash/dash.tscn" id="30_dash"]
+
+[ext_resource type="PackedScene" path="res://features/potion/potion_button.tscn" id="26_potion"]
 
 [node name="DungeonGame" type="Node3D"]
 script = ExtResource("1_test")
@@ -32,11 +36,13 @@ script = ExtResource("2_world")
 
 [node name="FloorView" parent="." instance=ExtResource("3_view")]
 
-[node name="Daylight" parent="." instance=ExtResource("4_daylight")]
+[node name="DungeonLight" parent="." instance=ExtResource("4_light")]
 
-[node name="Looks" parent="." node_paths=PackedStringArray("floor_view", "daylight") instance=ExtResource("24_looks")]
+[node name="Torches" parent="." instance=ExtResource("26_torches")]
+
+[node name="Looks" parent="." node_paths=PackedStringArray("floor_view", "lighting") instance=ExtResource("24_looks")]
 floor_view = NodePath("../FloorView")
-daylight = NodePath("../Daylight")
+lighting = NodePath("../DungeonLight")
 
 [node name="Hero" parent="." instance=ExtResource("6_hero")]
 
@@ -50,7 +56,7 @@ script = ExtResource("11_bodies")
 [node name="ExitMarker" parent="." node_paths=PackedStringArray("camera", "avoid") instance=ExtResource("12_exit")]
 process_mode = 3
 camera = NodePath("../IsoCamera")
-avoid = NodePath("../Minimap/Box")
+avoid = [NodePath("../Minimap/Box"), NodePath("../Dash/Layer/Button"), NodePath("../PotionButton/Drink")]
 
 [node name="HeroOrders" type="Node" parent="."]
 script = ExtResource("8_orders")
@@ -77,6 +83,9 @@ min_view = Vector2(18, 13)
 [node name="LootView" parent="." instance=ExtResource("20_loot")]
 
 [node name="ChestView" parent="." instance=ExtResource("24_chests")]
+
+[node name="PotionButton" parent="." node_paths=PackedStringArray("orders") instance=ExtResource("26_potion")]
+orders = NodePath("../HeroOrders")
 
 [node name="Hud" parent="." instance=ExtResource("22_hud")]
 
@@ -119,5 +128,11 @@ script = ExtResource("25_shake")
 [node name="Summary" parent="Hud" instance=ExtResource("25_summary")]
 
 [node name="FightSounds" parent="." instance=ExtResource("23_sounds")]
+
+[node name="Dash" parent="." node_paths=PackedStringArray("camera", "orders", "action", "hero") instance=ExtResource("30_dash")]
+camera = NodePath("../IsoCamera")
+orders = NodePath("../HeroOrders")
+action = NodePath("../ActionMove")
+hero = NodePath("../Hero")
 
 [node name="Menu" parent="." instance=ExtResource("26_menu")]
