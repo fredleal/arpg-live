@@ -3,13 +3,13 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { repo, sandbox } from "./sandbox.mjs";
 
-// A remote with `develop` and the queue, and one clone of it for each agent.
-function queue(context, { issues, pulls = [], develop = "chore: start" }) {
+// A remote with `night` and the queue, and one clone of it for each agent.
+function queue(context, { issues, pulls = [], night = "chore: start" }) {
   const box = sandbox(context);
   box.git(".", "init", "--quiet", "--bare", "remote.git");
   box.git(".", "init", "--quiet", "seed");
-  box.git("seed", "commit", "--quiet", "--allow-empty", "-m", develop);
-  box.git("seed", "push", "--quiet", "../remote.git", "HEAD:refs/heads/develop", "HEAD:refs/heads/agent-queue");
+  box.git("seed", "commit", "--quiet", "--allow-empty", "-m", night);
+  box.git("seed", "push", "--quiet", "../remote.git", "HEAD:refs/heads/night", "HEAD:refs/heads/agent-queue");
   for (const agent of ["one", "two"]) box.git(".", "clone", "--quiet", "--no-checkout", "remote.git", agent);
   const routes = {
     [`GET repos/${repo}/pulls`]: pulls,
@@ -49,12 +49,12 @@ test("nothing is claimed at the limit of pull requests and issues in progress", 
   assert.match((await box.claim("two")).stdout, /^none: 13 pull requests wait for Fred and 1 issues/);
 });
 
-test("an issue waits until develop closes the issue it depends on", async (context) => {
+test("an issue waits until night closes the issue it depends on", async (context) => {
   const issues = [{ number: 2, body: "### Depends on\n\n#9" }, { number: 3 }];
   const waiting = await queue(context, { issues }).claim();
   assert.equal(waiting.stdout.trim(), "issue=3");
   assert.match(waiting.stderr, /skipped #2: waits for #9/);
-  const merged = await queue(context, { issues, develop: "feat: it\n\nCloses #9" }).claim();
+  const merged = await queue(context, { issues, night: "feat: it\n\nCloses #9" }).claim();
   assert.equal(merged.stdout.trim(), "issue=2");
 });
 
