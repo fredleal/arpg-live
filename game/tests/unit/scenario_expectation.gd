@@ -5,7 +5,6 @@ extends RefCounted
 
 ## Meters.
 const TOLERANCE := 0.001
-const ORDERS: Array[String] = ["none", "move", "attack"]
 ## What an actor expectation can check.
 const CHECKS: Array[String] = ["position", "health", "order", "max_health", "wears"]
 ## In the order of `Outcome.Result`.
@@ -64,8 +63,9 @@ func differences(simulation: Simulation) -> PackedStringArray:
 		found.append(message % [_actor, "position", _position, actor.position])
 	if _data.has("health") and actor.health.current != _health:
 		found.append(message % [_actor, "health", _health, actor.health.current])
-	if _data.has("order") and ORDERS[actor.order] != _data["order"]:
-		found.append(message % [_actor, "order", _data["order"], ORDERS[actor.order]])
+	var order := SimActor.order_name(actor.order)
+	if _data.has("order") and order != _data["order"]:
+		found.append(message % [_actor, "order", _data["order"], order])
 	if _data.has("max_health") and actor.health.maximum != _max_health:
 		found.append(message % [_actor, "max_health", _max_health, actor.health.maximum])
 	var titles := actor.worn_items().map(func(item: Item) -> String: return item.title)
@@ -84,8 +84,9 @@ func _read_actor(where: String, check: DataCheck) -> void:
 	_health = check.integer(_data, "health", where)
 	_max_health = check.integer(_data, "max_health", where)
 	check.list(_data, "wears", where)
-	if _data.has("order") and not _data["order"] in ORDERS:
-		check.fail(where, "'order' must be one of %s" % ", ".join(ORDERS))
+	var orders := SimActor.Order.keys().map(func(each: String) -> String: return each.to_lower())
+	if _data.has("order") and not _data["order"] in orders:
+		check.fail(where, "'order' must be one of %s" % ", ".join(orders))
 
 
 func _read_outcome(where: String, check: DataCheck) -> void:

@@ -8,10 +8,11 @@ extends Node3D
 
 
 func show_actor(actor: SimActor, tick: int) -> void:
-	visible = actor.preparing != 0
+	var attack := actor.attack
+	# Arrows all around have their own warning (`VolleyWarning`).
+	visible = actor.preparing != 0 and attack.directions <= 1
 	if not visible:
 		return
-	var attack := actor.stats.attack
 	var left := float(actor.strike_tick - tick) / attack.prepare_ticks
 	# Both meshes have a radius of 1 m.
 	_area.scale = Vector3(attack.reach, 1, attack.reach)

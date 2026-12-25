@@ -14,11 +14,20 @@ extends Resource
 @export var room_side_max: int
 ## In tiles.
 @export var corridor_width: int
+## How often a room has each shape, against the others: 0 for never. The rooms of the start and of
+## the exit are always plain.
+@export var plain_weight: int
+@export var pillars_weight: int
+@export var cut_corners_weight: int
+@export var inner_wall_weight: int
+@export var l_shape_weight: int
 ## Per room, except the one the hero starts in.
 @export var enemies_min: int
 @export var enemies_max: int
-## The kind of enemy. None of them stands where it would notice the hero at the start.
+## The first kind of enemy. None of any kind stands where it would notice the hero at the start.
 @export var enemy: ActorStats
+## The other kinds, which the rooms take in turn after `enemy`.
+@export var more_enemies: Array[ActorStats] = []
 
 
 func cell_side() -> int:
@@ -26,8 +35,17 @@ func cell_side() -> int:
 	return size / cells
 
 
+## The kind of every enemy of a room. Room 0, where the hero starts, has none.
+func kind_of(room: int) -> ActorStats:
+	var kinds: Array[ActorStats] = [enemy]
+	kinds.append_array(more_enemies)
+	return kinds[(room - 1) % kinds.size()]
+
+
 ## What is wrong with the numbers, or "" when a dungeon can be made of them.
 func problem() -> String:
+	if size > FloorWidth.MAX_SIDE:
+		return "size must be at most %d" % FloorWidth.MAX_SIDE
 	if rooms_min < 2 or rooms_min > rooms_max or rooms_max > cells * cells:
 		return "rooms_min and rooms_max must be from 2 to the number of cells, in order"
 	# A tile of wall around each room keeps two rooms apart.
@@ -37,7 +55,26 @@ func problem() -> String:
 		return "corridor_width must be from 1 to half of room_side_min"
 	if enemies_min < 1 or enemies_min > enemies_max or enemy == null:
 		return "enemies_min and enemies_max must be at least 1 and in order, of a given enemy"
-	return _hiding_problem()
+	var shapes := _shape_problem()
+	return shapes if not shapes.is_empty() else _hiding_problem()
+
+
+## In the order of `RoomShapes.Shape`.
+func shape_weights() -> PackedInt32Array:
+	return [plain_weight, pillars_weight, cut_corners_weight, inner_wall_weight, l_shape_weight]
+
+
+func _shape_problem() -> String:
+	var shaped := 0
+	for weight in shape_weights().slice(1):
+		shaped += weight
+	var least := Array(shape_weights()).min() as int
+	if least < 0 or plain_weight + shaped == 0:
+		return "each shape weight must be at least 0, and some weight above 0"
+	# The walls of the shapes leave 2 tiles of floor, and need room for that.
+	if shaped > 0 and (room_side_min < 7 or corridor_width > 2):
+		return "shapes need room_side_min of at least 7 and corridor_width of at most 2"
+	return ""
 
 
 ## Every room but the first needs a whole side of tiles that the start cannot be noticed from.
@@ -47,6 +84,7 @@ func _hiding_problem() -> String:
 	# The nearest the farthest side of a room can be: past half a room, 2 tiles of wall and a room.
 	@warning_ignore("integer_division")
 	var hidden := room_side_min + (room_side_min + 1) / 2 + 1
-	if enemy.detection >= hidden:
+	var kinds := more_enemies + ([enemy] as Array[ActorStats])
+	if kinds.any(func(kind: ActorStats) -> bool: return kind.detection >= hidden):
 		return "the detection of the enemy must be under %d with this room_side_min" % hidden
 	return ""

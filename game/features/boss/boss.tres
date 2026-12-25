@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="ActorStats" format=3]
+
+[ext_resource type="Script" path="res://sim/actor_stats.gd" id="1_actor"]
+[ext_resource type="Script" path="res://sim/attack_stats.gd" id="2_attack"]
+
+[sub_resource type="Resource" id="slam"]
+script = ExtResource("2_attack")
+damage = 30
+reach = 2.8
+cooldown_ticks = 90
+prepare_ticks = 60
+
+[sub_resource type="Resource" id="volley"]
+script = ExtResource("2_attack")
+damage = 12
+reach = 9.0
+cooldown_ticks = 90
+prepare_ticks = 54
+arrow_speed = 8.0
+directions = 8
+
+[resource]
+script = ExtResource("1_actor")
+speed = 2.2
+max_health = 240
+detection = 30.0
+body_radius = 0.9
+attack = SubResource("slam")
+volley = SubResource("volley")
+haste = 1.5

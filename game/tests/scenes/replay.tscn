@@ -8,10 +8,14 @@
 [ext_resource type="PackedScene" path="res://features/prototype/fight_hud.tscn" id="6_hud"]
 [ext_resource type="PackedScene" path="res://features/loot/loot_view.tscn" id="20_loot"]
 
+[ext_resource type="PackedScene" path="res://features/room/floor_view.tscn" id="21_floor"]
+
 [node name="ReplayTest" type="Node3D"]
 script = ExtResource("1_replay")
 
 [node name="Room" parent="." instance=ExtResource("2_room")]
+
+[node name="FloorView" parent="." instance=ExtResource("21_floor")]
 
 [node name="World" type="Node" parent="."]
 script = ExtResource("3_world")

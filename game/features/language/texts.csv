@@ -5,6 +5,7 @@ YOU_WON,You won!,Você venceu!
 YOU_LOST,You lost!,Você perdeu!
 TAP_TO_PLAY_AGAIN,Tap to play again,Toque para jogar de novo
 EXIT,EXIT,SAÍDA
+SEED,Seed %d,Semente %d
 SOUND_ON,Sound on,Som ligado
 SOUND_OFF,Sound off,Som desligado
 LOADING,Loading…,Carregando…
@@ -15,6 +16,7 @@ MISSING,Missing:,Faltando:
 NO_ENGINE,The engine script did not arrive.,O script do motor não chegou.
 NO_CANVAS,Your browser does not support the canvas tag.,Seu navegador não suporta a tag canvas.
 NO_JAVASCRIPT,Your browser does not support JavaScript.,Seu navegador não suporta JavaScript.
+FURY,FURY,FÚRIA
 KIND_WEAPON,Weapon,Arma
 KIND_ARMOR,Armor,Armadura
 KIND_CHARM,Charm,Amuleto

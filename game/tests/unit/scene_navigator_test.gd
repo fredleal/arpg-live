@@ -44,7 +44,7 @@ func test_the_menu_does_not_show_the_button() -> void:
 func test_the_game_does_not_show_the_button() -> void:
 	_viewport.add_child(_navigator)
 
-	_navigator.show_for("res://features/prototype/prototype.tscn")
+	_navigator.show_for("res://features/dungeon/dungeon_game.tscn")
 
 	assert_bool(_button().is_visible_in_tree()).is_false()
 

@@ -43,14 +43,17 @@ Non-goals: live streaming, a commercial release, a custom engine on the critical
 | 0010 | Test framework = **gdUnit4** (`godot-gdunit-labs/gdUnit4`) with its official CI action. GUT has wider adoption but no Godot 4.8 support. |
 | 0011 | Web deploy = GitHub Pages with the **PWA cross-origin isolation** workaround; build and deploy are separate jobs so the host stays swappable. |
 
-## 4. Current state (Dec 24, 2026)
+## 4. Current state (Dec 25, 2026)
 
-- M0 is done except the Discord notifications, which wait for Fred at the computer. The M1 prototype (one room, one
-  hero, one enemy, win and lose) is playable and goes to `main` with the release of Dec 24. The subscription
-  decision of M1 is still open (ADR 0006).
-- Next: copying a situation (#50), the tools that reveal bugs (#58, #59), the numbers of each version (#71 to #73) and
-  the M2 dungeon (#78 to #87). In the dungeon, most tasks wait for the floor with walls (#79).
-- Agents take issues from a queue with at most 3 open at a time (`scripts/queue.sh`). Fred reviews and merges.
+- M0 is done except the Discord notifications, which wait for Fred at the computer. M1 is released. Its subscription
+  decision is still open (ADR 0006).
+- M2 is built and waits in the branch `night` for Fred. The game opens in a dungeon made from a seed: three kinds of
+  enemies, items, a small map, sounds, English and Portuguese, with mouse, touch, keyboard or gamepad.
+- Three parts exist only as test scenes, not in the game: the boss (`boss`), the light of a dungeon (`light`) and
+  remembering the player (`player_save`). No issue covers putting them in the game yet.
+- The dungeon is hard: the robot, which never dodges, wins 31 of 200 (`task simulate`). No person has judged it yet.
+- Agents take issues from a queue (`scripts/queue.sh`) and open pull requests into `night`. CI merges what passes there;
+  only Fred merges `night` into `develop` (ADR 0026). At most 14 may be open until 2027-01-03, then 3 again.
 - The game is 3D with an isometric camera. Rules live in `game/sim/`, away from the engine (ADR 0015).
 - Previews for each PR, staging from `develop`, production from `main` (ADRs 0012 and 0013).
 - §5 is the finished setup list, kept as history. Work now comes from the issues and `docs/roadmap.md`.
@@ -110,6 +113,14 @@ Follow `docs/setup.md` Phase 7. Record the Claude usage consumed by the run in t
 ## 6. Log
 
 Append dated entries here (newest first): what was done, versions installed, problems found.
+
+- 2026-12-25 — First night with the branch `night` (ADR 0026). Agents opened the pull requests and CI merged 24 of them,
+  from #127 to #168. Work stopped from 23:35 to 02:37 because the subscription limit was reached.
+  Four approved pull requests change the pipeline itself, so they wait for Fred: #144, #147, #154 and #166.
+  Problems found: pull requests that passed alone failed together. Bodies that block (#149) made placing a crowd slow,
+  and the tests of broken data (#156) then ran out of time in pull requests that had nothing to do with it (fixed by
+  #164). When unrelated pull requests turn red together, look at `night` first. New texts were added to the same lines
+  of `texts.csv` by several agents and conflicted; that file now keeps both sides, and a test finds repeated keys (#167).
 
 - 2026-12-24 — The free plan of Vercel allows 100 deployments a day, and with several agents they ran out. Previews and
   staging are now published only when the game changed, and the limit no longer makes a pull request red (#104, ADR 0012).

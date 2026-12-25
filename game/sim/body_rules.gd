@@ -1,12 +1,9 @@
 class_name BodyRules
 extends RefCounted
-## Bodies do not overlap: where a walker can step, and where a new or teleported actor fits.
+## Bodies do not overlap: where a walker can step. `PlaceRules` finds where a new actor fits.
 
 ## Meters that two bodies may overlap. No step or placement goes deeper.
 const OVERLAP := 0.05
-## Meters between the spots tried around a taken one, and how many rings of them are tried.
-const SPACING := 0.1
-const RINGS := 30
 
 
 ## Moves the walker towards `next`, on the way to `goal`, without walking into a body. It steps
@@ -18,7 +15,7 @@ static func step(simulation: Simulation, walker: SimActor, next: Vector2, goal: 
 		walker.turn = 0
 		walker.position = end
 		return
-	var taken := blocker.position.distance_to(goal) < _apart(walker, blocker)
+	var taken := blocker.position.distance_to(goal) < apart(walker, blocker)
 	if taken and walker.order == SimActor.Order.MOVE:
 		walker.order = SimActor.Order.NONE
 		# A search for the prey ends here too, or the next tick would order the same walk again.
@@ -45,59 +42,47 @@ static func _get_past(
 		_step_around(simulation, walker, blocker, end)
 
 
-## The point itself when the body fits there, or else the nearest free spot tried around it.
-## The point too when none has room.
-static func place(simulation: Simulation, body: SimActor, at: Vector2) -> Vector2:
-	if _fits(simulation, body, at):
-		return at
-	for ring in range(1, RINGS + 1):
-		var best := at
-		for offset: Vector2i in _ring(ring):
-			var spot := at + Vector2(offset) * SPACING
-			var closer := best == at or at.distance_squared_to(spot) < at.distance_squared_to(best)
-			if closer and _is_reachable(simulation, at, spot) and _fits(simulation, body, spot):
-				best = spot
-		if best != at:
-			return best
-	return at
-
-
-## The offsets on the edge of a square around zero.
-static func _ring(ring: int) -> Array[Vector2i]:
-	var offsets: Array[Vector2i] = []
-	for along in range(-ring, ring):
-		offsets.append(Vector2i(along, -ring))
-		offsets.append(Vector2i(ring, along))
-		offsets.append(Vector2i(-along, ring))
-		offsets.append(Vector2i(-ring, -along))
-	return offsets
-
-
-static func _is_reachable(simulation: Simulation, from: Vector2, spot: Vector2) -> bool:
-	if simulation.floor_map == null:
-		return simulation.bounds.grow(Simulation.ARRIVAL_TOLERANCE).has_point(spot)
-	if not simulation.floor_map.is_floor(spot):
-		return false
-	return simulation.routes().reachable(from, spot) == spot
-
-
 ## The shortest distance allowed between two actors. 0 or less when either has no body.
-static func _apart(body: SimActor, other: SimActor) -> float:
+static func apart(body: SimActor, other: SimActor) -> float:
 	if body.stats.body_radius <= 0.0 or other.stats.body_radius <= 0.0:
 		return 0.0
 	return body.stats.body_radius + other.stats.body_radius - OVERLAP
 
 
-## Whether the body would be clear of every living one there, apart from `partner`.
-static func _fits(
-	simulation: Simulation, body: SimActor, at: Vector2, partner: SimActor = null
-) -> bool:
-	for other: SimActor in simulation.actors():
-		if other == body or other == partner or other.health.is_dead():
-			continue
-		if at.distance_to(other.position) < _apart(body, other):
+## The living bodies that could overlap `body` within `reach` meters around a point.
+static func obstacles(
+	simulation: Simulation, body: SimActor, at: Vector2, reach: float
+) -> Array[SimActor]:
+	return simulation.actors().filter(
+		func(other: SimActor) -> bool:
+			if other == body or other.health.is_dead():
+				return false
+			return at.distance_to(other.position) <= reach + apart(body, other)
+	)
+
+
+## Whether the body would be clear of the others there. The one in the way goes first in the list:
+## it is likely in the way of the next spots too, and a crowd takes thousands of them.
+static func is_free(body: SimActor, at: Vector2, others: Array[SimActor]) -> bool:
+	for index in others.size():
+		var other := others[index]
+		if at.distance_to(other.position) < apart(body, other):
+			others[index] = others[0]
+			others[0] = other
 			return false
 	return true
+
+
+## Whether two actors would both be clear of all the others after they trade places.
+static func _can_swap(simulation: Simulation, walker: SimActor, blocker: SimActor) -> bool:
+	var around_blocker := obstacles(simulation, walker, blocker.position, 0.0)
+	var around_walker := obstacles(simulation, blocker, walker.position, 0.0)
+	around_blocker.erase(blocker)
+	around_walker.erase(walker)
+	return (
+		is_free(walker, blocker.position, around_blocker)
+		and is_free(blocker, walker.position, around_walker)
+	)
 
 
 ## The nearest living body that a step to `at` would overlap too much. A step that does not come
@@ -114,7 +99,7 @@ static func in_the_way(simulation: Simulation, walker: SimActor, at: Vector2) ->
 			continue
 		if other == walker or other.health.is_dead():
 			continue
-		if distance >= _apart(walker, other):
+		if distance >= apart(walker, other):
 			continue
 		if distance >= walker.position.distance_to(other.position):
 			continue
@@ -146,17 +131,14 @@ static func _may_trade(
 	simulation: Simulation, walker: SimActor, blocker: SimActor, goal: Vector2
 ) -> bool:
 	# A goal inside the blocker is not past it: trading back and forth would never end.
-	if blocker.preparing != 0 or blocker.position.distance_to(goal) < _apart(walker, blocker):
+	if blocker.preparing != 0 or blocker.position.distance_to(goal) < apart(walker, blocker):
 		return false
 	if walker.order == SimActor.Order.ATTACK:
 		if blocker.order != SimActor.Order.NONE or blocker.id == walker.order_target:
 			return false
 	if _way(simulation, blocker.position, goal) >= _way(simulation, walker.position, goal):
 		return false
-	return (
-		_fits(simulation, walker, blocker.position, blocker)
-		and _fits(simulation, blocker, walker.position, walker)
-	)
+	return _can_swap(simulation, walker, blocker)
 
 
 ## Meters to walk from one floor point to another, around the walls.

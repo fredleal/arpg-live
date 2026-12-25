@@ -57,6 +57,9 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
   - An actor with a wall between it and where it goes (a `move` or a target) walks the shortest way there,
     turning at the corners of walls (ADR 0023). With a clear straight line it walks as without walls.
     With a wall between them, nothing is noticed or hit (below).
+  - At most **8** ways around walls are searched in one tick, for all actors together, in the order they act. An actor
+    whose turn does not come follows the way it has while its next corner is in sight, or else waits where it is.
+    A new `move` to the same tile keeps the way and needs no search.
   - A `move` to a point that cannot be walked to becomes a move to the closest point that can.
   - A point in a wall (a starting position, a `move`, a `teleport`, an added actor) becomes the nearest point of
     the floor. Of several, the one in the lowest row, then the lowest column.
@@ -76,6 +79,17 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
   - `position`, `speed` (meters per second), `max_health` (whole number), `detection` (meters).
   - `attack`: `damage` (whole number), `reach` (meters), `cooldown_ticks` (whole number) and, optional,
     `prepare_ticks` (whole number, 0 without it) and `arrow_speed` (meters per second, 0 without it).
+  - `volley` (optional): a second attack, written as `attack`, which makes a hunter a boss. It uses the volley when
+    it is ready, sees its prey in reach of it, and the prey is out of reach of `attack` or the last prepared attack
+    was `attack`. Otherwise it uses `attack`.
+  - `haste` (optional, never negative, 0 without it): below half of its maximum health the actor walks this many times
+    as fast, and each `cooldown_ticks` is divided by it. Preparations stay as long.
+  - `room` (optional, `[x, y, width, height]` in meters): the actor starts inside it and never leaves it. A hunter whose
+    living prey is outside it goes back to where it started, gets its health back and gives up what it prepared.
+  - An attack may have `directions` (0, 1, 2, 4 or 8, 0 without it). Above 1, it needs `arrow_speed` and
+    `prepare_ticks` above 0, and shoots that many
+    arrows, evenly all around, when the preparation ends, also with the target out of reach. The first flies along the
+    direction to the target when the preparation began.
   - An attack with `prepare_ticks` above 0 does not hit at once. The attacker stands still for that many ticks, and
     then hits only if the target is still in reach, with no wall between; `cooldown_ticks` counts from that tick, hit or miss. Orders that
     arrive meanwhile are obeyed afterwards. The death of the attacker or of the target, or a `teleport` of the
@@ -114,7 +128,7 @@ Ignored unless `developer` is `true`. Those about a dead actor, or one that does
 - `heal` (`true`): all the health back.
 - `kill` (`true`): dies at once, invincible or not, with a `death` event.
 - `teleport` (`[x, y]`): moves at once, to the nearest point inside the bounds, and cancels the order.
-- `add`: an actor written as in `actors`, with the next id. It acts from this tick on. A `hunts` that names no other
+- `add`: an actor written as in `actors`, without `room`, with the next id. It acts from this tick on. A `hunts` that names no other
   actor is ignored. This command has no `actor`.
 
 ## Items

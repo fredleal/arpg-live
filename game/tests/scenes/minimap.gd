@@ -1,4 +1,4 @@
-extends "res://tests/scenes/dungeon_walk.gd"
+extends "res://features/dungeon/dungeon_game.gd"
 ## The dungeon partly explored: the hero, who cannot be hurt here, has walked until the exit showed
 ## on the small map. The scene is paused there. Tap to go on.
 
@@ -26,7 +26,7 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.is_pressed():
+	if AnyPress.is_new(event):
 		_world.paused = false
 
 

@@ -11,6 +11,7 @@
 [ext_resource type="Script" path="res://features/hero/hero_orders.gd" id="9_orders"]
 [ext_resource type="Script" path="res://features/hero/pointer_move.gd" id="10_pointer"]
 [ext_resource type="PackedScene" path="res://features/combat/combat_effects.tscn" id="11_effects"]
+[ext_resource type="Script" path="res://features/hero/action_move.gd" id="20_action"]
 
 [node name="FloorTest" type="Node3D"]
 script = ExtResource("1_test")
@@ -37,6 +38,12 @@ script = ExtResource("10_pointer")
 camera = NodePath("../IsoCamera")
 orders = NodePath("../HeroOrders")
 floor_view = NodePath("../FloorView")
+
+[node name="ActionMove" type="Node" parent="." node_paths=PackedStringArray("camera", "orders", "hero")]
+script = ExtResource("20_action")
+camera = NodePath("../IsoCamera")
+orders = NodePath("../HeroOrders")
+hero = NodePath("../Hero")
 
 [node name="IsoCamera" parent="." node_paths=PackedStringArray("target") instance=ExtResource("5_camera")]
 target = NodePath("../Hero")

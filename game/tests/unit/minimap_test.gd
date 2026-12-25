@@ -66,6 +66,8 @@ func test_a_tap_on_the_map_does_not_walk() -> void:
 
 	PointerInput.click(box.get_viewport(), box.get_global_rect().get_center())
 	await scene.simulate_frames(2)
+	# Drawn frames do not have to bring a tick, and an order counts from the next one.
+	world.step()
 
 	assert_int(world.simulation.actor(1).order).is_equal(SimActor.Order.NONE)
 
@@ -83,7 +85,7 @@ func test_covers_no_button_readout_or_hero_on_wide_and_upright_screens() -> void
 		var taken: Array[Rect2] = [
 			Rect2(16, 16, 144, 88),
 			Rect2(screen.x - 160, 16, 144, 88),
-			(scene.find_child("Status") as Control).get_global_rect(),
+			(scene.find_child("Seed", true, false) as Control).get_global_rect(),
 			Rect2(Vector2(screen) / 2 - Vector2(60, 100), Vector2(120, 160)),
 		]
 
