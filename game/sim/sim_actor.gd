@@ -20,6 +20,9 @@ var order_target: int
 ## The corners still to pass on the way around walls, and the tile the way leads to (`FloorRoutes`).
 var route: Array[Vector2] = []
 var route_tile: Vector2i
+## Which side it goes around a body on (`BodyRules`): 1 or -1, twice that after turning back, and 0
+## while it walks straight.
+var turn: int
 ## Actor id this one attacks on its own while it can detect it. 0 means it only obeys commands.
 var prey: int
 var memory := Memory.NONE

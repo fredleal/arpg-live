@@ -73,13 +73,28 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
   floor is moved to the nearest point of it.
   - `position`, `speed` (meters per second), `max_health` (whole number), `detection` (meters).
   - `attack`: `damage` (whole number), `reach` (meters), `cooldown_ticks` (whole number) and, optional,
-    `prepare_ticks` (whole number, 0 without it).
+    `prepare_ticks` (whole number, 0 without it) and `arrow_speed` (meters per second, 0 without it).
   - An attack with `prepare_ticks` above 0 does not hit at once. The attacker stands still for that many ticks, and
     then hits only if the target is still in reach, with no wall between; `cooldown_ticks` counts from that tick, hit or miss. Orders that
     arrive meanwhile are obeyed afterwards. The death of the attacker or of the target, or a `teleport` of the
     attacker, cancels the preparation.
-  - `max_health` is at least 1; `speed`, `detection`, `damage`, `reach`, `cooldown_ticks` and `prepare_ticks` are never negative.
+  - An attack with `arrow_speed` above 0 shoots an arrow where it would hit. The arrow is aimed at where the target
+    is at that tick and flies straight, from the next tick on, as far as `reach`. It hits the first living actor that
+    comes within 0.4 m of its line with no wall between, except the archer and the actors that hunt the same prey as
+    the archer. It ends at that hit, at a wall, at the bounds or at the end of its range. Arrows fly after the
+    commands of a tick and before the actors act, in the order they were shot, also when their archer is dead.
+  - `max_health` is at least 1; `speed`, `detection`, `damage`, `reach`, `cooldown_ticks`, `prepare_ticks`,
+    `arrow_speed` and `keep_distance` are never negative.
     An `attack` with all three at 0 is no attack: the actor ignores attack orders.
+  - `body_radius` (optional, meters, 0 without it): the size of the body. Living actors with a body do not overlap by
+    more than 0.05 meters. A step that would come closer goes along the side of the body in the way, or else does not
+    happen; a `move` that ends inside a body ends beside it, and so does a hunter's search. Where a walker cannot get around, as in a one-tile
+    corridor, it trades places with the body (a `swap` event) if that shortens its way there, around walls: a commanded
+    walker with a `move` order (a search too) with anybody, a hunter chasing its prey only with an actor that has no order, and nobody with one preparing an attack.
+    A new or teleported actor whose spot is taken gets a free one nearby. Where there is no room, bodies start
+    overlapped and never get closer. An attack with a `reach` shorter than the two radii never gets there.
+  - `keep_distance` (optional, meters, 0 without it): a hunter that notices its prey closer than this steps away
+    from it instead of attacking. When the step would take it less than half a step farther, it attacks.
   - `hunts` (optional): id of another actor. This actor then gives itself its orders.
   - `picks_up` (optional, `true` or `false`, `false` without it): the actor picks items up (see "Items").
   - `drops` (optional): what it may drop when it dies, as `{"nothing": 4, "items": [...]}`. Each item has `weight`,
@@ -122,8 +137,8 @@ Ignored unless `developer` is `true`. Those about a dead actor, or one that does
     `wears` (the names of its items, weapon first, then armor and charm);
   - `floor`: all the items on the floor, as `{"item": <name>, "position": [x, y]}`, in the order they got there;
   - `events`: everything that happened in that tick, in order; `[]` means nothing. An event is
-    `{"kind": "hit", "actor", "target", "damage"}`, `{"kind": "prepare", "actor", "target"}` or
-    `{"kind": "death", "actor"}`;
+    `{"kind": "hit", "actor", "target", "damage"}`, `{"kind": "prepare", "actor", "target"}`,
+    `{"kind": "death", "actor"}` or `{"kind": "swap", "actor", "target"}`;
   - `outcome`: `"ongoing"`, `"won"` or `"lost"`, for actor 1 as the hero.
 
 A position matches when it is at most **0.001 meters** from the expected one. Everything else must be equal.

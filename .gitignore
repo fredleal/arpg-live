@@ -25,3 +25,6 @@ node_modules/
 # Written by `task export:panel`
 game/developer_panel.flag
 game/version.txt
+
+# Written by the import of `features/language/texts.csv`
+game/features/language/*.translation

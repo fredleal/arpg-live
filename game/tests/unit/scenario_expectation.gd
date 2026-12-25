@@ -108,20 +108,22 @@ func _outcome_differences(simulation: Simulation) -> PackedStringArray:
 ## This and `_event_differences` build the keys in the same order, so that the texts compare.
 static func _read_event(value: Variant, where: String, check: DataCheck) -> Dictionary:
 	var is_hit: bool = value is Dictionary and str(value.get("kind")) == "hit"
-	var is_prepare: bool = value is Dictionary and str(value.get("kind")) == "prepare"
+	# A preparation and a swap: they name a target and no damage.
+	var kind: String = str(value.get("kind")) if value is Dictionary else ""
+	var has_target := is_hit or kind in ["prepare", "swap"]
 	var required := ["kind", "actor"]
 	if is_hit:
 		required += ["target", "damage"]
-	elif is_prepare:
+	elif has_target:
 		required += ["target"]
 	var data := check.object(value, where + " event", required)
 	var event := {"kind": str(data.get("kind")), "actor": check.integer(data, "actor", where)}
-	if is_hit or is_prepare:
+	if has_target:
 		event["target"] = check.integer(data, "target", where)
 	if is_hit:
 		event["damage"] = check.integer(data, "damage", where)
-	elif not is_prepare and event["kind"] != "death":
-		check.fail(where, "'kind' must be 'hit', 'death' or 'prepare'")
+	elif not has_target and event["kind"] != "death":
+		check.fail(where, "'kind' must be 'hit', 'death', 'prepare' or 'swap'")
 	return event
 
 
@@ -131,7 +133,7 @@ func _event_differences(simulation: Simulation) -> PackedStringArray:
 		if event.kind == SimEvent.Kind.DEATH:
 			happened.append({"kind": "death", "actor": event.actor})
 			continue
-		var kind := "hit" if event.kind == SimEvent.Kind.HIT else "prepare"
+		var kind := str(SimEvent.Kind.find_key(event.kind)).to_lower()
 		var told := {"kind": kind, "actor": event.actor, "target": event.target}
 		if event.kind == SimEvent.Kind.HIT:
 			told["damage"] = event.damage

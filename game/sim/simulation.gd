@@ -20,6 +20,8 @@ var allows_developer: bool
 var rng: Rng
 ## What happened in the last tick.
 var events: Array[SimEvent] = []
+## The arrows in the air, in the order they were shot.
+var arrows: Array[Arrow] = []
 ## The commands the last tick ignored, each as `command` and `reason` (`CommandRules`).
 var ignored: Array[Dictionary] = []
 ## What lies on the floor, in the order it got there.
@@ -39,7 +41,9 @@ func _init(run_seed: int, walkable: Rect2, developer: bool = false) -> void:
 ## Returns the id of the new actor. Ids start at 1.
 func add_actor(stats: ActorStats, position: Vector2) -> int:
 	var id := _actors.size() + 1
-	_actors[id] = SimActor.new(id, stats, inside_bounds(position))
+	var added := SimActor.new(id, stats, inside_bounds(position))
+	added.position = BodyRules.place(self, added, added.position)
+	_actors[id] = added
 	return id
 
 
@@ -65,6 +69,7 @@ func step(commands: Array[SimCommand] = []) -> void:
 	ignored = []
 	for command: SimCommand in commands:
 		_obey(command)
+	ArrowRules.fly(self)
 	for each: SimActor in _actors.values():
 		if each.health.is_dead():
 			continue
@@ -138,6 +143,7 @@ func _obey(command: SimCommand) -> void:
 	else:
 		subject.order_point = Walking.destination(self, subject, command.point)
 		subject.route.clear()
+		subject.turn = 0
 	subject.order = command.order
 
 
@@ -156,7 +162,7 @@ func _fight(attacker: SimActor, target: SimActor) -> void:
 		attacker.strike_tick = tick_count + attack.prepare_ticks
 		events.append(SimEvent.new(SimEvent.Kind.PREPARE, attacker.id, target.id))
 		return
-	_hit(attacker, target)
+	StrikeRules.strike(self, attacker, target)
 
 
 ## The attacker stands until the strike tick. A target out of reach or behind a wall is missed.
@@ -168,14 +174,4 @@ func _finish_preparing(attacker: SimActor) -> void:
 	# The cooldown counts from here, hit or miss.
 	attacker.last_attack_tick = tick_count
 	if AttackRules.can_hit(self, attacker, target):
-		_hit(attacker, target)
-
-
-func _hit(attacker: SimActor, target: SimActor) -> void:
-	var attack := attacker.stats.attack
-	attacker.last_attack_tick = tick_count
-	var damage := 0 if target.invincible else attacker.damage()
-	target.health.apply_damage(damage)
-	events.append(SimEvent.new(SimEvent.Kind.HIT, attacker.id, target.id, damage))
-	if target.health.is_dead():
-		die(target)
+		StrikeRules.strike(self, attacker, target)

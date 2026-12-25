@@ -13,6 +13,7 @@ config/icon="res://icon.svg"
 
 [autoload]
 
+StartLanguage="*res://features/language/language.gd"
 Navigator="*res://features/scene_browser/scene_navigator.tscn"
 DeveloperTools="*res://features/developer/developer_tools.gd"
 
@@ -25,7 +26,12 @@ window/size/window_height_override=720
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
+[internationalization]
+
+locale/translations=PackedStringArray("res://features/language/texts.en.translation", "res://features/language/texts.pt_BR.translation")
+
 [rendering]
 
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
+limits/opengl/max_lights_per_object=4

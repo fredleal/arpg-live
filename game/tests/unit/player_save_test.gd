@@ -1,0 +1,125 @@
+extends GdUnitTestSuite
+
+## Files that must give empty data and be kept: not JSON, not an object, wrong values.
+const BROKEN := [
+	"",
+	'{"version": 1, "dungeons_won":',
+	"[1, 2]",
+	'{"dungeons_won": 3}',
+	'{"version": 0}',
+	'{"version": 1.5}',
+	'{"version": 1, "dungeons_won": -1}',
+	'{"version": 1, "last_seed": "seven"}',
+	'{"version": 1, "options": []}',
+	'{"version": 1, "options": {"sound": [1]}}',
+	'{"version": 1, "gold": 5}',
+]
+
+var _path: String
+
+
+func before_test() -> void:
+	_path = create_temp_dir("player_save").path_join("player.json")
+	for file in DirAccess.get_files_at(_path.get_base_dir()):
+		DirAccess.remove_absolute(_path.get_base_dir().path_join(file))
+
+
+func test_the_first_visit_starts_empty() -> void:
+	var save := PlayerSave.load_file(_path)
+
+	_assert_empty(save)
+	assert_str(save.set_aside).is_empty()
+
+
+func test_saved_data_is_there_on_the_next_load() -> void:
+	var save := PlayerSave.new()
+	save.options = {"sound": false, "volume": 0.5, "name": "x"}
+	save.last_seed = -2147483647
+	save.dungeons_won = 3
+
+	assert_int(save.save_file(_path)).is_equal(OK)
+	var loaded := PlayerSave.load_file(_path)
+
+	assert_dict(loaded.options).is_equal({"sound": false, "volume": 0.5, "name": "x"})
+	assert_int(loaded.last_seed).is_equal(-2147483647)
+	assert_int(loaded.dungeons_won).is_equal(3)
+	assert_str(loaded.set_aside).is_empty()
+
+
+func test_the_file_has_the_version_number() -> void:
+	PlayerSave.new().save_file(_path)
+
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(_path))
+
+	assert_int(int(data["version"])).is_equal(PlayerSave.newest(PlayerSave.steps()))
+
+
+func test_a_part_that_is_missing_starts_empty_and_the_others_stay() -> void:
+	_write('{"version": 1, "dungeons_won": 2}')
+
+	var save := PlayerSave.load_file(_path)
+
+	assert_int(save.dungeons_won).is_equal(2)
+	assert_dict(save.options).is_empty()
+	assert_str(save.set_aside).is_empty()
+
+
+func test_a_broken_file_gives_empty_data_and_is_kept() -> void:
+	for text: String in BROKEN:
+		_write(text)
+
+		var save := PlayerSave.load_file(_path)
+
+		_assert_empty(save)
+		_assert_kept(save, text)
+
+
+func test_a_file_of_a_newer_version_gives_empty_data_and_is_kept() -> void:
+	var text := '{"version": 99, "dungeons_won": 7}'
+	_write(text)
+
+	var save := PlayerSave.load_file(_path)
+
+	_assert_empty(save)
+	_assert_kept(save, text)
+
+
+func test_a_second_broken_file_does_not_replace_the_first_one() -> void:
+	_write("first")
+	var first := PlayerSave.load_file(_path).set_aside
+	_write("second")
+	var second := PlayerSave.load_file(_path).set_aside
+
+	assert_str(FileAccess.get_file_as_string(first)).is_equal("first")
+	assert_str(FileAccess.get_file_as_string(second)).is_equal("second")
+
+
+func test_an_old_version_goes_up_one_step_at_a_time() -> void:
+	var steps: Array[Callable] = [
+		func(data: Dictionary) -> Dictionary: return data.merged({"trail": "a"}),
+		func(data: Dictionary) -> Dictionary:
+			return data.merged({"trail": data["trail"] + "b"}, true),
+	]
+
+	var from_first := PlayerSave.upgrade({"version": 1}, steps)
+	var from_second := PlayerSave.upgrade({"version": 2, "trail": "z"}, steps)
+
+	assert_dict(from_first).is_equal({"version": 3, "trail": "ab"})
+	assert_dict(from_second).is_equal({"version": 3, "trail": "zb"})
+
+
+func _write(text: String) -> void:
+	var file := FileAccess.open(_path, FileAccess.WRITE)
+	file.store_string(text)
+
+
+func _assert_empty(save: PlayerSave) -> void:
+	assert_dict(save.options).is_empty()
+	assert_int(save.last_seed).is_equal(0)
+	assert_int(save.dungeons_won).is_equal(0)
+
+
+func _assert_kept(save: PlayerSave, text: String) -> void:
+	assert_bool(FileAccess.file_exists(_path)).is_false()
+	assert_str(save.set_aside.get_base_dir()).is_equal(_path.get_base_dir())
+	assert_str(FileAccess.get_file_as_string(save.set_aside)).is_equal(text)

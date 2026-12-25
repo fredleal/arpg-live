@@ -1,5 +1,6 @@
 // Opens the web build in a browser as a first-time visitor, once per test scene and screen shape, and takes a
 // screenshot of each: wide ones in <screenshot-dir>, upright ones in <screenshot-dir>/upright.
+// The scenes of `PORTUGUESE` are also opened in Portuguese, as <name>-pt.
 // Fails if a scene does not show or if anything prints an error to the browser console.
 // Usage: node smoke.mjs <build-dir> <scenes-dir> <screenshot-dir>
 import { mkdirSync, rmSync } from "node:fs";
@@ -10,22 +11,25 @@ const SHAPES = [
   { folder: ".", viewport: { width: 1280, height: 720 } },
   { folder: "upright", viewport: { width: 720, height: 1280 } },
 ];
+// The screens with most of the player's texts.
+const PORTUGUESE = ["main", "prototype_end"];
 
 const [buildDir, scenesDir, screenshotDir] = process.argv.slice(2).map((path) => resolve(path));
 
 // The start scene goes right after the game: the others are compared with it.
 const others = testScenes(scenesDir);
-const scenes = ["main", "start", ...others];
+const portuguese = PORTUGUESE.map((scene) => ({ name: `${scene}-pt`, query: `${sceneQuery(scene) || "?"}&lang=pt` }));
+const scenes = [...["main", "start", ...others].map((name) => ({ name, query: sceneQuery(name) })), ...portuguese];
 
 const site = await openBuild(buildDir);
 
 // Returns the screenshot of one scene in one screen shape, or throws if it does not show.
-async function capture(scene, { folder, viewport }) {
-  const { page, logs, errors, context } = await site.openPage(viewport, sceneQuery(scene));
+async function capture({ name, query }, { folder, viewport }) {
+  const { page, logs, errors, context } = await site.openPage(viewport, query);
   try {
     await page.waitForTimeout(1_000);
 
-    const image = await page.screenshot({ path: join(screenshotDir, folder, `${scene}.png`) });
+    const image = await page.screenshot({ path: join(screenshotDir, folder, `${name}.png`) });
     const colors = await page.evaluate(async (data) => {
       const picture = new Image();
       picture.src = `data:image/png;base64,${data}`;
@@ -40,7 +44,7 @@ async function capture(scene, { folder, viewport }) {
     if (errors.length > 0) throw new Error("the game printed errors to the browser console");
     return image;
   } catch (error) {
-    throw new Error(`${scene} at ${viewport.width}x${viewport.height}: ${error.message}\n${logs.join("\n")}`);
+    throw new Error(`${name} at ${viewport.width}x${viewport.height}: ${error.message}\n${logs.join("\n")}`);
   } finally {
     await context.close();
   }
@@ -55,9 +59,9 @@ try {
     let start;
     for (const scene of scenes) {
       const image = await capture(scene, shape);
-      if (scene === "start") start = image;
+      if (scene.name === "start") start = image;
       // A name that the game does not know opens the start scene.
-      if (others.includes(scene) && image.equals(start)) throw new Error(`${scene}: the start scene stayed on the screen`);
+      if (others.includes(scene.name) && image.equals(start)) throw new Error(`${scene.name}: the start scene stayed on the screen`);
     }
   }
 } catch (error) {
@@ -69,4 +73,4 @@ if (failure) {
   console.error(`Web build did not boot: ${failure}`);
   process.exit(1);
 }
-console.log(`Web build booted. Screenshots of ${scenes.join(", ")} in ${screenshotDir}`);
+console.log(`Web build booted. Screenshots of ${scenes.map(({ name }) => name).join(", ")} in ${screenshotDir}`);

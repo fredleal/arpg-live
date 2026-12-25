@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+	<!-- The page of the web build: Godot's default one, with the name of the game, the progress in numbers and a
+	     way to try again. `task export:web` fills in the $GODOT_ parts
+	     and puts in the texts of `features/language/texts.csv`. -->
+	<head>
+		<meta charset="utf-8">
+		<!-- Without `viewport-fit`, the browser keeps the whole page out of the notch and the home bar. -->
+		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+		<meta name="theme-color" content="#1f2a44">
+		<meta name="mobile-web-app-capable" content="yes">
+		<meta name="apple-mobile-web-app-capable" content="yes">
+		<meta name="apple-mobile-web-app-title" content="ARPG">
+		<title>$GODOT_PROJECT_NAME</title>
+		<style>
+html, body, #canvas {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+/* The color of what the phone shows around the page. */
+html {
+	background-color: #1f2a44;
+}
+
+body {
+	color: white;
+	background-color: black;
+	overflow: hidden;
+	touch-action: none;
+}
+
+#canvas {
+	display: block;
+}
+
+#canvas:focus {
+	outline: none;
+}
+
+#status {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	gap: 1rem;
+	padding: 1rem;
+	background-color: #1f2a44;
+	font-family: system-ui, sans-serif;
+	text-align: center;
+}
+
+#status h1 {
+	margin: 0;
+	font-size: 2rem;
+}
+
+#status p {
+	margin: 0;
+}
+
+#status-progress {
+	width: min(20rem, 80%);
+	height: 1rem;
+	accent-color: #e0a458;
+}
+
+#status-failure {
+	max-width: 24rem;
+}
+
+#status-detail {
+	font-size: 0.75rem;
+	opacity: 0.6;
+	overflow-wrap: anywhere;
+}
+
+#status-retry {
+	margin-top: 1rem;
+	padding: 1rem 2rem;
+	font: inherit;
+	font-weight: bold;
+	color: #1f2a44;
+	background-color: #e0a458;
+	border: 0;
+	border-radius: 0.5rem;
+}
+
+#status [hidden] {
+	display: none;
+}
+		</style>
+		$GODOT_HEAD_INCLUDE
+	</head>
+	<body>
+		<canvas id="canvas">
+			<span data-text="NO_CANVAS"></span>
+		</canvas>
+
+		<noscript>
+			<!-- Without JavaScript nothing can choose a language, so the export writes both here. -->
+			<!--NO_JAVASCRIPT-->
+		</noscript>
+
+		<div id="status">
+			<h1 id="status-name">$GODOT_PROJECT_NAME</h1>
+			<progress id="status-progress"></progress>
+			<p id="status-percent" data-text="LOADING"></p>
+			<div id="status-failure" role="alert" hidden>
+				<p id="status-reason"></p>
+				<p id="status-detail"></p>
+				<button id="status-retry" type="button" data-text="TRY_AGAIN"></button>
+			</div>
+		</div>
+
+		<script type="text/csv" id="texts">
+<!--TEXTS-->
+		</script>
+		<script>
+// Before the engine loads, so that the page has its texts at once. The language is chosen as in the game.
+const say = (() => {
+	const rows = document.getElementById('texts').textContent.trim().split('\n').map((line) => line.trim().split(','));
+	const texts = Object.fromEntries(rows.map(([key, en, pt]) => [key, { en, pt }]));
+	const asked = new URLSearchParams(window.location.search).get('lang');
+	const system = navigator.language.startsWith('pt') ? 'pt' : 'en';
+	const language = ['en', 'pt'].includes(asked) ? asked : system;
+	document.documentElement.lang = language;
+	return (key) => texts[key][language];
+})();
+for (const element of document.querySelectorAll('[data-text]')) element.textContent = say(element.dataset.text);
+		</script>
+
+		<script src="$GODOT_URL"></script>
+		<script>
+const GODOT_CONFIG = $GODOT_CONFIG;
+const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
+// How long the service worker gets to make the page able to run the game.
+const SETUP_TIMEOUT_MS = 30000;
+const NOT_LOADED = say('NOT_LOADED');
+
+(function () {
+	const byId = (id) => document.getElementById(id);
+	const progress = byId('status-progress');
+	const percent = byId('status-percent');
+	let ended = false;
+
+	function fail(reason, error) {
+		if (ended) return;
+		ended = true;
+		console.error(error);
+		progress.hidden = true;
+		percent.hidden = true;
+		byId('status-reason').textContent = reason;
+		byId('status-detail').textContent = String((error && error.message) || error);
+		byId('status-failure').hidden = false;
+	}
+
+	function showProgress(current, total) {
+		if (ended) return;
+		if (current > 0 && total > 0) {
+			const done = Math.min(current / total, 1);
+			progress.value = done;
+			percent.textContent = `${say('LOADING')} ${Math.floor(done * 100)}%`;
+		} else {
+			progress.removeAttribute('value');
+			percent.textContent = say('LOADING');
+		}
+	}
+
+	byId('status-retry').addEventListener('click', () => window.location.reload());
+
+	if (typeof Engine === 'undefined') {
+		fail(NOT_LOADED, say('NO_ENGINE'));
+		return;
+	}
+	const engine = new Engine(GODOT_CONFIG);
+	const missing = Engine.getMissingFeatures({ threads: GODOT_THREADS_ENABLED });
+
+	if (missing.length === 0) {
+		engine.startGame({ onProgress: showProgress }).then(() => {
+			if (!ended) byId('status').remove();
+			ended = true;
+		}, (error) => fail(NOT_LOADED, error));
+		return;
+	}
+
+	const cannotRun = say('CANNOT_RUN');
+	const detail = `${say('MISSING')} ${missing.join(', ')}`;
+	if (!GODOT_CONFIG['serviceWorker'] || !GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] || !('serviceWorker' in navigator)) {
+		fail(cannotRun, detail);
+		return;
+	}
+	// The service worker can add what is missing, and then the page reloads (ADR 0011).
+	setTimeout(() => fail(NOT_LOADED, detail), SETUP_TIMEOUT_MS);
+	Promise.race([
+		navigator.serviceWorker.getRegistration().then((registration) => {
+			if (registration != null) {
+				return Promise.reject(new Error('Service worker already exists.'));
+			}
+			return engine.installServiceWorker();
+		}),
+		// For some reason, `getRegistration()` can stall
+		new Promise((resolve) => {
+			setTimeout(() => resolve(), 2000);
+		}),
+	]).then(() => {
+		window.location.reload();
+	}).catch((error) => {
+		// The script of the head also registers it, and reloads once it is ready.
+		console.error('Error while registering service worker:', error);
+	});
+}());
+		</script>
+	</body>
+</html>
