@@ -12,7 +12,8 @@ var _killers: Dictionary[int, int] = {}
 var _last_hits: Dictionary[int, int] = {}
 ## Actors that traded places in this tick.
 var _swapped: Dictionary[int, bool] = {}
-## For each actor that prepared an attack: the tick it is due, at whom, and after how many ticks.
+## For each actor that prepared an attack or a heal: the tick it is due, at whom, and after how
+## many ticks.
 var _due: Dictionary[int, Vector3i] = {}
 var _attacks: FightAttacks
 
@@ -62,11 +63,24 @@ func _check_events() -> Dictionary:
 		if event.kind == SimEvent.Kind.SWAP:
 			_trade(event.actor, event.target)
 			continue
-		killer = event.actor
-		var rule := _broken_by_hit(event)
+		if event.kind == SimEvent.Kind.HIT:
+			killer = event.actor
+		var rule := _broken_by_act(event)
 		if not rule.is_empty():
 			return _broken(event.actor, rule)
 	return {}
+
+
+func _broken_by_act(event: SimEvent) -> String:
+	return _broken_by_hit(event) if event.kind == SimEvent.Kind.HIT else _broken_by_heal(event)
+
+
+## A heal also keeps the rules of a blow: its reach, its preparation and its cooldown.
+func _broken_by_heal(heal: SimEvent) -> String:
+	if _dead.has(heal.actor) or _dead.has(heal.target):
+		return "the dead do not heal or get healed"
+	var rule := HealCheck.broken_by(_simulation, heal)
+	return rule if rule else _broken_by_blow(heal, _simulation.actor(heal.actor))
 
 
 func _broken_by_hit(hit: SimEvent) -> String:
@@ -154,11 +168,13 @@ func _broken_by_step(actor: int, was_dead: bool) -> String:
 
 
 ## From the tick after it began, as it may walk into reach in that one, until the tick its attack is
-## due, unless the death of the target freed it before.
+## due, unless the death of the target freed it before, or a healer lost its friend.
 func _is_preparing(actor: int) -> bool:
 	if not _due.has(actor):
 		return false
 	var due := _due[actor]
+	if HealCheck.gave_up(_simulation, actor, due.y):
+		return false
 	var began := due.x - due.z
 	var now := _simulation.tick_count
 	return now > began and now <= due.x and not _dead.has(due.y)

@@ -9,6 +9,8 @@ const TOLERANCE := 0.001
 const CHECKS: Array[String] = ["position", "health", "order", "max_health", "wears"]
 ## In the order of `Outcome.Result`.
 const OUTCOMES: Array[String] = ["ongoing", "won", "lost"]
+## What the events with an amount call it.
+const AMOUNTS: Dictionary[String, String] = {"hit": "damage", "heal": "healing"}
 ## The hero of an `outcome`.
 const HERO := 1
 
@@ -107,23 +109,23 @@ func _outcome_differences(simulation: Simulation) -> PackedStringArray:
 
 ## This and `_event_differences` build the keys in the same order, so that the texts compare.
 static func _read_event(value: Variant, where: String, check: DataCheck) -> Dictionary:
-	var is_hit: bool = value is Dictionary and str(value.get("kind")) == "hit"
-	# A preparation and a swap: they name a target and no damage.
 	var kind: String = str(value.get("kind")) if value is Dictionary else ""
-	var has_target := is_hit or kind in ["prepare", "swap"]
+	var amount: String = AMOUNTS.get(kind, "")
+	# A preparation and a swap name a target and no amount.
+	var has_target := amount != "" or kind in ["prepare", "swap"]
 	var required := ["kind", "actor"]
-	if is_hit:
-		required += ["target", "damage"]
-	elif has_target:
+	if has_target:
 		required += ["target"]
+	if amount != "":
+		required += [amount]
 	var data := check.object(value, where + " event", required)
 	var event := {"kind": str(data.get("kind")), "actor": check.integer(data, "actor", where)}
 	if has_target:
 		event["target"] = check.integer(data, "target", where)
-	if is_hit:
-		event["damage"] = check.integer(data, "damage", where)
+	if amount != "":
+		event[amount] = check.integer(data, amount, where)
 	elif not has_target and event["kind"] != "death":
-		check.fail(where, "'kind' must be 'hit', 'death', 'prepare' or 'swap'")
+		check.fail(where, "'kind' must be 'hit', 'heal', 'death', 'prepare' or 'swap'")
 	return event
 
 
@@ -137,6 +139,8 @@ func _event_differences(simulation: Simulation) -> PackedStringArray:
 		var told := {"kind": kind, "actor": event.actor, "target": event.target}
 		if event.kind == SimEvent.Kind.HIT:
 			told["damage"] = event.damage
+		elif event.kind == SimEvent.Kind.HEAL:
+			told["healing"] = event.healing
 		happened.append(told)
 	if str(happened) == str(_events):
 		return []

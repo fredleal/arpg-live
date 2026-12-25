@@ -1,11 +1,14 @@
 class_name StrikeRules
 extends RefCounted
-## What an attack does once it is allowed: it hits at once or shoots an arrow, and how damage lands.
+## What an attack does once it is allowed: it hits at once, shoots an arrow or
+## heals, and how damage lands.
 
 
 static func strike(simulation: Simulation, attacker: SimActor, target: SimActor) -> void:
 	attacker.last_attack_tick = simulation.tick_count
-	if attacker.attack.arrow_speed > 0.0:
+	if attacker.attack.healing > 0:
+		HealerRules.heal(simulation, attacker, target)
+	elif attacker.attack.arrow_speed > 0.0:
 		ArrowRules.launch(simulation, attacker, target)
 	else:
 		damage(simulation, attacker.id, target, attacker.attack)

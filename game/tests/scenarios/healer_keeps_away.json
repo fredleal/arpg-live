@@ -1,0 +1,22 @@
+{
+	"name": "A healer steps back from a prey that is too close before it heals",
+	"seed": 1,
+	"bounds": [-10, -10, 20, 20],
+	"ticks": 60,
+	"actors": [
+		{"position": [0, 0], "speed": 0, "max_health": 100, "detection": 0, "attack": {"damage": 10, "reach": 2, "cooldown_ticks": 600}},
+		{"position": [1.5, 0], "speed": 0, "max_health": 30, "detection": 0, "attack": {"damage": 0, "reach": 0, "cooldown_ticks": 0}, "hunts": 1},
+		{"position": [2, 0], "speed": 6, "max_health": 20, "detection": 10, "keep_distance": 2.95, "attack": {"damage": 0, "reach": 0, "cooldown_ticks": 0}, "heal": {"damage": 0, "healing": 8, "reach": 5, "cooldown_ticks": 100, "prepare_ticks": 30}, "hunts": 1}
+	],
+	"commands": [
+		{"tick": 1, "actor": 1, "attack": 2}
+	],
+	"expect": [
+		{"tick": 1, "events": [{"kind": "hit", "actor": 1, "target": 2, "damage": 10}]},
+		{"tick": 5, "actor": 3, "position": [2.5, 0]},
+		{"tick": 10, "events": []},
+		{"tick": 11, "events": [{"kind": "prepare", "actor": 3, "target": 2}]},
+		{"tick": 41, "actor": 3, "position": [3, 0]},
+		{"tick": 41, "events": [{"kind": "heal", "actor": 3, "target": 2, "healing": 8}]}
+	]
+}

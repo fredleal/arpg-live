@@ -9,7 +9,8 @@ var actor_id: int
 
 
 ## Adds to `parent` the body of one actor of `of_world`, already where its actor is. A boss is drawn
-## as the boss, an actor that shoots arrows as the archer, and one that prepares as the brute.
+## as the boss, one that heals as the healer, an actor that shoots arrows as the archer, and one
+## that prepares as the brute.
 static func add_to(parent: Node, of_world: World, id: int) -> Enemy:
 	# Not `preload`: the scene uses this script.
 	var stats := of_world.simulation.actor(id).stats
@@ -24,6 +25,8 @@ static func add_to(parent: Node, of_world: World, id: int) -> Enemy:
 static func _look(stats: ActorStats) -> String:
 	if stats.volley:
 		return "boss/boss"
+	if stats.heal:
+		return "healer/healer"
 	var attack := stats.attack
 	if attack and attack.arrow_speed > 0.0:
 		return "archer/archer"
@@ -44,7 +47,7 @@ func refresh() -> void:
 		var bar: HealthBar = $HealthBar
 		bar.show_health(actor.health)
 		# The warnings and looks that only some kinds of enemy have.
-		for part in ["PrepareWarning", "VolleyWarning", "EnrageLook"]:
+		for part in ["PrepareWarning", "VolleyWarning", "EnrageLook", "HealBeam"]:
 			var shown := get_node_or_null(part)
 			if shown:
 				shown.show_actor(actor, world.simulation.tick_count)

@@ -1,9 +1,9 @@
 extends GdUnitTestSuite
-## The five bodies: each has all of its parts, and the test scene stops with every move to be seen.
+## The six bodies: each has all of its parts, and the test scene stops with every move to be seen.
 
 const SCENE := "res://tests/scenes/characters.tscn"
 const BODIES: Array[String] = [
-	"hero/hero", "enemy/enemy", "archer/archer", "brute/brute", "boss/boss"
+	"hero/hero", "enemy/enemy", "archer/archer", "brute/brute", "boss/boss", "healer/healer"
 ]
 
 
@@ -28,7 +28,7 @@ func test_the_scene_stops_in_the_middle_of_every_move() -> void:
 
 	assert_bool(world.paused).is_true()
 	var poses := scene.find_children("Pose", "Node3D", true, false)
-	assert_int(poses.size()).is_equal(5 * 5)
+	assert_int(poses.size()).is_equal(6 * 5)
 	for pose: BodyPose in poses:
 		assert_bool((pose.get_parent() as Node3D).visible).is_true()
 
