@@ -15,6 +15,10 @@ var _progress: DungeonProgress
 var _own: Simulation
 ## The run that is drawn. Opening a situation replaces the one of the world.
 var _shown: Simulation
+var _tally: RunTally
+## Where best times are kept, also with `?seed=`, or "" when they are not.
+var _times_path := ""
+var _new_best := false
 
 @onready var _world: World = $World
 @onready var _view: FloorView = $FloorView
@@ -32,6 +36,7 @@ var _shown: Simulation
 @onready var _hud: FightHud = $Hud
 @onready var _sounds: FightSounds = $FightSounds
 @onready var _loot: LootView = $LootView
+@onready var _summary: RunSummary = $Hud/Summary
 @onready var _menu: GameMenu = $Menu
 @onready var _chests: ChestView = $ChestView
 
@@ -39,14 +44,16 @@ var _shown: Simulation
 func _ready() -> void:
 	var query := BrowserAddress.new().query() if OS.has_feature("web") else ""
 	_world.opens_any_run = true
-	_world.ticked.connect(_stop_when_won)
+	_world.ticked.connect(_on_tick)
 	_orders.world = _world
 	_effects.follow(_world)
+	_hud.shows_message = false
 	_hud.restart_requested.connect(_on_restart_requested)
 	var published: bool = (
 		scene_file_path == ProjectSettings.get_setting("application/run/main_scene")
 	)
-	_progress = DungeonProgress.open(query, save_path if published else "")
+	_times_path = save_path if published else ""
+	_progress = DungeonProgress.open(query, _times_path)
 	start(_progress.seed_value)
 	# Test scenes made of the game keep `Esc` for the way back to their menu.
 	if published:
@@ -105,22 +112,43 @@ func _on_restart_requested() -> void:
 
 
 ## The hero stays at the exit: an enemy must not kill the winner.
-func _stop_when_won(_events: Array[SimEvent]) -> void:
+func _on_tick(_events: Array[SimEvent]) -> void:
+	_tally.add_tick(_world.simulation)
 	if Outcome.of(_world.simulation, _hero_id) == Outcome.Result.WON:
 		_world.paused = true
 		if _world.simulation == _own:
 			_own = null
 			_progress.win(_world.simulation.actor(_hero_id))
+			var seed_value := _world.simulation.seed_value
+			_new_best = PlayerSave.keep_time(_times_path, seed_value, _tally.ticks)
 
 
 func _show_state() -> void:
 	_seed_label.text = tr("SEED") % _world.simulation.seed_value
 	_hud.show_health(_world.simulation.actor(_hero_id).health)
-	_hud.show_result(Outcome.of(_world.simulation, _hero_id))
+	var result := Outcome.of(_world.simulation, _hero_id)
+	_hud.show_result(result)
+	_show_summary(result)
+
+
+## Filled once, when the run ends.
+func _show_summary(result: Outcome.Result) -> void:
+	if result == Outcome.Result.ONGOING:
+		_summary.hide()
+	elif not _summary.visible:
+		var seed_value := _world.simulation.seed_value
+		var best := 0
+		if not _times_path.is_empty():
+			best = PlayerSave.load_file(_times_path).best_times.get(seed_value, 0)
+		var won := result == Outcome.Result.WON
+		_summary.present(_tally, won, seed_value, best, _new_best)
 
 
 func _show_run() -> void:
 	_shown = _world.simulation
+	_tally = RunTally.new(_hero_id)
+	_new_best = false
+	_summary.hide()
 	# A press that was still held when the last run ended must not move the new hero.
 	_pointer.release()
 	_action.release()

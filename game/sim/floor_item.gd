@@ -7,6 +7,8 @@ var id: int
 var item: Item
 ## On the ground plane, in meters.
 var position: Vector2
+## An actor swapped it for another one (`Loot`).
+var left_behind := false
 
 
 func _init(item_id: int, what: Item, at: Vector2) -> void:
