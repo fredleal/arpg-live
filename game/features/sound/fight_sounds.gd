@@ -18,6 +18,7 @@ var choice_path := SoundChoice.PATH
 var _world: World
 var _hero_id: int
 var _over := false
+var _shut := false
 var _on := true
 ## One player per kind: a sound that comes again starts over instead of adding up.
 var _voices: Dictionary[SoundMaker.Kind, AudioStreamPlayer] = {}
@@ -49,6 +50,7 @@ func follow(world: World, hero_id: int) -> void:
 	_world = world
 	_hero_id = hero_id
 	_over = false
+	_shut = Outcome.is_shut(world.simulation)
 	_music.follow(world, hero_id)
 	if not _world.ticked.is_connected(_hear):
 		_world.ticked.connect(_hear)
@@ -78,8 +80,18 @@ func _hear(events: Array[SimEvent]) -> void:
 		var won := result == Outcome.Result.WON
 		kinds[SoundMaker.Kind.WIN if won else SoundMaker.Kind.LOSE] = true
 	_over = result != Outcome.Result.ONGOING
+	_hear_exit(kinds)
 	for kind in kinds:
 		play(kind)
+
+
+## The exit that opens is heard instead of the death that opened it.
+func _hear_exit(kinds: Dictionary[SoundMaker.Kind, bool]) -> void:
+	var shut := Outcome.is_shut(_world.simulation)
+	if _shut and not shut:
+		kinds.erase(SoundMaker.Kind.DEATH)
+		kinds[SoundMaker.Kind.OPEN] = true
+	_shut = shut
 
 
 func _toggle() -> void:

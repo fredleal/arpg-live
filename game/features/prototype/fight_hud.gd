@@ -32,12 +32,12 @@ func _process(delta: float) -> void:
 	advance(delta)
 
 
-## Without `enemy`, only the health of the hero is shown.
-func show_health(hero: Health, enemy: Health = null) -> void:
+## Without `enemy`, only the health of the hero is shown. `enemy_text` says who the other is.
+func show_health(hero: Health, enemy: Health = null, enemy_text: String = "ENEMY_HEALTH") -> void:
 	_hero.text = tr("HERO_HEALTH") % [hero.current, hero.maximum]
 	_enemy.visible = enemy != null
 	if enemy:
-		_enemy.text = tr("ENEMY_HEALTH") % [enemy.current, enemy.maximum]
+		_enemy.text = tr(enemy_text) % [enemy.current, enemy.maximum]
 
 
 func show_result(result: Outcome.Result) -> void:

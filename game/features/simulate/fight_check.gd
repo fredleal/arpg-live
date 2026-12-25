@@ -38,7 +38,7 @@ func after_tick() -> Dictionary:
 	if failure.is_empty() and close != 0:
 		failure = _broken(close, "bodies do not overlap")
 	_remember()
-	return failure
+	return failure if failure else GuardCheck.broken(_simulation)
 
 
 func _remember() -> void:

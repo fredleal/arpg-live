@@ -5,6 +5,8 @@ extends RefCounted
 const KINDS: Array[String] = ["weapon", "armor", "charm", "potion"]
 const NUMBERS: Array[String] = ["damage", "max_health", "speed", "heals", "carry"]
 const OPTIONAL: Array[String] = ["damage", "max_health", "speed", "heals", "carry", "bonuses"]
+## The sum of the weights of a table must fit a draw of `Rng`.
+const MAX_WEIGHTS := 1000000000
 
 
 static func read_drops(value: Variant, where: String, check: DataCheck) -> DropTable:
@@ -14,6 +16,7 @@ static func read_drops(value: Variant, where: String, check: DataCheck) -> DropT
 	check.at_least(data, "nothing", 0, where)
 	for entry: Variant in check.list(data, "items", where):
 		table.entries.append(_read_entry(entry, where + " item", check))
+	_check_weights(table, where, check)
 	if data.has("rarity"):
 		table.rarity = RarityData.read(data["rarity"], where + " rarity", check)
 	return table
@@ -24,6 +27,15 @@ static func write_drops(table: DropTable) -> Dictionary:
 	if table.rarity != null:
 		data["rarity"] = RarityData.write(table.rarity)
 	return data
+
+
+## Each weight first, so that the sum cannot overflow.
+static func _check_weights(table: DropTable, where: String, check: DataCheck) -> void:
+	var too_large := func(weight: int) -> bool: return weight > MAX_WEIGHTS
+	var weights := table.entries.map(func(entry: DropEntry) -> int: return entry.weight)
+	weights.append(table.nothing)
+	if weights.any(too_large) or table.total_weight() > MAX_WEIGHTS:
+		check.fail(where, "the weights must add up to at most %d" % MAX_WEIGHTS)
 
 
 ## A list of worn items, at most one of each kind, and no potion.

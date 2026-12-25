@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://features/dungeon/dungeon_game.tscn" id="1_game"]
+[ext_resource type="Script" path="res://tests/scenes/boss_exit.gd" id="2_script"]
+
+[node name="BossExit" instance=ExtResource("1_game")]
+script = ExtResource("2_script")

@@ -10,6 +10,7 @@
 [ext_resource type="Resource" path="res://features/charger/charger.tres" id="7_charger"]
 
 [ext_resource type="Resource" path="res://features/chest/chest_drops.tres" id="6_chest"]
+[ext_resource type="Resource" path="res://features/boss/boss.tres" id="7_boss"]
 
 [resource]
 script = ExtResource("1_rules")
@@ -31,5 +32,6 @@ enemy = ExtResource("2_enemy")
 more_enemies = Array[ExtResource("5_stats")]([ExtResource("3_brute"), ExtResource("4_archer"), ExtResource("7_charger")])
 healer = ExtResource("6_healer")
 healer_group = 3
+boss = ExtResource("7_boss")
 chest_percent = 60
 chest_drops = ExtResource("6_chest")

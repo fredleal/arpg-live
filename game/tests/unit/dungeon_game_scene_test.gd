@@ -41,6 +41,7 @@ func test_reaching_the_exit_pauses_and_the_next_tap_gives_a_new_dungeon() -> voi
 	world.allows_developer = true
 	scene.scene().start(1)
 
+	world.send(SimCommand.kill(world.simulation.exit_guard))
 	world.send(SimCommand.teleport(1, DungeonGenerator.generate(RULES, 1).exit))
 	world.step()
 	await scene.simulate_frames(2)

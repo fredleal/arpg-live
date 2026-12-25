@@ -89,6 +89,15 @@ orders = NodePath("../HeroOrders")
 
 [node name="Hud" parent="." instance=ExtResource("22_hud")]
 
+[node name="EnemyHealth" parent="Hud" index="2"]
+anchor_left = 0.0
+anchor_right = 0.5
+offset_left = 16.0
+offset_top = 176.0
+offset_right = 0.0
+offset_bottom = 232.0
+horizontal_alignment = 0
+
 [node name="Seed" type="Label" parent="Hud"]
 anchors_preset = 2
 anchor_top = 1.0

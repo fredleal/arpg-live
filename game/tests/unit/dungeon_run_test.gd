@@ -50,6 +50,9 @@ func test_the_rooms_take_the_kinds_of_enemies_in_turn_and_large_groups_a_healer(
 	var expected: Array[ActorStats] = []
 	for room in range(1, dungeon.rooms.size()):
 		var count := dungeon.enemies[room].size()
+		if room == dungeon.exit_room:
+			expected.append(RULES.boss)
+			continue
 		for place in count - 1:
 			expected.append(RULES.kind_of(room))
 		expected.append(RULES.healer if count >= RULES.healer_group else RULES.kind_of(room))

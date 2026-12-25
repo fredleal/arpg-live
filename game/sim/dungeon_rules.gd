@@ -31,6 +31,9 @@ extends Resource
 ## Takes the last place of each group of at least `healer_group`, or null for none in any room.
 @export var healer: ActorStats
 @export var healer_group: int
+## Alone in the room of the exit, which then fills its cell, and keeps the exit shut while it lives.
+## Null for no boss.
+@export var boss: ActorStats
 ## Of 100 rooms off every shortest way to the exit, how many get a chest.
 @export var chest_percent: int
 @export var chest_drops: DropTable
@@ -53,6 +56,15 @@ func kind_of(room: int) -> ActorStats:
 func kind_at(room: int, place: int, count: int) -> ActorStats:
 	var heals := healer != null and count >= healer_group and place == count - 1
 	return healer if heals else kind_of(room)
+
+
+## The area that the room of the exit gets: the whole cell of `room` but its walls with a boss, or
+## the room as it is without one.
+func exit_area(room: Rect2i) -> Rect2i:
+	if boss == null:
+		return room
+	var side := cell_side()
+	return Rect2i(room.position / side * side + Vector2i.ONE, Vector2i.ONE * (side - 2))
 
 
 ## How far any enemy of a room may notice the hero.

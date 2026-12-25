@@ -70,12 +70,14 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
   - A hunter that had noticed its prey and no longer sees it moves to where the prey was when it last noticed it
     (its order is `move`), then stops. On the way it notices the prey again as usual. A prey that only gets
     farther than `detection`, still in sight, is given up at once. A `teleport` of the hunter ends the search.
-- `exit` (optional): `{"position": [x, y], "radius": meters}`, with a radius above 0. The hero then wins by being
+- `exit` (optional): `{"position": [x, y], "radius": meters, "guard": actor id}`, with a radius above 0. The hero then wins by being
   alive within the radius (the edge included) of that point, also with enemies alive, and killing every enemy does
   not win. Without an exit the hero wins when it is the last one alive. A dead hero loses in both cases.
   A win is final: it is taken at the end of a tick, and from then on the winner takes hits with `damage` 0 and
   stays the winner. Without an exit, a hero who is the only actor of the run has had nothing to win yet.
   Like other points, an exit in a wall or outside the bounds becomes the nearest point of the floor.
+  With `guard` (optional: the id of an actor other than the hero) the exit is shut while that actor lives: the hero
+  does not win there until it dies, and then also wins if it already stands within the radius (ADR 0040).
 - `actors`: in the order they act. An actor's id is its place in the list, from 1. A starting position outside the
   floor is moved to the nearest point of it.
   - `position`, `speed` (meters per second), `max_health` (whole number), `detection` (meters).
@@ -151,7 +153,7 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
   - `drops` (optional): what it may drop when it dies, as `{"nothing": 4, "items": [...]}`. Each item has `weight`,
     `name`, `kind` (`"weapon"`, `"armor"`, `"charm"` or `"potion"`) and, optional, what it adds: `damage`, `max_health` (whole
     numbers) and `speed` (meters per second). A potion also needs `heals` and `carry` (see "Potions"). `nothing` and the
-    weights are whole numbers, never negative. An item may also have `bonuses`, as below, and `drops` may have `rarity`
+    weights are whole numbers, never negative, and add up to at most 1000000000. An item may also have `bonuses`, as below, and `drops` may have `rarity`
     (see "Items").
 - `chests` (optional): see "Chests". Each is `{"position": [x, y], "guards": [actor ids], "drops": {...}}`, with `drops` as
   of an actor. A position in a wall becomes the nearest point of the floor.
