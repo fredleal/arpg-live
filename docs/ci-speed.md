@@ -81,15 +81,15 @@ minutes. With five pushes in five minutes, jobs waited up to 1:36 for a machine 
 - **Building once for `metrics` and `screens` too:** an export takes 3 to 5 seconds, and they need other builds, with the
   probe.
 - **`task dungeon` next to the tests and simulations:** it has a limit of 60 seconds and went over it. #199 was merged with
-  this mistake, and `godot-quality` was red in several pull requests until #202. It now runs only next to light checks.
+  this mistake, and `godot-quality` was red in several pull requests until #202. It now runs only next to light checks, and
+  its limit is 120 seconds, because a slow machine took 47 on its own.
 
 ## What to do next
 
 1. **Take the draw calls from the pictures.** `metrics` and `screens` open the same scenes of the same two versions. One
    job could do both and save about 4 minutes of machine time for each push.
 2. **Skip the browser test when only documents changed.** The required checks must still report, so this needs care.
-3. **A higher or relative limit for `task dungeon`.** A slow machine already took 47 of its 60 seconds.
-4. **Fewer jobs per push if many agents work at once**, for example `metrics` only before a merge into `develop`.
+3. **Fewer jobs per push if many agents work at once**, for example `metrics` only before a merge into `develop`.
 
 [b]: https://github.com/fredleal/arpg-live/actions/runs/51766234637
 [q]: https://github.com/fredleal/arpg-live/actions/runs/51766234619
