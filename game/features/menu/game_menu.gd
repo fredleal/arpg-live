@@ -182,9 +182,7 @@ func _change_volume(by: int) -> void:
 
 
 func _change_language() -> void:
-	var now := TranslationServer.get_locale().left(2)
-	var choices := Language.CHOICES
-	_options.language = choices[(choices.find(now) + 1) % choices.size()]
+	_options.change_language()
 	_keep()
 
 
@@ -196,5 +194,5 @@ func _change_full_screen() -> void:
 
 func _keep() -> void:
 	_options.keep(options_path)
-	_options.apply("")
+	_options.apply(_options.address_query)
 	show_screen(screen)
