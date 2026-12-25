@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="DropTable" format=3]
+
+[ext_resource type="Script" path="res://sim/drop_table.gd" id="table"]
+[ext_resource type="Script" path="res://sim/drop_entry.gd" id="entry"]
+[ext_resource type="Resource" path="res://features/loot/rusty_sword.tres" id="rusty_sword"]
+[ext_resource type="Resource" path="res://features/loot/padded_coat.tres" id="padded_coat"]
+[ext_resource type="Resource" path="res://features/loot/swift_charm.tres" id="swift_charm"]
+
+[sub_resource type="Resource" id="rusty_sword_entry"]
+script = ExtResource("entry")
+item = ExtResource("rusty_sword")
+weight = 3
+
+[sub_resource type="Resource" id="padded_coat_entry"]
+script = ExtResource("entry")
+item = ExtResource("padded_coat")
+weight = 2
+
+[sub_resource type="Resource" id="swift_charm_entry"]
+script = ExtResource("entry")
+item = ExtResource("swift_charm")
+weight = 1
+
+[resource]
+script = ExtResource("table")
+nothing = 4
+entries = Array[ExtResource("entry")]([SubResource("rusty_sword_entry"), SubResource("padded_coat_entry"), SubResource("swift_charm_entry")])
