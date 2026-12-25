@@ -7,6 +7,10 @@ dungeon is won, so that a loss or a reload starts the next dungeon again with wh
 The option of the shake is read and written everywhere. Best times are kept by the published game, also with
 `?seed=`.
 
+The title also writes it: "New dungeon" moves `last_seed` on, and "Choose a seed" does what `?seed=` does.
+The options screen keeps `volume` (0 to 100), `language` (`en`, `pt` or empty for the one of the browser) and
+`full_screen` (true or false) in `options` (`GameOptions`).
+
 ```json
 { "version": 3, "options": {}, "last_seed": 0, "dungeons_won": 0, "worn": [], "best_times": {} }
 ```

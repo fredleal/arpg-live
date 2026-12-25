@@ -48,6 +48,22 @@ STAT_SPEED,speed,de velocidade
 Rusty sword,Rusty sword,Espada enferrujada
 Padded coat,Padded coat,Casaco acolchoado
 Swift charm,Swift charm,Amuleto veloz
+CONTINUE,Continue,Continuar
+NEW_DUNGEON,New dungeon,Nova masmorra
+CHOOSE_SEED,Choose a seed,Escolher uma semente
+OPTIONS,Options,Opções
+PAUSED,Paused,Pausado
+RESUME,Resume,Retomar
+TO_TITLE,Title screen,Tela inicial
+VOLUME,Volume %d%%,Volume %d%%
+QUIETER,Quieter,Mais baixo
+LOUDER,Louder,Mais alto
+LANGUAGE,Language: English,Idioma: Português
+FULL_SCREEN_ON,Full screen: on,Tela cheia: ligada
+FULL_SCREEN_OFF,Full screen: off,Tela cheia: desligada
+BACK,Back,Voltar
+START,Start,Começar
+PAUSE_SIGN,II,II
 Keen blade,Keen blade,Lâmina afiada
 Plated coat,Plated coat,Casaco reforçado
 Winged charm,Winged charm,Amuleto alado
