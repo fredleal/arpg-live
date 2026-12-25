@@ -5,7 +5,7 @@
 // Usage: node smoke.mjs <build-dir> <scenes-dir> <screenshot-dir>
 import { mkdirSync, rmSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { inBrowsers, sceneQuery, SHAPES, testScenes } from "./build.mjs";
+import { openBuild, sceneQuery, SHAPES, testScenes } from "./build.mjs";
 
 // The screens with most of the player's texts.
 const PORTUGUESE = ["main", "prototype_end"];
@@ -17,8 +17,10 @@ const others = testScenes(scenesDir);
 const portuguese = PORTUGUESE.map((scene) => ({ name: `${scene}-pt`, query: `${sceneQuery(scene) || "?"}&lang=pt` }));
 const scenes = [...["main", "start", ...others].map((name) => ({ name, query: sceneQuery(name) })), ...portuguese];
 
+const site = await openBuild(buildDir);
+
 // Returns the screenshot of one scene in one screen shape, or throws if it does not show.
-async function capture(site, { name, query }, { folder, viewport }) {
+async function capture({ name, query }, { folder, viewport }) {
   const { page, logs, errors, context } = await site.openPage(viewport, query);
   try {
     await page.waitForTimeout(1_000);
@@ -44,23 +46,27 @@ async function capture(site, { name, query }, { folder, viewport }) {
   }
 }
 
+let failure;
 try {
   // Old screenshots would be posted as part of this build.
   rmSync(screenshotDir, { recursive: true, force: true });
-  for (const { folder } of SHAPES) mkdirSync(join(screenshotDir, folder), { recursive: true });
-  const captures = SHAPES.flatMap((shape) => scenes.map((scene) => ({ scene, shape })));
-  const images = new Map();
-  await inBrowsers(buildDir, captures, async ({ scene, shape }, site) => {
-    images.set(`${scene.name} ${shape.name}`, await capture(site, scene, shape));
-  });
-  // A name that the game does not know opens the start scene.
-  for (const name of others) {
-    for (const shape of SHAPES) {
-      if (images.get(`${name} ${shape.name}`).equals(images.get(`start ${shape.name}`))) throw new Error(`${name}: the start scene stayed on the screen`);
+  for (const shape of SHAPES) {
+    mkdirSync(join(screenshotDir, shape.folder), { recursive: true });
+    let start;
+    for (const scene of scenes) {
+      const image = await capture(scene, shape);
+      if (scene.name === "start") start = image;
+      // A name that the game does not know opens the start scene.
+      if (others.includes(scene.name) && image.equals(start)) throw new Error(`${scene.name}: the start scene stayed on the screen`);
     }
   }
 } catch (error) {
-  console.error(`Web build did not boot: ${error.message}`);
+  failure = error.message;
+}
+await site.close();
+
+if (failure) {
+  console.error(`Web build did not boot: ${failure}`);
   process.exit(1);
 }
 console.log(`Web build booted. Screenshots of ${scenes.map(({ name }) => name).join(", ")} in ${screenshotDir}`);

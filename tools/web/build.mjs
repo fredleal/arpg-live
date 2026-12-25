@@ -44,20 +44,6 @@ export async function waitForProbe({ page, logs }) {
   return JSON.parse(line.slice(PROBE_LINE.length));
 }
 
-// Runs `work(item, site)` on every item in several browsers at the same time. The first error stops all of them.
-export async function inBrowsers(buildDir, items, work, browsers = Number(process.env.BROWSERS ?? 2)) {
-  const waiting = [...items];
-  const sites = await Promise.all(Array.from({ length: browsers }, () => openBuild(buildDir)));
-  try {
-    await Promise.all(sites.map(async (site) => {
-      while (waiting.length > 0) await work(waiting.shift(), site);
-    }));
-  } finally {
-    waiting.length = 0;
-    await Promise.all(sites.map((site) => site.close()));
-  }
-}
-
 export async function openBuild(buildDir) {
   // What a check does to the network: it gets the path, and answers with an HTTP status to fail with, "down" to
   // drop the connection, or nothing to serve the file. It can also return a promise, to hold the file back.

@@ -3,11 +3,12 @@
 // Usage: node screens.mjs <build-dir> <scenes-dir> <screenshot-dir>
 import { mkdirSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { inBrowsers, sceneQuery, SHAPES, testScenes, waitForProbe } from "./build.mjs";
+import { openBuild, sceneQuery, SHAPES, testScenes, waitForProbe } from "./build.mjs";
 
 const [buildDir, scenesDir, screenshotDir] = process.argv.slice(2).map((path) => resolve(path));
+const site = await openBuild(buildDir);
 
-async function capture({ scene, shape: { folder, viewport } }, site) {
+async function capture(scene, { folder, viewport }) {
   const { page, context, logs } = await site.openPage(viewport, sceneQuery(scene));
   try {
     await waitForProbe({ page, logs });
@@ -19,11 +20,17 @@ async function capture({ scene, shape: { folder, viewport } }, site) {
   }
 }
 
-const scenes = ["main", "start", ...testScenes(scenesDir)];
-for (const { folder } of SHAPES) mkdirSync(join(screenshotDir, folder), { recursive: true });
+let failure;
 try {
-  await inBrowsers(buildDir, SHAPES.flatMap((shape) => scenes.map((scene) => ({ scene, shape }))), capture);
+  for (const shape of SHAPES) {
+    mkdirSync(join(screenshotDir, shape.folder), { recursive: true });
+    for (const scene of ["main", "start", ...testScenes(scenesDir)]) await capture(scene, shape);
+  }
 } catch (error) {
-  console.error(`Screenshots failed: ${error.message}`);
+  failure = error.message;
+}
+await site.close();
+if (failure) {
+  console.error(`Screenshots failed: ${failure}`);
   process.exit(1);
 }
