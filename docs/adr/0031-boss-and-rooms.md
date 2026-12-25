@@ -1,4 +1,4 @@
-# ADR 0030: A boss, a second attack and a room it keeps to
+# ADR 0031: A boss, a second attack and a room it keeps to
 
 - Status: Accepted
 - Date: 2026-12-24

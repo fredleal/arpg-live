@@ -31,6 +31,7 @@
 | [0027](0027-items-and-drops.md) | Items on the floor and what the dead drop | Accepted |
 | [0029](0029-bodies-block.md) | Bodies block, and nobody is pushed | Accepted |
 | [0028](0028-arrows-and-kinds-of-hunter.md) | Arrows that travel, and one class per kind of hunter | Accepted |
+| [0030](0030-sight-only-when-it-decides.md) | A hunter checks its line of sight only when the answer matters | Accepted |
 
 New ADRs copy the structure of an existing one: Status, Date, Context, Decision, Alternatives considered, Rationale.
-| [0030](0030-boss-and-rooms.md) | A boss, a second attack and a room it keeps to | Accepted |
+| [0031](0031-boss-and-rooms.md) | A boss, a second attack and a room it keeps to | Accepted |
