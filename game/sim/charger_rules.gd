@@ -1,6 +1,6 @@
 class_name ChargerRules
 extends RefCounted
-## What a charger does once it has aimed (ADR 0035): it runs down its lane, hits whoever is in the
+## What a charger does once it has aimed (ADR 0037): it runs down its lane, hits whoever is in the
 ## way once, except its own side, and is stunned when a wall ends the run. It closes in and aims as
 ## a chaser does.
 

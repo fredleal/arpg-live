@@ -11,7 +11,7 @@ import { join, resolve } from "node:path";
 import { openBuild, sceneQuery, SHAPES, testScenes } from "./build.mjs";
 
 // The screens with most of the player's texts.
-const PORTUGUESE = ["main", "prototype_end"];
+const PORTUGUESE = ["main", "menu_options", "menu_pause", "menu_seed", "menu_title", "prototype_end"];
 
 const FIGHT = "melee";
 

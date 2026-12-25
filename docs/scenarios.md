@@ -113,7 +113,7 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
     comes within 0.4 m of its line with no wall between, except the archer and the actors that hunt the same prey as
     the archer. It ends at that hit, at a wall, at the bounds or at the end of its range. Arrows fly after the
     commands of a tick and before the actors act, in the order they were shot, also when their archer is dead.
-  - An attack with `charge_speed` above 0 is a charge (ADR 0035). It needs `prepare_ticks` above 0, and has no
+  - An attack with `charge_speed` above 0 is a charge (ADR 0037). It needs `prepare_ticks` above 0, and has no
     `arrow_speed` or `healing`; only it may have `stun_ticks`. When the preparation begins, its lane is set: from the
     attacker toward the target, as far as `reach`, cut where the floor or the `room` of the attacker ends. When the
     preparation ends, hit or miss, the attacker runs along the lane from the next tick on, and does nothing else.
@@ -194,7 +194,9 @@ Ignored unless `developer` is `true`. Those about a dead actor, or one that does
   - `events`: everything that happened in that tick, in order; `[]` means nothing. An event is
     `{"kind": "hit", "actor", "target", "damage"}`, `{"kind": "prepare", "actor", "target"}`,
     `{"kind": "heal", "actor", "target", "healing"}` (what the target really got back, above 0),
-    `{"kind": "death", "actor"}`, `{"kind": "stun", "actor"}` or `{"kind": "swap", "actor", "target"}`;
+    `{"kind": "death", "actor"}`, `{"kind": "stun", "actor"}`, `{"kind": "swap", "actor", "target"}` or
+    `{"kind": "find", "actor", "target"}` (the id of the item, worn for the first time: taking back one that was
+    left behind in a swap is no find);
   - `outcome`: `"ongoing"`, `"won"` or `"lost"`, for actor 1 as the hero.
 
 A position matches when it is at most **0.001 meters** from the expected one. Everything else must be equal.

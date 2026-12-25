@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/scenes/menu.gd" id="1_scene"]
+[ext_resource type="PackedScene" path="res://features/menu/game_menu.tscn" id="2_menu"]
+
+[node name="Menuseed" type="Node"]
+script = ExtResource("1_scene")
+screen = 4
+
+[node name="Menu" parent="." instance=ExtResource("2_menu")]

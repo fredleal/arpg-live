@@ -1,0 +1,25 @@
+{
+  "name": "Wearing an item is a find, and taking back one that was left behind is not",
+  "seed": 1,
+  "bounds": [-10, -10, 20, 20],
+  "developer": true,
+  "ticks": 4,
+  "actors": [
+    {"position": [0, 0], "speed": 6, "max_health": 100, "detection": 0, "attack": {"damage": 10, "reach": 1.5, "cooldown_ticks": 60}, "picks_up": true},
+    {"position": [0.4, 0], "speed": 4, "max_health": 100, "detection": 0, "attack": {"damage": 5, "reach": 1.5, "cooldown_ticks": 60}, "drops": {"nothing": 0, "items": [{"weight": 1, "name": "Fine sword", "kind": "weapon", "damage": 8}]}},
+    {"position": [0.4, 0], "speed": 4, "max_health": 100, "detection": 0, "attack": {"damage": 5, "reach": 1.5, "cooldown_ticks": 60}, "drops": {"nothing": 0, "items": [{"weight": 1, "name": "Rusty sword", "kind": "weapon", "damage": 2}]}}
+  ],
+  "commands": [
+    {"tick": 1, "actor": 2, "kill": true},
+    {"tick": 2, "actor": 3, "kill": true},
+    {"tick": 3, "actor": 1, "take": 2},
+    {"tick": 4, "actor": 1, "take": 3}
+  ],
+  "expect": [
+    {"tick": 1, "events": [{"kind": "death", "actor": 2}, {"kind": "find", "actor": 1, "target": 1}]},
+    {"tick": 2, "events": [{"kind": "death", "actor": 3}]},
+    {"tick": 3, "events": [{"kind": "find", "actor": 1, "target": 2}]},
+    {"tick": 4, "events": []},
+    {"tick": 4, "actor": 1, "wears": ["Fine sword"]}
+  ]
+}

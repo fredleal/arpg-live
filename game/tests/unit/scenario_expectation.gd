@@ -111,8 +111,8 @@ func _outcome_differences(simulation: Simulation) -> PackedStringArray:
 static func _read_event(value: Variant, where: String, check: DataCheck) -> Dictionary:
 	var kind: String = str(value.get("kind")) if value is Dictionary else ""
 	var amount: String = AMOUNTS.get(kind, "")
-	# A preparation and a swap name a target and no amount.
-	var has_target := amount != "" or kind in ["prepare", "swap"]
+	# A preparation, a swap and a find name a target and no amount.
+	var has_target := amount != "" or kind in ["prepare", "swap", "find"]
 	var required := ["kind", "actor"]
 	if has_target:
 		required += ["target"]
@@ -125,7 +125,9 @@ static func _read_event(value: Variant, where: String, check: DataCheck) -> Dict
 	if amount != "":
 		event[amount] = check.integer(data, amount, where)
 	elif not has_target and event["kind"] not in ["death", "stun"]:
-		check.fail(where, "'kind' must be 'hit', 'heal', 'death', 'prepare', 'swap' or 'stun'")
+		check.fail(
+			where, "'kind' must be 'hit', 'heal', 'death', 'prepare', 'swap', 'find' or 'stun'"
+		)
 	return event
 
 
