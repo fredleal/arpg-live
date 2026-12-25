@@ -41,7 +41,7 @@ jobs:
           prompt: Follow the prompt in docs/agent-prompts/reviewer.md for pull request ${{ github.event.number }}.
           claude_args: |
             --model claude-sonnet-5-6
-            --max-turns 40
+            --max-turns 100
             --setting-sources user
             --permission-mode dontAsk
             --tools "Read,Grep,Glob"
