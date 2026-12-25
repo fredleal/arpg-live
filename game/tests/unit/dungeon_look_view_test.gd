@@ -59,3 +59,15 @@ func _game() -> Node3D:
 	var game: Node3D = auto_free(load(GAME).instantiate())
 	add_child(game)
 	return game
+
+
+func test_a_run_without_a_floor_takes_the_decorations_down() -> void:
+	var game := _game()
+	var view: DungeonLookView = game.get_node("Looks")
+	var world: World = game.get_node("World")
+
+	world.start(Rect2(0, 0, 10, 10))
+	view.floor_view.draw(null)
+	view.show_look(world.simulation)
+
+	assert_array(view.placed()).is_empty()

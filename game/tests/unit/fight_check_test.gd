@@ -139,3 +139,51 @@ func test_an_arrow_hit_is_not_checked_like_a_blow() -> void:
 
 func _hit(actor: int, target: int) -> SimEvent:
 	return SimEvent.new(SimEvent.Kind.HIT, actor, target, 1)
+
+
+func test_a_volley_is_checked_with_its_own_preparation() -> void:
+	_boss(Vector2(5, 0))
+	_simulation.step()
+	_simulation.events = [SimEvent.new(SimEvent.Kind.PREPARE, 1, 2)]
+	assert_dict(_check.after_tick()).is_empty()
+
+	_simulation.step()
+	_simulation.actor(1).position += Vector2(0, 1)
+
+	var expected := {"actor": 1, "rule": "a preparing attacker does not move"}
+	assert_dict(_check.after_tick()).is_equal(expected)
+
+
+func test_a_hit_of_an_arrow_of_a_volley_is_not_checked_like_a_blow() -> void:
+	_boss(Vector2(5, 0))
+	var boss := _simulation.actor(1)
+	_simulation.arrows = [Arrow.new(1, boss.stats.volley, Vector2.ZERO, Vector2(8, 0))]
+	_check = FightCheck.new(_simulation)
+	_simulation.step()
+	_simulation.arrows = []
+	_simulation.events = [_hit(1, 2)]
+
+	assert_dict(_check.after_tick()).is_empty()
+
+
+func test_a_slam_of_a_boss_beyond_reach_is_caught() -> void:
+	_boss(Vector2(5, 0))
+	_simulation.actor(1).attack = _simulation.actor(1).stats.attack
+	_simulation.step()
+	_simulation.events = [_hit(1, 2)]
+
+	assert_dict(_check.after_tick()).is_equal({"actor": 1, "rule": "hit within reach"})
+
+
+## Actor 1 gets a second attack, which shoots, and is using it. `prey` is where actor 2 stands.
+func _boss(prey: Vector2) -> void:
+	var stats: ActorStats = Fight.HERO_STATS.duplicate(true)
+	stats.volley = stats.attack.duplicate()
+	stats.volley.prepare_ticks = 10
+	stats.volley.arrow_speed = 10.0
+	stats.volley.reach = 8.0
+	var boss := _simulation.actor(1)
+	boss.stats = stats
+	boss.attack = stats.volley
+	_simulation.actor(2).position = prey
+	_check = FightCheck.new(_simulation)
