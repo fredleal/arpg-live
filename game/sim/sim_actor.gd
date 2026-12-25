@@ -14,6 +14,9 @@ var order := Order.NONE
 var order_point: Vector2
 ## Actor id of an attack order.
 var order_target: int
+## The corners still to pass on the way around walls, and the tile the way leads to (`FloorRoutes`).
+var route: Array[Vector2] = []
+var route_tile: Vector2i
 ## Actor id this one attacks on its own while it can detect it. 0 means it only obeys commands.
 var prey: int
 ## Takes hits without losing health. Only a developer command turns it on.

@@ -18,13 +18,19 @@ func _init(corner: Vector2i, tile_rows: PackedStringArray) -> void:
 
 
 func is_floor(point: Vector2) -> bool:
+	return floor_tile_at(point).x >= 0
+
+
+## A floor tile that contains the point, as column and row from the origin, or (-1, -1). A point on
+## the line between tiles is in both.
+func floor_tile_at(point: Vector2) -> Vector2i:
 	# One number at a time, as `_reach` does: a Vector2 would round to 32 bits and could move a
 	# point out of a wall.
 	for y: int in _tiles_at(point.y - origin.y):
 		for x: int in _tiles_at(point.x - origin.x):
-			if _is_floor_tile(x, y):
-				return true
-	return false
+			if is_floor_tile(x, y):
+				return Vector2i(x, y)
+	return Vector2i(-1, -1)
 
 
 ## The point itself when it is on the floor. Of several points at the same distance, the one in the
@@ -36,7 +42,7 @@ func nearest(point: Vector2) -> Vector2:
 	var best_distance := INF
 	for y in rows.size():
 		for x in rows[y].length():
-			if not _is_floor_tile(x, y):
+			if not is_floor_tile(x, y):
 				continue
 			var corner := Vector2(origin + Vector2i(x, y))
 			var candidate := point.clamp(corner, corner + Vector2.ONE)
@@ -101,7 +107,7 @@ func _any_floor(along: int, lanes: Array[int], axis: int) -> bool:
 	for lane in lanes:
 		var x := along if axis == Vector2.AXIS_X else lane
 		var y := lane if axis == Vector2.AXIS_X else along
-		if _is_floor_tile(x, y):
+		if is_floor_tile(x, y):
 			return true
 	return false
 
@@ -114,5 +120,6 @@ func _tiles_at(coordinate: float) -> Array[int]:
 	return [tile]
 
 
-func _is_floor_tile(x: int, y: int) -> bool:
+## Whether the tile at this column and row, counted from the origin, is floor. Outside them is wall.
+func is_floor_tile(x: int, y: int) -> bool:
 	return y >= 0 and y < rows.size() and x >= 0 and x < rows[y].length() and rows[y][x] == FLOOR

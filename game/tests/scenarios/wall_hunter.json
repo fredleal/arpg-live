@@ -1,0 +1,22 @@
+{
+	"name": "A hunter walks around a wall to reach its prey",
+	"seed": 1,
+	"bounds": [0, 0, 7, 6],
+	"floor": [
+		".......",
+		".#...#.",
+		".#...#.",
+		".#...#.",
+		".#####.",
+		"......."
+	],
+	"ticks": 160,
+	"actors": [
+		{"position": [3.5, 5.5], "speed": 6, "max_health": 10, "detection": 0, "attack": {"damage": 4, "reach": 1, "cooldown_ticks": 30}},
+		{"position": [3.5, 2.5], "speed": 6, "max_health": 10, "detection": 20, "attack": {"damage": 4, "reach": 1, "cooldown_ticks": 30}, "hunts": 1}
+	],
+	"commands": [],
+	"expect": [
+		{"tick": 160, "actor": 1, "health": 0}
+	]
+}
