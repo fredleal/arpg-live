@@ -1,5 +1,5 @@
 extends Control
-## One button per test scene. `SceneNavigator` brings the player back here.
+## One button per test scene and the game version. `SceneNavigator` brings the player back here.
 
 const SELECTED: StyleBox = preload("res://core/selected.tres")
 
@@ -10,6 +10,8 @@ var open_scene := func(path: String) -> void: get_tree().change_scene_to_file.ca
 
 
 func _ready() -> void:
+	var version: Label = $Version
+	version.text = "v%s" % ProjectSettings.get_setting("application/config/version")
 	for scene_name in SceneCatalog.names():
 		_add_button(scene_name)
 	# So that keys and a gamepad have a place to start from.

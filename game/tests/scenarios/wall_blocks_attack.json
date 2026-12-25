@@ -1,0 +1,21 @@
+{
+	"name": "An attacker in reach behind a wall walks on until it can hit",
+	"seed": 1,
+	"bounds": [0, 0, 3, 3],
+	"floor": [
+		"...",
+		".#.",
+		"..."
+	],
+	"ticks": 40,
+	"actors": [
+		{"position": [0.5, 1.5], "speed": 6, "max_health": 10, "detection": 0, "attack": {"damage": 4, "reach": 2.5, "cooldown_ticks": 60}},
+		{"position": [2.5, 1.5], "speed": 6, "max_health": 10, "detection": 0, "attack": {"damage": 4, "reach": 1, "cooldown_ticks": 30}}
+	],
+	"commands": [{"tick": 1, "actor": 1, "attack": 2}],
+	"expect": [
+		{"tick": 1, "events": []},
+		{"tick": 1, "actor": 1, "order": "attack"},
+		{"tick": 40, "actor": 2, "health": 6}
+	]
+}

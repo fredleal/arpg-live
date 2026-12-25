@@ -65,8 +65,9 @@ task bench BASE=origin/develop    # that version and the current one, in turns
 ```
 
 Sizes of 2, 50 and 200 actors run 1200 ticks each, 7 times, always from the same seed. The actors are invincible and
-hunt each other in a ring. **50 walled** is 50 such hunters on a floor of 60 by 60 tiles
-with blocks of walls, where they have to find ways around them (ADR 0023). The results are printed and saved as `build/bench/result.json`.
+hunt each other in a ring. **50 walled** is 50 such actors on a floor of 60 by 60 tiles
+with blocks of walls, where they have to find ways around them (ADR 0023). They have attack orders instead of
+hunting, since a hunter does not notice its prey through a wall (ADR 0025). The results are printed and saved as `build/bench/result.json`.
 
 - **average** and **p95** (95 % of the ticks took at most this) are in microseconds: 1000 µs are 1 ms, and a tick has
   16 667 µs at 60 per second.
