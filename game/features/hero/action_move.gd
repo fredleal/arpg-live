@@ -94,8 +94,8 @@ func _walk(direction: Vector2) -> void:
 		_given = orders.given
 
 
-## The point ahead, or how far a step can go towards it. Past a thin wall, the closest floor would be
-## on its other side.
+## The point ahead, or how far a step can go towards it. Past a thin wall, the closest floor would
+## be on its other side.
 func _ahead(from: Vector2, direction: Vector2) -> Vector2:
 	var point := from + direction * AHEAD
 	var map := orders.world.simulation.floor_map
