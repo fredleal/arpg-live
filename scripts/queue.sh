@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Work queue for the issue workers. Several can run at the same time.
 # Usage: scripts/queue.sh claim            prints `issue=<number>`, or `none: <reason>`
-#        scripts/queue.sh release <number> frees the issue when its PR is open or the work stopped
+#        scripts/queue.sh release <number> frees the issue when its PR is open or the work stopped; without an
+#                                          open PR the issue gets `agent:ready` back
 #
 # Reservations are empty commits on the branch `agent-queue`: "claim issue N" or "release issue N". Two agents
 # that write at the same time build on the same commit, so git accepts the first push and refuses the second,
@@ -22,6 +23,11 @@ dependencies() {
 # An issue stays open until the release, so "done" means that develop has a commit that closes it.
 is_merged() {
   [ -n "$(git log origin/develop --extended-regexp --regexp-ignore-case --grep="(close[sd]?|fix(e[sd])?|resolve[sd]?) #$1([^0-9]|\$)" --format=%h -n 1)" ]
+}
+
+# True if one of the open pull requests in $1 closes the issue $2.
+has_open_pr() {
+  jq -r '.body // ""' <<<"$1" | grep -qiE "(close[sd]?|fix(e[sd])?|resolve[sd]?) #$2([^0-9]|\$)"
 }
 
 fetch_queue() {
@@ -57,9 +63,9 @@ record() {
 next_issue() {
   local prs="$1" held="$2" ready number body dependency blocked
   ready=$(gh api --paginate "repos/$repo/issues?labels=agent:ready&state=open&creator=$owner&sort=created&direction=asc&per_page=100" \
-    --jq '.[] | select(.pull_request | not) | .number') || exit 1
+    --jq '.[] | select((.pull_request | not) and ([.labels[].name] | any(. == "needs-info" or . == "blocked") | not)) | .number') || exit 1
   for number in $ready; do
-    if jq -r '.body // ""' <<<"$prs" | grep -qiE "(close[sd]?|fix(e[sd])?|resolve[sd]?) #$number([^0-9]|\$)" || is_merged "$number"; then
+    if has_open_pr "$prs" "$number" || is_merged "$number"; then
       continue
     fi
     if grep -qx "$number" <<<"$held"; then
@@ -108,14 +114,30 @@ claim() {
   gh api -X DELETE "repos/$repo/issues/$number/labels/agent:ready" --silent || echo "Could not remove agent:ready" >&2
 }
 
+# Gives back the label that `claim` took, unless a pull request is waiting.
+make_ready() {
+  local prs
+  prs=$(gh api --paginate "repos/$repo/pulls?state=open&per_page=100" --jq '.[] | {body}') || exit 1
+  if ! has_open_pr "$prs" "$1"; then
+    gh api "repos/$repo/issues/$1/labels" -f 'labels[]=agent:ready' --silent
+  fi
+}
+
 release() {
+  local held=""
   gh api -X DELETE "repos/$repo/issues/$1/labels/agent:working" --silent 2>/dev/null || true
   while true; do
     fetch_queue
-    if ! reserved | grep -qx "$1" || record release "$1"; then
+    reserved | grep -qx "$1" || break
+    if record release "$1"; then
+      held=yes
       break
     fi
   done
+  # Only an issue that an agent had: release must not offer any other issue to the agents.
+  if [ -n "$held" ]; then
+    make_ready "$1"
+  fi
   echo "released #$1"
 }
 
