@@ -79,7 +79,7 @@ static func _first_in_way(simulation: Simulation, arrow: Arrow, next: Vector2) -
 	var way := arrow.position.direction_to(next)
 	var length := arrow.position.distance_to(next)
 	for each: SimActor in simulation.targets_of(arrow.shooter):
-		if _same_side(simulation.actor(arrow.shooter), each):
+		if AttackRules.same_side(simulation.actor(arrow.shooter), each):
 			continue
 		var along := clampf((each.position - arrow.position).dot(way), 0.0, length)
 		var passes := each.position.distance_to(arrow.position + way * along)
@@ -88,8 +88,3 @@ static func _first_in_way(simulation: Simulation, arrow: Arrow, next: Vector2) -
 				first = each
 				nearest = along
 	return first
-
-
-## Hunters of the same prey do not hurt each other.
-static func _same_side(archer: SimActor, other: SimActor) -> bool:
-	return archer.prey != 0 and archer.prey == other.prey
