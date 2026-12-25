@@ -1,6 +1,7 @@
 class_name PointerMove
 extends Node
-## Turns a click or a tap into an order: attack a target, or move to the floor. Holding follows.
+## Turns a click or a tap into an order: attack a target, take an item, or move to the floor.
+## Holding a press on the floor follows.
 ## A tap arrives here too: Godot emulates the left mouse button from touch.
 
 ## A shorter press that stays in place is one click: one order, even while the camera moves.
@@ -11,7 +12,9 @@ const DRAG_DISTANCE := 16.0
 const MIN_CHANGE := 0.05
 ## In meters, above the floor: where a tap on a target is aimed.
 const BODY_HEIGHT := 0.8
-## In meters on screen, around the body. About 47 px across on a phone 390 px wide.
+## In meters above the floor: where a tap on an item is aimed.
+const ITEM_HEIGHT := 0.1
+## In meters on screen, around the body or the item. About 47 px across on a phone 390 px wide.
 const TAP_RADIUS := 1.5
 
 @export var camera: Camera3D
@@ -39,8 +42,8 @@ func handle(event: InputEvent) -> void:
 	var button := event as InputEventMouseButton
 	var motion := event as InputEventMouseMotion
 	if button and button.button_index == MOUSE_BUTTON_LEFT:
-		# A press that attacks is not held: following the pointer would cancel the attack.
-		_held = button.pressed and not _attack(button.position)
+		# A press that attacks or takes is not held: following the pointer would cancel that order.
+		_held = button.pressed and not (_attack(button.position) or _take(button.position))
 		if _held:
 			_press(button.position)
 	elif motion and _held:
@@ -67,17 +70,39 @@ func advance(delta: float) -> void:
 ## Attacks the target closest to this point of the screen, if one is close enough.
 func _attack(at: Vector2) -> bool:
 	var closest: SimActor = null
-	# The camera is orthographic: one meter is as many pixels everywhere.
-	var best := TAP_RADIUS * camera.get_viewport().get_visible_rect().size.y / camera.size
+	var best := _tap_pixels()
 	for target: SimActor in orders.targets():
-		var body := Vector3(target.position.x, BODY_HEIGHT, target.position.y)
-		var distance := camera.unproject_position(body).distance_to(at)
+		var distance := _screen_distance(target.position, BODY_HEIGHT, at)
 		if distance <= best:
 			closest = target
 			best = distance
 	if closest:
 		orders.attack(closest.id)
 	return closest != null
+
+
+## Takes the item closest to this point of the screen, if one is close enough.
+func _take(at: Vector2) -> bool:
+	var closest: FloorItem = null
+	var best := _tap_pixels()
+	for found: FloorItem in orders.items():
+		var distance := _screen_distance(found.position, ITEM_HEIGHT, at)
+		if distance <= best:
+			closest = found
+			best = distance
+	if closest:
+		orders.take(closest.id)
+	return closest != null
+
+
+## The camera is orthographic: one meter is as many pixels everywhere.
+func _tap_pixels() -> float:
+	return TAP_RADIUS * camera.get_viewport().get_visible_rect().size.y / camera.size
+
+
+func _screen_distance(on_floor: Vector2, height: float, at: Vector2) -> float:
+	var point := Vector3(on_floor.x, height, on_floor.y)
+	return camera.unproject_position(point).distance_to(at)
 
 
 func _press(at: Vector2) -> void:

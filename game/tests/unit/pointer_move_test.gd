@@ -20,6 +20,9 @@ class SpyOrders:
 	func targets() -> Array[SimActor]:
 		return attackable
 
+	func items() -> Array[FloorItem]:
+		return []
+
 
 var _camera: IsoCamera
 var _orders: SpyOrders

@@ -3,7 +3,9 @@ extends RefCounted
 ## One command as plain data, in both directions, without its tick. The format is in
 ## `docs/scenarios.md`.
 
-const KINDS: Array[String] = ["move", "attack", "invincible", "heal", "kill", "teleport", "add"]
+const KINDS: Array[String] = [
+	"move", "attack", "take", "invincible", "heal", "kill", "teleport", "add"
+]
 
 
 ## Returns null when `data` does not say which command it is.
@@ -37,6 +39,8 @@ static func write(command: SimCommand) -> Dictionary:
 			data["teleport"] = point
 		SimCommand.Kind.ORDER when command.order == SimActor.Order.ATTACK:
 			data["attack"] = command.target
+		SimCommand.Kind.ORDER when command.order == SimActor.Order.TAKE:
+			data["take"] = command.target
 		SimCommand.Kind.ORDER:
 			data["move"] = point
 	return data
@@ -51,6 +55,8 @@ static func _read_order(
 			return SimCommand.move(actor, check.point(data, kind, where))
 		"attack":
 			return SimCommand.attack(actor, check.integer(data, kind, where))
+		"take":
+			return SimCommand.take(actor, check.integer(data, kind, where))
 		"teleport":
 			return SimCommand.teleport(actor, check.point(data, kind, where))
 		"invincible":
