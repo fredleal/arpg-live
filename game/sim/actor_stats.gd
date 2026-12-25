@@ -8,6 +8,11 @@ extends Resource
 ## Longest distance at which an actor that hunts notices its prey, in meters.
 @export var detection: float
 @export var attack: AttackStats
+## A second attack, which makes it a boss (`BossRules`). Null for the others.
+@export var volley: AttackStats
+## Below half of its health it walks this many times as fast, and waits this much less from one
+## attack to the next. 0 changes nothing.
+@export var haste: float
 ## Meters around the position that other bodies keep out of (`BodyRules`). 0 is no body. A reach
 ## shorter than two radii never gets to its target.
 @export var body_radius: float

@@ -62,6 +62,14 @@ func hunt(hunter_id: int, prey_id: int) -> void:
 	_actors[hunter_id].prey = prey_id
 
 
+## From now on the actor stays in `area`. A boss also goes home when its prey is not in it.
+func keep_in(actor_id: int, area: Rect2) -> void:
+	var kept := _actors[actor_id]
+	kept.room = area
+	kept.position = kept.position.clamp(area.position, area.end)
+	kept.home = kept.position
+
+
 ## Advances exactly one tick.
 func step(commands: Array[SimCommand] = []) -> void:
 	tick_count += 1
@@ -71,19 +79,8 @@ func step(commands: Array[SimCommand] = []) -> void:
 		_obey(command)
 	ArrowRules.fly(self)
 	for each: SimActor in _actors.values():
-		if each.health.is_dead():
-			continue
-		if each.preparing != 0:
-			_finish_preparing(each)
-			continue
-		if each.prey != 0:
-			HuntRules.decide(self, each)
-		if each.order == SimActor.Order.MOVE:
-			Walking.step(self, each, each.order_point)
-			if each.position == each.order_point:
-				each.order = SimActor.Order.NONE
-		elif each.order == SimActor.Order.ATTACK:
-			_fight(each, _actors[each.order_target])
+		if not each.health.is_dead():
+			_act(each)
 	Loot.pick_up(self)
 
 
@@ -147,31 +144,34 @@ func _obey(command: SimCommand) -> void:
 	subject.order = command.order
 
 
+## What one living actor does in one tick.
+func _act(each: SimActor) -> void:
+	var left := BossRules.is_left(self, each)
+	if left:
+		BossRules.go_home(each)
+	if each.preparing != 0:
+		PrepareRules.finish(self, each)
+		return
+	if each.prey != 0 and not left:
+		HuntRules.decide(self, each)
+	if each.order == SimActor.Order.MOVE:
+		Walking.step(self, each, each.order_point)
+		if each.position == each.order_point:
+			each.order = SimActor.Order.NONE
+	elif each.order == SimActor.Order.ATTACK:
+		_fight(each, _actors[each.order_target])
+	if each.room.has_area():
+		each.position = each.position.clamp(each.room.position, each.room.end)
+
+
 func _fight(attacker: SimActor, target: SimActor) -> void:
-	var attack := attacker.stats.attack
 	if not AttackRules.can_hit(self, attacker, target):
 		Walking.step(self, attacker, target.position)
 	if not AttackRules.can_hit(self, attacker, target):
 		return
-	if not AttackRules.is_cooldown_over(
-		attacker.last_attack_tick, tick_count, attack.cooldown_ticks
-	):
+	if not AttackRules.is_cooldown_over(attacker.last_attack_tick, tick_count, attacker.cooldown()):
 		return
-	if attack.prepare_ticks > 0:
-		attacker.preparing = target.id
-		attacker.strike_tick = tick_count + attack.prepare_ticks
-		events.append(SimEvent.new(SimEvent.Kind.PREPARE, attacker.id, target.id))
+	if attacker.attack.prepare_ticks > 0:
+		PrepareRules.begin(self, attacker, target)
 		return
 	StrikeRules.strike(self, attacker, target)
-
-
-## The attacker stands until the strike tick. A target out of reach or behind a wall is missed.
-func _finish_preparing(attacker: SimActor) -> void:
-	if tick_count < attacker.strike_tick:
-		return
-	var target := _actors[attacker.preparing]
-	attacker.preparing = 0
-	# The cooldown counts from here, hit or miss.
-	attacker.last_attack_tick = tick_count
-	if AttackRules.can_hit(self, attacker, target):
-		StrikeRules.strike(self, attacker, target)
