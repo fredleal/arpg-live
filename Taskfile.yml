@@ -248,7 +248,8 @@ tasks:
   test:browsers:
     desc: Open the game, the start scene and one fight of the web build in Firefox and WebKit (export:web first, once before setup:browsers)
     cmds:
-      - node tools/web/smoke.mjs build/web {{.GAME}}/tests/scenes build/browsers firefox,webkit
+      # Firefox only finds the graphics driver on a screen, so it gets a virtual one.
+      - xvfb-run --auto-servernum node tools/web/smoke.mjs build/web {{.GAME}}/tests/scenes build/browsers firefox,webkit
 
   replay:gif:
     desc: Draw recordings to GIFs in build/evidence/replays with the web build (export:web first), RECORDING=<file> for one

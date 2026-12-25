@@ -17,3 +17,6 @@ task test:browsers    # screenshots in build/browsers
 **WebKit on Linux is close to Safari, but not the same.** It is the same engine, with other code for graphics, sound
 and input, and without the limits of iOS on memory. A pass here does not prove that the game opens on an iPhone:
 only a real device does. A failure here is still worth a look.
+
+Without a graphics card, Firefox needs a screen to draw WebGL: the task gives it a virtual one (`xvfb-run`, which
+`task setup:browsers` installs). It also hides the reason of the harmless service worker error (ADR 0011).
