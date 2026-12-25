@@ -2,6 +2,8 @@ extends GdUnitTestSuite
 ## The texts a player sees: each one has English and Portuguese, and the address can choose.
 
 const TEXTS := "res://features/language/texts.csv"
+## The loading page of the web build, which runs before Godot and reads the same file.
+const PAGE := "res://features/phone_app/shell.html"
 const LANGUAGES: Array[String] = ["en", "pt_BR"]
 ## Only developers and testers see what these folders write.
 const NOT_FOR_PLAYERS: Array[String] = ["bench", "developer", "scene_browser", "simulate"]
@@ -32,8 +34,10 @@ func test_every_text_has_every_language() -> void:
 
 func test_every_text_of_the_game_is_in_the_file() -> void:
 	var used := _keys_used("res://features")
-	assert_array(used).contains(["EXIT", "HERO_HEALTH"])
-	assert_array(_rows().keys()).contains(used)
+	assert_array(used).contains(["EXIT", "HERO_HEALTH", "TRY_AGAIN"])
+	var rows := _rows()
+	for key in used:
+		assert_bool(rows.has(key)).override_failure_message("no text for " + key).is_true()
 
 
 func test_the_game_translates_every_text() -> void:
@@ -98,6 +102,24 @@ func test_the_sound_button_is_in_portuguese() -> void:
 	assert_str(button.text).is_equal("Som desligado")
 
 
+func test_the_loading_page_has_no_text_of_its_own() -> void:
+	var page := FileAccess.get_file_as_string(PAGE)
+	# First what is not text: comments, code and the title, which is the name of the game.
+	for pattern: String in [
+		"(?s)<!--.*?-->|<(style|script|title)\\b.*?</\\1>", "<[^>]*>|\\$GODOT_\\w+"
+	]:
+		page = RegEx.create_from_string(pattern).sub(page, "", true)
+	assert_str(page.strip_edges()).is_empty()
+
+
+## The page cuts each line of the file at its commas.
+func test_the_texts_of_the_loading_page_have_no_comma() -> void:
+	var rows := _rows()
+	for key in _keys_in(PAGE):
+		for language in LANGUAGES:
+			assert_str(rows.get(key, {}).get(language, ",")).not_contains(",")
+
+
 ## `{key: {language: text}}`
 func _rows() -> Dictionary:
 	var file := FileAccess.open(TEXTS, FileAccess.READ)
@@ -116,22 +138,31 @@ func _rows() -> Dictionary:
 	return rows
 
 
-## The texts with letters that scenes set, and the keys that scripts translate.
+## The texts with letters that scenes set, and the keys that scripts and the loading page translate.
 func _keys_used(folder: String) -> Array[String]:
-	var in_scene := RegEx.create_from_string('(?m)^text = "([^"]*[A-Za-z][^"]*)"')
-	var in_script := RegEx.create_from_string('\\btr\\("([^"]+)"\\)')
 	var keys: Array[String] = []
 	for path in _files(folder):
-		var pattern := in_scene if path.ends_with(".tscn") else in_script
-		for found in pattern.search_all(FileAccess.get_file_as_string(path)):
-			keys.append(found.get_string(1))
+		keys.append_array(_keys_in(path))
+	return keys
+
+
+func _keys_in(path: String) -> Array[String]:
+	var patterns := {
+		"tscn": '(?m)^text = "([^"]*[A-Za-z][^"]*)"',
+		"gd": '\\btr\\("([^"]+)"\\)',
+		"html": "(?:data-text=\"|\\bsay\\(')([A-Z_]+)",
+	}
+	var pattern := RegEx.create_from_string(patterns[path.get_extension()])
+	var keys: Array[String] = []
+	for found in pattern.search_all(FileAccess.get_file_as_string(path)):
+		keys.append(found.get_string(1))
 	return keys
 
 
 func _files(folder: String) -> Array[String]:
 	var files: Array[String] = []
 	for file in DirAccess.get_files_at(folder):
-		if file.ends_with(".tscn") or file.ends_with(".gd"):
+		if file.get_extension() in ["tscn", "gd", "html"]:
 			files.append(folder.path_join(file))
 	for inner in DirAccess.get_directories_at(folder):
 		if inner not in NOT_FOR_PLAYERS:
