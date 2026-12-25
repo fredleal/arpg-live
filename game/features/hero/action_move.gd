@@ -25,6 +25,8 @@ var _direction := Vector2.ZERO
 var _sent: Vector2
 ## `orders.given` right after the last walking order.
 var _given := 0
+## The tick of the run when it was sent. It is only obeyed in the next one.
+var _sent_tick := 0
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -93,6 +95,7 @@ func _walk(direction: Vector2) -> void:
 		_sent = point
 		orders.move_to(point)
 		_given = orders.given
+		_sent_tick = orders.world.simulation.tick_count
 
 
 ## The point ahead, or how far a step can go towards it. Past a thin wall, the closest floor would
@@ -101,11 +104,14 @@ func _ahead(from: Vector2, direction: Vector2) -> Vector2:
 	return Walking.slid(orders.world.simulation, from, from + direction * AHEAD)
 
 
-## Whether a hero without an order has room for a step: the body that ended the walk has left.
+## Whether a hero whose walk ended has room for a step: the body in the way has left.
 func _can_walk_on(walker: SimActor, direction: Vector2) -> bool:
-	if walker.order != SimActor.Order.NONE:
-		return false
 	var simulation := orders.world.simulation
+	if walker.order != SimActor.Order.NONE or walker.health.is_dead():
+		return false
+	# Paused, or a frame without a tick: the last order still waits.
+	if simulation.tick_count == _sent_tick:
+		return false
 	var length := walker.speed() / Simulation.TICKS_PER_SECOND
 	var next := Walking.slid(simulation, walker.position, walker.position + direction * length)
 	if next.is_equal_approx(walker.position):

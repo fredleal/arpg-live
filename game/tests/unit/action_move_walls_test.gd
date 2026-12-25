@@ -44,6 +44,24 @@ func test_a_held_key_walks_on_once_the_body_in_the_way_leaves() -> void:
 	assert_float(hero.position.distance_to(stopped)).is_greater(1.0)
 
 
+func test_a_held_key_repeats_no_order_while_paused_or_after_death() -> void:
+	_open(FLOOR)
+	var move: ActionMove = _scene.find_child("ActionMove")
+	var orders: HeroOrders = _scene.find_child("HeroOrders")
+	DeviceInput.key(KEY_D, true)
+	for frame in 10:
+		move.advance()
+	assert_int(orders.given).is_equal(1)
+
+	_run(5)
+	_world.simulation.actor(1).health.apply_damage(9999)
+	_run(1)
+	var given := orders.given
+	_run(10)
+
+	assert_int(orders.given).is_equal(given)
+
+
 func test_a_key_starts_a_scene_that_opens_paused_and_walks() -> void:
 	_open(PAUSED)
 	var start := _world.simulation.actor(1).position
