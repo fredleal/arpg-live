@@ -41,6 +41,10 @@ compare() {
   local bench=build/bench/result.json
   rm -rf "$out"
   mkdir -p "$out"
+  if git diff --quiet HEAD^1 HEAD -- game tools/measure scripts; then
+    echo "**Numbers:** not measured, because the game is the same as in the base." >"$out/comment.md"
+    return
+  fi
   versions HEAD^1 .
   node "$report" comment build/base/build/metrics.json build/metrics.json "$bench" >"$out/comment.md"
   cat "$out/comment.md"
