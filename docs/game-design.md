@@ -1,0 +1,85 @@
+# Game design
+
+What the game wants to be, and what has to be proven first. Fred decided the points marked **decided** on Dec 25, 2026.
+The others are proposals. Rules that already exist are in `docs/scenarios.md`; the reasons behind the code are in
+`docs/adr/`.
+
+## In one sentence
+
+An isometric ARPG in which **the companion prepares and you finish**: it fights without a pause and leaves enemies wet,
+charged or burning, and your abilities turn that into a reaction.
+
+## A run
+
+**Decided:** a dungeon with hordes. The hero explores rooms, as today. Some rooms shut and release waves until all
+enemies are dead. A boss waits at the end.
+
+- The waves of a room are data, and their places come from the seed. A warning on the floor shows where an enemy will arrive.
+- Between waves the player gets a moment to breathe and chooses a power-up.
+- Everything must be readable on a phone held upright, with one thumb to walk and one for the abilities.
+
+## The companion
+
+**Decided:** one companion, chosen before the run. It attacks by itself, is never a target and never dies.
+
+| Companion | What it does alone | What it asks of the player |
+| --- | --- | --- |
+| Water fairy | Quick shots at the nearest enemy | Pick the wet enemy and finish it |
+| Lightning robot | Hits several enemies close to it | Pull a group together, then finish it |
+| Healer | Heals the hero; healing above full health becomes a shield | Stand in the middle and spend the shield in a blow |
+
+A companion is worth having when it changes **how one plays**, not only how much damage is done. If each hero has one
+perfect partner, there is no choice left, so every pair must have a use.
+
+## Elements and reactions
+
+A hit of the companion leaves a mark for a short time. An ability of the hero that has an element uses up the mark and
+sets off the reaction. Normal hits never do, so the player decides when.
+
+| | Water | Lightning | Fire |
+| --- | --- | --- | --- |
+| **Water** | Freezes | Shock that jumps to others | Steam that blinds |
+| **Lightning** | Shock that jumps to others | Stuns | Explodes |
+| **Fire** | Steam that blinds | Explodes | Burns strongly |
+
+The order does not matter. Bosses feel a reaction for a shorter time, so none can be held still for good.
+
+## Loot
+
+**Decided:** two layers.
+
+1. **In the run:** the player chooses one of three power-ups. They last until the run ends, and most of them change the
+   companion or the reactions.
+2. **Outside the run:** items that are kept, with few prefixes and suffixes, short enough to read on a phone. Rare
+   items change a rule, such as "your dash spreads the element of the companion".
+
+## What comes first
+
+A prototype in a test scene (`?scene=companion`, #265) with three companions, the six reactions, waves and power-ups.
+The published game does not change. Fred plays five minutes with each companion and answers:
+
+1. Did it feel like a different game with each one?
+2. Did I want one more run?
+
+If an answer is no, the prototype changes before anything below is built.
+
+## What waits for that answer
+
+- **Collecting companions**, and a **base** where they live: first a simple screen, not a place to walk in.
+- **Expeditions:** companions that stay home bring material to improve items, never finished items. The time away
+  feeds the game and does not replace it.
+- **Prefixes and suffixes** for the kept items, and the rare ones that change a rule.
+- The enemies, traps, shrines and items of #233 to #238.
+
+## Open questions
+
+- Does the hero have an element, does the weapon give it, or does each ability have its own?
+- Is there one hero with different equipment, or classes such as a tank and a caster?
+- How long is a run on a phone? The first guess is 10 to 15 minutes.
+- How does a player find a new companion: from a boss, with materials, or by finishing a goal?
+
+## The base it needs
+
+The rules took one hero against everyone for granted. Each lock goes in its own pull request, and the recordings prove
+that nothing else changed: sides (#256), modifiers (#257), enemies that arrive and leave (#258), choice of target
+(#259), a list of abilities (#260). On top of them: elements (#261), waves (#262), the companion (#263) and power-ups (#264).
