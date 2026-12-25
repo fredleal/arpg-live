@@ -51,6 +51,8 @@ export const shown = (value) => {
   return String(Number(value.toFixed(1)));
 };
 
+export const mergeName = (entry) => (entry.pull_request ? `#${entry.pull_request}` : `\`${entry.commit.slice(0, 7)}\``);
+
 export const label = (name) => `\`${name.replace(/\.value$/, "")}\``;
 
 // `bench` is the result of `task bench BASE=...`, which measures both versions in turns.
@@ -94,9 +96,8 @@ export function readme(entries) {
   const newest = [...entries].sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
   const rows = newest.slice(0, SHOWN).map((entry, index) => {
     const previous = newest.slice(index + 1).find((other) => other.branch === entry.branch && other.format === entry.format);
-    const merge = entry.pull_request ? `#${entry.pull_request}` : `\`${entry.commit.slice(0, 7)}\``;
     const cells = Object.values(COLUMNS).map((read) => cell(read, entry, previous));
-    return `| ${merge}<br>${entry.date.slice(5, 10)} ${entry.branch} | ${cells.join(" | ")} |`;
+    return `| ${mergeName(entry)}<br>${entry.date.slice(5, 10)} ${entry.branch} | ${cells.join(" | ")} |`;
   });
   return ["# Numbers of every merge", "",
     "The last 20 merges, newest first. Under each number is the change from the merge before it into the same branch;",

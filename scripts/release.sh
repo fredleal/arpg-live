@@ -95,18 +95,18 @@ notes() { # <ref> [version]
 publish() {
   local version tagged found
   version=$(cat "$out/version.txt")
+  # A tag made by hand is kept, but only on this commit. Another commit with a released version must not pass.
+  tagged=$(git ls-remote --tags origin "refs/tags/v$version" "refs/tags/v$version^{}" | tail -n 1 | cut -f1)
+  if [ -n "$tagged" ] && [ "$tagged" != "$GITHUB_SHA" ]; then
+    echo "::error::The tag v$version is on $tagged, not on $GITHUB_SHA, so it got no release."
+    exit 1
+  fi
   if found=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/v$version" --silent 2>&1); then
     echo "The release v$version exists: nothing to do"
     return
   fi
   if [[ "$found" != *"HTTP 404"* ]]; then
     echo "$found" >&2
-    exit 1
-  fi
-  # A tag made by hand is kept, but only on this commit.
-  tagged=$(git ls-remote --tags origin "refs/tags/v$version" "refs/tags/v$version^{}" | tail -n 1 | cut -f1)
-  if [ -n "$tagged" ] && [ "$tagged" != "$GITHUB_SHA" ]; then
-    echo "::error::The tag v$version is on $tagged, not on $GITHUB_SHA, so it got no release."
     exit 1
   fi
   gh api "repos/$GITHUB_REPOSITORY/releases" -f tag_name="v$version" -f target_commitish="$GITHUB_SHA" \

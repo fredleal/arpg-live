@@ -5,7 +5,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  MARK_ABOVE, SKIPPED, changed, difference, flatten, inTurns, json, label, ratio, shown,
+  MARK_ABOVE, SKIPPED, changed, difference, flatten, inTurns, json, label, mergeName, ratio, shown,
 } from "../measure/report.mjs";
 
 const TYPES = {
@@ -81,10 +81,7 @@ function attribution(base, head, entries) {
   // A merge into `main` only repeats what was merged into `develop`.
   const merges = entries.filter((entry) => entry.format === head.format && entry.branch !== "main")
     .sort((a, b) => Date.parse(a.date) - Date.parse(b.date))
-    .map((entry) => ({
-      pull: entry.pull_request ? `#${entry.pull_request}` : `\`${entry.commit.slice(0, 7)}\``,
-      numbers: flatten(entry),
-    }));
+    .map((entry) => ({ pull: mergeName(entry), numbers: flatten(entry) }));
   const points = [{ numbers: before }, ...merges];
   const lines = names(after).filter((name) => large(name, before, after)).map((name) =>
     `- ${label(name)}: ${culprits(name, points).join(", ") || "no merge with numbers changed it"}`);
