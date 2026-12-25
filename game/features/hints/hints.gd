@@ -20,6 +20,8 @@ var _device := HintDevice.first()
 var _progress := HintProgress.new()
 ## The hints that are over, or `UNKNOWN` until read: the options may change it while paused.
 var _done := UNKNOWN
+## The last run whose end was kept: once, so that the options can show the hints again after it.
+var _ended: Simulation
 var _shown := HintRules.NONE
 var _spot := Vector2.INF
 
@@ -47,11 +49,13 @@ func shown() -> int:
 
 func _watch(hero: SimActor) -> void:
 	if _done == UNKNOWN:
+		# What the hero did before does not count anymore.
+		_progress = HintProgress.new()
 		_done = HintMemory.done(path)
-	var now := HintRules.ALL if orders.is_over() else _done | _progress.done_by(hero)
-	if now != _done:
-		_done = now
-		HintMemory.keep(_done, path)
+	if orders.is_over():
+		_end_run()
+		return
+	_keep(_done | _progress.done_by(hero))
 	var closest := INF
 	var in_view := false
 	for enemy: SimActor in orders.targets():
@@ -61,11 +65,22 @@ func _watch(hero: SimActor) -> void:
 
 
 func _sees(hero: SimActor, enemy: SimActor) -> bool:
-	var body := Vector3(enemy.position.x, PointerMove.BODY_HEIGHT, enemy.position.y)
-	var screen := get_viewport().get_visible_rect()
-	if not screen.has_point(camera.unproject_position(body)):
+	if not FloorPoint.is_on_screen(camera, enemy.position, PointerMove.BODY_HEIGHT):
 		return false
 	return orders.world.simulation.sees(hero.position, enemy.position)
+
+
+func _end_run() -> void:
+	if _ended != orders.world.simulation:
+		_ended = orders.world.simulation
+		_keep(HintRules.ALL)
+	_show(HintRules.NONE)
+
+
+func _keep(done: int) -> void:
+	if done != _done:
+		_done = done
+		HintMemory.keep(_done, path)
 
 
 ## A hint without a free place waits for one.

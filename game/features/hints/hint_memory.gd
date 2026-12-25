@@ -11,9 +11,7 @@ static func done(path: String) -> int:
 
 
 static func keep(done_set: int, path: String) -> void:
-	var save := PlayerSave.load_file(path)
-	save.options[OPTION] = done_set
-	var error := save.save_file(path)
+	var error := PlayerSave.keep_option(OPTION, done_set, path)
 	if error != OK:
 		push_warning("The hints were not saved: %s" % error_string(error))
 

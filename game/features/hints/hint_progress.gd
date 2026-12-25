@@ -9,6 +9,8 @@ var _hero: SimActor
 var _at: Vector2
 var _walked := 0.0
 var _potions := 0
+## The dash from before the watching began, which does not count.
+var _dash: Dash
 
 
 ## The set of hints (`HintRules`) whose thing the hero does now, or did since the last call.
@@ -18,12 +20,13 @@ func done_by(hero: SimActor) -> int:
 		_at = hero.position
 		_walked = 0.0
 		_potions = hero.potions
+		_dash = hero.dash
 	if hero.order == SimActor.Order.MOVE:
 		_walked += _at.distance_to(hero.position)
 	var done := {
 		HintRules.Hint.WALK: _walked >= WALK,
 		HintRules.Hint.ATTACK: hero.order == SimActor.Order.ATTACK,
-		HintRules.Hint.DASH: hero.dash != null,
+		HintRules.Hint.DASH: hero.dash != _dash,
 		# Only a drink takes a potion away.
 		HintRules.Hint.DRINK: hero.potions < _potions,
 	}
