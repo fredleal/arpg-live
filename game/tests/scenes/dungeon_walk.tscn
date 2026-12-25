@@ -1,0 +1,63 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/scenes/dungeon_walk.gd" id="1_test"]
+[ext_resource type="Script" path="res://core/world.gd" id="2_world"]
+[ext_resource type="PackedScene" path="res://features/room/floor_view.tscn" id="3_view"]
+[ext_resource type="PackedScene" path="res://features/room/daylight.tscn" id="4_daylight"]
+[ext_resource type="PackedScene" path="res://features/room/iso_camera.tscn" id="5_camera"]
+[ext_resource type="PackedScene" path="res://features/hero/hero.tscn" id="6_hero"]
+[ext_resource type="PackedScene" path="res://features/hero/destination_marker.tscn" id="7_marker"]
+[ext_resource type="Script" path="res://features/hero/hero_orders.gd" id="8_orders"]
+[ext_resource type="Script" path="res://features/hero/pointer_move.gd" id="9_pointer"]
+[ext_resource type="PackedScene" path="res://features/combat/combat_effects.tscn" id="10_effects"]
+[ext_resource type="Script" path="res://features/dungeon/dungeon_bodies.gd" id="11_bodies"]
+[ext_resource type="PackedScene" path="res://features/dungeon/exit_marker.tscn" id="12_exit"]
+
+[node name="DungeonWalk" type="Node3D"]
+script = ExtResource("1_test")
+
+[node name="World" type="Node" parent="."]
+script = ExtResource("2_world")
+
+[node name="FloorView" parent="." instance=ExtResource("3_view")]
+
+[node name="Daylight" parent="." instance=ExtResource("4_daylight")]
+
+[node name="Hero" parent="." instance=ExtResource("6_hero")]
+
+[node name="Bodies" type="Node3D" parent="."]
+script = ExtResource("11_bodies")
+
+[node name="DestinationMarker" parent="." instance=ExtResource("7_marker")]
+
+[node name="ExitMarker" parent="." node_paths=PackedStringArray("camera") instance=ExtResource("12_exit")]
+camera = NodePath("../IsoCamera")
+
+[node name="HeroOrders" type="Node" parent="."]
+script = ExtResource("8_orders")
+
+[node name="PointerMove" type="Node" parent="." node_paths=PackedStringArray("camera", "orders", "floor_view")]
+script = ExtResource("9_pointer")
+camera = NodePath("../IsoCamera")
+orders = NodePath("../HeroOrders")
+floor_view = NodePath("../FloorView")
+
+[node name="IsoCamera" parent="." node_paths=PackedStringArray("target") instance=ExtResource("5_camera")]
+target = NodePath("../Hero")
+min_view = Vector2(18, 13)
+
+[node name="CombatEffects" parent="." instance=ExtResource("10_effects")]
+
+[node name="Hud" type="CanvasLayer" parent="."]
+
+[node name="Status" type="Label" parent="Hud"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = -56.0
+offset_right = 480.0
+offset_bottom = -16.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 28

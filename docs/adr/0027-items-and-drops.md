@@ -1,4 +1,4 @@
-# ADR 0026: Items on the floor and what the dead drop
+# ADR 0027: Items on the floor and what the dead drop
 
 - Status: Accepted
 - Date: 2026-12-24
