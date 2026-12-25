@@ -88,5 +88,25 @@ func test_the_key_dashes_toward_the_mouse() -> void:
 	assert_float(_hero().position.x).is_less(from.x)
 
 
+func test_a_dash_that_steps_back_from_a_body_leaves_the_hero_facing_forward() -> void:
+	var world: World = auto_free(World.new())
+	add_child(world)
+	world.paused = true
+	world.start(Rect2(-10, -10, 20, 20))
+	var id := world.simulation.add_actor(preload("res://features/hero/hero.tres"), Vector2.ZERO)
+	world.simulation.add_actor(Fight.ENEMY_STATS, Vector2(3, 0))
+	var drawn: Hero = auto_free(load("res://features/hero/hero.tscn").instantiate())
+	add_child(drawn)
+	drawn.follow(world, id)
+
+	world.send(SimCommand.dash(id, Vector2.RIGHT))
+	for tick in 30:
+		world.step()
+		drawn.refresh()
+
+	assert_float(world.simulation.actor(id).position.x).is_less(2.75)
+	assert_vector(drawn.looks()).is_equal_approx(Vector2.RIGHT, Vector2(0.01, 0.01))
+
+
 func _hero() -> SimActor:
 	return _world.simulation.actor(1)

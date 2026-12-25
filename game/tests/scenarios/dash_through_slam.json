@@ -1,0 +1,79 @@
+{
+	"name": "A blow that lands while the hero is still in reach misses it, because it dashes",
+	"seed": 1,
+	"bounds": [
+		-10,
+		-10,
+		20,
+		20
+	],
+	"ticks": 49,
+	"actors": [
+		{
+			"position": [
+				0,
+				0
+			],
+			"speed": 4,
+			"max_health": 100,
+			"detection": 0,
+			"body_radius": 0.4,
+			"attack": {
+				"damage": 10,
+				"reach": 1.5,
+				"cooldown_ticks": 30
+			},
+			"dash": {
+				"distance": 3,
+				"ticks": 12,
+				"cooldown_ticks": 90
+			}
+		},
+		{
+			"position": [
+				1.5,
+				0
+			],
+			"speed": 2,
+			"max_health": 80,
+			"detection": 9,
+			"body_radius": 0.6,
+			"attack": {
+				"damage": 35,
+				"reach": 2.2,
+				"cooldown_ticks": 60,
+				"prepare_ticks": 48
+			},
+			"hunts": 1
+		}
+	],
+	"commands": [
+		{
+			"tick": 48,
+			"actor": 1,
+			"dash": [
+				-1,
+				0
+			]
+		}
+	],
+	"expect": [
+		{
+			"tick": 49,
+			"actor": 1,
+			"position": [
+				-0.5,
+				0
+			]
+		},
+		{
+			"tick": 49,
+			"events": []
+		},
+		{
+			"tick": 49,
+			"actor": 1,
+			"health": 100
+		}
+	]
+}
