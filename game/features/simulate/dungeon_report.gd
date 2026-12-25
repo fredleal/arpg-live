@@ -1,0 +1,79 @@
+class_name DungeonReport
+extends RefCounted
+## Plays many dungeons and sums them up as plain data: the same seeds give the same report.
+
+var _lengths: Array[int] = []
+var _won_lengths: Array[int] = []
+var _lost := 0
+var _killed_by := {}
+var _stopped_seeds: Array[int] = []
+
+
+## Run `n` uses the seed `first_seed + n`. The dungeons are played at the same time, each on its
+## own, and summed up in the order of their seeds up to the first broken rule. Then `failure` also
+## has the `recording`.
+static func run(first_seed: int, runs: int) -> Dictionary:
+	var total := DungeonReport.new()
+	var failure := {}
+	var hashes := ""
+	var played := _play_all(first_seed, runs)
+	for index in played.size():
+		var result: Dictionary = played[index]["result"]
+		total.add(first_seed + index, result)
+		hashes += result["hash"]
+		if not result["failure"].is_empty():
+			failure = result["failure"].merged({"recording": played[index]["recording"]})
+			break
+	return total.summary().merged({"state_hash": hashes.sha256_text(), "failure": failure})
+
+
+## For each dungeon, the `result` and the `recording` of its `DungeonPlay`.
+static func _play_all(first_seed: int, runs: int) -> Array[Dictionary]:
+	var played: Array[Dictionary] = []
+	if runs < 1:
+		return played
+	played.resize(runs)
+	var play := func(index: int) -> void:
+		var dungeon := DungeonPlay.new(first_seed + index)
+		var result := dungeon.play()
+		played[index] = {"result": result, "recording": dungeon.recording}
+	var group := WorkerThreadPool.add_group_task(play, runs, -1, true)
+	WorkerThreadPool.wait_for_group_task_completion(group)
+	return played
+
+
+## `result` is what `DungeonPlay.play` returns. A run that is neither won nor lost was stopped.
+func add(seed_value: int, result: Dictionary) -> void:
+	_lengths.append(result["ticks"])
+	if result["outcome"] == Outcome.Result.WON:
+		_won_lengths.append(result["ticks"])
+	elif result["outcome"] == Outcome.Result.LOST:
+		_lost += 1
+		var killer: String = result["killer"]
+		_killed_by[killer] = _killed_by.get(killer, 0) + 1
+	else:
+		_stopped_seeds.append(seed_value)
+
+
+## Lengths are in ticks: of all runs, and of the won ones alone.
+func summary() -> Dictionary:
+	return {
+		"dungeons": _lengths.size(),
+		"won": _won_lengths.size(),
+		"lost": _lost,
+		"killed_by": _killed_by.duplicate(),
+		"stopped_seeds": _stopped_seeds.duplicate(),
+		"shortest_ticks": _lengths.min() if not _lengths.is_empty() else 0,
+		"average_ticks": _average(_lengths),
+		"longest_ticks": _lengths.max() if not _lengths.is_empty() else 0,
+		"shortest_won_ticks": _won_lengths.min() if not _won_lengths.is_empty() else 0,
+		"average_won_ticks": _average(_won_lengths),
+		"longest_won_ticks": _won_lengths.max() if not _won_lengths.is_empty() else 0,
+	}
+
+
+static func _average(lengths: Array[int]) -> float:
+	var total := 0
+	for length in lengths:
+		total += length
+	return snappedf(total / float(maxi(lengths.size(), 1)), 0.01)
