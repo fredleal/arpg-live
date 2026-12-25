@@ -7,14 +7,22 @@ const PRECISION := Vector2(0.01, 0.01)
 
 var world: World
 var actor_id: int
+## How many orders were given, so that a device can tell whether another one spoke after it.
+var given := 0
 
 
 func move_to(point: Vector2) -> void:
+	given += 1
 	world.send(SimCommand.move(actor_id, point.snapped(PRECISION)))
 
 
 func attack(target_id: int) -> void:
+	given += 1
 	world.send(SimCommand.attack(actor_id, target_id))
+
+
+func hero() -> SimActor:
+	return world.simulation.actor(actor_id)
 
 
 ## The actors the hero can attack now.

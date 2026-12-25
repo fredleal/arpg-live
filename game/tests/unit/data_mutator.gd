@@ -28,6 +28,8 @@ const BAD_VALUES: Array = [
 ]
 const CHARACTERS := '{}[],:"0123456789.-+eE#= \\xH'
 const REPEATS: Array[int] = [2, 3, 50, 2000]
+## Characters that repeating one part may add. Repeating a repeated part would fill the memory.
+const MAX_GROWTH := 1_000_000
 
 var _rng: Rng
 
@@ -57,7 +59,10 @@ func _pick(from: Array) -> Variant:
 
 ## A copy: the parts of a constant cannot be broken further.
 func _bad_value() -> Variant:
-	var value: Variant = _pick(BAD_VALUES)
+	return _copy(_pick(BAD_VALUES))
+
+
+static func _copy(value: Variant) -> Variant:
 	return value.duplicate(true) if value is Array or value is Dictionary else value
 
 
@@ -96,14 +101,14 @@ func _collect(holder: Variant, places: Array) -> void:
 			_collect(holder[key], places)
 
 
+## Real copies: a change inside a part that all of them share would count once for each.
 func _repeat(holder: Variant, key: Variant) -> void:
 	if holder is Dictionary:
-		holder["%s2" % key] = holder[key]
+		holder["%s2" % key] = _copy(holder[key])
 		return
-	var copies := []
-	copies.resize(_pick(REPEATS))
-	copies.fill(holder[key])
-	holder.append_array(copies)
+	var fits := MAX_GROWTH / JSON.stringify(holder[key]).length()
+	for time in mini(_pick(REPEATS), fits):
+		holder.append(_copy(holder[key]))
 
 
 func _nudged(value: Variant) -> Variant:
