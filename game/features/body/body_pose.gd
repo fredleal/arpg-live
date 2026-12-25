@@ -53,6 +53,9 @@ func _keep_actor() -> void:
 
 
 func _on_ticked(events: Array[SimEvent]) -> void:
+	# A new run may not have this actor, and this body may not be gone yet.
+	if _world.simulation.actor(_actor_id) == null:
+		return
 	_keep_actor()
 	var step := _actor.position.distance_to(_last)
 	_walking = step > 0.0

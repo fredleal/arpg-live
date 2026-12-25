@@ -84,6 +84,13 @@ func test_a_new_run_starts_at_rest() -> void:
 	assert_bool(_hero.visible).is_true()
 
 
+## A body of an added enemy stays until the next frame, and a tick can come first.
+func test_a_tick_of_a_run_without_its_actor_is_no_error() -> void:
+	_world.start(Rect2(-8, -8, 16, 16))
+
+	await assert_error(_world.step).is_success()
+
+
 func _step() -> void:
 	_world.step()
 	_hero.refresh()
