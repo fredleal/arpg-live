@@ -1,0 +1,14 @@
+{
+	"name": "An actor kept in a room stops at its edge",
+	"seed": 1,
+	"bounds": [-10, -10, 20, 20],
+	"ticks": 120,
+	"actors": [
+		{"position": [8, 8], "speed": 6, "max_health": 100, "detection": 0, "attack": {"damage": 0, "reach": 0, "cooldown_ticks": 0}},
+		{"position": [0, 0], "speed": 6, "max_health": 10, "detection": 0, "attack": {"damage": 0, "reach": 0, "cooldown_ticks": 0}, "room": [-3, -3, 6, 6]}
+	],
+	"commands": [{"tick": 1, "actor": 2, "move": [9, 0]}],
+	"expect": [
+		{"tick": 120, "actor": 2, "position": [3, 0]}
+	]
+}

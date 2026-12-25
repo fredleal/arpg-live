@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/scenes/boss.gd" id="1_scene"]
+[ext_resource type="PackedScene" path="res://features/room/room.tscn" id="2_room"]
+[ext_resource type="Script" path="res://core/world.gd" id="3_world"]
+[ext_resource type="PackedScene" path="res://features/hero/hero.tscn" id="4_hero"]
+[ext_resource type="PackedScene" path="res://features/hero/destination_marker.tscn" id="5_marker"]
+[ext_resource type="Script" path="res://features/hero/hero_orders.gd" id="6_orders"]
+[ext_resource type="Script" path="res://features/hero/pointer_move.gd" id="7_pointer"]
+[ext_resource type="PackedScene" path="res://features/room/iso_camera.tscn" id="8_camera"]
+[ext_resource type="PackedScene" path="res://features/combat/combat_effects.tscn" id="9_effects"]
+[ext_resource type="PackedScene" path="res://features/prototype/fight_hud.tscn" id="10_hud"]
+[ext_resource type="PackedScene" path="res://features/sound/fight_sounds.tscn" id="11_sounds"]
+
+[node name="BossTest" type="Node3D"]
+script = ExtResource("1_scene")
+
+[node name="Room" parent="." instance=ExtResource("2_room")]
+
+[node name="World" type="Node" parent="."]
+script = ExtResource("3_world")
+
+[node name="Hero" parent="." instance=ExtResource("4_hero")]
+
+[node name="DestinationMarker" parent="." instance=ExtResource("5_marker")]
+
+[node name="HeroOrders" type="Node" parent="."]
+script = ExtResource("6_orders")
+
+[node name="PointerMove" type="Node" parent="." node_paths=PackedStringArray("camera", "orders")]
+script = ExtResource("7_pointer")
+camera = NodePath("../IsoCamera")
+orders = NodePath("../HeroOrders")
+
+[node name="IsoCamera" parent="." instance=ExtResource("8_camera")]
+
+[node name="CombatEffects" parent="." instance=ExtResource("9_effects")]
+
+[node name="Hud" parent="." instance=ExtResource("10_hud")]
+
+[node name="FightSounds" parent="." instance=ExtResource("11_sounds")]

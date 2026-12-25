@@ -1,0 +1,15 @@
+{
+	"name": "A boss goes back to where it started when the hero leaves its room",
+	"seed": 1,
+	"bounds": [-10, -10, 20, 20],
+	"ticks": 200,
+	"actors": [
+		{"position": [2.8, 0], "speed": 6, "max_health": 100, "detection": 0, "attack": {"damage": 0, "reach": 0, "cooldown_ticks": 0}},
+		{"position": [0, 0], "speed": 3, "max_health": 100, "detection": 30, "attack": {"damage": 30, "reach": 1, "cooldown_ticks": 100, "prepare_ticks": 30}, "volley": {"damage": 5, "reach": 1, "cooldown_ticks": 100, "prepare_ticks": 30, "arrow_speed": 6, "directions": 4}, "hunts": 1, "room": [-3, -3, 6, 6]}
+	],
+	"commands": [{"tick": 20, "actor": 1, "move": [9, 0]}],
+	"expect": [
+		{"tick": 19, "actor": 2, "position": [0.95, 0]},
+		{"tick": 200, "actor": 2, "position": [0, 0], "order": "none"}
+	]
+}

@@ -112,6 +112,8 @@ func _read_actors(actors: Array, check: DataCheck) -> void:
 		var id := simulation.add_actor(
 			ActorData.read_stats(data, where, check), check.point(data, "position", where)
 		)
+		if data.has("room"):
+			_read_room(id, data, where, check)
 		if data.has("hunts"):
 			hunts[id] = check.integer(data, "hunts", where)
 	for id: int in hunts:
@@ -119,6 +121,14 @@ func _read_actors(actors: Array, check: DataCheck) -> void:
 			check.fail("actor %d" % id, "'hunts' must be the id of another actor")
 		else:
 			simulation.hunt(id, hunts[id])
+
+
+func _read_room(id: int, data: Dictionary, where: String, check: DataCheck) -> void:
+	var area := check.numbers(data, "room", where, 4)
+	if area[2] <= 0 or area[3] <= 0:
+		check.fail(where, "'room' must have a width and a height above 0")
+	else:
+		simulation.keep_in(id, Rect2(area[0], area[1], area[2], area[3]))
 
 
 func _read_command(value: Variant, where: String, check: DataCheck) -> void:

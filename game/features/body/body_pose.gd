@@ -110,7 +110,7 @@ func _wind_up() -> float:
 	if _actor.preparing == 0:
 		return 0.0
 	var left := _actor.strike_tick - _world.simulation.tick_count
-	return clampf(1.0 - float(left) / _actor.stats.attack.prepare_ticks, 0.0, 1.0)
+	return clampf(1.0 - float(left) / _actor.attack.prepare_ticks, 0.0, 1.0)
 
 
 func _seen_by_parent(on_floor: Vector2, unknown: Vector3) -> Vector3:

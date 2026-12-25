@@ -18,7 +18,9 @@ static func decide(simulation: Simulation, hunter: SimActor) -> void:
 
 
 static func _chase(simulation: Simulation, hunter: SimActor, prey: SimActor) -> void:
-	if hunter.stats.keep_distance > 0.0:
+	if hunter.stats.volley != null:
+		BossRules.decide(simulation, hunter, prey)
+	elif hunter.stats.keep_distance > 0.0:
 		ArcherRules.decide(simulation, hunter, prey)
 	else:
 		ChaserRules.decide(hunter, prey)

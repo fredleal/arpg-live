@@ -74,6 +74,16 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
   - `position`, `speed` (meters per second), `max_health` (whole number), `detection` (meters).
   - `attack`: `damage` (whole number), `reach` (meters), `cooldown_ticks` (whole number) and, optional,
     `prepare_ticks` (whole number, 0 without it) and `arrow_speed` (meters per second, 0 without it).
+  - `volley` (optional): a second attack, written as `attack`, which makes a hunter a boss. It uses the volley when
+    it is ready, sees its prey in reach of it, and the prey is out of reach of `attack` or the last prepared attack
+    was `attack`. Otherwise it uses `attack`.
+  - `haste` (optional, never negative, 0 without it): below half of its maximum health the actor walks this many times
+    as fast, and each `cooldown_ticks` is divided by it. Preparations stay as long.
+  - `room` (optional, `[x, y, width, height]` in meters): the actor starts inside it and never leaves it. A hunter whose
+    living prey is outside it goes back to where it started, gets its health back and gives up what it prepared.
+  - An attack may have `directions` (0, 1, 2, 4 or 8, 0 without it). Above 1, its `arrow_speed` shoots that many
+    arrows, evenly all around, when the preparation ends, also with the target out of reach. The first flies along the
+    direction to the target when the preparation began.
   - An attack with `prepare_ticks` above 0 does not hit at once. The attacker stands still for that many ticks, and
     then hits only if the target is still in reach, with no wall between; `cooldown_ticks` counts from that tick, hit or miss. Orders that
     arrive meanwhile are obeyed afterwards. The death of the attacker or of the target, or a `teleport` of the

@@ -8,12 +8,12 @@ extends Node3D
 var actor_id: int
 
 
-## Adds to `parent` the body of one actor of `of_world`, already where its actor is. An actor that
-## shoots arrows is drawn as the archer, and one that prepares its attacks as the brute.
+## Adds to `parent` the body of one actor of `of_world`, already where its actor is. A boss is drawn
+## as the boss, an actor that shoots arrows as the archer, and one that prepares as the brute.
 static func add_to(parent: Node, of_world: World, id: int) -> Enemy:
 	# Not `preload`: the scene uses this script.
-	var attack := of_world.simulation.actor(id).stats.attack
-	var body: Enemy = load("res://features/%s.tscn" % _look(attack)).instantiate()
+	var stats := of_world.simulation.actor(id).stats
+	var body: Enemy = load("res://features/%s.tscn" % _look(stats)).instantiate()
 	body.world = of_world
 	body.actor_id = id
 	parent.add_child(body)
@@ -21,7 +21,10 @@ static func add_to(parent: Node, of_world: World, id: int) -> Enemy:
 	return body
 
 
-static func _look(attack: AttackStats) -> String:
+static func _look(stats: ActorStats) -> String:
+	if stats.volley:
+		return "boss/boss"
+	var attack := stats.attack
 	if attack and attack.arrow_speed > 0.0:
 		return "archer/archer"
 	return "brute/brute" if attack and attack.prepare_ticks > 0 else "enemy/enemy"
@@ -38,6 +41,8 @@ func refresh() -> void:
 		var pose: BodyPose = $Pose
 		pose.show_actor(world, actor_id)
 		visible = pose.shows_body()
-		var warning: PrepareWarning = get_node_or_null("PrepareWarning")
-		if warning:
-			warning.show_actor(actor, world.simulation.tick_count)
+		# The warnings and looks that only some kinds of enemy have.
+		for part in ["PrepareWarning", "VolleyWarning", "EnrageLook"]:
+			var shown := get_node_or_null(part)
+			if shown:
+				shown.show_actor(actor, world.simulation.tick_count)

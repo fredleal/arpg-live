@@ -1,0 +1,17 @@
+{
+	"name": "A boss gets its health back and stops its attack when the hero leaves its room",
+	"seed": 1,
+	"bounds": [-10, -10, 20, 20],
+	"ticks": 60,
+	"actors": [
+		{"position": [1.5, 0], "speed": 6, "max_health": 100, "detection": 0, "attack": {"damage": 5, "reach": 2, "cooldown_ticks": 600}},
+		{"position": [0, 0], "speed": 0, "max_health": 20, "detection": 30, "attack": {"damage": 30, "reach": 2, "cooldown_ticks": 100, "prepare_ticks": 30}, "volley": {"damage": 5, "reach": 10, "cooldown_ticks": 100, "prepare_ticks": 30, "arrow_speed": 6, "directions": 4}, "hunts": 1, "room": [-3, -3, 6, 6]}
+	],
+	"commands": [{"tick": 1, "actor": 1, "attack": 2}, {"tick": 5, "actor": 1, "move": [8, 0]}],
+	"expect": [
+		{"tick": 15, "actor": 2, "health": 15},
+		{"tick": 31, "events": []},
+		{"tick": 60, "actor": 2, "health": 20},
+		{"tick": 60, "actor": 1, "health": 100}
+	]
+}

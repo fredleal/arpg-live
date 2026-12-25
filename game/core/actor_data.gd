@@ -3,7 +3,9 @@ extends RefCounted
 ## One actor as plain data, in both directions. The format is in `docs/scenarios.md`.
 
 const KEYS: Array[String] = ["position", "speed", "max_health", "detection", "attack"]
-const OPTIONAL_KEYS: Array[String] = ["hunts", "body_radius", "keep_distance", "picks_up", "drops"]
+const OPTIONAL_KEYS: Array[String] = [
+	"hunts", "body_radius", "keep_distance", "picks_up", "drops", "volley", "haste", "room"
+]
 
 
 static func read_stats(data: Dictionary, where: String, check: DataCheck) -> ActorStats:
@@ -15,14 +17,11 @@ static func read_stats(data: Dictionary, where: String, check: DataCheck) -> Act
 	stats.body_radius = check.number(data, "body_radius", where)
 	# Optional: without it the actor never steps back.
 	stats.keep_distance = check.number(data, "keep_distance", where)
-	var attack := check.object(
-		data.get("attack", {}),
-		where + " attack",
-		["damage", "reach", "cooldown_ticks"],
-		["prepare_ticks", "arrow_speed"]
-	)
-	stats.attack = _read_attack(attack, where, check)
-	for key: String in ["speed", "detection", "body_radius", "keep_distance"]:
+	stats.attack = _read_attack(data.get("attack", {}), where, "attack", check)
+	if data.has("volley"):
+		stats.volley = _read_attack(data["volley"], where, "volley", check)
+	stats.haste = check.number(data, "haste", where)
+	for key: String in ["speed", "detection", "body_radius", "keep_distance", "haste"]:
 		check.at_least(data, key, 0, where)
 	check.at_least(data, "max_health", 1, where)
 	stats.picks_up = check.boolean(data, "picks_up", where)
@@ -31,7 +30,15 @@ static func read_stats(data: Dictionary, where: String, check: DataCheck) -> Act
 	return stats
 
 
-static func _read_attack(data: Dictionary, where: String, check: DataCheck) -> AttackStats:
+static func _read_attack(
+	value: Variant, where: String, name: String, check: DataCheck
+) -> AttackStats:
+	var data := check.object(
+		value,
+		where + " " + name,
+		["damage", "reach", "cooldown_ticks"],
+		["prepare_ticks", "arrow_speed", "directions"]
+	)
 	var attack := AttackStats.new()
 	attack.damage = check.integer(data, "damage", where)
 	attack.reach = check.number(data, "reach", where)
@@ -39,8 +46,12 @@ static func _read_attack(data: Dictionary, where: String, check: DataCheck) -> A
 	# Optional: without them the attack hits at once, with no arrow.
 	attack.prepare_ticks = check.integer(data, "prepare_ticks", where)
 	attack.arrow_speed = check.number(data, "arrow_speed", where)
-	for key: String in ["damage", "reach", "cooldown_ticks", "prepare_ticks", "arrow_speed"]:
+	# Optional: without it an arrow flies at the target.
+	attack.directions = check.integer(data, "directions", where)
+	for key: String in data:
 		check.at_least(data, key, 0, where)
+	if attack.directions > 0 and ArrowRules.AROUND.size() % attack.directions != 0:
+		check.fail(where, "'directions' must be 0, 1, 2, 4 or 8")
 	return attack
 
 
@@ -58,6 +69,10 @@ static func write(stats: ActorStats, position: Vector2, prey: int) -> Dictionary
 		data["body_radius"] = stats.body_radius
 	if stats.keep_distance > 0.0:
 		data["keep_distance"] = stats.keep_distance
+	if stats.volley != null:
+		data["volley"] = _attack_data(stats.volley)
+	if stats.haste > 0.0:
+		data["haste"] = stats.haste
 	if prey != 0:
 		data["hunts"] = prey
 	# Left out when unused, so that older recordings are written as before.
@@ -79,4 +94,6 @@ static func _attack_data(attack: AttackStats) -> Dictionary:
 		data["prepare_ticks"] = attack.prepare_ticks
 	if attack.arrow_speed > 0.0:
 		data["arrow_speed"] = attack.arrow_speed
+	if attack.directions > 0:
+		data["directions"] = attack.directions
 	return data

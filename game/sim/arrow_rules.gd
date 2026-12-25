@@ -4,16 +4,43 @@ extends RefCounted
 
 ## Meters from the line of an arrow within which it hits an actor.
 const HIT_RADIUS := 0.4
+## Half of the square root of 2.
+const DIAGONAL := 0.7071067811865476
+## Eight ways all around, as turns from the aim. Written out: the simulation uses no trigonometry.
+const AROUND: Array[Vector2] = [
+	Vector2(1, 0),
+	Vector2(DIAGONAL, DIAGONAL),
+	Vector2(0, 1),
+	Vector2(-DIAGONAL, DIAGONAL),
+	Vector2(-1, 0),
+	Vector2(-DIAGONAL, -DIAGONAL),
+	Vector2(0, -1),
+	Vector2(DIAGONAL, -DIAGONAL),
+]
 
 
-## Aimed at where the target is now, as far as the reach of the attack.
+## One arrow at where the target is now, or one in each direction of the attack, the first along
+## the aim. Each flies as far as the reach of the attack.
 static func launch(simulation: Simulation, archer: SimActor, target: SimActor) -> void:
-	var way := archer.position.direction_to(target.position)
+	var count := archer.attack.directions
+	var aimed := count <= 1
+	var aim := archer.position.direction_to(target.position) if aimed else archer.aim
 	# On top of each other there is no direction, and any one hits.
-	if way == Vector2.ZERO:
-		way = Vector2.RIGHT
-	var end := archer.position + way * archer.stats.attack.reach
-	simulation.arrows.append(Arrow.new(archer.id, archer.position, end))
+	if aim == Vector2.ZERO:
+		aim = Vector2.RIGHT
+	for way: Vector2 in ways(aim, count):
+		var end := archer.position + way * archer.attack.reach
+		simulation.arrows.append(Arrow.new(archer.id, archer.attack, archer.position, end))
+
+
+## The directions of an attack of `count` arrows around `aim`, evenly apart, `aim` first. 0 is 1.
+static func ways(aim: Vector2, count: int) -> Array[Vector2]:
+	var found: Array[Vector2] = []
+	for index in maxi(count, 1):
+		var turn := AROUND[index * AROUND.size() / maxi(count, 1)]
+		var x := aim.x * turn.x - aim.y * turn.y
+		found.append(Vector2(x, aim.x * turn.y + aim.y * turn.x))
+	return found
 
 
 ## One tick of every arrow, in the order they were shot.
@@ -30,12 +57,11 @@ static func fly(simulation: Simulation) -> void:
 
 ## Whether the arrow is still in the air after this tick.
 static func _advance(simulation: Simulation, arrow: Arrow) -> bool:
-	var attack := simulation.actor(arrow.shooter).stats.attack
-	var step := attack.arrow_speed / Simulation.TICKS_PER_SECOND
+	var step := arrow.attack.arrow_speed / Simulation.TICKS_PER_SECOND
 	var next := arrow.position.move_toward(arrow.end, step)
 	var struck := _first_in_way(simulation, arrow, next)
 	if struck != null:
-		StrikeRules.damage(simulation, arrow.shooter, struck)
+		StrikeRules.damage(simulation, arrow.shooter, struck, arrow.attack)
 		return false
 	var walled := not simulation.sees(arrow.position, next)
 	var outside := next != next.clamp(simulation.bounds.position, simulation.bounds.end)

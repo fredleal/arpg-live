@@ -11,7 +11,7 @@ static func is_in_reach(from: Vector2, to: Vector2, reach: float) -> bool:
 
 ## In reach, and with no wall between.
 static func can_hit(simulation: Simulation, attacker: SimActor, target: SimActor) -> bool:
-	var reach := attacker.stats.attack.reach
+	var reach := attacker.attack.reach
 	var near := is_in_reach(attacker.position, target.position, reach)
 	return near and simulation.sees(attacker.position, target.position)
 

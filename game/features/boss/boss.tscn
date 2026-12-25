@@ -1,0 +1,128 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://features/enemy/enemy.gd" id="1_enemy"]
+[ext_resource type="Script" path="res://features/brute/prepare_warning.gd" id="2_warning"]
+[ext_resource type="Script" path="res://features/boss/volley_warning.gd" id="3_volley"]
+[ext_resource type="Script" path="res://features/boss/enrage_look.gd" id="4_enrage"]
+[ext_resource type="Script" path="res://features/body/body_pose.gd" id="8_pose"]
+[ext_resource type="Resource" path="res://features/boss/boss_moves.tres" id="9_moves"]
+
+[sub_resource type="StandardMaterial3D" id="skin"]
+albedo_color = Color(0.35, 0.2, 0.55, 1)
+
+[sub_resource type="StandardMaterial3D" id="horn"]
+albedo_color = Color(0.95, 0.9, 0.75, 1)
+
+[sub_resource type="StandardMaterial3D" id="angry"]
+albedo_color = Color(0.85, 0.1, 0.1, 1)
+
+[sub_resource type="StandardMaterial3D" id="area"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 0.75, 0, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="fill"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 0.3, 0, 0.55)
+
+[sub_resource type="BoxMesh" id="torso"]
+material = SubResource("skin")
+size = Vector3(1.9, 1.7, 1.9)
+
+[sub_resource type="BoxMesh" id="head"]
+material = SubResource("skin")
+size = Vector3(1, 0.8, 1)
+
+[sub_resource type="BoxMesh" id="horn_mesh"]
+material = SubResource("horn")
+size = Vector3(0.25, 0.8, 0.25)
+
+[sub_resource type="CylinderMesh" id="area_mesh"]
+material = SubResource("area")
+top_radius = 1.0
+bottom_radius = 1.0
+height = 0.02
+
+[sub_resource type="CylinderMesh" id="fill_mesh"]
+material = SubResource("fill")
+top_radius = 1.0
+bottom_radius = 1.0
+height = 0.02
+
+[node name="Boss" type="Node3D"]
+script = ExtResource("1_enemy")
+
+[node name="Pose" type="Node3D" parent="."]
+script = ExtResource("8_pose")
+moves = ExtResource("9_moves")
+
+[node name="Body" type="MeshInstance3D" parent="Pose"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+mesh = SubResource("torso")
+
+[node name="Head" type="MeshInstance3D" parent="Pose"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0)
+mesh = SubResource("head")
+
+[node name="HornLeft" type="MeshInstance3D" parent="Pose"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 2.8, 0)
+mesh = SubResource("horn_mesh")
+
+[node name="HornRight" type="MeshInstance3D" parent="Pose"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 2.8, 0)
+mesh = SubResource("horn_mesh")
+
+[node name="PrepareWarning" type="Node3D" parent="."]
+visible = false
+script = ExtResource("2_warning")
+
+[node name="Area" type="MeshInstance3D" parent="PrepareWarning"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
+mesh = SubResource("area_mesh")
+
+[node name="Fill" type="MeshInstance3D" parent="PrepareWarning"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0)
+mesh = SubResource("fill_mesh")
+
+[node name="Mark" type="Label3D" parent="PrepareWarning"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.9, 0)
+billboard = 1
+no_depth_test = true
+pixel_size = 0.02
+modulate = Color(1, 0.85, 0, 1)
+outline_size = 24
+text = "!"
+font_size = 96
+
+[node name="VolleyWarning" type="Node3D" parent="."]
+visible = false
+script = ExtResource("3_volley")
+area_material = SubResource("area")
+fill_material = SubResource("fill")
+
+[node name="Mark" type="Label3D" parent="VolleyWarning"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.9, 0)
+billboard = 1
+no_depth_test = true
+pixel_size = 0.02
+modulate = Color(1, 0.85, 0, 1)
+outline_size = 24
+text = "!!"
+font_size = 96
+
+[node name="EnrageLook" type="Node3D" parent="." node_paths=PackedStringArray("bodies")]
+visible = false
+script = ExtResource("4_enrage")
+bodies = [NodePath("../Pose/Body"), NodePath("../Pose/Head")]
+enraged_material = SubResource("angry")
+
+[node name="Mark" type="Label3D" parent="EnrageLook"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.3, 0)
+billboard = 1
+no_depth_test = true
+pixel_size = 0.02
+modulate = Color(1, 0.25, 0.2, 1)
+outline_size = 24
+text = "FURY"
+font_size = 96
