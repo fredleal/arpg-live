@@ -30,6 +30,7 @@ var _shown: Simulation
 @onready var _hud: FightHud = $Hud
 @onready var _sounds: FightSounds = $FightSounds
 @onready var _loot: LootView = $LootView
+@onready var _chests: ChestView = $ChestView
 
 
 func _ready() -> void:
@@ -100,6 +101,7 @@ func _show_run() -> void:
 	_minimap.follow(_world, _hero_id)
 	_sounds.follow(_world, _hero_id)
 	_loot.follow(_world, _hero_id)
+	_chests.follow(_world, _hero_id)
 
 
 ## A run without an exit, such as one of another scene, gets no marker.

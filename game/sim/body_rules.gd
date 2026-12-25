@@ -16,7 +16,7 @@ static func step(simulation: Simulation, walker: SimActor, next: Vector2, goal: 
 		walker.position = end
 		return
 	var taken := blocker.position.distance_to(goal) < apart(walker, blocker)
-	if taken and walker.order in [SimActor.Order.MOVE, SimActor.Order.TAKE]:
+	if taken and walker.order in [SimActor.Order.MOVE, SimActor.Order.TAKE, SimActor.Order.OPEN]:
 		walker.order = SimActor.Order.NONE
 		# A search for the prey ends here too, or the next tick would order the same walk again.
 		if walker.memory == SimActor.Memory.SEEKS:
