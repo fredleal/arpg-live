@@ -26,4 +26,11 @@ rules, so replays and other languages must get the same result.
 
 Checking each change before it happens keeps the limit by construction, and nobody can be pushed into a wall. The
 price: a trade is a visible jump of up to two radii, a crowd stops as soon as it is in reach instead of spreading
-evenly, and every step looks at every actor.
+evenly, and every step looks for the bodies near it.
+
+## Who is near (2026-12-25, issue #176)
+
+Looking at every actor on every step took most of the tick with 200 bodies. `NearBodies` now keeps the actors in
+square cells of 1.6 m and answers who is near a point, in the order the actors were added, so no result changes.
+`SimActor.position` tells it about every move. With 16 actors or fewer, or a reach that spans more cells than there
+are actors, it gives all of them. The size of a body must not change after the actor is added.

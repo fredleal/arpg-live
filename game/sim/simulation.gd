@@ -26,6 +26,8 @@ var arrows: Array[Arrow] = []
 var ignored: Array[Dictionary] = []
 ## What lies on the floor, in the order it got there.
 var floor_items: Array[FloorItem] = []
+## Who is near a point. It holds every actor.
+var near := NearBodies.new()
 
 var _actors: Dictionary[int, SimActor] = {}
 var _routes: FloorRoutes
@@ -44,6 +46,7 @@ func add_actor(stats: ActorStats, position: Vector2) -> int:
 	var added := SimActor.new(id, stats, inside_bounds(position))
 	added.position = PlaceRules.place(self, added, added.position)
 	_actors[id] = added
+	near.add(added)
 	if floor_map != null:
 		routes().prepare(added.position)
 	return id
