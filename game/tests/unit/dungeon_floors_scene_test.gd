@@ -78,6 +78,16 @@ func test_dying_on_a_lower_floor_ends_the_run() -> void:
 	assert_int(world.simulation.seed_value).is_equal(5)
 
 
+func test_the_floor_label_does_not_cover_the_health_of_the_boss() -> void:
+	var scene := scene_runner("res://tests/scenes/floor_3.tscn")
+	await scene.simulate_frames(2)
+
+	var boss: Label = scene.scene().get_node("Hud/EnemyHealth")
+	var label: Label = scene.scene().get_node("Hud/Floor")
+	assert_bool(boss.visible and label.visible).is_true()
+	assert_bool(label.get_global_rect().intersects(boss.get_global_rect())).is_false()
+
+
 func _start(scene: GdUnitSceneRunner, world: World, seed_value: int) -> void:
 	world.allows_developer = true
 	scene.scene().start(seed_value)

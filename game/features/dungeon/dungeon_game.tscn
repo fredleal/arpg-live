@@ -116,9 +116,9 @@ theme_override_font_sizes/font_size = 28
 
 [node name="Floor" type="Label" parent="Hud"]
 offset_left = 16.0
-offset_top = 176.0
+offset_top = 236.0
 offset_right = 360.0
-offset_bottom = 216.0
+offset_bottom = 276.0
 mouse_filter = 2
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 8
