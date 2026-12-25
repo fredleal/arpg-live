@@ -30,7 +30,7 @@ func _ready() -> void:
 	_world.paused = true
 
 
-func _input(event: InputEvent) -> void:
+func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.is_pressed():
 		_world.paused = false
 

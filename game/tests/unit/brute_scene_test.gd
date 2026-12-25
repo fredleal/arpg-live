@@ -35,5 +35,23 @@ func test_the_warning_fills_up_and_goes_away_with_the_hit() -> void:
 	assert_int(world.simulation.actor(1).health.current).is_equal(65)
 
 
+func test_a_tap_on_a_button_does_not_go_on_and_a_tap_on_the_floor_does() -> void:
+	var runner := scene_runner(SCENE)
+	var scene := runner.scene()
+	var world: World = scene.get_node("World")
+	var button: Button = auto_free(Button.new())
+	button.size = Vector2(100, 100)
+	scene.add_child(button)
+	await get_tree().process_frame
+
+	PointerInput.click(scene.get_viewport(), Vector2(50, 50))
+	await get_tree().process_frame
+	assert_bool(world.paused).is_true()
+
+	PointerInput.click(scene.get_viewport(), scene.get_viewport().get_visible_rect().get_center())
+	await get_tree().process_frame
+	assert_bool(world.paused).is_false()
+
+
 func _is_enemy(node: Node) -> bool:
 	return node is Enemy
