@@ -42,8 +42,7 @@ func leads_down(shown: Simulation) -> bool:
 
 ## Enters the floor below, with what the hero wears. Returns the id of the hero.
 func go_down(world: World) -> int:
-	rules.floor_number += 1
-	return enter(world, simulation.actor(_hero_id).worn_items())
+	return enter(world, rules.go_down(simulation, _hero_id))
 
 
 ## The numbers of `shown`: those of the run, or new ones for a run that did not come from here.

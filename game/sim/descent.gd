@@ -42,6 +42,12 @@ func enter(simulation: Simulation, hero_id: int, worn: Array[Item]) -> void:
 		simulation.actor(hero_id).wear(item)
 
 
+## Moves on to the floor below. Returns what the hero of `simulation` takes there.
+func go_down(simulation: Simulation, hero_id: int) -> Array[Item]:
+	floor_number += 1
+	return simulation.actor(hero_id).worn_items()
+
+
 ## Whether the floor of `simulation` has been won and has another one below.
 func leads_down(simulation: Simulation, hero_id: int) -> bool:
 	return not is_last() and Outcome.of(simulation, hero_id) == Outcome.Result.WON

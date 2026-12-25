@@ -52,6 +52,19 @@ func test_only_a_won_floor_with_one_below_leads_down() -> void:
 	assert_bool(descent.leads_down(won, 1)).is_false()
 
 
+func test_going_down_takes_the_next_floor_and_what_the_hero_wears() -> void:
+	var descent := Descent.new(7, RULES, FLOORS)
+	var simulation := Simulation.new(7, ROOM)
+	var hero_id := simulation.add_actor(DungeonRun.HERO_STATS, Vector2(1, 1))
+	var coat: Item = load("res://features/loot/padded_coat.tres")
+	descent.enter(simulation, hero_id, [coat])
+
+	var worn := descent.go_down(simulation, hero_id)
+
+	assert_int(descent.floor_number).is_equal(2)
+	assert_array(worn).contains_exactly([coat])
+
+
 func test_without_floors_there_is_one_dungeon_of_the_shared_rules() -> void:
 	var descent := Descent.new(7, RULES, null)
 

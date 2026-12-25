@@ -56,8 +56,7 @@ func play() -> Dictionary:
 		if not failure.is_empty() or not descent.leads_down(simulation, DungeonRobot.HERO):
 			var outcome := Outcome.of(simulation, DungeonRobot.HERO)
 			return _result(hero, outcome, descent.floor_number, hashes, failure)
-		worn = hero.worn_items()
-		descent.floor_number += 1
+		worn = descent.go_down(simulation, DungeonRobot.HERO)
 		_tally.next_floor()
 	return {}
 
