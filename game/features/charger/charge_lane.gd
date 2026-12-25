@@ -18,10 +18,12 @@ func show_actor(actor: SimActor, tick: int) -> void:
 		return
 	var way := actor.charge.end - actor.position
 	var target := _charger.world.simulation.actor(actor.preparing)
-	var radii := actor.stats.body_radius + target.stats.body_radius
-	var width := 2.0 * maxf(radii, ArrowRules.HIT_RADIUS)
+	var hit := ChargerRules.hit_distance(actor, target)
+	# It also hits this far past where it stops, unless that is a wall.
+	if not actor.charge.walled:
+		way += actor.aim * hit
 	var left := float(actor.strike_tick - tick) / actor.attack.prepare_ticks
 	FloorLane.lay(_area, way, AREA_HEIGHT)
 	FloorLane.lay(_fill, way * clampf(1.0 - left, 0.05, 1.0), FILL_HEIGHT)
-	_area.scale.x = width
-	_fill.scale.x = width
+	_area.scale.x = 2.0 * hit
+	_fill.scale.x = 2.0 * hit

@@ -131,6 +131,10 @@ func _turn(step: Vector2) -> void:
 	# The end of a dash can step back from a body: it still looks the way it dashed.
 	if _actor.is_dashing(_world.simulation.tick_count):
 		look = _actor.dash.way
+	# A charger keeps to its lane from the aim to the end of a stun, wherever its prey goes.
+	if _actor.charge != null and (_actor.preparing != 0 or ChargerRules.busy(_actor)):
+		_toward = _actor.aim
+		look = _actor.aim
 	if not look.is_zero_approx():
 		_look = _angle(look)
 	_facing = rotate_toward(_facing, _look, PI if struck else TURN)

@@ -17,6 +17,11 @@ static func runs(actor: SimActor) -> bool:
 	return actor.charge != null and actor.charge.phase == Charge.Phase.RUN
 
 
+## Meters from the line of a run within which it hits the other.
+static func hit_distance(charger: SimActor, other: SimActor) -> float:
+	return maxf(charger.stats.body_radius + other.stats.body_radius, ArrowRules.HIT_RADIUS)
+
+
 ## The lane is set when the preparation begins, and does not follow the target.
 static func aim(simulation: Simulation, charger: SimActor) -> void:
 	var charge := Charge.new()
@@ -54,8 +59,7 @@ static func _strike_along(simulation: Simulation, charger: SimActor, from: Vecto
 		if allied or each.id in charger.charge.struck or each.is_dashing(simulation.tick_count):
 			continue
 		var at := from + way * ArrowRules.along(from, charger.position, each.position)
-		var radii := charger.stats.body_radius + each.stats.body_radius
-		if each.position.distance_to(at) > maxf(radii, ArrowRules.HIT_RADIUS):
+		if each.position.distance_to(at) > hit_distance(charger, each):
 			continue
 		if simulation.sees(at, each.position):
 			charger.charge.struck.append(each.id)

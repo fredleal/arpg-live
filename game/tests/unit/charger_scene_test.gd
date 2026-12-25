@@ -57,6 +57,39 @@ func test_a_charge_without_a_preparation_is_refused() -> void:
 	assert_array(check.errors).is_not_empty()
 
 
+func test_it_faces_along_its_lane_while_it_aims_and_is_stunned() -> void:
+	var scene: Node3D = auto_free(load(SCENE).instantiate())
+	add_child(scene)
+	var world: World = scene.get_node("World")
+	var charger := _charger(scene)
+	charger.refresh()
+	var actor := world.simulation.actor(2)
+	var hero := world.simulation.actor(1)
+	hero.position = actor.position + actor.aim.orthogonal() * 3.0
+
+	for tick in 8:
+		world.step()
+		charger.refresh()
+	var pose: BodyPose = charger.get_node("Pose")
+
+	assert_vector(pose.looks()).is_equal_approx(actor.aim, Vector2(0.01, 0.01))
+
+
+func test_the_lane_reaches_as_far_as_the_hit() -> void:
+	var scene: Node3D = auto_free(load(SCENE).instantiate())
+	add_child(scene)
+	var world: World = scene.get_node("World")
+	var charger := _charger(scene)
+	charger.refresh()
+	var actor := world.simulation.actor(2)
+	var beyond := ChargerRules.hit_distance(actor, world.simulation.actor(1))
+
+	var area: Node3D = charger.get_node("ChargeLane/Area")
+
+	var drawn := actor.position.distance_to(actor.charge.end) + beyond
+	assert_float(area.basis.z.length()).is_equal_approx(drawn, 0.001)
+
+
 func _charger(scene: Node) -> Enemy:
 	var bodies := scene.find_children("*", "Node3D", false, false)
 	return bodies.filter(func(node: Node) -> bool: return node is Enemy)[0]
