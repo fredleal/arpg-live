@@ -11,6 +11,7 @@ a second agent. CI merges what passes into the branch `night`, and only Fred mer
 - **Why it is built this way:** [`docs/adr/`](docs/adr/)
 - **How the agent operates:** [`docs/operations.md`](docs/operations.md)
 - **Setting up the environment:** [`docs/setup.md`](docs/setup.md)
+- **What the game wants to be:** [`docs/game-design.md`](docs/game-design.md)
 - **Roadmap:** [`docs/roadmap.md`](docs/roadmap.md)
 
 ## What you can play today
