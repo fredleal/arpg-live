@@ -8,10 +8,13 @@ extends Node3D
 var actor_id: int
 
 
-## Adds to `parent` the body of one actor of `of_world`, already where its actor is.
+## Adds to `parent` the body of one actor of `of_world`, already where its actor is. An actor that
+## prepares its attacks is drawn as the brute.
 static func add_to(parent: Node, of_world: World, id: int) -> Enemy:
 	# Not `preload`: the scene uses this script.
-	var body: Enemy = load("res://features/enemy/enemy.tscn").instantiate()
+	var attack := of_world.simulation.actor(id).stats.attack
+	var look := "brute/brute" if attack and attack.prepare_ticks > 0 else "enemy/enemy"
+	var body: Enemy = load("res://features/%s.tscn" % look).instantiate()
 	body.world = of_world
 	body.actor_id = id
 	parent.add_child(body)
@@ -27,3 +30,6 @@ func refresh() -> void:
 	var actor := world.simulation.actor(actor_id)
 	if actor:
 		BodyView.show_actor(self, actor)
+		var warning: PrepareWarning = get_node_or_null("PrepareWarning")
+		if warning:
+			warning.show_actor(actor, world.simulation.tick_count)

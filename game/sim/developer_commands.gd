@@ -21,6 +21,7 @@ static func apply(simulation: Simulation, command: SimCommand) -> void:
 			subject.position = simulation.inside_bounds(command.point)
 			subject.order = SimActor.Order.NONE
 			subject.memory = SimActor.Memory.NONE
+			subject.preparing = 0
 			subject.route.clear()
 
 

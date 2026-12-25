@@ -64,6 +64,9 @@ func step(commands: Array[SimCommand] = []) -> void:
 	for each: SimActor in _actors.values():
 		if each.health.is_dead():
 			continue
+		if each.preparing != 0:
+			_finish_preparing(each)
+			continue
 		if each.prey != 0:
 			HuntRules.decide(self, each)
 		if each.order == SimActor.Order.MOVE:
@@ -106,7 +109,10 @@ func routes() -> FloorRoutes:
 func die(dead: SimActor) -> void:
 	dead.order = SimActor.Order.NONE
 	dead.memory = SimActor.Memory.NONE
+	dead.preparing = 0
 	for each: SimActor in _actors.values():
+		if each.preparing == dead.id:
+			each.preparing = 0
 		if each.order == SimActor.Order.ATTACK and each.order_target == dead.id:
 			each.order = SimActor.Order.NONE
 	events.append(SimEvent.new(SimEvent.Kind.DEATH, dead.id))
@@ -149,24 +155,39 @@ func _walk(walker: SimActor, to: Vector2) -> void:
 
 func _fight(attacker: SimActor, target: SimActor) -> void:
 	var attack := attacker.stats.attack
-	if not _can_hit(attacker, target):
+	if not AttackRules.can_hit(self, attacker, target):
 		_walk(attacker, target.position)
-	if not _can_hit(attacker, target):
+	if not AttackRules.can_hit(self, attacker, target):
 		return
 	if not AttackRules.is_cooldown_over(
 		attacker.last_attack_tick, tick_count, attack.cooldown_ticks
 	):
 		return
+	if attack.prepare_ticks > 0:
+		attacker.preparing = target.id
+		attacker.strike_tick = tick_count + attack.prepare_ticks
+		events.append(SimEvent.new(SimEvent.Kind.PREPARE, attacker.id, target.id))
+		return
+	_hit(attacker, target)
+
+
+## The attacker stands until the strike tick. A target out of reach or behind a wall is missed.
+func _finish_preparing(attacker: SimActor) -> void:
+	if tick_count < attacker.strike_tick:
+		return
+	var target := _actors[attacker.preparing]
+	attacker.preparing = 0
+	# The cooldown counts from here, hit or miss.
+	attacker.last_attack_tick = tick_count
+	if AttackRules.can_hit(self, attacker, target):
+		_hit(attacker, target)
+
+
+func _hit(attacker: SimActor, target: SimActor) -> void:
+	var attack := attacker.stats.attack
 	attacker.last_attack_tick = tick_count
 	var damage := 0 if target.invincible else attack.damage
 	target.health.apply_damage(damage)
 	events.append(SimEvent.new(SimEvent.Kind.HIT, attacker.id, target.id, damage))
 	if target.health.is_dead():
 		die(target)
-
-
-## In reach, and with no wall between.
-func _can_hit(attacker: SimActor, target: SimActor) -> bool:
-	var reach := attacker.stats.attack.reach
-	var near := AttackRules.is_in_reach(attacker.position, target.position, reach)
-	return near and sees(attacker.position, target.position)

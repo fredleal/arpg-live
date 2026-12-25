@@ -10,6 +10,8 @@ var _dead: Dictionary[int, bool] = {}
 ## Who killed whom in this tick.
 var _killers: Dictionary[int, int] = {}
 var _last_hits: Dictionary[int, int] = {}
+## For each actor that prepared an attack: the tick it is due, and at whom.
+var _due: Dictionary[int, Vector2i] = {}
 
 
 ## `simulation` has its actors and has not advanced.
@@ -44,6 +46,10 @@ func _check_events() -> Dictionary:
 			_dead[event.actor] = true
 			_killers[event.actor] = killer
 			continue
+		if event.kind == SimEvent.Kind.PREPARE:
+			var wait := _simulation.actor(event.actor).stats.attack.prepare_ticks
+			_due[event.actor] = Vector2i(_simulation.tick_count + wait, event.target)
+			continue
 		killer = event.actor
 		var rule := _broken_by_hit(event)
 		if not rule.is_empty():
@@ -62,7 +68,11 @@ func _broken_by_hit(hit: SimEvent) -> String:
 	var reach := attacker.stats.attack.reach + Simulation.ARRIVAL_TOLERANCE
 	if attacker.position.distance_to(aimed_at) > reach:
 		return "hit within reach"
-	var wait := maxi(attacker.stats.attack.cooldown_ticks, 1)
+	var prepare := attacker.stats.attack.prepare_ticks
+	if prepare > 0 and _due.get(hit.actor, Vector2i.ZERO).x != _simulation.tick_count:
+		return "hit after preparing"
+	# A prepared attack also waits its preparation after the cooldown.
+	var wait := maxi(attacker.stats.attack.cooldown_ticks, 1) + prepare
 	if _simulation.tick_count - _last_hits.get(hit.actor, -wait) < wait:
 		return "hit after cooldown"
 	_last_hits[hit.actor] = _simulation.tick_count
@@ -79,13 +89,32 @@ func _check_actor(each: SimActor, was_dead: bool) -> Dictionary:
 		return _broken(each.id, "position in room")
 	if not _is_off_walls(at):
 		return _broken(each.id, "nobody inside a wall")
-	# Killed by an actor that acts earlier in the same tick: it must not have moved either.
-	var killed_first: bool = _killers.has(each.id) and each.id > _killers[each.id]
-	if (was_dead or killed_first) and at != _positions[each.id]:
-		return _broken(each.id, "the dead do not move")
+	var rule := "" if at == _positions[each.id] else _broken_by_step(each.id, was_dead)
+	if not rule.is_empty():
+		return _broken(each.id, rule)
 	if each.health.is_dead() != _dead.has(each.id):
 		return _broken(each.id, "death reported once")
 	return {}
+
+
+## Why this actor was not allowed to move in this tick, or an empty text.
+func _broken_by_step(actor: int, was_dead: bool) -> String:
+	# Killed by an actor that acts earlier in the same tick: it must not have moved either.
+	var killed_first: bool = _killers.has(actor) and actor > _killers[actor]
+	if was_dead or killed_first:
+		return "the dead do not move"
+	return "a preparing attacker does not move" if _is_preparing(actor) else ""
+
+
+## From the tick after it began, as it may walk into reach in that one, until the tick its attack is
+## due, unless the death of the target freed it before.
+func _is_preparing(actor: int) -> bool:
+	if not _due.has(actor):
+		return false
+	var due := _due[actor]
+	var began := due.x - _simulation.actor(actor).stats.attack.prepare_ticks
+	var now := _simulation.tick_count
+	return now > began and now <= due.x and not _dead.has(due.y)
 
 
 ## Looks at the tiles around the point itself, without the rules of `FloorMap`.

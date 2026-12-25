@@ -1,0 +1,19 @@
+{
+	"name": "A prepared attack announces itself, holds the attacker still and then hits",
+	"seed": 1,
+	"bounds": [-10, -10, 20, 20],
+	"ticks": 71,
+	"actors": [
+		{"position": [0, 0], "speed": 6, "max_health": 10, "detection": 5, "attack": {"damage": 4, "reach": 1, "cooldown_ticks": 30, "prepare_ticks": 20}, "hunts": 2},
+		{"position": [1, 0], "speed": 6, "max_health": 100, "detection": 0, "attack": {"damage": 4, "reach": 1, "cooldown_ticks": 30}}
+	],
+	"commands": [],
+	"expect": [
+		{"tick": 1, "events": [{"kind": "prepare", "actor": 1, "target": 2}]},
+		{"tick": 20, "actor": 2, "health": 100},
+		{"tick": 21, "events": [{"kind": "hit", "actor": 1, "target": 2, "damage": 4}]},
+		{"tick": 50, "events": []},
+		{"tick": 51, "events": [{"kind": "prepare", "actor": 1, "target": 2}]},
+		{"tick": 71, "events": [{"kind": "hit", "actor": 1, "target": 2, "damage": 4}]}
+	]
+}

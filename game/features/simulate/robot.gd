@@ -79,4 +79,6 @@ func _stats() -> ActorStats:
 	stats.attack.damage = _rng.range_int(0, 20)
 	stats.attack.reach = _rng.range_float(0, 3)
 	stats.attack.cooldown_ticks = _rng.range_int(0, 60)
+	# Half of the attacks hit at once, the others are prepared first.
+	stats.attack.prepare_ticks = _rng.range_int(0, 1) * _rng.range_int(1, 60)
 	return stats

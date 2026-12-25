@@ -68,8 +68,13 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
 - `actors`: in the order they act. An actor's id is its place in the list, from 1. A starting position outside the
   floor is moved to the nearest point of it.
   - `position`, `speed` (meters per second), `max_health` (whole number), `detection` (meters).
-  - `attack`: `damage` (whole number), `reach` (meters), `cooldown_ticks` (whole number).
-  - `max_health` is at least 1; `speed`, `detection`, `damage`, `reach` and `cooldown_ticks` are never negative.
+  - `attack`: `damage` (whole number), `reach` (meters), `cooldown_ticks` (whole number) and, optional,
+    `prepare_ticks` (whole number, 0 without it).
+  - An attack with `prepare_ticks` above 0 does not hit at once. The attacker stands still for that many ticks, and
+    then hits only if the target is still in reach, with no wall between; `cooldown_ticks` counts from that tick, hit or miss. Orders that
+    arrive meanwhile are obeyed afterwards. The death of the attacker or of the target, or a `teleport` of the
+    attacker, cancels the preparation.
+  - `max_health` is at least 1; `speed`, `detection`, `damage`, `reach`, `cooldown_ticks` and `prepare_ticks` are never negative.
     An `attack` with all three at 0 is no attack: the actor ignores attack orders.
   - `hunts` (optional): id of another actor. This actor then gives itself its orders.
 - `developer` (optional, `true` or `false`, `false` without it): whether the simulation obeys developer commands.
@@ -95,7 +100,8 @@ Ignored unless `developer` is `true`. Those about a dead actor, or one that does
   start. It has one of:
   - `actor` and at least one of `position`, `health`, `order` (`"none"`, `"move"` or `"attack"`);
   - `events`: everything that happened in that tick, in order; `[]` means nothing. An event is
-    `{"kind": "hit", "actor", "target", "damage"}` or `{"kind": "death", "actor"}`.
+    `{"kind": "hit", "actor", "target", "damage"}`, `{"kind": "prepare", "actor", "target"}` or
+    `{"kind": "death", "actor"}`.
 
 A position matches when it is at most **0.001 meters** from the expected one. Everything else must be equal.
 
