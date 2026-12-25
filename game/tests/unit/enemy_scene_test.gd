@@ -57,7 +57,10 @@ func test_a_teleported_or_killed_target_is_drawn_so() -> void:
 
 	world.send(SimCommand.kill(1))
 	world.send(SimCommand.kill(2))
-	world.step()
+	# Long enough to fall.
+	for i in 60:
+		world.step()
+		scene.get_node("Enemy").refresh()
 	scene.refresh()
 	scene.get_node("Enemy").refresh()
 	assert_bool(target.visible).is_false()

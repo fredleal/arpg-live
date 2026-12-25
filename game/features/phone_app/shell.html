@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+	<!-- The page of the web build: Godot's default one, with the name of the game, the progress in numbers and a
+	     way to try again. `task export:web` fills in the $GODOT_ parts. -->
+	<head>
+		<meta charset="utf-8">
+		<!-- Without `viewport-fit`, the browser keeps the whole page out of the notch and the home bar. -->
+		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+		<meta name="theme-color" content="#1f2a44">
+		<meta name="mobile-web-app-capable" content="yes">
+		<meta name="apple-mobile-web-app-capable" content="yes">
+		<meta name="apple-mobile-web-app-title" content="ARPG">
+		<title>$GODOT_PROJECT_NAME</title>
+		<style>
+html, body, #canvas {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+/* The color of what the phone shows around the page. */
+html {
+	background-color: #1f2a44;
+}
+
+body {
+	color: white;
+	background-color: black;
+	overflow: hidden;
+	touch-action: none;
+}
+
+#canvas {
+	display: block;
+}
+
+#canvas:focus {
+	outline: none;
+}
+
+#status {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	gap: 1rem;
+	padding: 1rem;
+	background-color: #1f2a44;
+	font-family: system-ui, sans-serif;
+	text-align: center;
+}
+
+#status h1 {
+	margin: 0;
+	font-size: 2rem;
+}
+
+#status p {
+	margin: 0;
+}
+
+#status-progress {
+	width: min(20rem, 80%);
+	height: 1rem;
+	accent-color: #e0a458;
+}
+
+#status-failure {
+	max-width: 24rem;
+}
+
+#status-detail {
+	font-size: 0.75rem;
+	opacity: 0.6;
+	overflow-wrap: anywhere;
+}
+
+#status-retry {
+	margin-top: 1rem;
+	padding: 1rem 2rem;
+	font: inherit;
+	font-weight: bold;
+	color: #1f2a44;
+	background-color: #e0a458;
+	border: 0;
+	border-radius: 0.5rem;
+}
+
+#status [hidden] {
+	display: none;
+}
+		</style>
+		$GODOT_HEAD_INCLUDE
+	</head>
+	<body>
+		<canvas id="canvas">
+			Your browser does not support the canvas tag.
+		</canvas>
+
+		<noscript>
+			Your browser does not support JavaScript.
+		</noscript>
+
+		<div id="status">
+			<h1 id="status-name">$GODOT_PROJECT_NAME</h1>
+			<progress id="status-progress"></progress>
+			<p id="status-percent">Loading…</p>
+			<div id="status-failure" role="alert" hidden>
+				<p id="status-reason"></p>
+				<p id="status-detail"></p>
+				<button id="status-retry" type="button">Try again</button>
+			</div>
+		</div>
+
+		<script src="$GODOT_URL"></script>
+		<script>
+const GODOT_CONFIG = $GODOT_CONFIG;
+const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
+// How long the service worker gets to make the page able to run the game.
+const SETUP_TIMEOUT_MS = 30000;
+const NOT_LOADED = 'The game could not load. Check your internet connection and try again.';
+
+(function () {
+	const byId = (id) => document.getElementById(id);
+	const progress = byId('status-progress');
+	const percent = byId('status-percent');
+	let ended = false;
+
+	function fail(reason, error) {
+		if (ended) return;
+		ended = true;
+		console.error(error);
+		progress.hidden = true;
+		percent.hidden = true;
+		byId('status-reason').textContent = reason;
+		byId('status-detail').textContent = String((error && error.message) || error);
+		byId('status-failure').hidden = false;
+	}
+
+	function showProgress(current, total) {
+		if (ended) return;
+		if (current > 0 && total > 0) {
+			const done = Math.min(current / total, 1);
+			progress.value = done;
+			percent.textContent = `Loading… ${Math.floor(done * 100)}%`;
+		} else {
+			progress.removeAttribute('value');
+			percent.textContent = 'Loading…';
+		}
+	}
+
+	byId('status-retry').addEventListener('click', () => window.location.reload());
+
+	if (typeof Engine === 'undefined') {
+		fail(NOT_LOADED, 'The engine script did not arrive.');
+		return;
+	}
+	const engine = new Engine(GODOT_CONFIG);
+	const missing = Engine.getMissingFeatures({ threads: GODOT_THREADS_ENABLED });
+
+	if (missing.length === 0) {
+		engine.startGame({ onProgress: showProgress }).then(() => {
+			if (!ended) byId('status').remove();
+			ended = true;
+		}, (error) => fail(NOT_LOADED, error));
+		return;
+	}
+
+	const cannotRun = 'This browser cannot run the game.';
+	const detail = `Missing: ${missing.join(', ')}`;
+	if (!GODOT_CONFIG['serviceWorker'] || !GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] || !('serviceWorker' in navigator)) {
+		fail(cannotRun, detail);
+		return;
+	}
+	// The service worker can add what is missing, and then the page reloads (ADR 0011).
+	setTimeout(() => fail(NOT_LOADED, detail), SETUP_TIMEOUT_MS);
+	Promise.race([
+		navigator.serviceWorker.getRegistration().then((registration) => {
+			if (registration != null) {
+				return Promise.reject(new Error('Service worker already exists.'));
+			}
+			return engine.installServiceWorker();
+		}),
+		// For some reason, `getRegistration()` can stall
+		new Promise((resolve) => {
+			setTimeout(() => resolve(), 2000);
+		}),
+	]).then(() => {
+		window.location.reload();
+	}).catch((error) => {
+		// The script of the head also registers it, and reloads once it is ready.
+		console.error('Error while registering service worker:', error);
+	});
+}());
+		</script>
+	</body>
+</html>

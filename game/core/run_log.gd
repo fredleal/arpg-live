@@ -26,9 +26,11 @@ func add_tick(of_tick: int, events: Array[SimEvent], ignored: Array[Dictionary])
 		_add_event(of_tick, _ignored_text(each["command"], each["reason"]))
 
 
-## `level` is "warning" or a kind of error. A message equal to the one before only counts.
-func add_error(level: String, message: String) -> void:
-	var text := "%s: %s" % [level, PrivateText.hide(message).left(MAX_MESSAGE)]
+## `level` is "warning" or a kind of error. `source` is where in the game it was raised: it is
+## added as it is, after the message is made private and cut. A line equal to the one before only
+## counts.
+func add_error(level: String, message: String, source: String = "") -> void:
+	var text := "%s: %s%s" % [level, PrivateText.hide(message).left(MAX_MESSAGE), source]
 	_lock.lock()
 	if level != "warning":
 		_error_count += 1
@@ -82,6 +84,8 @@ static func _event_text(event: SimEvent) -> String:
 		return "actor %d died" % event.actor
 	if event.kind == SimEvent.Kind.PREPARE:
 		return "actor %d prepares to hit actor %d" % [event.actor, event.target]
+	if event.kind == SimEvent.Kind.SWAP:
+		return "actor %d traded places with actor %d" % [event.actor, event.target]
 	return "actor %d hit actor %d for %d" % [event.actor, event.target, event.damage]
 
 

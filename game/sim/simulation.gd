@@ -13,13 +13,19 @@ var seed_value: int
 var bounds: Rect2
 ## The walls inside `bounds`, or null when all of it is floor. Set it before adding actors.
 var floor_map: FloorMap
+var exit_point: Vector2  # The hero's goal (`Outcome`).
+var exit_radius: float  # 0 means there is no exit.
 ## Whether developer commands are obeyed. Without it they are ignored.
 var allows_developer: bool
 var rng: Rng
 ## What happened in the last tick.
 var events: Array[SimEvent] = []
+## The arrows in the air, in the order they were shot.
+var arrows: Array[Arrow] = []
 ## The commands the last tick ignored, each as `command` and `reason` (`CommandRules`).
 var ignored: Array[Dictionary] = []
+## What lies on the floor, in the order it got there.
+var floor_items: Array[FloorItem] = []
 
 var _actors: Dictionary[int, SimActor] = {}
 var _routes: FloorRoutes
@@ -35,7 +41,9 @@ func _init(run_seed: int, walkable: Rect2, developer: bool = false) -> void:
 ## Returns the id of the new actor. Ids start at 1.
 func add_actor(stats: ActorStats, position: Vector2) -> int:
 	var id := _actors.size() + 1
-	_actors[id] = SimActor.new(id, stats, inside_bounds(position))
+	var added := SimActor.new(id, stats, inside_bounds(position))
+	added.position = BodyRules.place(self, added, added.position)
+	_actors[id] = added
 	return id
 
 
@@ -61,6 +69,7 @@ func step(commands: Array[SimCommand] = []) -> void:
 	ignored = []
 	for command: SimCommand in commands:
 		_obey(command)
+	ArrowRules.fly(self)
 	for each: SimActor in _actors.values():
 		if each.health.is_dead():
 			continue
@@ -70,11 +79,12 @@ func step(commands: Array[SimCommand] = []) -> void:
 		if each.prey != 0:
 			HuntRules.decide(self, each)
 		if each.order == SimActor.Order.MOVE:
-			_walk(each, each.order_point)
+			Walking.step(self, each, each.order_point)
 			if each.position == each.order_point:
 				each.order = SimActor.Order.NONE
 		elif each.order == SimActor.Order.ATTACK:
 			_fight(each, _actors[each.order_target])
+	Loot.pick_up(self)
 
 
 ## The actors this one can attack: the others that are alive, in the order they were added.
@@ -116,6 +126,7 @@ func die(dead: SimActor) -> void:
 		if each.order == SimActor.Order.ATTACK and each.order_target == dead.id:
 			each.order = SimActor.Order.NONE
 	events.append(SimEvent.new(SimEvent.Kind.DEATH, dead.id))
+	Loot.drop(self, dead)
 
 
 func _obey(command: SimCommand) -> void:
@@ -130,33 +141,16 @@ func _obey(command: SimCommand) -> void:
 	if command.order == SimActor.Order.ATTACK:
 		subject.order_target = command.target
 	else:
-		subject.order_point = destination(subject, command.point)
+		subject.order_point = Walking.destination(self, subject, command.point)
 		subject.route.clear()
+		subject.turn = 0
 	subject.order = command.order
-
-
-## The point itself, or the closest one the walker can get to.
-func destination(walker: SimActor, point: Vector2) -> Vector2:
-	if floor_map == null:
-		return inside_bounds(point)
-	return routes().reachable(walker.position, point)
-
-
-func _walk(walker: SimActor, to: Vector2) -> void:
-	var distance := walker.stats.speed / TICKS_PER_SECOND
-	var aim := to
-	if floor_map != null:
-		aim = routes().heading(walker, destination(walker, to))
-	var next := aim
-	if walker.position.distance_to(aim) > distance + ARRIVAL_TOLERANCE:
-		next = walker.position + walker.position.direction_to(aim) * distance
-	walker.position = next if floor_map == null else floor_map.slide(walker.position, next)
 
 
 func _fight(attacker: SimActor, target: SimActor) -> void:
 	var attack := attacker.stats.attack
 	if not AttackRules.can_hit(self, attacker, target):
-		_walk(attacker, target.position)
+		Walking.step(self, attacker, target.position)
 	if not AttackRules.can_hit(self, attacker, target):
 		return
 	if not AttackRules.is_cooldown_over(
@@ -168,7 +162,7 @@ func _fight(attacker: SimActor, target: SimActor) -> void:
 		attacker.strike_tick = tick_count + attack.prepare_ticks
 		events.append(SimEvent.new(SimEvent.Kind.PREPARE, attacker.id, target.id))
 		return
-	_hit(attacker, target)
+	StrikeRules.strike(self, attacker, target)
 
 
 ## The attacker stands until the strike tick. A target out of reach or behind a wall is missed.
@@ -180,14 +174,4 @@ func _finish_preparing(attacker: SimActor) -> void:
 	# The cooldown counts from here, hit or miss.
 	attacker.last_attack_tick = tick_count
 	if AttackRules.can_hit(self, attacker, target):
-		_hit(attacker, target)
-
-
-func _hit(attacker: SimActor, target: SimActor) -> void:
-	var attack := attacker.stats.attack
-	attacker.last_attack_tick = tick_count
-	var damage := 0 if target.invincible else attack.damage
-	target.health.apply_damage(damage)
-	events.append(SimEvent.new(SimEvent.Kind.HIT, attacker.id, target.id, damage))
-	if target.health.is_dead():
-		die(target)
+		StrikeRules.strike(self, attacker, target)

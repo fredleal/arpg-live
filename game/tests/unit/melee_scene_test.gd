@@ -48,7 +48,9 @@ func test_a_killed_hero_is_not_drawn() -> void:
 	var world: World = scene.get_node("World")
 
 	world.send(SimCommand.kill(1))
-	world.step()
+	# Long enough to fall.
+	for i in 60:
+		world.step()
 	await get_tree().process_frame
 	await get_tree().process_frame
 

@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://features/minimap/minimap.gd" id="1_minimap"]
+
+[node name="Minimap" type="CanvasLayer"]
+layer = 0
+script = ExtResource("1_minimap")
+
+[node name="Box" type="ColorRect" parent="."]
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -216.0
+offset_top = -216.0
+offset_right = -16.0
+offset_bottom = -16.0
+color = Color(0, 0, 0, 0.55)
+
+[node name="Tilted" type="Control" parent="Box"]
+offset_left = 30.0
+offset_top = 30.0
+offset_right = 170.0
+offset_bottom = 170.0
+rotation = 0.785398
+pivot_offset = Vector2(70, 70)
+mouse_filter = 2
+
+[node name="Floor" type="TextureRect" parent="Box/Tilted"]
+texture_filter = 1
+offset_right = 140.0
+offset_bottom = 140.0
+mouse_filter = 2
+expand_mode = 1
+
+[node name="Exit" type="ColorRect" parent="Box/Tilted"]
+visible = false
+offset_right = 10.0
+offset_bottom = 10.0
+mouse_filter = 2
+color = Color(0.95, 0.8, 0.25, 1)
+
+[node name="Hero" type="ColorRect" parent="Box/Tilted"]
+offset_right = 8.0
+offset_bottom = 8.0
+mouse_filter = 2
+color = Color(0.3, 0.75, 1, 1)

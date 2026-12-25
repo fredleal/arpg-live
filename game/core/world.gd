@@ -16,6 +16,8 @@ var speed := 1.0
 var paused := false
 ## Whether the runs that `start` begins obey developer commands. `DeveloperTools` turns it on.
 var allows_developer := false
+## Set by a scene that draws whatever actors a run has: `open` then takes a run of another size.
+var opens_any_run := false
 ## What happened lately in this run. Every new run empties it.
 var history := RunLog.new()
 
@@ -25,6 +27,8 @@ var _record: Dictionary = {}
 ## The recording being played, or null in a live game.
 var _playback: RunData
 var _playback_ticks := 0
+## Steps asked of a playback after its recording ended.
+var _ticks_past_end := 0
 ## The part of a tick that the frames so far have not reached.
 var _due := 0.0
 
@@ -44,6 +48,7 @@ func start(bounds: Rect2, seed_value: int = 0) -> void:
 	_commands = []
 	_record = {}
 	_playback = null
+	_ticks_past_end = 0
 	_due = 0.0
 	history.clear()
 
@@ -87,13 +92,14 @@ func play(data: Dictionary) -> PackedStringArray:
 
 ## Shows the last tick of a recording, paused. The game goes on from there, and is still recorded.
 ## Returns the problems of `data`: with any, nothing changes. The scene has to set up as many
-## actors as the recording, because it draws them by id.
+## actors as the recording, because it draws them by id, unless it sets `opens_any_run`.
 func open(data: Dictionary) -> PackedStringArray:
 	var check := DataCheck.new()
 	var run := Recording.read(data, check)
 	var drawn := simulation.actors().filter(func(each: SimActor) -> bool: return not each.added)
 	var count := run.simulation.actors().size()
-	if check.errors.is_empty() and not drawn.is_empty() and count != drawn.size():
+	var fits := drawn.is_empty() or count == drawn.size() or (opens_any_run and count > 0)
+	if check.errors.is_empty() and not fits:
 		var message := "it starts with %d actors and this scene has %d: open it where it was copied"
 		check.fail("scene", message % [count, drawn.size()])
 	if check.errors.is_empty():
@@ -101,6 +107,7 @@ func open(data: Dictionary) -> PackedStringArray:
 			run.advance()
 		start(Rect2())
 		simulation = run.simulation
+		history.tick = simulation.tick_count
 		_record = data.duplicate(true)
 		_record.erase("ticks")
 		# A packed list cannot grow.
@@ -109,9 +116,16 @@ func open(data: Dictionary) -> PackedStringArray:
 	return check.errors
 
 
+## The ticks of the run, plus those that went by after a recording ended: what is only drawn,
+## such as a body that falls, goes on by it.
+func clock() -> int:
+	return simulation.tick_count + _ticks_past_end
+
+
 ## Advances the simulation by one tick. Tests call it directly to run without waiting.
 func step() -> void:
 	if _playback != null and simulation.tick_count >= _playback_ticks:
+		_ticks_past_end += 1
 		return
 	history.tick = simulation.tick_count + 1
 	var timed := tick_timed.has_connections()

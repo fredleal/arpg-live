@@ -16,6 +16,7 @@ var _fight: Fight
 @onready var _action: ActionMove = $ActionMove
 @onready var _effects: CombatEffects = $CombatEffects
 @onready var _hud: FightHud = $Hud
+@onready var _sounds: FightSounds = $FightSounds
 
 
 func _ready() -> void:
@@ -41,8 +42,7 @@ func _start_fight() -> void:
 	_marker.follow(_world, _fight.hero_id)
 	_enemy.actor_id = _fight.enemy_id
 	_enemy.refresh()
-	_effects.track(_fight.hero_id, _hero)
-	_effects.track(_fight.enemy_id, _enemy)
+	_sounds.follow(_world, _fight.hero_id)
 	_hero.show()
 	_enemy.show()
 	_show_state()

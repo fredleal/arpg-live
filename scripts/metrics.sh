@@ -36,13 +36,37 @@ compare() {
   cat "$out/comment.md"
 }
 
-write_readme() { # <file>
-  local entries=build/metrics-branch
+entries=build/metrics-branch
+
+fetch_entries() {
   rm -rf "$entries"
   mkdir -p "$entries"
   git fetch --quiet --depth=1 origin metrics
   git archive FETCH_HEAD merges | tar x -C "$entries"
+}
+
+write_readme() { # <file>
+  fetch_entries
   node "$report" readme "$entries/merges" >"$1"
+}
+
+write_chart() { # <file>, one of the names that `report.mjs charts` writes
+  fetch_entries
+  node "$report" charts "$entries/merges" "$(dirname "$1")" >/dev/null
+}
+
+save_charts() {
+  local name names writer
+  fetch_entries
+  names=$(node "$report" charts "$entries/merges" "$out/charts")
+  for name in $names; do
+    # Only a file that is already there is written again before each attempt.
+    writer=""
+    if gh api "repos/$repo/contents/charts/$name?ref=metrics" --silent 2>/dev/null; then
+      writer=write_chart
+    fi
+    save_file metrics "charts/$name" "docs: chart up to ${GITHUB_SHA:0:7}" "$out/charts/$name" "$writer"
+  done
 }
 
 save() {
@@ -61,6 +85,8 @@ save() {
   if ! gh api "repos/$repo/contents/$path?ref=metrics" --silent 2>/dev/null; then
     save_file metrics "$path" "chore: numbers of ${GITHUB_SHA:0:7}" "$out/entry.json"
   fi
+  # Before the README, which shows them.
+  save_charts
   save_file metrics README.md "docs: numbers up to ${GITHUB_SHA:0:7}" "$out/README.md" write_readme
 }
 

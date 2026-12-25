@@ -12,6 +12,7 @@
 [ext_resource type="PackedScene" path="res://features/combat/combat_effects.tscn" id="9_effects"]
 [ext_resource type="PackedScene" path="res://features/enemy/enemy.tscn" id="10_enemy"]
 [ext_resource type="PackedScene" path="res://features/prototype/fight_hud.tscn" id="11_hud"]
+[ext_resource type="PackedScene" path="res://features/sound/fight_sounds.tscn" id="12_sounds"]
 
 [node name="Prototype" type="Node3D"]
 script = ExtResource("1_scene")
@@ -47,3 +48,5 @@ hero = NodePath("../Hero")
 [node name="CombatEffects" parent="." instance=ExtResource("9_effects")]
 
 [node name="Hud" parent="." instance=ExtResource("11_hud")]
+
+[node name="FightSounds" parent="." instance=ExtResource("12_sounds")]
