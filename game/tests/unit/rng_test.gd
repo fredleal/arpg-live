@@ -60,3 +60,13 @@ func _draw() -> Array:
 		numbers.append(_rng.range_int(0, 1_000_000))
 		numbers.append(_rng.range_float(0.0, 1.0))
 	return numbers
+
+
+func test_a_weighted_pick_never_gives_a_weight_of_zero() -> void:
+	var rng := Rng.new(1)
+	var seen := {}
+
+	for draw in 100:
+		seen[rng.pick_weighted(PackedInt32Array([0, 3, 0, 1]))] = true
+
+	assert_array(seen.keys()).contains_exactly_in_any_order([1, 3])

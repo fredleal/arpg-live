@@ -3,7 +3,8 @@
 `PlayerSave` (`game/core/player_save.gd`) keeps what the player did and chose, in `user://player.json`.
 In a browser, `user://` is kept in IndexedDB, so it survives a reload. The published game writes it when a
 dungeon is won, so that a loss or a reload starts the next dungeon again with what the hero had when it began.
-`?seed=<number>` neither reads nor writes it, and the test scenes do not either (`DungeonProgress`).
+`?seed=<number>` neither reads nor writes that progress, and the test scenes do not either (`DungeonProgress`).
+The option of the shake is read and written everywhere.
 
 The title also writes it: "New dungeon" moves `last_seed` on, and "Choose a seed" does what `?seed=` does.
 The options screen keeps `volume` (0 to 100), `language` (`en`, `pt` or empty for the one of the browser) and
@@ -28,6 +29,8 @@ var save := PlayerSave.load_file()
 save.dungeons_won += 1
 save.save_file()
 ```
+
+Options in use: `camera_shake` (true or false; without it, the reduced motion setting of the browser decides).
 
 A file that cannot be read, or has a newer version, is renamed to `player.json.<number>.old`, and the
 game starts with empty data.

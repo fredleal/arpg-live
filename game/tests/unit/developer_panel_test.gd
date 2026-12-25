@@ -100,6 +100,23 @@ func test_the_switch_draws_reach_and_detection_on_the_floor() -> void:
 	assert_int(rings.get_child_count()).is_equal(3)
 
 
+func test_the_ranges_show_both_attacks_of_a_boss() -> void:
+	var world: World = auto_free(World.new())
+	var rings: RangeRings = auto_free(RangeRings.new())
+	add_child(world)
+	add_child(rings)
+	rings.world = world
+	world.start(Rect2(-10, -10, 20, 20))
+	var stats: ActorStats = Fight.HERO_STATS.duplicate(true)
+	stats.volley = stats.attack.duplicate()
+	stats.volley.reach = 8.0
+	world.simulation.add_actor(stats, Vector2.ZERO)
+
+	rings.refresh()
+
+	assert_int(rings.get_child_count()).is_equal(2)
+
+
 func test_the_panel_test_scene_runs_in_a_build_without_the_panel() -> void:
 	DeveloperTools.enabled = false
 
