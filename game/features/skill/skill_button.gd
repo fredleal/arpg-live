@@ -19,15 +19,22 @@ var waiting := 0.0
 
 
 ## The GUI gives a touch of any finger to the control on top, so a panel over the button keeps it.
-## A touch also arrives as an emulated click, which the touch has already answered.
 func _gui_input(event: InputEvent) -> void:
-	var touch := event as InputEventScreenTouch
-	var click := event as InputEventMouseButton
-	var clicked := click != null and click.button_index == MOUSE_BUTTON_LEFT
-	var real_click := clicked and click.device != InputEvent.DEVICE_ID_EMULATION
-	if (touch and touch.pressed) or (real_click and click.pressed):
+	if is_press(event):
 		pressed.emit()
 		accept_event()
+
+
+## Whether a finger or the mouse goes down. A touch also arrives as an emulated click, which the
+## touch has already answered.
+static func is_press(event: InputEvent) -> bool:
+	var touch := event as InputEventScreenTouch
+	if touch != null:
+		return touch.pressed
+	var click := event as InputEventMouseButton
+	if click == null or click.device == InputEvent.DEVICE_ID_EMULATION:
+		return false
+	return click.button_index == MOUSE_BUTTON_LEFT and click.pressed
 
 
 ## `left` of the `cooldown` ticks are still to wait.
