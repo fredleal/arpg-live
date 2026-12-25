@@ -85,6 +85,19 @@ func test_the_prototype_is_in_portuguese() -> void:
 	assert_str(scene.get_node("Hud/EnemyHealth").text).is_equal("Inimigo 30 / 30")
 
 
+func test_the_sound_button_is_in_portuguese() -> void:
+	TranslationServer.set_locale("pt_BR")
+	var sounds: FightSounds = auto_free(
+		load("res://features/sound/fight_sounds.tscn").instantiate()
+	)
+	sounds.choice_path = create_temp_dir("language").path_join("sound.cfg")
+	add_child(sounds)
+	var button: Button = sounds.get_node("Buttons/Sound")
+	assert_str(button.text).is_equal("Som ligado")
+	button.pressed.emit()
+	assert_str(button.text).is_equal("Som desligado")
+
+
 ## `{key: {language: text}}`
 func _rows() -> Dictionary:
 	var file := FileAccess.open(TEXTS, FileAccess.READ)
