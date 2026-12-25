@@ -41,6 +41,8 @@ func refresh() -> void:
 		var pose: BodyPose = $Pose
 		pose.show_actor(world, actor_id)
 		visible = pose.shows_body()
+		var bar: HealthBar = $HealthBar
+		bar.show_health(actor.health)
 		# The warnings and looks that only some kinds of enemy have.
 		for part in ["PrepareWarning", "VolleyWarning", "EnrageLook"]:
 			var shown := get_node_or_null(part)
