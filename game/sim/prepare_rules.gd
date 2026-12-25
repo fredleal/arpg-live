@@ -6,10 +6,7 @@ extends RefCounted
 static func begin(simulation: Simulation, attacker: SimActor, target: SimActor) -> void:
 	attacker.preparing = target.id
 	attacker.prepared = attacker.attack
-	attacker.aim = attacker.position.direction_to(target.position)
-	# On top of each other there is no direction, and any one will do.
-	if attacker.aim == Vector2.ZERO:
-		attacker.aim = Vector2.RIGHT
+	attacker.aim = ArrowRules.toward(attacker.position, target.position)
 	attacker.strike_tick = simulation.tick_count + attacker.attack.prepare_ticks
 	simulation.events.append(SimEvent.new(SimEvent.Kind.PREPARE, attacker.id, target.id))
 

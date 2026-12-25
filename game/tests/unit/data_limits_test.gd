@@ -43,6 +43,15 @@ func test_arrows_all_around_need_a_speed_and_a_preparation() -> void:
 		)
 
 
+func test_an_added_actor_takes_no_room() -> void:
+	var data := _recording()
+	var actor: Dictionary = data["actors"][0].duplicate(true)
+	actor["room"] = [0, 0, 5, 5]
+	data["commands"] = [{"tick": 1, "add": actor}]
+
+	assert_array(_errors(data)).contains_exactly(["command 1 add: unknown key 'room'"])
+
+
 func test_an_added_actor_is_checked_too() -> void:
 	var data := _recording()
 	var actor: Dictionary = data["actors"][0].duplicate(true)

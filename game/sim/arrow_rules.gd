@@ -24,13 +24,16 @@ const AROUND: Array[Vector2] = [
 static func launch(simulation: Simulation, archer: SimActor, target: SimActor) -> void:
 	var count := archer.attack.directions
 	var aimed := count <= 1
-	var aim := archer.position.direction_to(target.position) if aimed else archer.aim
-	# On top of each other there is no direction, and any one hits.
-	if aim == Vector2.ZERO:
-		aim = Vector2.RIGHT
+	var aim := toward(archer.position, target.position) if aimed else archer.aim
 	for way: Vector2 in ways(aim, count):
 		var end := archer.position + way * archer.attack.reach
 		simulation.arrows.append(Arrow.new(archer.id, archer.attack, archer.position, end))
+
+
+## The direction from one point to another. On top of each other there is none, and any one will do.
+static func toward(from: Vector2, to: Vector2) -> Vector2:
+	var way := from.direction_to(to)
+	return Vector2.RIGHT if way == Vector2.ZERO else way
 
 
 ## The directions of an attack of `count` arrows around `aim`, evenly apart, `aim` first. 0 is 1.

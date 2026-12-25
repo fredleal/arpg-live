@@ -125,7 +125,7 @@ Ignored unless `developer` is `true`. Those about a dead actor, or one that does
 - `heal` (`true`): all the health back.
 - `kill` (`true`): dies at once, invincible or not, with a `death` event.
 - `teleport` (`[x, y]`): moves at once, to the nearest point inside the bounds, and cancels the order.
-- `add`: an actor written as in `actors`, with the next id. It acts from this tick on. A `hunts` that names no other
+- `add`: an actor written as in `actors`, without `room`, with the next id. It acts from this tick on. A `hunts` that names no other
   actor is ignored. This command has no `actor`.
 
 ## Items
