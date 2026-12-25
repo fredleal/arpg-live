@@ -7,6 +7,8 @@
 [ext_resource type="Resource" path="res://features/brute/brute.tres" id="3_brute"]
 [ext_resource type="Resource" path="res://features/archer/archer.tres" id="4_archer"]
 
+[ext_resource type="Resource" path="res://features/chest/chest_drops.tres" id="6_chest"]
+
 [resource]
 script = ExtResource("1_rules")
 size = 60
@@ -25,3 +27,5 @@ enemies_min = 1
 enemies_max = 4
 enemy = ExtResource("2_enemy")
 more_enemies = Array[ExtResource("5_stats")]([ExtResource("3_brute"), ExtResource("4_archer")])
+chest_percent = 60
+chest_drops = ExtResource("6_chest")

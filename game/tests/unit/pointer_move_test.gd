@@ -23,6 +23,9 @@ class SpyOrders:
 	func items() -> Array[FloorItem]:
 		return []
 
+	func shut_chests() -> Array[Chest]:
+		return []
+
 
 var _camera: IsoCamera
 var _orders: SpyOrders

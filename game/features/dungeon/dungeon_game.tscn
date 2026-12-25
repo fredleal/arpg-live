@@ -18,6 +18,7 @@
 
 [ext_resource type="PackedScene" path="res://features/prototype/fight_hud.tscn" id="22_hud"]
 [ext_resource type="PackedScene" path="res://features/sound/fight_sounds.tscn" id="23_sounds"]
+[ext_resource type="PackedScene" path="res://features/chest/chest_view.tscn" id="24_chests"]
 
 [node name="DungeonGame" type="Node3D"]
 script = ExtResource("1_test")
@@ -64,6 +65,8 @@ min_view = Vector2(18, 13)
 [node name="CombatEffects" parent="." instance=ExtResource("10_effects")]
 
 [node name="LootView" parent="." instance=ExtResource("20_loot")]
+
+[node name="ChestView" parent="." instance=ExtResource("24_chests")]
 
 [node name="Hud" parent="." instance=ExtResource("22_hud")]
 

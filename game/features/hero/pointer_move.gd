@@ -1,6 +1,6 @@
 class_name PointerMove
 extends Node
-## Turns a click or a tap into an order: attack a target, take an item, or move to the floor.
+## Turns a click or a tap into an order: attack, take an item, open a chest, or move to the floor.
 ## Holding a press on the floor follows.
 ## A tap arrives here too: Godot emulates the left mouse button from touch.
 
@@ -42,8 +42,9 @@ func handle(event: InputEvent) -> void:
 	var button := event as InputEventMouseButton
 	var motion := event as InputEventMouseMotion
 	if button and button.button_index == MOUSE_BUTTON_LEFT:
-		# A press that attacks or takes is not held: following the pointer would cancel that order.
-		_held = button.pressed and not (_attack(button.position) or _take(button.position))
+		# A press that attacks, takes or opens is not held: following would cancel that order.
+		var at := button.position
+		_held = button.pressed and not (_attack(at) or _take(at) or _open(at))
 		if _held:
 			_press(button.position)
 	elif motion and _held:
@@ -92,6 +93,20 @@ func _take(at: Vector2) -> bool:
 			best = distance
 	if closest:
 		orders.take(closest.id)
+	return closest != null
+
+
+## Opens the chest closest to this point of the screen, if one is close enough.
+func _open(at: Vector2) -> bool:
+	var closest: Chest = null
+	var best := _tap_pixels()
+	for chest: Chest in orders.shut_chests():
+		var distance := _screen_distance(chest.position, ITEM_HEIGHT, at)
+		if distance <= best:
+			closest = chest
+			best = distance
+	if closest:
+		orders.open(closest.id)
 	return closest != null
 
 

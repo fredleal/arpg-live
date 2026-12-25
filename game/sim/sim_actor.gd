@@ -2,7 +2,7 @@ class_name SimActor
 extends RefCounted
 ## One actor of the simulation and the order it is following.
 
-enum Order { NONE, MOVE, ATTACK, TAKE }
+enum Order { NONE, MOVE, ATTACK, TAKE, OPEN }
 ## What a hunter knows of its prey on a floor with walls: it sees it, or it is on its way to where
 ## it last saw it.
 enum Memory { NONE, SEES, SEEKS }
@@ -25,7 +25,7 @@ var health: Health
 var order := Order.NONE
 ## Destination of a move order.
 var order_point: Vector2
-## Actor id of an attack order, or item id of a take order.
+## Actor id of an attack order, item id of a take order, or chest id of an open order.
 var order_target: int
 ## The corners still to pass on the way around walls, and the tile the way leads to (`FloorRoutes`).
 var route: Array[Vector2] = []

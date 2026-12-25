@@ -44,6 +44,10 @@ static func fill(simulation: Simulation, dungeon: Dungeon, rules: DungeonRules) 
 	simulation.exit_radius = EXIT_RADIUS
 	var hero_id := simulation.add_actor(HERO_STATS, dungeon.start)
 	for room in range(1, dungeon.enemies.size()):
+		var guards := PackedInt32Array()
 		for place: Vector2 in dungeon.enemies[room]:
-			simulation.hunt(simulation.add_actor(rules.kind_of(room), place), hero_id)
+			guards.append(simulation.add_actor(rules.kind_of(room), place))
+			simulation.hunt(guards[-1], hero_id)
+		if dungeon.chests.has(room):
+			simulation.add_chest(dungeon.chests[room], guards, rules.chest_drops)
 	return hero_id

@@ -16,12 +16,14 @@ static func of(rules: DungeonRules, dungeon: Dungeon) -> Array[String]:
 	for index: int in [0, dungeon.exit_room]:
 		if not RoomShapes.is_open(dungeon.rows, dungeon.rooms[index]):
 			faults.append("the start or exit room is not open")
-	_check_ways(dungeon, faults)
+	var from_start := _check_ways(dungeon, faults)
 	_check_enemies(rules, dungeon, faults)
+	_check_chests(dungeon, from_start, faults)
 	return faults
 
 
-static func _check_ways(dungeon: Dungeon, faults: Array[String]) -> void:
+## Returns the steps from the start, counted here again: the check does not trust the generator's.
+static func _check_ways(dungeon: Dungeon, faults: Array[String]) -> PackedInt32Array:
 	var steps := TileSteps.from(dungeon.rows, Vector2i(dungeon.start.floor()))
 	var width := dungeon.rows[0].length()
 	var ways: Array[int] = []
@@ -32,6 +34,7 @@ static func _check_ways(dungeon: Dungeon, faults: Array[String]) -> void:
 		faults.append("a room cannot be reached")
 	if ways[dungeon.exit_room] != ways.max():
 		faults.append("the exit is not the farthest from the start")
+	return steps
 
 
 static func _check_enemies(rules: DungeonRules, dungeon: Dungeon, faults: Array[String]) -> void:
@@ -44,6 +47,22 @@ static func _check_enemies(rules: DungeonRules, dungeon: Dungeon, faults: Array[
 				faults.append("an enemy sees the start")
 			if not dungeon.floor_map().is_floor(position):
 				faults.append("an enemy stands in a wall")
+
+
+## A chest has floor on all eight sides, so it blocks no way, even if it were solid.
+static func _check_chests(
+	dungeon: Dungeon, from_start: PackedInt32Array, faults: Array[String]
+) -> void:
+	var width := dungeon.rows[0].length()
+	for room: int in dungeon.chests:
+		var tile := Vector2i(dungeon.chests[room].floor())
+		var on_way := DungeonChests.is_on_way(dungeon, room, from_start)
+		if room == 0 or room == dungeon.exit_room or on_way:
+			faults.append("a chest is on the way to the exit")
+		if from_start[tile.y * width + tile.x] < 0:
+			faults.append("a chest cannot be reached")
+		if not DungeonChests.has_floor_around(dungeon.rows, tile):
+			faults.append("a chest can block a way")
 
 
 ## Whether some floor tile is in no square of floor as wide as a corridor, some such square cannot
