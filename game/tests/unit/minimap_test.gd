@@ -85,7 +85,7 @@ func test_covers_no_button_readout_or_hero_on_wide_and_upright_screens() -> void
 		var taken: Array[Rect2] = [
 			Rect2(16, 16, 144, 88),
 			Rect2(screen.x - 160, 16, 144, 88),
-			(scene.find_child("Status") as Control).get_global_rect(),
+			(scene.find_child("Seed", true, false) as Control).get_global_rect(),
 			Rect2(Vector2(screen) / 2 - Vector2(60, 100), Vector2(120, 160)),
 		]
 

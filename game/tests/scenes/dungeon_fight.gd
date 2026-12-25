@@ -1,4 +1,4 @@
-extends "res://tests/scenes/dungeon_walk.gd"
+extends "res://features/dungeon/dungeon_game.gd"
 ## A fight in the dungeon: the hero walks to the nearest enemy, and the scene pauses soon after the
 ## first hit on the hero. Tap to go on.
 

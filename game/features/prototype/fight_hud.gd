@@ -29,9 +29,12 @@ func _process(delta: float) -> void:
 	advance(delta)
 
 
-func show_health(hero: Health, enemy: Health) -> void:
+## Without `enemy`, only the health of the hero is shown.
+func show_health(hero: Health, enemy: Health = null) -> void:
 	_hero.text = tr("HERO_HEALTH") % [hero.current, hero.maximum]
-	_enemy.text = tr("ENEMY_HEALTH") % [enemy.current, enemy.maximum]
+	_enemy.visible = enemy != null
+	if enemy:
+		_enemy.text = tr("ENEMY_HEALTH") % [enemy.current, enemy.maximum]
 
 
 func show_result(result: Outcome.Result) -> void:
