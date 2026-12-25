@@ -44,6 +44,10 @@ move_down={
 "deadzone": 0.25,
 "events": [Object(InputEventKey,"device":-1,"keycode":4194322), Object(InputEventKey,"device":-1,"physical_keycode":83), Object(InputEventJoypadMotion,"device":-1,"axis":1,"axis_value":1.0)]
 }
+take={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"device":-1,"keycode":69), Object(InputEventJoypadButton,"device":-1,"button_index":2)]
+}
 attack={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,"device":-1,"keycode":32), Object(InputEventJoypadButton,"device":-1,"button_index":0)]

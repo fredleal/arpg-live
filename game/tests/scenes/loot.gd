@@ -1,6 +1,6 @@
 extends Node3D
 ## One item of each kind on the floor, a worn weapon to compare with, an enemy and a destination
-## mark. It starts paused: tap an item to walk to it and swap.
+## mark. It starts paused: tap an item to walk to it and take it.
 
 const HERO_STATS: ActorStats = preload("res://features/hero/hero.tres")
 const ENEMY_STATS: ActorStats = preload("res://features/enemy/enemy.tres")
