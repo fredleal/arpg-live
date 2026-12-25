@@ -123,6 +123,8 @@ func _read_actors(actors: Array, check: DataCheck) -> void:
 		var id := simulation.add_actor(
 			ActorData.read_stats(data, where, check), check.point(data, "position", where)
 		)
+		for item: Item in ActorData.read_worn(data, where, check):
+			simulation.actor(id).wear(item)
 		if data.has("room"):
 			_read_room(id, data, where, check)
 		if data.has("hunts"):
