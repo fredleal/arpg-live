@@ -1,4 +1,4 @@
-# ADR 0032: A healer: a second attack that heals a friend
+# ADR 0034: A healer: a second attack that heals a friend
 
 - Status: Accepted
 - Date: 2026-12-25
