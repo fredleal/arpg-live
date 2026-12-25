@@ -1,5 +1,5 @@
 extends Node3D
-## The hero and the four kinds of enemy side by side in each of their moves, stopped while all are
+## The hero and the five kinds of enemy side by side in each of their moves, stopped while all are
 ## under way: from the top, standing, walking, attacking (the brute and the boss prepare), being hit
 ## and dying.
 
@@ -12,6 +12,7 @@ const KINDS: Array[ActorStats] = [
 	preload("res://features/archer/archer.tres"),
 	preload("res://features/brute/brute.tres"),
 	preload("res://features/boss/boss.tres"),
+	preload("res://features/healer/healer.tres"),
 ]
 const NAMES: Array[String] = ["Stand", "Walk", "Attack", "Hit", "Die"]
 ## Tick at which the scene stops.
@@ -22,7 +23,7 @@ const STRUCK_TICKS := 3
 const HIT_TICKS := 2
 const FALL_TICKS := 18
 ## Meters on the floor from one place to the next, across and down the screen.
-const COLUMN := 4.6
+const COLUMN := 3.7
 const ROW := 7.8
 ## Meters to the other one in a fight, which is not drawn.
 const APART := 1.3
@@ -41,7 +42,7 @@ func _ready() -> void:
 	_world.allows_developer = true
 	_world.start(Rect2(-40, -40, 80, 80))
 	for column in KINDS.size():
-		_add_column(KINDS[column], (column - 2) * COLUMN)
+		_add_column(KINDS[column], (column - (KINDS.size() - 1) / 2.0) * COLUMN)
 	for tick in range(1, STOP_TICK + 1):
 		for order: SimCommand in _orders.get(tick, []):
 			_world.send(order)
@@ -102,7 +103,7 @@ func _name_the_rows() -> void:
 		label.pixel_size = 0.01
 		label.font_size = 56
 		label.outline_size = 16
-		var at := _place(-2.6 * COLUMN, row)
+		var at := _place(-3.2 * COLUMN, row)
 		label.position = Vector3(at.x, 0.8, at.y)
 		add_child(label)
 

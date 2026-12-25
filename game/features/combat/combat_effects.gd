@@ -1,8 +1,8 @@
 class_name CombatEffects
 extends Node3D
-## Shows a fight: the arrows in the air, how much each hit took, and a short shake after a strong
-## one. A body without movements of its own disappears when its actor dies. It only draws: the
-## flash of whoever is hit is in `BodyFlash`.
+## Shows a fight: the arrows in the air, how much each hit took and each heal gave, and a short
+## shake after a strong hit. A body without movements of its own disappears when its actor dies. It
+## only draws: the flash of whoever is hit is in `BodyFlash`.
 
 ## The hero is the first actor of every run.
 const HERO_ID := 1
@@ -51,6 +51,8 @@ func _show_events(events: Array[SimEvent]) -> void:
 	for event: SimEvent in events:
 		if event.kind == SimEvent.Kind.HIT and event.damage > 0:
 			lost[event.target] = lost.get(event.target, 0) + event.damage
+		elif event.kind == SimEvent.Kind.HEAL:
+			numbers.add_heal(_run.actor(event.target).position, event.healing)
 		elif event.kind == SimEvent.Kind.DEATH and _bodies.has(event.actor):
 			_bodies[event.actor].hide()
 	for id in lost:

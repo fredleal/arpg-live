@@ -3,6 +3,8 @@ extends Resource
 ## The numbers of one attack, so that attacks are data.
 
 @export var damage: int
+## Health it gives to its target instead of hitting it. Only for the `heal` of a healer.
+@export var healing: int
 ## Longest distance that still hits, in meters.
 @export var reach: float
 ## Ticks from one attack until the next one is allowed.

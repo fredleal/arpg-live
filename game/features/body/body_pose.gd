@@ -59,6 +59,11 @@ func shows_body() -> bool:
 	return _died_at >= 0 and _world.clock() - _died_at < moves.die_ticks
 
 
+## Which way it looks now, on the floor of the world.
+func looks() -> Vector2:
+	return Vector2.UP.rotated(-_facing)
+
+
 func _keep_actor() -> void:
 	var actor := _world.simulation.actor(_actor_id)
 	if actor == _actor:
@@ -94,9 +99,10 @@ func _on_ticked(events: Array[SimEvent]) -> void:
 	_walked += step.length()
 	_last = _actor.position
 	_aim()
-	_turn(step)
+	# Before turning: a blow that kills leaves no order, only its hit says where it went.
 	for event: SimEvent in events:
 		_note(event)
+	_turn(step)
 
 
 func _note(event: SimEvent) -> void:

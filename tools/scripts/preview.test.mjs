@@ -49,7 +49,6 @@ test("a changed game gets a new preview and loses the old one", async (context) 
   box.json("vercel.json", { previews: ["old-preview.vercel.app", "new-preview.vercel.app"] });
   const body = await box.publish();
   assert.match(body, /\[Play this version\]\(https:\/\/new-preview\.vercel\.app\).*`1234567`/);
-  assert.match(body, /alt="start"/);
   assert.equal(box.deploys(), 1);
   assert.deepEqual(box.removed(), ["old-preview.vercel.app"]);
 });
@@ -113,15 +112,19 @@ test("nothing is published for a closed pull request", async (context) => {
   assert.equal(box.deploys(), 0);
 });
 
-test("the numbers replace the line that promised them, only in the comment of the same commit", async (context) => {
+test("the pictures and numbers come later, only in the comment of the same commit", async (context) => {
   const comment = await preview(context).publish();
-  assert.match(comment, /\*\*Numbers:\*\* still being measured/);
+  assert.match(comment, /Pictures and numbers:\*\* CI is still making them/);
+  assert.doesNotMatch(comment, /<img/);
   for (const [sha, written] of [["1234567aaaa", true], ["7654321aaaa", false]]) {
     const box = preview(context, { comment });
     box.write("build/metrics-out/comment.md", "| nodes | 1 & 2 |\n");
-    const result = await box.runScript("preview.sh", ["numbers", "5"], { extra: { HEAD_SHA: sha } });
+    const result = await box.runScript("preview.sh", ["details", "5"], { extra: { HEAD_SHA: sha } });
     assert.equal(result.status, 0, result.stderr);
-    assert.equal(box.written(), written ? comment.replace(/\*\*Numbers:.*/, "| nodes | 1 & 2 |").trim() : undefined);
+    const body = box.written();
+    if (!written) assert.equal(body, undefined);
+    else assert.match(body, /Play this version[^]*\| nodes \| 1 & 2 \|\n[^]*\n\n<img width="600" alt="start"/);
+    assert.doesNotMatch(body ?? "", /still making them/);
   }
 });
 
