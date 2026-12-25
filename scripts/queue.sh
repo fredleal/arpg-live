@@ -12,7 +12,7 @@ set -euo pipefail
 repo="${GITHUB_REPOSITORY:-fredleal/arpg-live}"
 owner="${repo%%/*}"
 queue=agent-queue
-limit=6 # PRs waiting for Fred plus issues in progress. Back to 3 after 2027-01-03 (ADR 0007).
+limit=14 # PRs waiting for Fred plus issues in progress. Back to 3 after 2027-01-03 (ADR 0007).
 
 # Issues listed under the "Depends on" heading of an issue body.
 dependencies() {

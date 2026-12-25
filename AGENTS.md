@@ -18,7 +18,7 @@ Read `docs/architecture.md` before larger changes. `docs/HANDOFF.md` has the his
 - Branch from `develop` and open PRs into `develop`. A release is a PR from `develop` into `main`. Only a
   `hotfix/` branch starts from `main`; it is merged into `main` and then back into `develop`.
 - Never push to `main` or `develop`. Never merge a PR. Only Fred merges.
-- Respect the WIP limit: if 6 PRs are labeled `waiting-for-fred` (3 again after 2027-01-03), do not start new work.
+- Respect the WIP limit: if 14 PRs are labeled `waiting-for-fred` (3 again after 2027-01-03), do not start new work.
 - Confirm scope before implementing: state what you will build, the blockers and the options. In an
   unattended run, use `needs-info` instead of guessing.
 - Keep PRs small: about 400 changed lines at most. Split larger work into follow-up issues.
