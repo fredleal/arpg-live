@@ -1,14 +1,17 @@
 class_name ExitMarker
 extends Node3D
 ## Marks the exit on the floor, with a sign that stays at the edge of the screen, in the direction
-## of the exit, while the exit is out of view. It only draws.
+## of the exit, while the exit is out of view. A shut exit is barred and says so. It only draws.
 
 ## Screen units between the sign and the edge of the screen.
 const MARGIN := Vector2(16, 96)
 
+@export var shut_material: Material
+
 @export var camera: Camera3D
-## A part of the screen that the sign keeps off, such as a small map in a corner.
-@export var avoid: Control
+## Parts of the screen that the sign keeps off as one area, such as a small map in a corner and a
+## button above it.
+@export var avoid: Array[Control] = []
 
 @onready var _layer: CanvasLayer = $Layer
 @onready var _sign: Label = $Layer/Sign
@@ -29,12 +32,26 @@ func show_at(at: Vector2) -> void:
 	show()
 
 
-## Where the sign goes instead of `corner`: above or left of `avoid`, whichever is nearer.
+## A shut exit has another colour, bars and another word.
+func show_shut(shut: bool) -> void:
+	$Bars.visible = shut
+	$Disc.material_override = shut_material if shut else null
+	_sign.text = "EXIT_SHUT" if shut else "EXIT"
+	_sign.modulate = Color(1, 0.45, 0.4) if shut else Color.WHITE
+
+
+## Where the sign goes instead of `corner`: above or left of the area of `avoid`, whichever is
+## nearer.
 func _clear_of(corner: Vector2) -> Vector2:
-	if avoid == null or not avoid.get_global_rect().intersects(Rect2(corner, _sign.size)):
+	if avoid.is_empty():
 		return corner
-	var above := avoid.get_global_rect().position.y - _sign.size.y
-	var left := avoid.get_global_rect().position.x - _sign.size.x
+	var area := avoid[0].get_global_rect()
+	for each: Control in avoid:
+		area = area.merge(each.get_global_rect())
+	if not area.intersects(Rect2(corner, _sign.size)):
+		return corner
+	var above := area.position.y - _sign.size.y
+	var left := area.position.x - _sign.size.x
 	if corner.y - above < corner.x - left:
 		return Vector2(corner.x, above)
 	return Vector2(left, corner.y)

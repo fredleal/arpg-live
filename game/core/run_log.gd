@@ -80,9 +80,13 @@ func _add_event(of_tick: int, text: String) -> void:
 
 
 static func _event_text(event: SimEvent) -> String:
-	if event.kind in [SimEvent.Kind.DEATH, SimEvent.Kind.BLOW]:
-		var alone := "died" if event.kind == SimEvent.Kind.DEATH else "struck all around"
-		return "actor %d %s" % [event.actor, alone]
+	if event.kind in [SimEvent.Kind.DEATH, SimEvent.Kind.BLOW, SimEvent.Kind.STUN]:
+		var alone: Dictionary[SimEvent.Kind, String] = {
+			SimEvent.Kind.DEATH: "died",
+			SimEvent.Kind.BLOW: "struck all around",
+			SimEvent.Kind.STUN: "ran into a wall and is stunned",
+		}
+		return "actor %d %s" % [event.actor, alone[event.kind]]
 	if event.kind == SimEvent.Kind.PREPARE:
 		return "actor %d prepares to hit or heal actor %d" % [event.actor, event.target]
 	if event.kind == SimEvent.Kind.SWAP:

@@ -9,13 +9,21 @@ const KINDS: Array[String] = [
 	"take",
 	"open",
 	"dash",
-	"blow",
 	"invincible",
 	"heal",
 	"kill",
 	"teleport",
-	"add"
+	"add",
+	"drink",
+	"blow"
 ]
+## The commands that are written as `true`.
+const FLAGS: Dictionary[SimCommand.Kind, String] = {
+	SimCommand.Kind.HEAL: "heal",
+	SimCommand.Kind.KILL: "kill",
+	SimCommand.Kind.DRINK: "drink",
+	SimCommand.Kind.BLOW: "blow",
+}
 
 
 ## Returns null when `data` does not say which command it is.
@@ -39,14 +47,12 @@ static func write(command: SimCommand) -> Dictionary:
 	var data := {"actor": command.actor}
 	var point := [command.point.x, command.point.y]
 	match command.kind:
+		SimCommand.Kind.HEAL, SimCommand.Kind.KILL, SimCommand.Kind.DRINK, SimCommand.Kind.BLOW:
+			data[FLAGS[command.kind]] = true
 		SimCommand.Kind.DASH:
 			data["dash"] = point
 		SimCommand.Kind.INVINCIBLE:
 			data["invincible"] = command.on
-		SimCommand.Kind.BLOW, SimCommand.Kind.HEAL, SimCommand.Kind.KILL:
-			# Its own name is all it says.
-			var name: String = SimCommand.Kind.find_key(command.kind)
-			data[name.to_lower()] = true
 		SimCommand.Kind.TELEPORT:
 			data["teleport"] = point
 		SimCommand.Kind.ORDER when command.order == SimActor.Order.ATTACK:
@@ -78,8 +84,13 @@ static func _read_order(
 			return SimCommand.invincible(actor, check.boolean(data, kind, where))
 	if not (data[kind] is bool and data[kind]):
 		check.fail(where, "'%s' must be true" % kind)
-	var makes := {"blow": SimCommand.blow, "heal": SimCommand.heal, "kill": SimCommand.kill}
-	return makes[kind].call(actor)
+	var plain := {
+		"heal": SimCommand.heal,
+		"kill": SimCommand.kill,
+		"drink": SimCommand.drink,
+		"blow": SimCommand.blow,
+	}
+	return plain[kind].call(actor)
 
 
 ## The commands that carry a point: a place to teleport to, or the direction of a dash.

@@ -71,14 +71,14 @@ func test_the_key_and_the_gamepad_button_strike_and_the_button_shows_the_cooldow
 	await get_tree().process_frame
 
 	_until_ready(world, hero)
-	DeviceInput.key(KEY_Q, true)
-	DeviceInput.key(KEY_Q, false)
+	DeviceInput.key(KEY_R, true)
+	DeviceInput.key(KEY_R, false)
 	world.step()
 	assert_int(hero.blow_strike).is_greater(0)
 
 	_until_ready(world, hero)
-	DeviceInput.pad(JOY_BUTTON_Y, true)
-	DeviceInput.pad(JOY_BUTTON_Y, false)
+	DeviceInput.pad(JOY_BUTTON_LEFT_SHOULDER, true)
+	DeviceInput.pad(JOY_BUTTON_LEFT_SHOULDER, false)
 	world.step()
 	assert_int(hero.blow_strike).is_greater(0)
 

@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://features/light/torch_view.gd" id="1_view"]
+
+[sub_resource type="StandardMaterial3D" id="fire"]
+shading_mode = 0
+albedo_color = Color(1, 0.62, 0.18, 1)
+
+[sub_resource type="SphereMesh" id="flame"]
+material = SubResource("fire")
+radius = 0.12
+height = 0.34
+radial_segments = 4
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="wood"]
+albedo_color = Color(0.3, 0.18, 0.08, 1)
+
+[sub_resource type="BoxMesh" id="handle"]
+material = SubResource("wood")
+size = Vector3(0.08, 0.3, 0.08)
+
+[sub_resource type="MultiMesh" id="flames"]
+resource_local_to_scene = true
+transform_format = 1
+mesh = SubResource("flame")
+
+[sub_resource type="MultiMesh" id="handles"]
+resource_local_to_scene = true
+transform_format = 1
+mesh = SubResource("handle")
+
+[node name="TorchView" type="Node3D"]
+script = ExtResource("1_view")
+
+[node name="Flames" type="MultiMeshInstance3D" parent="."]
+multimesh = SubResource("flames")
+
+[node name="Handles" type="MultiMeshInstance3D" parent="."]
+multimesh = SubResource("handles")

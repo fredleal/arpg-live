@@ -1,7 +1,8 @@
 class_name Outcome
 extends RefCounted
 ## The rule that decides who won a fight of one hero against all the other actors. With an exit,
-## the hero wins by getting to it; without one, by being the last alive. A win is final.
+## the hero wins by getting to it, once the guard of the exit is dead if it has one; without an
+## exit, by being the last alive. A win is final.
 
 enum Result { ONGOING, WON, LOST }
 
@@ -18,8 +19,16 @@ static func of(simulation: Simulation, hero_id: int) -> Result:
 	var won := simulation.targets_of(hero_id).is_empty()
 	if simulation.exit_radius > 0:
 		var exit := simulation.exit_point
-		won = AttackRules.is_in_reach(hero.position, exit, simulation.exit_radius)
+		var there := AttackRules.is_in_reach(hero.position, exit, simulation.exit_radius)
+		won = there and not is_shut(simulation)
 	return Result.WON if won else Result.ONGOING
+
+
+## Whether the guard of the exit still lives, so that nobody can win by getting there.
+static func is_shut(simulation: Simulation) -> bool:
+	if simulation.exit_radius <= 0 or simulation.exit_guard == 0:
+		return false
+	return not simulation.actor(simulation.exit_guard).health.is_dead()
 
 
 ## Called at the end of each tick: remembers a win of the hero, who is not hurt after it. A hero

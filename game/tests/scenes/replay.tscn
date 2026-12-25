@@ -11,6 +11,8 @@
 [ext_resource type="PackedScene" path="res://features/room/floor_view.tscn" id="21_floor"]
 [ext_resource type="PackedScene" path="res://features/chest/chest_view.tscn" id="22_chests"]
 
+[ext_resource type="PackedScene" path="res://features/dungeon/exit_marker.tscn" id="22_exit"]
+
 [node name="ReplayTest" type="Node3D"]
 script = ExtResource("1_replay")
 
@@ -22,6 +24,10 @@ script = ExtResource("1_replay")
 script = ExtResource("3_world")
 
 [node name="IsoCamera" parent="." instance=ExtResource("4_camera")]
+
+[node name="ExitMarker" parent="." node_paths=PackedStringArray("camera") instance=ExtResource("22_exit")]
+visible = false
+camera = NodePath("../IsoCamera")
 
 [node name="CombatEffects" parent="." instance=ExtResource("5_effects")]
 

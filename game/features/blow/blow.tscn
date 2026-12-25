@@ -32,10 +32,10 @@ script = ExtResource("1_blow")
 [node name="Layer" type="CanvasLayer" parent="."]
 
 [node name="Button" parent="Layer" instance=ExtResource("2_button")]
-offset_left = -168.0
-offset_top = -536.0
-offset_right = -40.0
-offset_bottom = -408.0
+offset_left = -344.0
+offset_top = -336.0
+offset_right = -216.0
+offset_bottom = -208.0
 title = "BLOW"
 
 [node name="Area" type="Node3D" parent="."]

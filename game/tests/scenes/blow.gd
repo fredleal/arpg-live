@@ -1,6 +1,6 @@
 extends "res://tests/scenes/surround.gd"
 ## The blow all around against five enemies. It opens paused while the hero prepares it: press
-## the button, Q or the gamepad once it has landed to strike again, or tap the floor to go on.
+## the button, R or the gamepad once it has landed to strike again, or tap the floor to go on.
 
 ## Ticks of the preparation before the scene pauses.
 const PREPARING_TICKS := 9

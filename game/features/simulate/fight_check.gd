@@ -17,12 +17,14 @@ var _swapped: Dictionary[int, bool] = {}
 var _due: Dictionary[int, Vector3i] = {}
 var _attacks: FightAttacks
 var _blows := BlowCheck.new()
+var _charges: ChargeCheck
 
 
 ## `simulation` has its actors and has not advanced.
 func _init(simulation: Simulation) -> void:
 	_simulation = simulation
 	_attacks = FightAttacks.new(simulation)
+	_charges = ChargeCheck.new(simulation)
 	_remember()
 
 
@@ -33,17 +35,18 @@ func after_tick() -> Dictionary:
 	for each: SimActor in _simulation.actors():
 		if failure.is_empty():
 			failure = _check_actor(each, dead_before.has(each.id))
-	var close := BodyCheck.overlapping(_simulation, _positions) if failure.is_empty() else 0
-	if close != 0:
+	var close := BodyCheck.overlapping(_simulation, _positions, _charges)
+	if failure.is_empty() and close != 0:
 		failure = _broken(close, "bodies do not overlap")
 	_remember()
-	return failure
+	return failure if failure else GuardCheck.broken(_simulation)
 
 
 func _remember() -> void:
 	for each: SimActor in _simulation.actors():
 		_positions[each.id] = each.position
 	_attacks.remember()
+	_charges.remember()
 
 
 func _check_events() -> Dictionary:
@@ -95,14 +98,21 @@ func _broken_by_hit(hit: SimEvent) -> String:
 	var arrow := _attacks.is_arrow(attacker)
 	if _dead.has(hit.target) or (not arrow and _dead.has(hit.actor)):
 		return "the dead do not hit or get hit"
+	if attacker.stats.attack.charge_speed > 0.0:
+		var began: int = _due.get(hit.actor, Vector3i.ZERO).x
+		return _charges.broken_by(hit, began, _positions[hit.actor], _aimed_at(hit))
 	return "" if arrow else _broken_by_blow(hit, attacker)
 
 
-func _broken_by_blow(hit: SimEvent, attacker: SimActor) -> String:
-	# Actors act in id order: a target with a higher id had not moved yet.
-	var aimed_at := _positions[hit.target]
+## Actors act in id order: a target with a higher id had not moved yet.
+func _aimed_at(hit: SimEvent) -> Vector2:
 	if hit.target < hit.actor:
-		aimed_at = _simulation.actor(hit.target).position
+		return _simulation.actor(hit.target).position
+	return _positions[hit.target]
+
+
+func _broken_by_blow(hit: SimEvent, attacker: SimActor) -> String:
+	var aimed_at := _aimed_at(hit)
 	var used := _attacks.used(attacker)
 	var reach := FightAttacks.reach(attacker, used) + Simulation.ARRIVAL_TOLERANCE
 	# A trade later in the tick moves them away from where the hit was.

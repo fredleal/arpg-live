@@ -2,6 +2,11 @@ class_name Enemy
 extends Node3D
 ## Draws one enemy: it copies the position of its actor and decides nothing.
 
+## The warnings and looks that only some kinds of enemy have.
+const PARTS: Array[String] = [
+	"PrepareWarning", "VolleyWarning", "EnrageLook", "HealBeam", "ChargeLane", "StunMark"
+]
+
 @export var world: World
 
 ## Set by the scene that adds the actor to the simulation.
@@ -28,6 +33,8 @@ static func _look(stats: ActorStats) -> String:
 	if stats.heal:
 		return "healer/healer"
 	var attack := stats.attack
+	if attack and attack.charge_speed > 0.0:
+		return "charger/charger"
 	if attack and attack.arrow_speed > 0.0:
 		return "archer/archer"
 	return "brute/brute" if attack and attack.prepare_ticks > 0 else "enemy/enemy"
@@ -46,8 +53,9 @@ func refresh() -> void:
 		visible = pose.shows_body()
 		var bar: HealthBar = $HealthBar
 		bar.show_health(actor.health)
-		# The warnings and looks that only some kinds of enemy have.
-		for part in ["PrepareWarning", "VolleyWarning", "EnrageLook", "HealBeam"]:
+		for part: String in PARTS:
 			var shown := get_node_or_null(part)
+			if shown is VolleyWarning:
+				shown.simulation = world.simulation
 			if shown:
 				shown.show_actor(actor, world.simulation.tick_count)

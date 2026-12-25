@@ -1,6 +1,6 @@
 class_name BlowRules
 extends RefCounted
-## A blow all around (ADR 0038): the actor stands while it prepares it, and then every enemy in
+## A blow all around (ADR 0041): the actor stands while it prepares it, and then every enemy in
 ## reach that no wall hides is hit once, in the order of the actors.
 
 

@@ -1,18 +1,30 @@
 class_name DungeonRobot
 extends RefCounted
 ## Plays a dungeon as a simple player: attacks an enemy that it sees nearby, otherwise walks to
-## the exit.
-## It strikes all around when enemies surround it. It only gives the orders a player can give.
+## the exit, strikes all around when enemies surround it, and drinks a potion when badly hurt.
+## It only gives the commands a player can give.
 
 const HERO := 1
+## It drinks below one part in this many of its health.
+const DRINK_BELOW := 3
 ## Meters. About as far as an enemy notices the hero.
 const SIGHT := 8.0
 ## It strikes all around when at least this many enemies are in reach.
 const BLOW_AT := 2
 
 
-## The commands for the next tick: none while the order of the hero is still the right one.
+## The commands for the next tick: none while nothing has to change.
 static func commands(simulation: Simulation) -> Array[SimCommand]:
+	var found := _orders(simulation)
+	var hero := simulation.actor(HERO)
+	var low := hero.health.current * DRINK_BELOW < hero.health.maximum
+	if low and hero.potions > 0 and not hero.health.is_dead():
+		found.append(SimCommand.drink(HERO))
+	return found
+
+
+## None while the order of the hero is still the right one.
+static func _orders(simulation: Simulation) -> Array[SimCommand]:
 	var hero := simulation.actor(HERO)
 	if hero.health.is_dead():
 		return []

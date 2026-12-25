@@ -93,7 +93,8 @@ func test_a_room_that_cannot_be_reached_is_a_fault() -> void:
 
 func test_an_enemy_that_sees_the_start_is_a_fault() -> void:
 	var dungeon := DungeonGenerator.generate(RULES, 1)
-	dungeon.enemies[dungeon.exit_room].append(dungeon.start)
+	var room := 2 if dungeon.exit_room == 1 else 1
+	dungeon.enemies[room].append(dungeon.start)
 
 	assert_array(DungeonFaults.of(RULES, dungeon)).contains(["an enemy sees the start"])
 

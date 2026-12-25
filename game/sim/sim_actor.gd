@@ -59,8 +59,13 @@ var aim := Vector2.RIGHT
 var preparing: int
 ## The tick the prepared attack lands, or misses.
 var strike_tick: int
+## Its aim, run or stun as a charger, or null.
+var charge: Charge
 ## At most one item of each kind.
 var worn: Dictionary[Item.Kind, Item] = {}
+## How many potions it carries, and of which one (`Potions`).
+var potions: int
+var potion: Item
 
 
 ## The name of an order as text shows it, such as "move".
@@ -87,12 +92,14 @@ func is_dashing(tick: int) -> bool:
 	return dash != null and tick <= dash.end
 
 
-## Drops the order and what it was doing for it: the walk, the search and the preparation.
+## Drops the order and what it was doing for it: the walk, the search, the preparation and the
+## charge.
 func halt() -> void:
 	order = Order.NONE
 	memory = Memory.NONE
 	preparing = 0
 	blow_strike = 0
+	charge = null
 	route.clear()
 	turn = 0
 

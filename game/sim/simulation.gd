@@ -15,6 +15,7 @@ var bounds: Rect2
 var floor_map: FloorMap
 var exit_point: Vector2  # The hero's goal (`Outcome`).
 var exit_radius: float  # 0 means there is no exit.
+var exit_guard: int  # Actor id that keeps the exit shut while it lives, or 0 (`Outcome`).
 ## Whether developer commands are obeyed. Without it they are ignored.
 var allows_developer: bool
 var winner: int  # Actor id of who has won for good, or 0 (`Outcome.settle`).
@@ -131,10 +132,7 @@ func routes() -> FloorRoutes:
 
 ## Ends every order about an actor that has no health left. `step` calls it, and developer commands.
 func die(dead: SimActor) -> void:
-	dead.order = SimActor.Order.NONE
-	dead.memory = SimActor.Memory.NONE
-	dead.preparing = 0
-	dead.blow_strike = 0
+	dead.halt()
 	dead.dash = null
 	for each: SimActor in _actors.values():
 		if each.preparing == dead.id:
@@ -150,6 +148,8 @@ func _obey(command: SimCommand) -> void:
 	if not reason.is_empty():
 		ignored.append({"command": command, "reason": reason})
 		return
+	if Potions.obeys(self, command):
+		return
 	OrderRules.obey(self, command)
 
 
@@ -164,7 +164,7 @@ func _act(each: SimActor) -> void:
 	var left := BossRules.is_left(self, each)
 	if left:
 		BossRules.go_home(each)
-	if each.preparing != 0:
+	if each.preparing != 0 or ChargerRules.busy(each):
 		PrepareRules.finish(self, each)
 		return
 	if each.prey != 0 and not left:

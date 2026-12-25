@@ -1,0 +1,28 @@
+{
+  "name": "A potion stays on the floor when the hero carries the most allowed",
+  "seed": 1,
+  "bounds": [-10, -10, 20, 20],
+  "ticks": 60,
+  "actors": [
+    {"position": [0, 0], "speed": 6, "max_health": 100, "detection": 0, "picks_up": true,
+     "attack": {"damage": 100, "reach": 1.5, "cooldown_ticks": 10}},
+    {"position": [1, 0], "speed": 0, "max_health": 10, "detection": 0,
+     "attack": {"damage": 0, "reach": 0, "cooldown_ticks": 0},
+     "drops": {"nothing": 0, "items": [
+       {"weight": 1, "name": "Healing potion", "kind": "potion", "heals": 30, "carry": 1}]}},
+    {"position": [1.2, 0], "speed": 0, "max_health": 10, "detection": 0,
+     "attack": {"damage": 0, "reach": 0, "cooldown_ticks": 0},
+     "drops": {"nothing": 0, "items": [
+       {"weight": 1, "name": "Healing potion", "kind": "potion", "heals": 30, "carry": 1}]}}
+  ],
+  "commands": [
+    {"tick": 1, "actor": 1, "attack": 2},
+    {"tick": 2, "actor": 1, "attack": 3},
+    {"tick": 20, "actor": 1, "move": [1.2, 0]},
+    {"tick": 50, "actor": 1, "take": 2}
+  ],
+  "expect": [
+    {"tick": 60, "actor": 1, "potions": 1, "wears": []},
+    {"tick": 60, "floor": [{"item": "Healing potion", "position": [1.2, 0]}]}
+  ]
+}

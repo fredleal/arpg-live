@@ -5,6 +5,8 @@ YOU_WON,You won!,Você venceu!
 YOU_LOST,You lost!,Você perdeu!
 TAP_TO_PLAY_AGAIN,Tap to play again,Toque para jogar de novo
 EXIT,EXIT,SAÍDA
+EXIT_SHUT,SHUT,FECHADA
+BOSS_HEALTH,Boss %d / %d,Chefe %d / %d
 SEED,Seed %d,Semente %d
 RUN_TIME,Time %s,Tempo %s
 BEST_TIME,Best %s,Recorde %s
@@ -18,6 +20,7 @@ LINK_COPIED,Link copied,Link copiado
 FOE_ENEMY,Grunt,Capanga
 FOE_ARCHER,Archer,Arqueiro
 FOE_BRUTE,Brute,Brutamontes
+FOE_CHARGER,Charger,Investida
 FOE_BOSS,Boss,Chefe
 FOE_HEALER,Healer,Curandeiro
 FOE_UNKNOWN,Enemy,Inimigo
@@ -77,3 +80,6 @@ Plated coat,Plated coat,Casaco reforçado
 Winged charm,Winged charm,Amuleto alado
 CHEST_GUARDED,Shut: enemies left %d,Fechado: inimigos restantes %d
 CHEST_READY,Tap or attack to open,Toque ou ataque para abrir
+POTION_BUTTON,Potion %d,Poção %d
+POTION_HEALS,Heals %d,Cura %d
+Healing potion,Healing potion,Poção de cura

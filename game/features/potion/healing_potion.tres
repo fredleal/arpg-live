@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="Item" format=3]
+
+[ext_resource type="Script" path="res://sim/item.gd" id="1_item"]
+
+[resource]
+script = ExtResource("1_item")
+title = "Healing potion"
+kind = 3
+heals = 40
+carry = 3

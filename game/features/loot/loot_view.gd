@@ -49,7 +49,8 @@ func _show_floor(hero: SimActor) -> void:
 ## One line for each kind, in the color of the rarity of what is worn.
 func _show_worn(hero: SimActor) -> void:
 	var kinds: Array[String] = [tr("KIND_WEAPON"), tr("KIND_ARMOR"), tr("KIND_CHARM")]
-	for kind: Item.Kind in Item.Kind.values():
+	# The kinds that can be worn: the ones with a name here.
+	for kind in kinds.size():
 		var item: Item = hero.worn.get(kind)
 		var line: Label = _worn[kind]
 		var worn := tr("NOTHING_WORN")

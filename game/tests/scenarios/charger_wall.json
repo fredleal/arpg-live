@@ -1,0 +1,83 @@
+{
+	"name": "A wall ends the run of a charger and stuns it",
+	"seed": 1,
+	"bounds": [
+		0,
+		0,
+		6,
+		5
+	],
+	"floor": [
+		".....#",
+		"......",
+		"......",
+		"......",
+		"......"
+	],
+	"ticks": 70,
+	"actors": [
+		{
+			"position": [
+				0.5,
+				0.5
+			],
+			"speed": 2,
+			"max_health": 60,
+			"detection": 20,
+			"attack": {
+				"damage": 25,
+				"reach": 7,
+				"cooldown_ticks": 60,
+				"prepare_ticks": 20,
+				"charge_speed": 6,
+				"stun_ticks": 30
+			},
+			"body_radius": 0.5,
+			"hunts": 2
+		},
+		{
+			"position": [
+				3.5,
+				0.5
+			],
+			"speed": 6,
+			"max_health": 100,
+			"detection": 0,
+			"attack": {
+				"damage": 0,
+				"reach": 0,
+				"cooldown_ticks": 0
+			},
+			"body_radius": 0.4
+		}
+	],
+	"commands": [
+		{
+			"tick": 2,
+			"actor": 2,
+			"move": [
+				3.5,
+				3.5
+			]
+		}
+	],
+	"expect": [
+		{
+			"tick": 66,
+			"events": [
+				{
+					"kind": "stun",
+					"actor": 1
+				}
+			]
+		},
+		{
+			"tick": 66,
+			"actor": 1,
+			"position": [
+				5,
+				0.5
+			]
+		}
+	]
+}
