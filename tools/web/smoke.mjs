@@ -4,12 +4,7 @@
 // Usage: node smoke.mjs <build-dir> <scenes-dir> <screenshot-dir>
 import { mkdirSync, rmSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { openBuild, sceneQuery, testScenes } from "./build.mjs";
-
-const SHAPES = [
-  { folder: ".", viewport: { width: 1280, height: 720 } },
-  { folder: "upright", viewport: { width: 720, height: 1280 } },
-];
+import { openBuild, sceneQuery, SHAPES, testScenes } from "./build.mjs";
 
 const [buildDir, scenesDir, screenshotDir] = process.argv.slice(2).map((path) => resolve(path));
 

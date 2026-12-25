@@ -1,5 +1,5 @@
-// Serves the web build and opens it in a headless browser without a GPU. Shared by smoke.mjs, replay-gif.mjs
-// and measure.mjs.
+// Serves the web build and opens it in a headless browser without a GPU. Shared by smoke.mjs, replay-gif.mjs,
+// screens.mjs and measure.mjs.
 import { createReadStream, existsSync, readdirSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname, join } from "node:path";
@@ -9,6 +9,12 @@ const BOOT_TIMEOUT_MS = 30_000;
 // Printed on every first visit: the page and Godot both register the service worker (ADR 0011).
 const HARMLESS_ERROR = "Error while registering service worker: Error: Service worker already exists.";
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".wasm": "application/wasm", ".png": "image/png", ".json": "application/json" };
+
+// The screen shapes every scene is seen in (ADR 0016), and the folder of their screenshots.
+export const SHAPES = [
+  { folder: ".", viewport: { width: 1280, height: 720 } },
+  { folder: "upright", viewport: { width: 720, height: 1280 } },
+];
 
 // The test scenes without the start scene.
 export const testScenes = (scenesDir) =>

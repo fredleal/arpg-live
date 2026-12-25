@@ -1,0 +1,21 @@
+# What changed on the screen
+
+```bash
+task setup:browser                        # once
+task screens                              # the working tree against origin/develop, about 3 minutes
+task screens BASE=HEAD^1                  # against any git ref
+task screens:compare BEFORE=a AFTER=b     # two folders of screenshots, upright ones in upright/
+```
+
+It lists the scenes that changed, are new or are gone, with the share of pixels that changed, and writes
+`build/screens/changes/`: `result.json` and one picture per changed scene, with before, after and the difference
+(changed pixels in magenta) for each screen shape that changed.
+
+Both versions are built on the same machine, in a copy of the game with the probe of `task measure`
+([metrics.md](metrics.md)): one tick per frame, and each scene paused 30 ticks after it opens. So a moving scene
+stands at the same place in both, and any different pixel counts. The times that the developer panel shows are
+replaced by a fixed text.
+
+On a pull request, the `screens` job compares the base with the head, and the preview comment shows the changed scenes
+first and only names the unchanged ones. The job never makes a check red: if it fails, the comment shows all
+screenshots and says that they were not compared.

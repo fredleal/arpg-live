@@ -105,6 +105,21 @@ tasks:
     cmds:
       - scripts/bench.sh "{{.BASE}}"
 
+  screens:
+    desc: Show which test scenes look different from BASE=<git ref> (docs/screens.md; once before, task setup:browser)
+    deps: [import, setup:web]
+    vars:
+      BASE: '{{.BASE | default "origin/develop"}}'
+    cmds:
+      - scripts/screens.sh "{{.BASE}}"
+
+  screens:compare:
+    desc: Compare two folders of screenshots, BEFORE=<folder> AFTER=<folder>, into build/screens/changes
+    deps: [setup:web]
+    requires: { vars: [BEFORE, AFTER] }
+    cmds:
+      - node tools/web/compare.mjs "{{.BEFORE}}" "{{.AFTER}}" build/screens/changes
+
   measure:
     desc: Measure size, drawing, code, rules and start time into build/metrics.json (docs/metrics.md; once before, task setup:browser)
     deps: [import, setup:web]
@@ -133,7 +148,7 @@ tasks:
   test:tools:
     desc: Run the tests of the tools written in JavaScript
     cmds:
-      - node --test tools/measure/*.test.mjs tools/release/*.test.mjs
+      - node --test tools/measure/*.test.mjs tools/release/*.test.mjs tools/web/*.test.mjs
 
   export:
     desc: Export every platform
