@@ -1,7 +1,8 @@
 class_name FightHud
 extends CanvasLayer
-## Draws the health of both sides and, at the end, who won. One tap on the message asks to restart,
-## but not right after it appears: a player still tapping the enemy would not read it.
+## Draws the health of both sides and, at the end, who won. One tap, or the accept key or button,
+## asks to restart, but not right after the message appears: a player still attacking would not
+## read it.
 
 signal restart_requested
 
@@ -34,12 +35,15 @@ func show_health(hero: Health, enemy: Health) -> void:
 
 func show_result(result: Outcome.Result) -> void:
 	var ended := result != Outcome.Result.ONGOING
-	if ended and not _end.visible:
+	var appears := ended and not _end.visible
+	if appears:
 		_deaf_left = DEAF_SECONDS
 		_press_counts = false
 	_end.visible = ended
 	var message := "You won!" if result == Outcome.Result.WON else "You lost!"
 	_end.text = message + "\nTap to play again"
+	if appears:
+		_end.grab_focus()
 
 
 ## Lets this much time pass for the end message.

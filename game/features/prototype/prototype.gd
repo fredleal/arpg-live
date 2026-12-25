@@ -13,6 +13,7 @@ var _fight: Fight
 @onready var _marker: DestinationMarker = $DestinationMarker
 @onready var _orders: HeroOrders = $HeroOrders
 @onready var _pointer: PointerMove = $PointerMove
+@onready var _action: ActionMove = $ActionMove
 @onready var _effects: CombatEffects = $CombatEffects
 @onready var _hud: FightHud = $Hud
 
@@ -34,6 +35,7 @@ func _start_fight() -> void:
 	_orders.actor_id = _fight.hero_id
 	# A press that was still held when the last fight ended must not move the new hero.
 	_pointer.release()
+	_action.release()
 	_hero.basis = Basis.IDENTITY
 	_hero.follow(_world, _fight.hero_id)
 	_marker.follow(_world, _fight.hero_id)
