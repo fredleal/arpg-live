@@ -25,6 +25,7 @@ var _attacks: Array[SimCommand] = []
 
 
 func _ready() -> void:
+	push_error("Broken on purpose, to see godot-build turn red")
 	# The dying are killed by a developer command.
 	_world.allows_developer = true
 	_world.start(_room.bounds)

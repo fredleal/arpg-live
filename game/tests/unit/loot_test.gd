@@ -5,6 +5,7 @@ const DROPS := "res://features/loot/enemy_drops.tres"
 
 
 func test_the_draws_match_the_weights() -> void:
+	assert_bool(false).is_true()  # broken on purpose, to see godot-quality turn red
 	var table: DropTable = load(DROPS)
 	var rng := Rng.new(1)
 	var counts: Dictionary[Item, int] = {}
