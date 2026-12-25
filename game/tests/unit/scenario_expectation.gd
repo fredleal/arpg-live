@@ -4,7 +4,6 @@ extends RefCounted
 
 ## Meters.
 const TOLERANCE := 0.001
-const ORDERS: Array[String] = ["none", "move", "attack"]
 
 var tick: int
 
@@ -44,8 +43,9 @@ func differences(simulation: Simulation) -> PackedStringArray:
 		found.append(message % [_actor, "position", _position, actor.position])
 	if _data.has("health") and actor.health.current != _health:
 		found.append(message % [_actor, "health", _health, actor.health.current])
-	if _data.has("order") and ORDERS[actor.order] != _data["order"]:
-		found.append(message % [_actor, "order", _data["order"], ORDERS[actor.order]])
+	var order: String = SimActor.Order.find_key(actor.order).to_lower()
+	if _data.has("order") and order != _data["order"]:
+		found.append(message % [_actor, "order", _data["order"], order])
 	return found
 
 
@@ -57,8 +57,9 @@ func _read_actor(where: String, check: DataCheck) -> void:
 	_actor = check.integer(_data, "actor", where)
 	_position = check.point(_data, "position", where)
 	_health = check.integer(_data, "health", where)
-	if _data.has("order") and not _data["order"] in ORDERS:
-		check.fail(where, "'order' must be one of %s" % ", ".join(ORDERS))
+	var orders := SimActor.Order.keys().map(func(each: String) -> String: return each.to_lower())
+	if _data.has("order") and not _data["order"] in orders:
+		check.fail(where, "'order' must be one of %s" % ", ".join(orders))
 
 
 ## This and `_event_differences` build the keys in the same order, so that the texts compare.

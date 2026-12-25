@@ -3,7 +3,6 @@ extends CanvasLayer
 ## A button that opens the developer tools of one world: control of time, ranges, state and
 ## the situation of the fight.
 
-const ORDERS: Array[String] = ["none", "move", "attack"]
 const SPEEDS: Dictionary[String, float] = {"Slow": 0.25, "Normal": 1.0, "Fast": 4.0}
 ## A screen smaller than this both ways, such as square or 4:3, has no room for the big panel above
 ## the log: the panel and the log get smaller there.
@@ -83,6 +82,7 @@ func _describe(simulation: Simulation) -> String:
 	)
 	for each: SimActor in simulation.actors():
 		var health := each.health
-		var values := [each.id, health.current, health.maximum, ORDERS[each.order]]
+		var order: String = SimActor.Order.find_key(each.order)
+		var values := [each.id, health.current, health.maximum, order.to_lower()]
 		parts.append("#%d: %d/%d %s" % values + (" god" if each.invincible else ""))
 	return "  |  ".join(parts)
