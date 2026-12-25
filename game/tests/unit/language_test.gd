@@ -112,6 +112,16 @@ func test_the_loading_page_has_no_text_of_its_own() -> void:
 	assert_str(page.strip_edges()).is_empty()
 
 
+## Two pull requests that add the same key merge without a conflict and leave both lines.
+func test_every_key_is_in_the_file_once() -> void:
+	var keys := PackedStringArray()
+	for line in FileAccess.get_file_as_string(TEXTS).split("\n", false):
+		keys.append(line.get_slice(",", 0))
+
+	for key in keys:
+		assert_int(keys.count(key)).override_failure_message(key).is_equal(1)
+
+
 ## The page cuts each line of the file at its commas.
 func test_the_texts_of_the_loading_page_have_no_comma() -> void:
 	var rows := _rows()
