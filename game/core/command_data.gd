@@ -4,7 +4,17 @@ extends RefCounted
 ## `docs/scenarios.md`.
 
 const KINDS: Array[String] = [
-	"move", "attack", "take", "open", "dash", "invincible", "heal", "kill", "teleport", "add"
+	"move",
+	"attack",
+	"take",
+	"open",
+	"dash",
+	"blow",
+	"invincible",
+	"heal",
+	"kill",
+	"teleport",
+	"add"
 ]
 
 
@@ -33,10 +43,10 @@ static func write(command: SimCommand) -> Dictionary:
 			data["dash"] = point
 		SimCommand.Kind.INVINCIBLE:
 			data["invincible"] = command.on
-		SimCommand.Kind.HEAL:
-			data["heal"] = true
-		SimCommand.Kind.KILL:
-			data["kill"] = true
+		SimCommand.Kind.BLOW, SimCommand.Kind.HEAL, SimCommand.Kind.KILL:
+			# Its own name is all it says.
+			var name: String = SimCommand.Kind.find_key(command.kind)
+			data[name.to_lower()] = true
 		SimCommand.Kind.TELEPORT:
 			data["teleport"] = point
 		SimCommand.Kind.ORDER when command.order == SimActor.Order.ATTACK:
@@ -68,7 +78,8 @@ static func _read_order(
 			return SimCommand.invincible(actor, check.boolean(data, kind, where))
 	if not (data[kind] is bool and data[kind]):
 		check.fail(where, "'%s' must be true" % kind)
-	return SimCommand.heal(actor) if kind == "heal" else SimCommand.kill(actor)
+	var makes := {"blow": SimCommand.blow, "heal": SimCommand.heal, "kill": SimCommand.kill}
+	return makes[kind].call(actor)
 
 
 ## The commands that carry a point: a place to teleport to, or the direction of a dash.

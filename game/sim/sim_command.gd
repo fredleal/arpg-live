@@ -1,9 +1,9 @@
 class_name SimCommand
 extends RefCounted
-## Plain data that changes one tick: a new order for an actor, a dash, or a developer command,
-## which only a simulation that allows them obeys.
+## Plain data that changes one tick: a new order for an actor, a dash, a blow, or a developer
+## command, which only a simulation that allows them obeys.
 
-enum Kind { ORDER, INVINCIBLE, HEAL, KILL, TELEPORT, ADD_ACTOR, DASH }
+enum Kind { ORDER, INVINCIBLE, HEAL, KILL, TELEPORT, ADD_ACTOR, DASH, BLOW }
 
 var kind := Kind.ORDER
 ## Who the command is about. 0 for `ADD_ACTOR`.
@@ -48,6 +48,13 @@ static func dash(actor_id: int, way: Vector2) -> SimCommand:
 	command.kind = Kind.DASH
 	command.actor = actor_id
 	command.point = way
+	return command
+
+
+static func blow(actor_id: int) -> SimCommand:
+	var command := SimCommand.new()
+	command.kind = Kind.BLOW
+	command.actor = actor_id
 	return command
 
 

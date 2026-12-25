@@ -17,7 +17,7 @@ static func text(simulation: Simulation) -> String:
 		if each.memory != SimActor.Memory.NONE:
 			lines += _memory_line(each)
 	var items := _items(simulation) + _chests(simulation)
-	return lines + _dashes(simulation) + items + _arrows(simulation)
+	return lines + _dashes(simulation) + _blows(simulation) + items + _arrows(simulation)
 
 
 ## SHA-256 of `text`, as 64 lowercase hexadecimal digits.
@@ -38,6 +38,15 @@ static func _dashes(simulation: Simulation) -> String:
 		var tick := simulation.tick_count
 		if each.dash != null and (each.is_dashing(tick) or tick < each.dash.ready):
 			lines += "dash %d %d %d\n" % [each.id, each.dash.end, each.dash.ready]
+	return lines
+
+
+## As for dashes: only for a blow that is being prepared or cooling down.
+static func _blows(simulation: Simulation) -> String:
+	var lines := ""
+	for each: SimActor in simulation.actors():
+		if each.blow_strike != 0 or simulation.tick_count < each.blow_ready:
+			lines += "blow %d %d %d\n" % [each.id, each.blow_strike, each.blow_ready]
 	return lines
 
 

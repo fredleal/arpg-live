@@ -80,8 +80,9 @@ func _add_event(of_tick: int, text: String) -> void:
 
 
 static func _event_text(event: SimEvent) -> String:
-	if event.kind == SimEvent.Kind.DEATH:
-		return "actor %d died" % event.actor
+	if event.kind in [SimEvent.Kind.DEATH, SimEvent.Kind.BLOW]:
+		var alone := "died" if event.kind == SimEvent.Kind.DEATH else "struck all around"
+		return "actor %d %s" % [event.actor, alone]
 	if event.kind == SimEvent.Kind.PREPARE:
 		return "actor %d prepares to hit or heal actor %d" % [event.actor, event.target]
 	if event.kind == SimEvent.Kind.SWAP:

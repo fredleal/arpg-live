@@ -124,16 +124,19 @@ static func _read_event(value: Variant, where: String, check: DataCheck) -> Dict
 		event["target"] = check.integer(data, "target", where)
 	if amount != "":
 		event[amount] = check.integer(data, amount, where)
-	elif not has_target and event["kind"] != "death":
-		check.fail(where, "'kind' must be 'hit', 'heal', 'death', 'prepare', 'swap' or 'find'")
+	elif not has_target and event["kind"] not in ["death", "blow"]:
+		check.fail(
+			where, "'kind' must be 'hit', 'heal', 'death', 'prepare', 'swap', 'find' or 'blow'"
+		)
 	return event
 
 
 func _event_differences(simulation: Simulation) -> PackedStringArray:
 	var happened: Array[Dictionary] = []
 	for event: SimEvent in simulation.events:
-		if event.kind == SimEvent.Kind.DEATH:
-			happened.append({"kind": "death", "actor": event.actor})
+		if event.kind in [SimEvent.Kind.DEATH, SimEvent.Kind.BLOW]:
+			var alone := str(SimEvent.Kind.find_key(event.kind)).to_lower()
+			happened.append({"kind": alone, "actor": event.actor})
 			continue
 		var kind := str(SimEvent.Kind.find_key(event.kind)).to_lower()
 		var told := {"kind": kind, "actor": event.actor, "target": event.target}

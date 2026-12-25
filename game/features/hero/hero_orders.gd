@@ -42,6 +42,11 @@ func dash(way: Vector2) -> void:
 	world.send(SimCommand.dash(actor_id, way.snapped(PRECISION)))
 
 
+## Not counted in `given` either: what the hero was doing goes on after the blow.
+func blow() -> void:
+	world.send(SimCommand.blow(actor_id))
+
+
 ## Whether a dash is asked for or under way. A walk sent now would lead back where it began.
 func is_dashing() -> bool:
 	var tick := world.simulation.tick_count

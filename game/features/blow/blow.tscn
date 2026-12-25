@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://features/blow/hero_blow.gd" id="1_blow"]
+[ext_resource type="PackedScene" path="res://features/skill/skill_button.tscn" id="2_button"]
+[ext_resource type="Script" path="res://features/brute/prepare_warning.gd" id="3_area"]
+
+[sub_resource type="StandardMaterial3D" id="area"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.3, 0.75, 1, 0.25)
+
+[sub_resource type="CylinderMesh" id="area_mesh"]
+material = SubResource("area")
+top_radius = 1.0
+bottom_radius = 1.0
+height = 0.02
+
+[sub_resource type="StandardMaterial3D" id="fill"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.3, 0.75, 1, 0.4)
+
+[sub_resource type="CylinderMesh" id="fill_mesh"]
+material = SubResource("fill")
+top_radius = 1.0
+bottom_radius = 1.0
+height = 0.02
+
+[node name="Blow" type="Node"]
+script = ExtResource("1_blow")
+
+[node name="Layer" type="CanvasLayer" parent="."]
+
+[node name="Button" parent="Layer" instance=ExtResource("2_button")]
+offset_left = -168.0
+offset_top = -536.0
+offset_right = -40.0
+offset_bottom = -408.0
+title = "BLOW"
+
+[node name="Area" type="Node3D" parent="."]
+visible = false
+script = ExtResource("3_area")
+
+[node name="Area" type="MeshInstance3D" parent="Area"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
+mesh = SubResource("area_mesh")
+
+[node name="Fill" type="MeshInstance3D" parent="Area"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0)
+mesh = SubResource("fill_mesh")

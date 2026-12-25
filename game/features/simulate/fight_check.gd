@@ -16,6 +16,7 @@ var _swapped: Dictionary[int, bool] = {}
 ## many ticks.
 var _due: Dictionary[int, Vector3i] = {}
 var _attacks: FightAttacks
+var _blows := BlowCheck.new()
 
 
 ## `simulation` has its actors and has not advanced.
@@ -32,8 +33,9 @@ func after_tick() -> Dictionary:
 	for each: SimActor in _simulation.actors():
 		if failure.is_empty():
 			failure = _check_actor(each, dead_before.has(each.id))
-	if failure.is_empty():
-		failure = _check_bodies()
+	var close := BodyCheck.overlapping(_simulation, _positions) if failure.is_empty() else 0
+	if close != 0:
+		failure = _broken(close, "bodies do not overlap")
 	_remember()
 	return failure
 
@@ -71,6 +73,10 @@ func _check_events() -> Dictionary:
 
 
 func _broken_by_act(event: SimEvent) -> String:
+	if _blows.takes(_simulation, event):
+		var gone := _dead.has(event.actor) or _dead.has(event.target)
+		var rule := _blows.broken_by(_simulation, event, _positions)
+		return "the dead do not hit or get hit" if gone else rule
 	if event.kind == SimEvent.Kind.HIT:
 		return _broken_by_hit(event)
 	return _broken_by_heal(event) if event.kind == SimEvent.Kind.HEAL else ""
@@ -122,23 +128,6 @@ func _trade(first: int, second: int) -> void:
 	_positions[second] = from
 	_swapped[first] = true
 	_swapped[second] = true
-
-
-## Bodies may stay too close where they could not be placed apart, but never get closer.
-func _check_bodies() -> Dictionary:
-	var actors := _simulation.actors()
-	for first in actors:
-		for second in actors:
-			if first.id >= second.id or first.health.is_dead() or second.health.is_dead():
-				continue
-			if first.stats.body_radius <= 0.0 or second.stats.body_radius <= 0.0:
-				continue
-			var apart := first.stats.body_radius + second.stats.body_radius - BodyRules.OVERLAP
-			var now := first.position.distance_to(second.position)
-			var before := _positions[first.id].distance_to(_positions[second.id])
-			if now < minf(apart, before) - Simulation.ARRIVAL_TOLERANCE:
-				return _broken(first.id, "bodies do not overlap")
-	return {}
 
 
 func _check_actor(each: SimActor, was_dead: bool) -> Dictionary:

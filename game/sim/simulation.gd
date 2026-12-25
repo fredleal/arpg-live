@@ -134,6 +134,7 @@ func die(dead: SimActor) -> void:
 	dead.order = SimActor.Order.NONE
 	dead.memory = SimActor.Memory.NONE
 	dead.preparing = 0
+	dead.blow_strike = 0
 	dead.dash = null
 	for each: SimActor in _actors.values():
 		if each.preparing == dead.id:
@@ -149,19 +150,16 @@ func _obey(command: SimCommand) -> void:
 	if not reason.is_empty():
 		ignored.append({"command": command, "reason": reason})
 		return
-	if command.kind == SimCommand.Kind.DASH:
-		DashRules.begin(self, actor(command.actor), command.point)
-		return
-	if command.kind != SimCommand.Kind.ORDER:
-		DeveloperCommands.apply(self, command)
-		return
-	OrderRules.give(self, command)
+	OrderRules.obey(self, command)
 
 
 ## What one living actor does in one tick.
 func _act(each: SimActor) -> void:
 	if each.is_dashing(tick_count):
 		DashRules.step(self, each)
+		return
+	if each.blow_strike != 0:
+		BlowRules.finish(self, each)
 		return
 	var left := BossRules.is_left(self, each)
 	if left:

@@ -105,6 +105,11 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
     - On the last tick, if it would stand on a body, it ends at the first free spot back along the way it came,
       trying five per step, or else at a free spot nearby.
     - The next dash is allowed `cooldown_ticks` after the command of this one, and never while it lasts.
+  - `blow` (optional): an attack that only hits, written as `attack`, without `arrow_speed` and `directions`: what a
+    `blow` command does (ADR 0038). Without it the actor cannot strike all around.
+    - The actor stands for `prepare_ticks`, keeping its order, and then every enemy in `reach` that no wall hides is
+      hit once, in the order of the actors: a `blow` event, then the `hit` events. A dashing enemy is missed.
+    - The next blow is allowed `cooldown_ticks` after this one lands. A dash gives it up, at no cooldown.
   - `haste` (optional, never negative, 0 without it): below half of its maximum health the actor walks this many times
     as fast, and each `cooldown_ticks` is divided by it. Preparations stay as long.
   - `room` (optional, `[x, y, width, height]` in meters): the actor starts inside it and never leaves it. A hunter whose
@@ -146,7 +151,7 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
   of an actor. A position in a wall becomes the nearest point of the floor.
 - `developer` (optional, `true` or `false`, `false` without it): whether the simulation obeys developer commands.
 - `commands` (may be empty, or one packed string, see `docs/recordings.md`): `tick` (from 1), `actor`, and exactly one of `move` (`[x, y]`), `attack` (actor id),
-  `dash` (`[x, y]`, a direction of any length; `[0, 0]` is taken as `[1, 0]`),
+  `dash` (`[x, y]`, a direction of any length; `[0, 0]` is taken as `[1, 0]`), `blow` (`true`),
   `take` (item id, see "Items"), `open` (chest id, see "Chests") or a developer command. Ids of actors that do not exist are allowed. Commands of the same tick apply in the order listed.
 
 ### Developer commands
@@ -202,7 +207,7 @@ Ignored unless `developer` is `true`. Those about a dead actor, or one that does
     `wears` (the names of its items, weapon first, then armor and charm);
   - `floor`: all the items on the floor, as `{"item": <name>, "position": [x, y]}`, in the order they got there;
   - `events`: everything that happened in that tick, in order; `[]` means nothing. An event is
-    `{"kind": "hit", "actor", "target", "damage"}`, `{"kind": "prepare", "actor", "target"}`,
+    `{"kind": "blow", "actor"}`, `{"kind": "hit", "actor", "target", "damage"}`, `{"kind": "prepare", "actor", "target"}`,
     `{"kind": "heal", "actor", "target", "healing"}` (what the target really got back, above 0),
     `{"kind": "death", "actor"}`, `{"kind": "swap", "actor", "target"}` or
     `{"kind": "find", "actor", "target"}` (the id of the item, worn for the first time: taking back one that was

@@ -13,6 +13,8 @@ const NO_PICKUP := "no pickup"
 const UNKNOWN_ITEM := "unknown item"
 const NO_DASH := "no dash"
 const DASH_NOT_READY := "dash not ready"
+const NO_BLOW := "no blow"
+const BLOW_NOT_READY := "blow not ready"
 const UNKNOWN_CHEST := "unknown chest"
 const OPEN_CHEST := "open chest"
 const REASONS: Array[String] = [
@@ -29,12 +31,14 @@ const REASONS: Array[String] = [
 	DASH_NOT_READY,
 	UNKNOWN_CHEST,
 	OPEN_CHEST,
+	NO_BLOW,
+	BLOW_NOT_READY,
 ]
 
 
 ## The reason to ignore the command, or an empty text when the simulation obeys it.
 static func why_ignored(simulation: Simulation, command: SimCommand) -> String:
-	if command.kind not in [SimCommand.Kind.ORDER, SimCommand.Kind.DASH]:
+	if command.kind not in [SimCommand.Kind.ORDER, SimCommand.Kind.DASH, SimCommand.Kind.BLOW]:
 		if not simulation.allows_developer:
 			return DEVELOPER_OFF
 		if command.kind == SimCommand.Kind.ADD_ACTOR:
@@ -48,10 +52,8 @@ static func why_ignored(simulation: Simulation, command: SimCommand) -> String:
 
 
 static func _why_no_order(simulation: Simulation, subject: SimActor, command: SimCommand) -> String:
-	if command.kind == SimCommand.Kind.DASH:
-		return _why_no_dash(simulation, subject)
 	if command.kind != SimCommand.Kind.ORDER:
-		return ""
+		return _why_no_skill(simulation, subject, command.kind)
 	if command.order == SimActor.Order.ATTACK:
 		return _why_no_attack(simulation, subject, command.target)
 	if command.order == SimActor.Order.TAKE:
@@ -59,6 +61,15 @@ static func _why_no_order(simulation: Simulation, subject: SimActor, command: Si
 	if command.order == SimActor.Order.OPEN:
 		return _why_no_open(simulation, subject, command.target)
 	return ""
+
+
+## A developer command has no reason here.
+static func _why_no_skill(
+	simulation: Simulation, subject: SimActor, kind: SimCommand.Kind
+) -> String:
+	if kind == SimCommand.Kind.DASH:
+		return _why_no_dash(simulation, subject)
+	return _why_no_blow(simulation, subject) if kind == SimCommand.Kind.BLOW else ""
 
 
 static func _why_no_dash(simulation: Simulation, dasher: SimActor) -> String:
@@ -69,6 +80,14 @@ static func _why_no_dash(simulation: Simulation, dasher: SimActor) -> String:
 	if last != null and (dasher.is_dashing(tick) or tick < last.ready):
 		return DASH_NOT_READY
 	return ""
+
+
+static func _why_no_blow(simulation: Simulation, striker: SimActor) -> String:
+	if striker.stats.blow == null:
+		return NO_BLOW
+	var tick := simulation.tick_count
+	var busy := striker.blow_strike != 0 or striker.is_dashing(tick)
+	return BLOW_NOT_READY if busy or tick < striker.blow_ready else ""
 
 
 ## A guarded chest is no reason: the actor walks there and finds it shut.

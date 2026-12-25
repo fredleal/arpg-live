@@ -1,0 +1,20 @@
+{
+	"name": "A blow is ignored during the cooldown of the last one, and works again after it",
+	"seed": 1,
+	"bounds": [-10, -10, 20, 20],
+	"ticks": 278,
+	"actors": [
+		{"position": [0, 0], "speed": 4, "max_health": 100, "detection": 0, "attack": {"damage": 10, "reach": 1.5, "cooldown_ticks": 30}, "blow": {"damage": 12, "reach": 2.0, "cooldown_ticks": 240, "prepare_ticks": 18}},
+		{"position": [1, 0], "speed": 0, "max_health": 50, "detection": 0, "attack": {"damage": 0, "reach": 0, "cooldown_ticks": 0}}
+	],
+	"commands": [
+		{"tick": 1, "actor": 1, "blow": true},
+		{"tick": 258, "actor": 1, "blow": true},
+		{"tick": 259, "actor": 1, "blow": true}
+	],
+	"expect": [
+		{"tick": 19, "actor": 2, "health": 38},
+		{"tick": 276, "actor": 2, "health": 38},
+		{"tick": 277, "actor": 2, "health": 26}
+	]
+}

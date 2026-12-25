@@ -81,6 +81,8 @@ arrow <id> <x> <y> <end x> <end y>
   `y` are that place, in millimeters.
 - After those, `dash <id> <last tick> <ready tick>` for each dash that is under way or cooling down, in order of actor:
   the last tick on which blows miss, and the first on which a new dash is allowed.
+- After those, `blow <id> <strike tick> <ready tick>` for each blow all around that is being prepared or cooling
+  down, in order of actor: the tick it lands, 0 once it has, and the first on which a new one is allowed.
 - A run with items has more lines after all of those: `worn <id> <kind> <name>` for each worn item, in order of actor,
   then weapon, armor and charm; then `item <x> <y> <kind> <name>` for each item on the floor, in the order they
   got there. `kind` is as in

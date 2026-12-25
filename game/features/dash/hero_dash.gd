@@ -8,7 +8,7 @@ extends Node
 @export var action: ActionMove
 @export var hero: Hero
 
-@onready var _button: DashButton = $Layer/Button
+@onready var _button: SkillButton = $Layer/Button
 
 
 func _ready() -> void:
@@ -21,7 +21,13 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(_delta: float) -> void:
-	_button.show_dash(_usable_actor(), orders.world.simulation.tick_count if orders.world else 0)
+	var dasher := _usable_actor()
+	_button.visible = dasher != null
+	if dasher == null:
+		return
+	var tick := orders.world.simulation.tick_count
+	var left := 0 if dasher.dash == null else maxi(dasher.dash.ready - tick, 0)
+	_button.show_cooldown(left, dasher.stats.dash.cooldown_ticks)
 
 
 ## Asks for a dash. The rules ignore it during the cooldown.
