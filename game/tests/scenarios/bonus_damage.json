@@ -1,0 +1,16 @@
+{
+  "name": "A damage bonus adds to each hit",
+  "seed": 1,
+  "bounds": [-10, -10, 20, 20],
+  "ticks": 1,
+  "actors": [
+    {"position": [0, 0], "speed": 4, "max_health": 100, "detection": 0, "attack": {"damage": 10, "reach": 1.5, "cooldown_ticks": 600}, "wears": [{"name": "Fine sword", "kind": "weapon", "bonuses": {"damage": 3}}]},
+    {"position": [1, 0], "speed": 4, "max_health": 100, "detection": 0, "attack": {"damage": 10, "reach": 1.5, "cooldown_ticks": 600}}
+  ],
+  "commands": [
+    {"tick": 1, "actor": 1, "attack": 2}
+  ],
+  "expect": [
+    {"tick": 1, "events": [{"kind": "hit", "actor": 1, "target": 2, "damage": 13}]}
+  ]
+}

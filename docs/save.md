@@ -12,7 +12,7 @@ The options screen keeps `volume` (0 to 100), `language` (`en`, `pt` or empty fo
 `full_screen` (true or false) in `options` (`GameOptions`).
 
 ```json
-{ "version": 3, "options": {}, "last_seed": 0, "dungeons_won": 0, "worn": [], "best_times": {} }
+{ "version": 4, "options": {}, "last_seed": 0, "dungeons_won": 0, "worn": [], "best_times": {} }
 ```
 
 | Key | Value |
@@ -24,7 +24,7 @@ The options screen keeps `volume` (0 to 100), `language` (`en`, `pt` or empty fo
 | `worn` | The items of the hero, as in `drops` (`docs/scenarios.md`) without `weight`, at most one of each kind |
 | `best_times` | For each seed, as text, the ticks of its shortest won run, 1 or more |
 
-Version 1 had no `worn` and version 2 no `best_times`; their steps add them empty.
+Version 1 had no `worn` and version 2 no `best_times`; their steps add them empty. Version 3 had no `bonuses` on items; its step changes nothing.
 
 ```gdscript
 var save := PlayerSave.load_file()

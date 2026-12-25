@@ -84,7 +84,7 @@ func speed() -> float:
 		return stats.speed * haste()
 	var total := stats.speed
 	for item: Item in worn.values():
-		total += item.speed
+		total += item.total(Item.Stat.SPEED)
 	return maxf(total, 0.0) * haste()
 
 
@@ -99,27 +99,42 @@ func haste() -> float:
 
 ## Ticks from the last attack until `attack` is allowed.
 func cooldown() -> int:
-	return roundi(attack.cooldown_ticks / haste())
+	var faster := 1.0 + worn_total(Item.Stat.ATTACK_SPEED) / 100.0
+	return roundi(attack.cooldown_ticks / (haste() * faster))
+
+
+## Meters that `used` hits from, with what is worn.
+func reach(used: AttackStats) -> float:
+	return used.reach + worn_total(Item.Stat.REACH)
 
 
 ## Of one hit of `used`, with what is worn.
 func damage(used: AttackStats) -> int:
 	if worn.is_empty():
 		return used.damage
-	var total := used.damage
+	return maxi(used.damage + int(worn_total(Item.Stat.DAMAGE)), 0)
+
+
+## What is left of a hit of `amount` after the armor: a hit that does anything does at least 1.
+func taken(amount: int) -> int:
+	if amount <= 0:
+		return amount
+	return maxi(amount - int(worn_total(Item.Stat.ARMOR)), 1)
+
+
+## What all worn items together give of `stat`.
+func worn_total(stat: Item.Stat) -> float:
+	var total := 0.0
 	for item: Item in worn.values():
-		total += item.damage
-	return maxi(total, 0)
+		total += item.total(stat)
+	return total
 
 
 ## Returns what it wore of that kind, or null.
 func wear(item: Item) -> Item:
 	var old: Item = worn.get(item.kind)
 	worn[item.kind] = item
-	var total := stats.max_health
-	for each: Item in worn.values():
-		total += each.max_health
-	health.set_maximum(maxi(total, 1))
+	health.set_maximum(maxi(stats.max_health + int(worn_total(Item.Stat.HEALTH)), 1))
 	return old
 
 
