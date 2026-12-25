@@ -1,5 +1,5 @@
 extends Node3D
-## One hero in the room: click or tap the floor to walk there.
+## One hero in the room: click or tap the floor, or use the keys or a stick.
 
 const STATS: ActorStats = preload("res://features/hero/hero.tres")
 
