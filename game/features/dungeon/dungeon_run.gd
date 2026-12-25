@@ -19,11 +19,20 @@ static func seed_in(query: String) -> int:
 
 ## Begins a run of `world` in `dungeon`, whose enemies hunt the hero. Returns the id of the hero.
 static func start(world: World, dungeon: Dungeon, enemy: ActorStats, seed_value: int) -> int:
-	var map := dungeon.floor_map()
-	world.start(Rect2(0, 0, map.rows[0].length(), map.rows.size()), seed_value)
-	world.simulation.floor_map = map
-	var hero_id := world.simulation.add_actor(HERO_STATS, dungeon.start)
+	world.start(bounds_of(dungeon), seed_value)
+	return fill(world.simulation, dungeon, enemy)
+
+
+static func bounds_of(dungeon: Dungeon) -> Rect2:
+	return Rect2(0, 0, dungeon.rows[0].length(), dungeon.rows.size())
+
+
+## Puts the floor, the hero and the enemies of `dungeon` in a new simulation, whose bounds are
+## `bounds_of` it. Returns the id of the hero.
+static func fill(simulation: Simulation, dungeon: Dungeon, enemy: ActorStats) -> int:
+	simulation.floor_map = dungeon.floor_map()
+	var hero_id := simulation.add_actor(HERO_STATS, dungeon.start)
 	for group: PackedVector2Array in dungeon.enemies:
 		for place: Vector2 in group:
-			world.simulation.hunt(world.simulation.add_actor(enemy, place), hero_id)
+			simulation.hunt(simulation.add_actor(enemy, place), hero_id)
 	return hero_id

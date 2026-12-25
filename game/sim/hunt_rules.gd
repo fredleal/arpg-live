@@ -7,8 +7,11 @@ extends RefCounted
 static func decide(simulation: Simulation, hunter: SimActor) -> void:
 	var prey := simulation.actor(hunter.prey)
 	var able := hunter.stats.has_attack() and not prey.health.is_dead()
-	var seen := able and simulation.sees(hunter.position, prey.position)
-	if seen and AttackRules.is_in_reach(hunter.position, prey.position, hunter.stats.detection):
+	var near := AttackRules.is_in_reach(hunter.position, prey.position, hunter.stats.detection)
+	# A line of sight is costly on a large floor, and only these two cases depend on it (ADR 0030).
+	var looks := able and (near or hunter.memory == SimActor.Memory.SEES)
+	var seen := looks and simulation.sees(hunter.position, prey.position)
+	if seen and near:
 		_chase(simulation, hunter, prey)
 	elif able and _searches(hunter, seen):
 		_search(simulation, hunter)
