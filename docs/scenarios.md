@@ -61,6 +61,7 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
 - `exit` (optional): `{"position": [x, y], "radius": meters}`, with a radius above 0. The hero then wins by being
   alive within the radius (the edge included) of that point, also with enemies alive, and killing every enemy does
   not win. Without an exit the hero wins when it is the last one alive. A dead hero loses in both cases.
+  Like other points, an exit in a wall or outside the bounds becomes the nearest point of the floor.
 - `actors`: in the order they act. An actor's id is its place in the list, from 1. A starting position outside the
   floor is moved to the nearest point of it.
   - `position`, `speed` (meters per second), `max_health` (whole number), `detection` (meters).
