@@ -37,13 +37,14 @@ the run never reaches, an empty `expect`, or a folder without scenarios is a fai
 
 To see the moment, paste the same text in "Open situation", in the scene that `situation.scene` names.
 
-## Run: `seed`, `bounds`, `floor`, `exit`, `actors`, `chests`, `commands`, `developer`
+## Run: `seed`, `bounds`, `floor`, `exit`, `actors`, `chests`, `commands`, `developer`, `loot_seed`
 
 A recording is this part plus `ticks` (`docs/recordings.md`).
 
 - Limits, for scenarios and recordings: at most **1000** actors, with the added ones, and **216000** commands. A
   packed list of commands unpacks to at most 16 MB. Only the first 100 problems of a text are reported.
 - `seed`: whole number for the random source.
+- `loot_seed` (optional, `seed` without it): whole number that the loot is drawn from. The lower floors of a run have their own.
 - `bounds`: `[x, y, width, height]` of the walkable area, in meters; width and height above 0. Positions are `[x, y]` on the ground plane.
 - `floor` (optional): walls inside the bounds, as tiles of 1 meter (ADR 0022). Without it all of the bounds is floor.
   A list of texts, one per row of tiles from the lowest `y`, each with one tile per character from the lowest `x`:

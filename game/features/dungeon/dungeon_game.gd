@@ -83,7 +83,7 @@ func _process(_delta: float) -> void:
 func start(seed_value: int, floor_number: int = 1) -> void:
 	_progress.seed_value = seed_value
 	_descent = DungeonDescent.new(seed_value)
-	_descent.floor_number = floor_number
+	_descent.rules.floor_number = floor_number
 	_show_floor(_descent.enter(_world, _progress.worn))
 
 
@@ -150,7 +150,7 @@ func _on_tick(_events: Array[SimEvent]) -> void:
 func _show_state() -> void:
 	_seed_label.text = tr("SEED") % _world.simulation.seed_value
 	_floor_label.visible = _world.simulation == _descent.simulation
-	_floor_label.text = tr("FLOOR") % [_descent.floor_number, DungeonDescent.FLOORS.count()]
+	_floor_label.text = tr("FLOOR") % [_descent.rules.floor_number, _descent.rules.count()]
 	var guard := BossRules.fighting_guard(_world.simulation, _hero_id)
 	var hero := _world.simulation.actor(_hero_id)
 	_hud.show_health(hero.health, guard.health if guard else null, "BOSS_HEALTH")
@@ -179,6 +179,7 @@ func _show_run() -> void:
 	_minimap.exit = _exit.show_run(_shown)
 	_minimap.follow(_world, _hero_id)
 	_sounds.follow(_world, _hero_id)
+	_sounds.goes_on = _shown == _descent.simulation and not _descent.rules.is_last()
 	_loot.follow(_world, _hero_id)
 	_chests.follow(_world, _hero_id)
 	_show_light()

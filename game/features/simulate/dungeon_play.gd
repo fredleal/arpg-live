@@ -45,18 +45,19 @@ static func careful(seed_value: int) -> DungeonPlay:
 ## `killer` of a lost run, the `health_left`, the kinds `met` and `killed`, and `failure`, which is
 ## empty when no rule broke.
 func play() -> Dictionary:
+	var descent := Descent.new(_seed, rules, floors)
 	var hashes := ""
 	var worn: Array[Item] = []
-	for floor_number in range(1, (floors.count() if floors else 1) + 1):
-		var simulation := _simulation(floor_number, worn)
-		var failure := _play_floor(simulation, floor_number)
+	while true:
+		var simulation := _simulation(descent, worn)
+		var failure := _play_floor(simulation, descent.floor_number)
 		hashes += StateHash.of(simulation)
-		var outcome := Outcome.of(simulation, DungeonRobot.HERO)
 		var hero := simulation.actor(DungeonRobot.HERO)
+		if not failure.is_empty() or not descent.leads_down(simulation, DungeonRobot.HERO):
+			var outcome := Outcome.of(simulation, DungeonRobot.HERO)
+			return _result(hero, outcome, descent.floor_number, hashes, failure)
 		worn = hero.worn_items()
-		var is_last := floors == null or floor_number == floors.count()
-		if not failure.is_empty() or outcome != Outcome.Result.WON or is_last:
-			return _result(hero, outcome, floor_number, hashes, failure)
+		descent.floor_number += 1
 		_tally.next_floor()
 	return {}
 
@@ -95,14 +96,11 @@ func _play_floor(simulation: Simulation, floor_number: int) -> Dictionary:
 	return failure
 
 
-func _simulation(floor_number: int, worn: Array[Item]) -> Simulation:
-	var floor_rules := floors.rules(rules, floor_number) if floors else rules
-	var floor_seed := RunFloors.seed_of(_seed, floor_number)
-	var dungeon := DungeonGenerator.generate(floor_rules, floor_seed)
+func _simulation(descent: Descent, worn: Array[Item]) -> Simulation:
+	var dungeon := descent.dungeon()
 	var simulation := Simulation.new(_seed, DungeonRun.bounds_of(dungeon))
-	var hero_id := DungeonRun.fill(simulation, dungeon, floor_rules)
-	for item: Item in worn:
-		simulation.actor(hero_id).wear(item)
+	var hero_id := DungeonRun.fill(simulation, dungeon, descent.rules())
+	descent.enter(simulation, hero_id, worn)
 	return simulation
 
 

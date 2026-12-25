@@ -43,6 +43,24 @@ func test_the_run_is_won_on_the_last_floor() -> void:
 	assert_int(PlayerSave.load_file(path).last_seed).is_equal(2)
 
 
+func test_only_the_last_floor_has_the_sound_of_a_win() -> void:
+	var scene := _open_game(_empty_path())
+	await scene.simulate_frames(2)
+	var world: World = scene.find_child("World")
+	_start(scene, world, 4)
+	var heard: Array[SoundMaker.Kind] = []
+	var sounds: FightSounds = scene.scene().get_node("FightSounds")
+	sounds.started.connect(func(kind: SoundMaker.Kind) -> void: heard.append(kind))
+
+	await _go_to_the_exit(scene, world)
+	await _go_to_the_exit(scene, world)
+	assert_array(heard).not_contains([SoundMaker.Kind.WIN])
+	world.send(SimCommand.kill(world.simulation.exit_guard))
+	await _go_to_the_exit(scene, world)
+
+	assert_array(heard).contains([SoundMaker.Kind.WIN])
+
+
 func test_dying_on_a_lower_floor_ends_the_run() -> void:
 	var scene := _open_game(_empty_path())
 	await scene.simulate_frames(2)
