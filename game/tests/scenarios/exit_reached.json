@@ -1,0 +1,19 @@
+{
+  "name": "The hero wins when it reaches the exit, also with enemies alive",
+  "seed": 1,
+  "bounds": [-10, -10, 20, 20],
+  "exit": {"position": [3, 0], "radius": 1},
+  "ticks": 30,
+  "actors": [
+    {"position": [0, 0], "speed": 6, "max_health": 10, "detection": 0,
+     "attack": {"damage": 10, "reach": 1, "cooldown_ticks": 30}},
+    {"position": [-8, 0], "speed": 0, "max_health": 10, "detection": 0,
+     "attack": {"damage": 1, "reach": 1, "cooldown_ticks": 30}}
+  ],
+  "commands": [{"tick": 1, "actor": 1, "move": [3, 0]}],
+  "expect": [
+    {"tick": 19, "outcome": "ongoing"},
+    {"tick": 20, "actor": 1, "position": [2, 0]},
+    {"tick": 20, "outcome": "won"}
+  ]
+}
