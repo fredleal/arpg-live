@@ -33,6 +33,11 @@ body:
       description: What the agent must not change.
     validations:
       required: true
+  - type: input
+    id: depends_on
+    attributes:
+      label: Depends on
+      description: Optional. Issues that must be merged into develop first, as "#12 #13". The queue waits for them.
   - type: textarea
     id: situation
     attributes:
