@@ -13,6 +13,16 @@ a second agent and merged only by Fred.
 - **Setting up the environment:** [`docs/setup.md`](docs/setup.md)
 - **Roadmap:** [`docs/roadmap.md`](docs/roadmap.md)
 
+## What you can play today
+
+- **The game:** one room, one hero and one enemy. Click or tap the floor to walk, and the enemy to attack it. Win or
+  lose, then tap to play again. Open the **Play** address above, or run it from Godot (below).
+- **The dungeon, not yet part of the game:** walk and fight in a generated dungeon. It is the test scene
+  `dungeon_walk`: on the next version, open
+  [`?scene=dungeon_walk&seed=7`](https://arpg-live-staging.vercel.app/?scene=dungeon_walk&seed=7) and change the number
+  for another dungeon.
+- **Other test scenes:** [`?scene=start`](https://arpg-live-staging.vercel.app/?scene=start) lists them all.
+
 ## Open it in Godot
 
 The game needs only [Godot 4.8](https://godotengine.org/download/) (standard version). No agent, script or other
@@ -44,4 +54,4 @@ license.
 
 ## Status
 
-Playable prototype (December 2026): one room, one hero and one enemy. Next: tools that reveal bugs, then a dungeon.
+Playable prototype (December 2026). The dungeon is being built (milestone M2 in [`docs/roadmap.md`](docs/roadmap.md)).
