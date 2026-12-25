@@ -6,7 +6,7 @@ extends Node3D
 var _hurt := false
 
 @onready var _bar: Control = $Bar
-@onready var _fill: Control = $Bar/Fill
+@onready var _fill: Control = $Bar/Inside/Fill
 
 
 func _ready() -> void:

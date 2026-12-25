@@ -25,7 +25,7 @@ func _bar(enemy: Enemy) -> Control:
 
 
 func _fill(enemy: Enemy) -> float:
-	var fill: Control = _bar(enemy).get_node("Fill")
+	var fill: Control = _bar(enemy).get_node("Inside/Fill")
 	return fill.anchor_right
 
 
@@ -46,6 +46,17 @@ func test_the_bar_appears_at_the_first_hit_and_goes_at_death() -> void:
 	health.apply_damage(15)
 	enemy.refresh()
 	assert_bool(_bar(enemy).visible).is_false()
+
+
+func test_an_enemy_with_one_health_left_still_shows_some_fill() -> void:
+	var enemy := _enemy(HURT)
+	var health := _world.simulation.actor(HURT).health
+
+	health.apply_damage(health.current - 1)
+	enemy.refresh()
+
+	var fill: Control = _bar(enemy).get_node("Inside/Fill")
+	assert_float(fill.size.x).is_greater(0.5)
 
 
 func test_a_body_still_on_the_screen_after_death_has_no_bar() -> void:
