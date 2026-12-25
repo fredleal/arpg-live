@@ -14,6 +14,11 @@ class FakeAddress:
 	var at := 0
 	var moved: Callable
 	var backs := 0
+	var parameters := ""
+	var pushed := ""
+
+	func query() -> String:
+		return parameters
 
 	func on_moved(callback: Callable) -> void:
 		moved = callback
@@ -27,7 +32,8 @@ class FakeAddress:
 	func show_menu() -> void:
 		entries[at] = "start"
 
-	func push_scene(scene: String) -> void:
+	func push_scene(scene: String, others: String = "") -> void:
+		pushed = others
 		entries = entries.slice(0, at + 1)
 		entries.append(scene)
 		at += 1
@@ -54,6 +60,16 @@ func test_a_direct_link_opens_its_scene_with_the_menu_behind_it() -> void:
 
 	assert_array(_opened).contains_exactly([EXAMPLE])
 	assert_array(address.entries).contains_exactly(["start", "example"])
+
+
+func test_a_direct_link_keeps_the_other_parameters() -> void:
+	var address := FakeAddress.new()
+	address.entries = ["example"]
+	address.parameters = "?scene=example&seed=7"
+
+	_navigator.attach(address)
+
+	assert_str(address.pushed).is_equal("&seed=7")
 
 
 func test_an_address_without_a_scene_stays_on_the_game() -> void:

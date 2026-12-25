@@ -133,7 +133,7 @@ tasks:
   test:tools:
     desc: Run the tests of the tools written in JavaScript
     cmds:
-      - node --test tools/measure/*.test.mjs
+      - node --test tools/measure/*.test.mjs tools/release/*.test.mjs
 
   export:
     desc: Export every platform
@@ -243,6 +243,23 @@ tasks:
     cmds:
       - scripts/attribution.sh {{.TARGET}}
 
+  release:check:
+    desc: Fail if the version of the game already has a tag (CI only, for pull requests into main)
+    cmds:
+      - scripts/release.sh check
+
+  release:notes:
+    desc: Write the release page into build/release/page.md, REF=<commit> VERSION=<its version> for another one
+    vars:
+      REF: '{{.REF | default "HEAD"}}'
+    cmds:
+      - scripts/release.sh notes "{{.REF}}" "{{.VERSION}}"
+
+  release:publish:
+    desc: Create the tag and the GitHub release of the page, unless the release exists (CI only)
+    cmds:
+      - scripts/release.sh publish
+
   review:start:
     desc: Drop a stale verdict and wait for the build and quality checks (CI only)
     cmds:
@@ -262,6 +279,17 @@ tasks:
     desc: Print why the reviewer agent stopped (CI only)
     cmds:
       - scripts/review.sh explain
+
+  night:merge:
+    desc: Merge an approved pull request into the branch night (CI only)
+    cmds:
+      - scripts/night.sh merge
+
+  night:retry:
+    desc: Run again the reviews and merges into night that stopped for a reason outside the pull request
+    silent: true
+    cmds:
+      - scripts/night.sh retry
 
   queue:claim:
     desc: Reserve the next issue for an agent; prints issue=<number> or none

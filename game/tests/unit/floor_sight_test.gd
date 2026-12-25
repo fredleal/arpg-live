@@ -20,3 +20,16 @@ func test_a_line_does_not_cut_a_corner() -> void:
 
 func _is_clear(from: Vector2, to: Vector2) -> bool:
 	return FloorSight.is_clear(FloorMap.new(Vector2i.ZERO, PackedStringArray(PILLAR)), from, to)
+
+
+func test_sight_is_the_same_from_both_ends() -> void:
+	var rng := Rng.new(1)
+	var map := FloorMap.new(Vector2i.ZERO, PackedStringArray(PILLAR))
+	var one_way := []
+	for attempt in 20000:
+		# Points on a fine grid often put a line right through a corner of the wall.
+		var from := Vector2(rng.range_int(0, 30), rng.range_int(0, 30)) / 10.0
+		var to := Vector2(rng.range_int(0, 30), rng.range_int(0, 30)) / 10.0
+		if FloorSight.is_clear(map, from, to) != FloorSight.is_clear(map, to, from):
+			one_way.append([from, to])
+	assert_array(one_way).is_empty()

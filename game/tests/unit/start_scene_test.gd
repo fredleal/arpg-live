@@ -32,6 +32,16 @@ func test_start_scene_background_is_dark_green() -> void:
 	assert_that(background.color).is_equal(Color(0.1, 0.27, 0.18, 1))
 
 
+func test_start_scene_shows_the_version_of_the_game() -> void:
+	var scene: Control = auto_free(load(START_SCENE).instantiate())
+	add_child(scene)
+
+	var version: String = ProjectSettings.get_setting("application/config/version", "")
+	var shape := RegEx.create_from_string("^\\d+\\.\\d+\\.\\d+$")
+	assert_object(shape.search(version)).is_not_null()
+	assert_str((scene.get_node("Version") as Label).text).is_equal("v" + version)
+
+
 func test_start_scene_lists_one_button_per_test_scene() -> void:
 	var scene: Control = auto_free(load(START_SCENE).instantiate())
 	add_child(scene)

@@ -5,6 +5,14 @@ extends CanvasLayer
 
 const ORDERS: Array[String] = ["none", "move", "attack"]
 const SPEEDS: Dictionary[String, float] = {"Slow": 0.25, "Normal": 1.0, "Fast": 4.0}
+## A screen smaller than this both ways, such as square or 4:3, has no room for the big panel above
+## the log: the panel and the log get smaller there.
+const SMALL_SCREEN := Vector2(1280, 940)
+## Each is [big screens, small screens].
+const BUTTON_SIZES: Array[Vector2] = [Vector2(130, 80), Vector2(90, 56)]
+const BUTTON_FONTS: Array[int] = [32, 22]
+const STATE_FONTS: Array[int] = [26, 18]
+const LOG_FONTS: Array[int] = [18, 16]
 
 var world: World
 
@@ -33,6 +41,8 @@ func _ready() -> void:
 	button("Ranges").toggled.connect(func(on: bool) -> void: _rings.visible = on)
 	for speed_name: String in SPEEDS:
 		button(speed_name).pressed.connect(func() -> void: world.speed = SPEEDS[speed_name])
+	get_viewport().size_changed.connect(_fit_screen)
+	_fit_screen()
 
 
 func _process(_delta: float) -> void:
@@ -47,6 +57,16 @@ func _process(_delta: float) -> void:
 
 func button(button_name: String) -> Button:
 	return get_node("Panel/Rows/Buttons/" + button_name)
+
+
+func _fit_screen() -> void:
+	var screen := get_viewport().get_visible_rect().size
+	var small := int(screen.x < SMALL_SCREEN.x and screen.y < SMALL_SCREEN.y)
+	for each: Button in _panel.find_children("*", "Button", true, false):
+		each.custom_minimum_size = BUTTON_SIZES[small]
+		each.add_theme_font_size_override("font_size", BUTTON_FONTS[small])
+	_state.add_theme_font_size_override("font_size", STATE_FONTS[small])
+	_log.add_theme_font_size_override("font_size", LOG_FONTS[small])
 
 
 func _open_or_close() -> void:

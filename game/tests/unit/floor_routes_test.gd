@@ -4,7 +4,7 @@ extends GdUnitTestSuite
 const WALL := [".....", "####.", "....."]
 
 
-func test_a_hunter_does_not_search_again_while_its_prey_stays_on_one_tile() -> void:
+func test_an_attacker_does_not_search_again_while_its_target_stays_on_one_tile() -> void:
 	var simulation := _chase()
 
 	_run(simulation, 30)
@@ -14,7 +14,7 @@ func test_a_hunter_does_not_search_again_while_its_prey_stays_on_one_tile() -> v
 	assert_int(simulation.routes().paths.searches).is_equal(1)
 
 
-func test_a_hunter_searches_again_when_its_prey_changes_tile() -> void:
+func test_an_attacker_searches_again_when_its_target_changes_tile() -> void:
 	var simulation := _chase()
 
 	_run(simulation, 30)
@@ -46,12 +46,11 @@ func _chase() -> Simulation:
 	var stats := ActorStats.new()
 	stats.speed = 3.0
 	stats.max_health = 10
-	stats.detection = 20.0
 	stats.attack = AttackStats.new()
 	stats.attack.reach = 0.5
 	simulation.add_actor(stats, Vector2(0.5, 0.5))
 	simulation.add_actor(stats, Vector2(0.5, 2.5))
-	simulation.hunt(2, 1)
+	simulation.step([SimCommand.attack(2, 1)])
 	return simulation
 
 
