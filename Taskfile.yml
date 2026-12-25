@@ -45,6 +45,12 @@ tasks:
     cmds:
       - godot --headless --path {{.GAME}} --import
 
+  icons:
+    desc: Draw the icons of the installed game again (game/features/phone_app/app_icon.gd)
+    deps: [import]
+    cmds:
+      - godot --headless --path {{.GAME}} -s res://features/phone_app/draw_icons.gd
+
   lint:
     desc: Check the style, the format and the organization of the code
     cmds:
@@ -225,9 +231,10 @@ tasks:
         if ldd "$browser" | grep -q 'not found'; then npx playwright install-deps chromium-headless-shell; fi
 
   test:web:
-    desc: Open every test scene of the web build in a browser, fail if one does not show or prints an error, save wide and upright screenshots
+    desc: Open every test scene of the web build in a browser, fail if one does not show or prints an error, check that it works as an app on a phone, save wide and upright screenshots
     cmds:
       - node tools/web/smoke.mjs build/web {{.GAME}}/tests/scenes build/evidence
+      - node tools/web/phone.mjs build/web build/evidence
       - task: replay:gif
 
   replay:gif:

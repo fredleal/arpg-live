@@ -73,14 +73,33 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
   floor is moved to the nearest point of it.
   - `position`, `speed` (meters per second), `max_health` (whole number), `detection` (meters).
   - `attack`: `damage` (whole number), `reach` (meters), `cooldown_ticks` (whole number) and, optional,
-    `prepare_ticks` (whole number, 0 without it).
+    `prepare_ticks` (whole number, 0 without it) and `arrow_speed` (meters per second, 0 without it).
   - An attack with `prepare_ticks` above 0 does not hit at once. The attacker stands still for that many ticks, and
     then hits only if the target is still in reach, with no wall between; `cooldown_ticks` counts from that tick, hit or miss. Orders that
     arrive meanwhile are obeyed afterwards. The death of the attacker or of the target, or a `teleport` of the
     attacker, cancels the preparation.
-  - `max_health` is at least 1; `speed`, `detection`, `damage`, `reach`, `cooldown_ticks` and `prepare_ticks` are never negative.
+  - An attack with `arrow_speed` above 0 shoots an arrow where it would hit. The arrow is aimed at where the target
+    is at that tick and flies straight, from the next tick on, as far as `reach`. It hits the first living actor that
+    comes within 0.4 m of its line with no wall between, except the archer and the actors that hunt the same prey as
+    the archer. It ends at that hit, at a wall, at the bounds or at the end of its range. Arrows fly after the
+    commands of a tick and before the actors act, in the order they were shot, also when their archer is dead.
+  - `max_health` is at least 1; `speed`, `detection`, `damage`, `reach`, `cooldown_ticks`, `prepare_ticks`,
+    `arrow_speed` and `keep_distance` are never negative.
     An `attack` with all three at 0 is no attack: the actor ignores attack orders.
+  - `body_radius` (optional, meters, 0 without it): the size of the body. Living actors with a body do not overlap by
+    more than 0.05 meters. A step that would come closer goes along the side of the body in the way, or else does not
+    happen; a `move` that ends inside a body ends beside it, and so does a hunter's search. Where a walker cannot get around, as in a one-tile
+    corridor, it trades places with the body (a `swap` event) if that shortens its way there, around walls: a commanded
+    walker with a `move` order (a search too) with anybody, a hunter chasing its prey only with an actor that has no order, and nobody with one preparing an attack.
+    A new or teleported actor whose spot is taken gets a free one nearby. Where there is no room, bodies start
+    overlapped and never get closer. An attack with a `reach` shorter than the two radii never gets there.
+  - `keep_distance` (optional, meters, 0 without it): a hunter that notices its prey closer than this steps away
+    from it instead of attacking. When the step would take it less than half a step farther, it attacks.
   - `hunts` (optional): id of another actor. This actor then gives itself its orders.
+  - `picks_up` (optional, `true` or `false`, `false` without it): the actor picks items up (see "Items").
+  - `drops` (optional): what it may drop when it dies, as `{"nothing": 4, "items": [...]}`. Each item has `weight`,
+    `name`, `kind` (`"weapon"`, `"armor"` or `"charm"`) and, optional, what it adds: `damage`, `max_health` (whole
+    numbers) and `speed` (meters per second). `nothing` and the weights are whole numbers, never negative.
 - `developer` (optional, `true` or `false`, `false` without it): whether the simulation obeys developer commands.
 - `commands` (may be empty, or one packed string, see `docs/recordings.md`): `tick` (from 1), `actor`, and exactly one of `move` (`[x, y]`), `attack` (actor id) or a
   developer command. Ids of actors that do not exist are allowed. Commands of the same tick apply in the order listed.
@@ -96,16 +115,30 @@ Ignored unless `developer` is `true`. Those about a dead actor, or one that does
 - `add`: an actor written as in `actors`, with the next id. It acts from this tick on. A `hunts` that names no other
   actor is ignored. This command has no `actor`.
 
+## Items
+
+- An actor with `drops` that dies draws from the run's random source once, unless all the weights are 0. The chance of
+  each item is its weight over the sum of `nothing` and all the weights. The item lies where the actor died.
+- After all actors have acted, each living actor with `picks_up` takes the items at most **0.5 meters** from it, in the
+  order they got to the floor.
+- It wears one item of each kind. Another of the same kind, better or worse, is swapped with it: the old one lies where
+  the new one was, and is not taken back until the actor has been farther than 0.5 meters from it.
+- Worn items add to the numbers of the actor. `damage` and `speed` never go below 0, nor `max_health` below 1.
+- A change of maximum health keeps the damage taken, so swapping back and forth does not heal. It never kills: health
+  stays at least 1, and the rest of the damage counts again when the maximum grows.
+
 ## Checks: `name`, `ticks`, `expect`
 
 - `name`: says in plain English what must happen.
 - `ticks`: how many ticks to run, at 60 per second, from 0 to 216000.
 - `expect` (not empty): each entry has a `tick` from 0 to `ticks` and is checked after that tick ran; tick 0 is the
   start. It has one of:
-  - `actor` and at least one of `position`, `health`, `order` (`"none"`, `"move"` or `"attack"`);
+  - `actor` and at least one of `position`, `health`, `max_health`, `order` (`"none"`, `"move"` or `"attack"`) or
+    `wears` (the names of its items, weapon first, then armor and charm);
+  - `floor`: all the items on the floor, as `{"item": <name>, "position": [x, y]}`, in the order they got there;
   - `events`: everything that happened in that tick, in order; `[]` means nothing. An event is
-    `{"kind": "hit", "actor", "target", "damage"}`, `{"kind": "prepare", "actor", "target"}` or
-    `{"kind": "death", "actor"}`;
+    `{"kind": "hit", "actor", "target", "damage"}`, `{"kind": "prepare", "actor", "target"}`,
+    `{"kind": "death", "actor"}` or `{"kind": "swap", "actor", "target"}`;
   - `outcome`: `"ongoing"`, `"won"` or `"lost"`, for actor 1 as the hero.
 
 A position matches when it is at most **0.001 meters** from the expected one. Everything else must be equal.

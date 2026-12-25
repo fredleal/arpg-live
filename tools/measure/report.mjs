@@ -2,14 +2,17 @@
 // `metrics` (docs/metrics.md). Usage: node report.mjs comment <base.json> <head.json> [bench.json]
 //                                     node report.mjs entry <metrics.json> <pull request> <branch>
 //                                     node report.mjs readme <folder of entries>
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+//                                     node report.mjs charts <folder of entries> <folder for the SVG files>
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { chart } from "./chart.mjs";
 
 export const MARK_ABOVE = 0.05;
 // The start time of the same game already differed by 7% between two runs.
 const START_NOISE = 0.1;
 const SHOWN = 20;
+const CHARTED = 50;
 // Not numbers of the version.
 export const SKIPPED = /^(format|commit|date|modified|pull_request|branch|start_time\.(visits|comparable))$|\.spread$/;
 
@@ -77,21 +80,41 @@ export function comment(base, head, bench) {
 
 // The few numbers of the README, small enough for a phone. No times: each merge runs on another machine.
 const COLUMNS = {
-  "Download kB": (entry) => Math.round(entry.size.gzip.game / 100) / 10,
-  "Draw calls": (entry) => entry.drawing.main.draw_calls,
-  Nodes: (entry) => entry.drawing.main.nodes,
-  "Code lines": ({ code: { lines } }) => lines.rules + lines.core + lines.features,
+  "Download kB": (entry) => Math.round(entry.size?.gzip?.game / 100) / 10,
+  "Draw calls": (entry) => entry.drawing?.main?.draw_calls,
+  Nodes: (entry) => entry.drawing?.main?.nodes,
+  "Code lines": ({ code }) => code?.lines?.rules + code?.lines?.core + code?.lines?.features,
 };
+const CHART_FILES = { "Download kB": "download", "Draw calls": "draw-calls", Nodes: "nodes", "Code lines": "code-lines" };
 
 function cell(read, entry, previous) {
   const value = read(entry);
+  if (!Number.isFinite(value)) return "-";
   const text = read === COLUMNS["Download kB"] ? value.toFixed(1) : String(value);
-  if (!previous) return text;
+  if (!previous || !Number.isFinite(read(previous))) return text;
   return `${text}<br>${value === read(previous) ? "=" : difference(read(previous), value)}`;
 }
 
+const byNewest = (entries) => [...entries].sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
+const mergeName = (entry) => (entry.pull_request ? `#${entry.pull_request}` : entry.commit.slice(0, 7));
+
+// `{ "nodes.svg": "<svg ...", ... }`, one per column of the README.
+export function charts(entries) {
+  const merges = byNewest(entries).filter((entry) => entry.branch === "develop").slice(0, CHARTED).reverse();
+  return Object.fromEntries(Object.entries(COLUMNS).map(([title, read]) => {
+    const points = merges.map((entry) => {
+      return { value: read(entry), merge: mergeName(entry), date: entry.date.slice(5, 10), format: entry.format };
+    });
+    return [`${CHART_FILES[title]}.svg`, chart(title, points)];
+  }));
+}
+
+const images = () => Object.entries(CHART_FILES).map(([title, file]) => {
+  return `<img src="charts/${file}.svg" width="360" alt="${title} of every merge into develop">`;
+});
+
 export function readme(entries) {
-  const newest = [...entries].sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
+  const newest = byNewest(entries);
   const rows = newest.slice(0, SHOWN).map((entry, index) => {
     const previous = newest.slice(index + 1).find((other) => other.branch === entry.branch && other.format === entry.format);
     const merge = entry.pull_request ? `#${entry.pull_request}` : `\`${entry.commit.slice(0, 7)}\``;
@@ -99,6 +122,8 @@ export function readme(entries) {
     return `| ${merge}<br>${entry.date.slice(5, 10)} ${entry.branch} | ${cells.join(" | ")} |`;
   });
   return ["# Numbers of every merge", "",
+    ...images(), "",
+    `Each chart has the last ${CHARTED} merges into develop, oldest on the left, with its biggest change marked.`, "",
     "The last 20 merges, newest first. Under each number is the change from the merge before it into the same branch;",
     "⚠️ marks a change above 5%. Download is the game without the engine, compressed; draw calls and nodes are of the",
     "game's first screen; code lines are the rules, the core and the features. CI writes this page: do not edit it.", "",
@@ -106,11 +131,21 @@ export function readme(entries) {
 }
 
 export const json = (path) => JSON.parse(readFileSync(path, "utf8"));
+const entriesIn = (folder) => readdirSync(folder).map((file) => json(join(folder, file)));
+
+function writeCharts(folder, out) {
+  mkdirSync(out, { recursive: true });
+  const files = Object.entries(charts(entriesIn(folder)));
+  for (const [name, svg] of files) writeFileSync(join(out, name), svg);
+  // The names, for the script that saves them.
+  return files.map(([name]) => name).join("\n");
+}
 
 const ACTIONS = {
   comment: (base, head, bench) => comment(json(base), json(head), bench && existsSync(bench) ? json(bench) : undefined),
   entry: (path, pull, branch) => JSON.stringify({ ...json(path), pull_request: Number(pull) || null, branch }, null, 2),
-  readme: (folder) => readme(readdirSync(folder).map((file) => json(join(folder, file)))),
+  readme: (folder) => readme(entriesIn(folder)),
+  charts: writeCharts,
 };
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

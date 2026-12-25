@@ -111,5 +111,12 @@ func test_a_prepared_attack_that_hits_early_is_caught() -> void:
 	assert_dict(_check.after_tick()).is_equal({"actor": 1, "rule": "hit after preparing"})
 
 
+func test_a_step_into_a_body_is_caught() -> void:
+	_simulation.step()
+	_simulation.actor(2).position = Vector2(0.2, 0)
+
+	assert_dict(_check.after_tick()).is_equal({"actor": 1, "rule": "bodies do not overlap"})
+
+
 func _hit(actor: int, target: int) -> SimEvent:
 	return SimEvent.new(SimEvent.Kind.HIT, actor, target, 1)

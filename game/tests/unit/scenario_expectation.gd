@@ -6,6 +6,8 @@ extends RefCounted
 ## Meters.
 const TOLERANCE := 0.001
 const ORDERS: Array[String] = ["none", "move", "attack"]
+## What an actor expectation can check.
+const CHECKS: Array[String] = ["position", "health", "order", "max_health", "wears"]
 ## In the order of `Outcome.Result`.
 const OUTCOMES: Array[String] = ["ongoing", "won", "lost"]
 ## The hero of an `outcome`.
@@ -18,11 +20,14 @@ var _actor: int
 var _position: Vector2
 var _health: int
 var _events: Array[Dictionary] = []
+var _max_health: int
 
 
 static func read(value: Variant, where: String, check: DataCheck) -> ScenarioExpectation:
 	var expectation := ScenarioExpectation.new()
-	var optional := ["actor", "position", "health", "order", "events", "outcome"]
+	var optional := [
+		"actor", "position", "health", "order", "events", "outcome", "max_health", "wears", "floor"
+	]
 	var data := check.object(value, where, ["tick"], optional)
 	expectation._data = data
 	expectation.tick = check.integer(data, "tick", where)
@@ -31,6 +36,10 @@ static func read(value: Variant, where: String, check: DataCheck) -> ScenarioExp
 			check.fail(where, "has 'events' or an actor, not both")
 		for event: Variant in check.list(data, "events", where):
 			expectation._events.append(_read_event(event, where, check))
+	elif data.has("floor"):
+		if data.keys().size() > 2:
+			check.fail(where, "has 'floor' or an actor, not both")
+		ScenarioFloor.check_list(data, where, check)
 	elif data.has("outcome"):
 		expectation._read_outcome(where, check)
 	else:
@@ -42,6 +51,8 @@ static func read(value: Variant, where: String, check: DataCheck) -> ScenarioExp
 func differences(simulation: Simulation) -> PackedStringArray:
 	if _data.has("events"):
 		return _event_differences(simulation)
+	if _data.has("floor"):
+		return ScenarioFloor.differences(_data["floor"], simulation)
 	if _data.has("outcome"):
 		return _outcome_differences(simulation)
 	var actor := simulation.actor(_actor)
@@ -55,17 +66,24 @@ func differences(simulation: Simulation) -> PackedStringArray:
 		found.append(message % [_actor, "health", _health, actor.health.current])
 	if _data.has("order") and ORDERS[actor.order] != _data["order"]:
 		found.append(message % [_actor, "order", _data["order"], ORDERS[actor.order]])
+	if _data.has("max_health") and actor.health.maximum != _max_health:
+		found.append(message % [_actor, "max_health", _max_health, actor.health.maximum])
+	var titles := actor.worn_items().map(func(item: Item) -> String: return item.title)
+	if _data.has("wears") and str(titles) != str(Array(_data["wears"])):
+		found.append(message % [_actor, "wears", _data["wears"], titles])
 	return found
 
 
 func _read_actor(where: String, check: DataCheck) -> void:
 	if not _data.has("actor"):
 		check.fail(where, "missing 'actor' or 'events'")
-	elif not (_data.has("position") or _data.has("health") or _data.has("order")):
+	elif not _data.keys().any(func(key: String) -> bool: return key in CHECKS):
 		check.fail(where, "checks nothing")
 	_actor = check.integer(_data, "actor", where)
 	_position = check.point(_data, "position", where)
 	_health = check.integer(_data, "health", where)
+	_max_health = check.integer(_data, "max_health", where)
+	check.list(_data, "wears", where)
 	if _data.has("order") and not _data["order"] in ORDERS:
 		check.fail(where, "'order' must be one of %s" % ", ".join(ORDERS))
 
@@ -89,20 +107,22 @@ func _outcome_differences(simulation: Simulation) -> PackedStringArray:
 ## This and `_event_differences` build the keys in the same order, so that the texts compare.
 static func _read_event(value: Variant, where: String, check: DataCheck) -> Dictionary:
 	var is_hit: bool = value is Dictionary and str(value.get("kind")) == "hit"
-	var is_prepare: bool = value is Dictionary and str(value.get("kind")) == "prepare"
+	# A preparation and a swap: they name a target and no damage.
+	var kind: String = str(value.get("kind")) if value is Dictionary else ""
+	var has_target := is_hit or kind in ["prepare", "swap"]
 	var required := ["kind", "actor"]
 	if is_hit:
 		required += ["target", "damage"]
-	elif is_prepare:
+	elif has_target:
 		required += ["target"]
 	var data := check.object(value, where + " event", required)
 	var event := {"kind": str(data.get("kind")), "actor": check.integer(data, "actor", where)}
-	if is_hit or is_prepare:
+	if has_target:
 		event["target"] = check.integer(data, "target", where)
 	if is_hit:
 		event["damage"] = check.integer(data, "damage", where)
-	elif not is_prepare and event["kind"] != "death":
-		check.fail(where, "'kind' must be 'hit', 'death' or 'prepare'")
+	elif not has_target and event["kind"] != "death":
+		check.fail(where, "'kind' must be 'hit', 'death', 'prepare' or 'swap'")
 	return event
 
 
@@ -112,7 +132,7 @@ func _event_differences(simulation: Simulation) -> PackedStringArray:
 		if event.kind == SimEvent.Kind.DEATH:
 			happened.append({"kind": "death", "actor": event.actor})
 			continue
-		var kind := "hit" if event.kind == SimEvent.Kind.HIT else "prepare"
+		var kind := str(SimEvent.Kind.find_key(event.kind)).to_lower()
 		var told := {"kind": kind, "actor": event.actor, "target": event.target}
 		if event.kind == SimEvent.Kind.HIT:
 			told["damage"] = event.damage

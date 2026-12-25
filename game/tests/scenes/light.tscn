@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/scenes/light.gd" id="1_test"]
+[ext_resource type="Script" path="res://core/world.gd" id="2_world"]
+[ext_resource type="PackedScene" path="res://features/room/floor_view.tscn" id="3_view"]
+[ext_resource type="PackedScene" path="res://features/room/iso_camera.tscn" id="4_camera"]
+[ext_resource type="PackedScene" path="res://features/hero/hero.tscn" id="5_hero"]
+[ext_resource type="PackedScene" path="res://features/hero/destination_marker.tscn" id="6_marker"]
+[ext_resource type="Script" path="res://features/hero/hero_orders.gd" id="7_orders"]
+[ext_resource type="Script" path="res://features/hero/pointer_move.gd" id="8_pointer"]
+[ext_resource type="PackedScene" path="res://features/combat/combat_effects.tscn" id="9_effects"]
+[ext_resource type="PackedScene" path="res://features/dungeon/exit_marker.tscn" id="10_exit"]
+
+[node name="LightTest" type="Node3D"]
+script = ExtResource("1_test")
+
+[node name="World" type="Node" parent="."]
+script = ExtResource("2_world")
+
+[node name="FloorView" parent="." instance=ExtResource("3_view")]
+
+[node name="Hero" parent="." instance=ExtResource("5_hero")]
+
+[node name="DestinationMarker" parent="." instance=ExtResource("6_marker")]
+
+[node name="ExitMarker" parent="." node_paths=PackedStringArray("camera") instance=ExtResource("10_exit")]
+camera = NodePath("../IsoCamera")
+
+[node name="HeroOrders" type="Node" parent="."]
+script = ExtResource("7_orders")
+
+[node name="PointerMove" type="Node" parent="." node_paths=PackedStringArray("camera", "orders", "floor_view")]
+script = ExtResource("8_pointer")
+camera = NodePath("../IsoCamera")
+orders = NodePath("../HeroOrders")
+floor_view = NodePath("../FloorView")
+
+[node name="IsoCamera" parent="." node_paths=PackedStringArray("target") instance=ExtResource("4_camera")]
+target = NodePath("../Hero")
+min_view = Vector2(18, 13)
+
+[node name="CombatEffects" parent="." instance=ExtResource("9_effects")]
+
+[node name="Hud" type="CanvasLayer" parent="."]
+
+[node name="Lights" type="Button" parent="Hud"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = -80.0
+offset_right = 220.0
+offset_bottom = -16.0
+theme_override_font_sizes/font_size = 28
+text = "Lights: on"
