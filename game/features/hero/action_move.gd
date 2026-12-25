@@ -1,8 +1,8 @@
 class_name ActionMove
 extends Node
 ## Turns keys, gamepad buttons and a stick into orders, through the actions of the input map:
-## walk the way they point on the screen, or attack. The last order wins: after another one, such
-## as a click, a direction held since before says nothing until it changes.
+## walk the way they point on the screen, attack, or take an item. The last order wins: after
+## another one, such as a click, a direction held since before says nothing until it changes.
 
 ## In meters. How far ahead of the hero a destination is put, unless a wall is closer.
 const AHEAD := 1.0
@@ -32,6 +32,8 @@ var _sent_tick := 0
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("attack"):
 		_attack()
+	elif event.is_action_pressed("take"):
+		_take()
 
 
 func _process(_delta: float) -> void:
@@ -139,3 +141,19 @@ func _attack() -> void:
 	var target := pick(orders.targets(), orders.hero().position, facing)
 	if target:
 		orders.attack(target.id)
+
+
+## Swaps with the closest item in reach. One further away takes a tap.
+func _take() -> void:
+	var hero_actor := orders.hero()
+	if hero_actor.health.is_dead():
+		return
+	var closest: FloorItem = null
+	for found: FloorItem in orders.items():
+		if not Loot.in_reach(hero_actor, found):
+			continue
+		var distance := hero_actor.position.distance_squared_to(found.position)
+		if closest == null or distance < hero_actor.position.distance_squared_to(closest.position):
+			closest = found
+	if closest:
+		orders.take(closest.id)

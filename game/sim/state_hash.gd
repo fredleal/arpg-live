@@ -38,7 +38,7 @@ static func _items(simulation: Simulation) -> String:
 			lines += "worn %d %s\n" % [each.id, _item(item)]
 	for found: FloorItem in simulation.floor_items:
 		var values := [_millimeters(found.position.x), _millimeters(found.position.y)]
-		lines += "item %d %d %d %s\n" % (values + [found.waits_for, _item(found.item)])
+		lines += "item %d %d %s\n" % (values + [_item(found.item)])
 	return lines
 
 

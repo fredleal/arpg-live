@@ -57,7 +57,7 @@ func test_the_three_worn_items_are_listed() -> void:
 
 
 func test_a_swap_changes_what_is_shown() -> void:
-	_world.send(SimCommand.move(HERO_ID, _world.simulation.floor_items[0].position))
+	_world.send(SimCommand.take(HERO_ID, _world.simulation.floor_items[0].id))
 	for tick in 120:
 		_world.step()
 	var view: LootView = _scene.get_node("LootView")

@@ -34,6 +34,14 @@ static func attack(actor_id: int, target_id: int) -> SimCommand:
 	return command
 
 
+static func take(actor_id: int, item_id: int) -> SimCommand:
+	var command := SimCommand.new()
+	command.actor = actor_id
+	command.order = SimActor.Order.TAKE
+	command.target = item_id
+	return command
+
+
 static func invincible(actor_id: int, turned_on: bool) -> SimCommand:
 	var command := _developer(Kind.INVINCIBLE, actor_id)
 	command.on = turned_on
