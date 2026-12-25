@@ -44,20 +44,33 @@ func test_a_held_key_walks_on_once_the_body_in_the_way_leaves() -> void:
 	assert_float(hero.position.distance_to(stopped)).is_greater(1.0)
 
 
-func test_a_held_key_repeats_no_order_while_paused_or_after_death() -> void:
+func test_a_held_key_gives_one_order_while_paused() -> void:
 	_open(FLOOR)
-	var move: ActionMove = _scene.find_child("ActionMove")
-	var orders: HeroOrders = _scene.find_child("HeroOrders")
 	DeviceInput.key(KEY_D, true)
 	for frame in 10:
-		move.advance()
-	assert_int(orders.given).is_equal(1)
+		(_scene.find_child("ActionMove") as ActionMove).advance()
 
+	assert_int((_scene.find_child("HeroOrders") as HeroOrders).given).is_equal(1)
+
+
+func test_no_key_gives_an_order_after_the_hero_died() -> void:
+	_open(FLOOR)
+	var orders: HeroOrders = _scene.find_child("HeroOrders")
+	DeviceInput.key(KEY_D, true)
 	_run(5)
 	_world.simulation.actor(1).health.apply_damage(9999)
-	_run(1)
+	_world.simulation.die(_world.simulation.actor(1))
 	var given := orders.given
-	_run(10)
+
+	# Held, then another direction, then an attack, then nothing.
+	_run(5)
+	DeviceInput.key(KEY_S, true)
+	_run(5)
+	DeviceInput.key(KEY_SPACE, true)
+	DeviceInput.key(KEY_SPACE, false)
+	DeviceInput.key(KEY_S, false)
+	DeviceInput.key(KEY_D, false)
+	_run(5)
 
 	assert_int(orders.given).is_equal(given)
 

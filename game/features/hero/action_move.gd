@@ -45,9 +45,14 @@ func release() -> void:
 
 func advance() -> void:
 	var pushed := _pushed()
-	if not pushed.is_zero_approx():
+	if _direction == Vector2.ZERO and pushed.is_zero_approx():
+		return
+	# The rules ignore the orders of the dead, but the recording and the log would keep them.
+	if orders.hero().health.is_dead():
+		release()
+	elif not pushed.is_zero_approx():
 		_walk(_on_floor(pushed))
-	elif _direction != Vector2.ZERO:
+	else:
 		_stop()
 
 
@@ -107,7 +112,7 @@ func _ahead(from: Vector2, direction: Vector2) -> Vector2:
 ## Whether a hero whose walk ended has room for a step: the body in the way has left.
 func _can_walk_on(walker: SimActor, direction: Vector2) -> bool:
 	var simulation := orders.world.simulation
-	if walker.order != SimActor.Order.NONE or walker.health.is_dead():
+	if walker.order != SimActor.Order.NONE:
 		return false
 	# Paused, or a frame without a tick: the last order still waits.
 	if simulation.tick_count == _sent_tick:
@@ -127,6 +132,8 @@ func _stop() -> void:
 
 
 func _attack() -> void:
+	if orders.hero().health.is_dead():
+		return
 	var front := -hero.global_basis.z
 	var facing := Vector2(front.x, front.z)
 	var target := pick(orders.targets(), orders.hero().position, facing)
