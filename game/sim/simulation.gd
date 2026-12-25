@@ -35,7 +35,9 @@ func _init(run_seed: int, walkable: Rect2, developer: bool = false) -> void:
 ## Returns the id of the new actor. Ids start at 1.
 func add_actor(stats: ActorStats, position: Vector2) -> int:
 	var id := _actors.size() + 1
-	_actors[id] = SimActor.new(id, stats, inside_bounds(position))
+	var added := SimActor.new(id, stats, inside_bounds(position))
+	added.position = BodyRules.place(self, added, added.position)
+	_actors[id] = added
 	return id
 
 
@@ -155,7 +157,7 @@ func _walk(walker: SimActor, to: Vector2) -> void:
 	var next := aim
 	if walker.position.distance_to(aim) > distance + ARRIVAL_TOLERANCE:
 		next = walker.position + walker.position.direction_to(aim) * distance
-	walker.position = next if floor_map == null else floor_map.slide(walker.position, next)
+	BodyRules.step(self, walker, next, to)
 
 
 func _fight(attacker: SimActor, target: SimActor) -> void:

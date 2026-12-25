@@ -3,7 +3,7 @@ extends RefCounted
 ## One actor as plain data, in both directions. The format is in `docs/scenarios.md`.
 
 const KEYS: Array[String] = ["position", "speed", "max_health", "detection", "attack"]
-const OPTIONAL_KEYS: Array[String] = ["hunts"]
+const OPTIONAL_KEYS: Array[String] = ["hunts", "body_radius"]
 
 
 static func read_stats(data: Dictionary, where: String, check: DataCheck) -> ActorStats:
@@ -11,6 +11,8 @@ static func read_stats(data: Dictionary, where: String, check: DataCheck) -> Act
 	stats.speed = check.number(data, "speed", where)
 	stats.max_health = check.integer(data, "max_health", where)
 	stats.detection = check.number(data, "detection", where)
+	# Optional: without it the actor has no body.
+	stats.body_radius = check.number(data, "body_radius", where)
 	var attack := check.object(
 		data.get("attack", {}),
 		where + " attack",
@@ -23,7 +25,7 @@ static func read_stats(data: Dictionary, where: String, check: DataCheck) -> Act
 	stats.attack.cooldown_ticks = check.integer(attack, "cooldown_ticks", where)
 	# Optional: without it the attack hits at once.
 	stats.attack.prepare_ticks = check.integer(attack, "prepare_ticks", where)
-	for key: String in ["speed", "detection"]:
+	for key: String in ["speed", "detection", "body_radius"]:
 		check.at_least(data, key, 0, where)
 	check.at_least(data, "max_health", 1, where)
 	for key: String in ["damage", "reach", "cooldown_ticks", "prepare_ticks"]:
@@ -40,6 +42,9 @@ static func write(stats: ActorStats, position: Vector2, prey: int) -> Dictionary
 		"detection": stats.detection,
 		"attack": _attack_data(stats.attack),
 	}
+	# Left out at 0, so that older recordings are written as before.
+	if stats.body_radius > 0:
+		data["body_radius"] = stats.body_radius
 	if prey != 0:
 		data["hunts"] = prey
 	return data

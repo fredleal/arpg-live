@@ -55,6 +55,8 @@ static func _blocks() -> FloorMap:
 static func _stats() -> ActorStats:
 	var stats := ActorStats.new()
 	stats.speed = 3.0
+	# By name, so that a base version without bodies still runs.
+	stats.set("body_radius", 0.4)
 	stats.max_health = 100
 	# Farther than the room is wide, so that no hunter ever stands idle.
 	stats.detection = 100.0

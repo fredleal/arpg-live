@@ -69,6 +69,13 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
     attacker, cancels the preparation.
   - `max_health` is at least 1; `speed`, `detection`, `damage`, `reach`, `cooldown_ticks` and `prepare_ticks` are never negative.
     An `attack` with all three at 0 is no attack: the actor ignores attack orders.
+  - `body_radius` (optional, meters, 0 without it): the size of the body. Living actors with a body do not overlap by
+    more than 0.05 meters. A step that would come closer goes along the side of the body in the way, or else does not
+    happen; a `move` that ends inside a body ends beside it. Where a walker cannot get around, as in a one-tile
+    corridor, it trades places with the body (a `swap` event) if that brings it closer to where it goes: a commanded
+    walker with anybody, a hunting one only with an actor that has no order, and nobody with one preparing an attack.
+    A new or teleported actor whose spot is taken gets a free one nearby. Where there is no room, bodies start
+    overlapped and never get closer. An attack with a `reach` shorter than the two radii never gets there.
   - `hunts` (optional): id of another actor. This actor then gives itself its orders.
 - `developer` (optional, `true` or `false`, `false` without it): whether the simulation obeys developer commands.
 - `commands` (may be empty, or one packed string, see `docs/recordings.md`): `tick` (from 1), `actor`, and exactly one of `move` (`[x, y]`), `attack` (actor id) or a
@@ -93,8 +100,9 @@ Ignored unless `developer` is `true`. Those about a dead actor, or one that does
   start. It has one of:
   - `actor` and at least one of `position`, `health`, `order` (`"none"`, `"move"` or `"attack"`);
   - `events`: everything that happened in that tick, in order; `[]` means nothing. An event is
-    `{"kind": "hit", "actor", "target", "damage"}`, `{"kind": "prepare", "actor", "target"}` or
-    `{"kind": "death", "actor"}`.
+    `{"kind": "hit", "actor", "target", "damage"}`, `{"kind": "prepare", "actor", "target"}`,
+    `{"kind": "death", "actor"}` or
+    `{"kind": "swap", "actor", "target"}`.
 
 A position matches when it is at most **0.001 meters** from the expected one. Everything else must be equal.
 
