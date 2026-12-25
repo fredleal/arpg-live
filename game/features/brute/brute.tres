@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ActorStats" format=3]
+
+[ext_resource type="Script" path="res://sim/actor_stats.gd" id="1_actor"]
+[ext_resource type="Script" path="res://sim/attack_stats.gd" id="2_attack"]
+
+[sub_resource type="Resource" id="attack"]
+script = ExtResource("2_attack")
+damage = 35
+reach = 2.2
+cooldown_ticks = 60
+prepare_ticks = 48
+
+[resource]
+script = ExtResource("1_actor")
+speed = 2.0
+max_health = 80
+detection = 9.0
+attack = SubResource("attack")

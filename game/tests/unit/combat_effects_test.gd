@@ -64,3 +64,14 @@ func test_the_body_disappears_when_its_actor_dies() -> void:
 	_world.step()
 
 	assert_bool(_body.visible).is_false()
+
+
+func test_a_preparation_neither_flashes_nor_hides_the_body() -> void:
+	_world.simulation.actor(_attacker).stats.attack.prepare_ticks = 5
+	_effects.track(_attacker, _body)
+	_world.send(SimCommand.attack(_attacker, _target))
+
+	_world.step()
+
+	assert_int(_effects.get_child_count()).is_equal(0)
+	assert_bool(_body.visible).is_true()

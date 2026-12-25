@@ -22,7 +22,7 @@ func add_tick(simulation: Simulation, commands_sent: int) -> void:
 	for event: SimEvent in simulation.events:
 		if event.kind == SimEvent.Kind.DEATH:
 			counts["deaths"] += 1
-		else:
+		elif event.kind == SimEvent.Kind.HIT:
 			counts["hits"] += 1
 			counts["damage"] += event.damage
 

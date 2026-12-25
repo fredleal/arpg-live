@@ -86,5 +86,30 @@ func test_a_death_reported_twice_or_not_at_all_is_caught() -> void:
 		assert_dict(_check.after_tick()).is_equal({"actor": 2, "rule": "death reported once"})
 
 
+func test_a_preparing_attacker_that_moves_is_caught() -> void:
+	_simulation.actor(1).stats = Fight.HERO_STATS.duplicate(true)
+	_simulation.actor(1).stats.attack.prepare_ticks = 10
+	_simulation.step()
+	_simulation.events = [SimEvent.new(SimEvent.Kind.PREPARE, 1, 2)]
+	assert_dict(_check.after_tick()).is_empty()
+
+	_simulation.step()
+	_simulation.actor(1).position += Vector2.ONE
+
+	var expected := {"actor": 1, "rule": "a preparing attacker does not move"}
+	assert_dict(_check.after_tick()).is_equal(expected)
+
+
+func test_a_prepared_attack_that_hits_early_is_caught() -> void:
+	_simulation.actor(1).stats = Fight.HERO_STATS.duplicate(true)
+	_simulation.actor(1).stats.attack.prepare_ticks = 10
+	_simulation.actor(2).position = Vector2(1, 0)
+	_check = FightCheck.new(_simulation)
+	_simulation.step()
+	_simulation.events = [_hit(1, 2)]
+
+	assert_dict(_check.after_tick()).is_equal({"actor": 1, "rule": "hit after preparing"})
+
+
 func _hit(actor: int, target: int) -> SimEvent:
 	return SimEvent.new(SimEvent.Kind.HIT, actor, target, 1)

@@ -24,7 +24,7 @@ func _show_events(events: Array[SimEvent]) -> void:
 	for event: SimEvent in events:
 		if event.kind == SimEvent.Kind.HIT:
 			_flash(_world.simulation.actor(event.target).position)
-		elif _bodies.has(event.actor):
+		elif event.kind == SimEvent.Kind.DEATH and _bodies.has(event.actor):
 			_bodies[event.actor].hide()
 
 

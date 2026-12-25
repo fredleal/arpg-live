@@ -1,0 +1,19 @@
+{
+	"name": "A target that leaves the reach during the preparation is not hit, and the attacker does not follow before it ends",
+	"seed": 1,
+	"bounds": [-10, -10, 20, 20],
+	"ticks": 52,
+	"actors": [
+		{"position": [0, 0], "speed": 6, "max_health": 10, "detection": 9, "attack": {"damage": 4, "reach": 1, "cooldown_ticks": 30, "prepare_ticks": 20}, "hunts": 2},
+		{"position": [1, 0], "speed": 6, "max_health": 100, "detection": 0, "attack": {"damage": 4, "reach": 1, "cooldown_ticks": 30}}
+	],
+	"commands": [{"tick": 2, "actor": 2, "move": [6, 0]}],
+	"expect": [
+		{"tick": 1, "events": [{"kind": "prepare", "actor": 1, "target": 2}]},
+		{"tick": 20, "actor": 1, "position": [0, 0]},
+		{"tick": 21, "events": []},
+		{"tick": 21, "actor": 1, "position": [0, 0]},
+		{"tick": 22, "actor": 1, "position": [0.1, 0]},
+		{"tick": 52, "actor": 2, "health": 100}
+	]
+}
