@@ -75,20 +75,36 @@ tasks:
       - task: test:tools
 
   simulate:
-    desc: Play random fights headless and check the rules, RUNS=<fights> SEED=<first seed> (docs/simulate.md)
-    deps: [import]
+    desc: Play random fights and whole dungeons and check the rules, RUNS=<fights> DUNGEONS=<dungeons> SEED=<first> (docs/simulate.md)
     vars:
       RUNS: '{{.RUNS | default 1000}}'
+      DUNGEONS: '{{.DUNGEONS | default 200}}'
       SEED: '{{.SEED | default 1}}'
       OUT: "{{.ROOT_DIR}}/build/simulate"
     cmds:
+      - task: import
       - rm -f {{.OUT}}/*.json && mkdir -p {{.OUT}}
+      - task: simulate:both
+        vars: {RUNS: '{{.RUNS}}', DUNGEONS: '{{.DUNGEONS}}', SEED: '{{.SEED}}', OUT: '{{.OUT}}'}
+
+  # The two parts run at the same time, so that both fit in the time of CI.
+  simulate:both:
+    internal: true
+    deps:
+      - task: simulate:part
+        vars: {SCRIPT: simulate, RUNS: '{{.RUNS}}', SEED: '{{.SEED}}', OUT: '{{.OUT}}'}
+      - task: simulate:part
+        vars: {SCRIPT: simulate_dungeons, RUNS: '{{.DUNGEONS}}', SEED: '{{.SEED}}', OUT: '{{.OUT}}'}
+
+  simulate:part:
+    internal: true
+    cmds:
       # A script error does not stop Godot, so it fails the task here.
       - |
         set -o pipefail
-        godot --headless --path {{.GAME}} -s res://features/simulate/simulate.gd \
-          -- "{{.SEED}}" "{{.RUNS}}" "{{.OUT}}" 2>&1 | tee {{.OUT}}/log.txt
-        ! grep -q 'SCRIPT ERROR' {{.OUT}}/log.txt
+        godot --headless --path {{.GAME}} -s res://features/simulate/{{.SCRIPT}}.gd \
+          -- "{{.SEED}}" "{{.RUNS}}" "{{.OUT}}" 2>&1 | tee {{.OUT}}/{{.SCRIPT}}.log
+        ! grep -q 'SCRIPT ERROR' {{.OUT}}/{{.SCRIPT}}.log
 
   dungeon:
     desc: Print three dungeons and check those of many seeds, SEEDS=<how many>

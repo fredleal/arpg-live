@@ -3,11 +3,26 @@ extends RefCounted
 ## Reads values from parsed data, such as JSON, and keeps a message for each thing that is
 ## missing, unknown or of the wrong kind. Only `object` reports missing keys: getters stay quiet.
 
+## More would fill the memory: a text can have millions of broken parts.
+const MAX_ERRORS := 100
+
 var errors := PackedStringArray()
 
 
+## The value of a JSON text, or null when it is not one. It prints nothing: the engine would, about
+## numbers or characters that it cannot hold.
+static func parse_json(text: String) -> Variant:
+	var printing := Engine.print_error_messages
+	Engine.print_error_messages = false
+	var json := JSON.new()
+	var parsed: Variant = json.data if json.parse(text) == OK else null
+	Engine.print_error_messages = printing
+	return parsed
+
+
 func fail(where: String, message: String) -> void:
-	errors.append("%s: %s" % [where, message])
+	if errors.size() < MAX_ERRORS:
+		errors.append("%s: %s" % [where, message])
 
 
 ## Refuses a number below `minimum`. Missing keys and other kinds are for the getters.

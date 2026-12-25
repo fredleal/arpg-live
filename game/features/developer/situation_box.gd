@@ -8,6 +8,7 @@ const COPIED := "Copied. If pasting gives nothing, copy the selected text by han
 const TOO_LONG := "Too long for a GitHub issue: saved as the file %s."
 const NOT_RECORDED := "This run is not recorded, so there is nothing to copy."
 const RUN_TOO_LONG := "Nothing copied: after %d ticks the run is too long to open again."
+const TOO_MANY := "Nothing copied: with over %d actors there are too many actors to open again."
 const PASTE := "Paste a copied situation above, then press Load."
 const CHANGED := (
 	"Careful: the rules changed since version %s. "
@@ -30,7 +31,7 @@ func copy() -> void:
 	# Still possible before the first tick, when nothing has recorded the run yet.
 	world.record()
 	var recording := world.recording()
-	var problem := _why_not(recording)
+	var problem := _why_not(recording, world.simulation.actors().size())
 	if problem:
 		field.present("")
 		message.text = problem
@@ -43,11 +44,13 @@ func copy() -> void:
 
 
 ## Empty when `recording` can be copied.
-static func _why_not(recording: Dictionary) -> String:
+static func _why_not(recording: Dictionary, actors: int) -> String:
 	if recording.is_empty():
 		return NOT_RECORDED
 	if recording["ticks"] > RunData.MAX_TICKS:
 		return RUN_TOO_LONG % RunData.MAX_TICKS
+	if actors > RunData.MAX_ACTORS:
+		return TOO_MANY % RunData.MAX_ACTORS
 	return ""
 
 
