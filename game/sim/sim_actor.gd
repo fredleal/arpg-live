@@ -92,6 +92,12 @@ func halt() -> void:
 	turn = 0
 
 
+## Brings it back into its room. Without one it goes anywhere.
+func stay_in_room() -> void:
+	if room.has_area():
+		position = position.clamp(room.position, room.end)
+
+
 ## Meters per second, with what is worn.
 func speed() -> float:
 	if worn.is_empty():

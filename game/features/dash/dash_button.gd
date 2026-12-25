@@ -15,20 +15,16 @@ const RING := 8.0
 var waiting := 0.0
 
 
-func _input(event: InputEvent) -> void:
-	var touch := event as InputEventScreenTouch
-	if touch and touch.pressed and is_visible_in_tree():
-		if get_global_rect().has_point(touch.position):
-			pressed.emit()
-			get_viewport().set_input_as_handled()
-
-
-## A touch also arrives as an emulated click, which `_input` has already answered.
+## The GUI gives a touch of any finger to the control on top, so a panel over the button keeps it.
+## A touch also arrives as an emulated click, which the touch has already answered.
 func _gui_input(event: InputEvent) -> void:
+	var touch := event as InputEventScreenTouch
 	var click := event as InputEventMouseButton
-	if click and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
-		if click.device != InputEvent.DEVICE_ID_EMULATION:
-			pressed.emit()
+	var clicked := click != null and click.button_index == MOUSE_BUTTON_LEFT
+	var real_click := clicked and click.device != InputEvent.DEVICE_ID_EMULATION
+	if (touch and touch.pressed) or (real_click and click.pressed):
+		pressed.emit()
+		accept_event()
 
 
 ## Hidden while `dasher` is null.

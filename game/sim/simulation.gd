@@ -181,8 +181,7 @@ func _act(each: SimActor) -> void:
 		Loot.take(self, each)
 	elif each.order == SimActor.Order.OPEN:
 		ChestRules.open(self, each)
-	if each.room.has_area():
-		each.position = each.position.clamp(each.room.position, each.room.end)
+	each.stay_in_room()
 
 
 func _fight(attacker: SimActor, target: SimActor) -> void:

@@ -25,8 +25,7 @@ static func step(simulation: Simulation, dasher: SimActor) -> void:
 	var length := stats.distance / stats.ticks
 	var to := dasher.position + dasher.dash.way * length
 	dasher.position = Walking.slid(simulation, dasher.position, to)
-	if dasher.room.has_area():
-		dasher.position = dasher.position.clamp(dasher.room.position, dasher.room.end)
+	dasher.stay_in_room()
 	dasher.dash.trail.append(dasher.position)
 	if simulation.tick_count == dasher.dash.end:
 		dasher.position = _landing(simulation, dasher)
