@@ -55,13 +55,13 @@ func test_the_hash_has_the_items_of_a_run_that_has_them() -> void:
 	stats.picks_up = true
 	simulation.add_actor(stats, Vector2.ZERO)
 	var sword: Item = load("res://features/loot/rusty_sword.tres")
-	simulation.floor_items.append(FloorItem.new(sword, Vector2.ZERO))
-	simulation.floor_items.append(FloorItem.new(sword, Vector2(2, 0)))
+	simulation.floor_items.append(FloorItem.new(1, sword, Vector2.ZERO))
+	simulation.floor_items.append(FloorItem.new(2, sword, Vector2(2, 0)))
 
 	simulation.step()
 
 	var expected := "tick 1\nactor 1 0 0 10\nworn 1 weapon Rusty sword\n"
-	expected += "item 2000 0 0 weapon Rusty sword\n"
+	expected += "item 2000 0 weapon Rusty sword\n"
 	assert_str(StateHash.text(simulation)).is_equal(expected)
 
 

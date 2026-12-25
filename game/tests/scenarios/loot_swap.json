@@ -1,9 +1,9 @@
 {
-  "name": "A worn item is swapped for another of its kind and stays on the floor until the hero comes back",
+  "name": "A take command swaps the worn item for one of its kind, and the old one stays until it is taken again",
   "seed": 1,
   "bounds": [-10, -10, 20, 20],
   "developer": true,
-  "ticks": 200,
+  "ticks": 220,
   "actors": [
     {"position": [0, 0], "speed": 6, "max_health": 100, "detection": 0, "attack": {"damage": 10, "reach": 1.5, "cooldown_ticks": 600}, "picks_up": true},
     {"position": [2, 0], "speed": 4, "max_health": 100, "detection": 0, "attack": {"damage": 5, "reach": 1.5, "cooldown_ticks": 60}, "drops": {"nothing": 0, "items": [{"weight": 1, "name": "Fine sword", "kind": "weapon", "damage": 8}]}},
@@ -13,14 +13,17 @@
     {"tick": 1, "actor": 2, "kill": true},
     {"tick": 1, "actor": 3, "kill": true},
     {"tick": 2, "actor": 1, "move": [4, 0]},
-    {"tick": 80, "actor": 1, "move": [6, 0]},
-    {"tick": 120, "actor": 1, "move": [4, 0]}
+    {"tick": 80, "actor": 1, "take": 2},
+    {"tick": 90, "actor": 1, "move": [0, 0]},
+    {"tick": 150, "actor": 1, "take": 3}
   ],
   "expect": [
-    {"tick": 30, "actor": 1, "wears": ["Fine sword"]},
-    {"tick": 70, "actor": 1, "position": [4, 0], "wears": ["Rusty sword"]},
-    {"tick": 70, "floor": [{"item": "Fine sword", "position": [4, 0]}]},
-    {"tick": 200, "actor": 1, "position": [4, 0], "wears": ["Fine sword"]},
-    {"tick": 200, "floor": [{"item": "Rusty sword", "position": [4, 0]}]}
+    {"tick": 79, "actor": 1, "position": [4, 0], "wears": ["Fine sword"]},
+    {"tick": 80, "actor": 1, "wears": ["Rusty sword"], "order": "none"},
+    {"tick": 80, "floor": [{"item": "Fine sword", "position": [4, 0]}]},
+    {"tick": 149, "actor": 1, "position": [0, 0], "wears": ["Rusty sword"]},
+    {"tick": 160, "actor": 1, "order": "take", "wears": ["Rusty sword"]},
+    {"tick": 220, "actor": 1, "wears": ["Fine sword"], "order": "none"},
+    {"tick": 220, "floor": [{"item": "Rusty sword", "position": [4, 0]}]}
   ]
 }
