@@ -17,6 +17,6 @@ squash = 0.2
 die_ticks = 36
 lie_meters = 0.35
 step_degrees = 22.0
-raised_degrees = Vector2(75, 55)
+raised_degrees = Vector2(75, 20)
 struck_degrees = Vector2(20, 15)
 flail_degrees = 45.0
