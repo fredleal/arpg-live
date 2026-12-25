@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/scenes/health_bars.gd" id="1_scene"]
+[ext_resource type="PackedScene" path="res://features/room/room.tscn" id="2_room"]
+[ext_resource type="Script" path="res://core/world.gd" id="3_world"]
+[ext_resource type="PackedScene" path="res://features/room/iso_camera.tscn" id="4_camera"]
+
+[node name="HealthBarsTest" type="Node3D"]
+script = ExtResource("1_scene")
+
+[node name="Room" parent="." instance=ExtResource("2_room")]
+
+[node name="World" type="Node" parent="."]
+script = ExtResource("3_world")
+
+[node name="IsoCamera" parent="." instance=ExtResource("4_camera")]

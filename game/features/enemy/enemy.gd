@@ -38,6 +38,8 @@ func refresh() -> void:
 		var pose: BodyPose = $Pose
 		pose.show_actor(world, actor_id)
 		visible = pose.shows_body()
+		var bar: HealthBar = $HealthBar
+		bar.show_health(actor.health)
 		var warning: PrepareWarning = get_node_or_null("PrepareWarning")
 		if warning:
 			warning.show_actor(actor, world.simulation.tick_count)

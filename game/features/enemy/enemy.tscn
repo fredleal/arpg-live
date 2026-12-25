@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://features/enemy/enemy.gd" id="1_enemy"]
+[ext_resource type="PackedScene" path="res://features/enemy/health_bar.tscn" id="7_health"]
 [ext_resource type="Script" path="res://features/body/body_pose.gd" id="8_pose"]
 [ext_resource type="Resource" path="res://features/enemy/enemy_moves.tres" id="9_moves"]
 
@@ -24,3 +25,6 @@ moves = ExtResource("9_moves")
 [node name="Body" type="MeshInstance3D" parent="Pose"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
 mesh = SubResource("cone")
+
+[node name="HealthBar" parent="." instance=ExtResource("7_health")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.0, 0)

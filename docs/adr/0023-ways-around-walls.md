@@ -20,6 +20,8 @@ of the rules, so replays and other languages must get the same one.
   from the run so far.
 - At most 8 ways are searched in one tick, for all actors together, in the order they act. An actor with no search
   left follows the way it has while its next corner is in sight, and otherwise waits where it is (issue #112).
+- The limit is for the way an actor walks. The length of a way that a trade of places compares (ADR 0029) is not
+  counted.
 - The corners are joined when the first actor is put on the floor, so no tick has to do it.
 
 ## Alternatives considered

@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://features/enemy/enemy.gd" id="1_enemy"]
 [ext_resource type="Script" path="res://features/brute/prepare_warning.gd" id="2_warning"]
+[ext_resource type="PackedScene" path="res://features/enemy/health_bar.tscn" id="7_health"]
 [ext_resource type="Script" path="res://features/body/body_pose.gd" id="8_pose"]
 [ext_resource type="Resource" path="res://features/brute/brute_moves.tres" id="9_moves"]
 
@@ -67,7 +68,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0)
 mesh = SubResource("fill_mesh")
 
 [node name="Mark" type="Label3D" parent="PrepareWarning"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.9, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 0)
 billboard = 1
 no_depth_test = true
 pixel_size = 0.02
@@ -75,3 +76,6 @@ modulate = Color(1, 0.85, 0, 1)
 outline_size = 24
 text = "!"
 font_size = 96
+
+[node name="HealthBar" parent="." instance=ExtResource("7_health")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, 0)
