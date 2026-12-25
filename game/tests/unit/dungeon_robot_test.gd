@@ -92,6 +92,19 @@ func test_the_report_counts_wins_deaths_and_stopped_runs() -> void:
 	assert_int(summary["longest_ticks"]).is_equal(500)
 
 
+func test_the_report_sums_up_each_kind_and_the_health_left() -> void:
+	var report := DungeonReport.new()
+	var won := {"outcome": Outcome.Result.WON, "ticks": 100, "killer": "", "health_left": 40}
+	report.add(1, won.merged({"met": ["brute"], "killed": {"brute": 2}}))
+	var lost := {"outcome": Outcome.Result.LOST, "ticks": 90, "killer": "brute", "health_left": 0}
+	report.add(2, lost.merged({"met": ["brute"], "killed": {"brute": 1}}))
+
+	var summary := report.summary()
+
+	assert_dict(summary["by_kind"]).is_equal({"brute": {"met": 2, "won": 1, "killed": 3}})
+	assert_float(summary["average_health_left_won"]).is_equal(40.0)
+
+
 func test_the_same_seeds_give_the_same_dungeon_report() -> void:
 	var report := DungeonReport.run(1, 2)
 

@@ -102,10 +102,12 @@ tasks:
       - task: test:tools
 
   simulate:
-    desc: Play random fights and whole dungeons and check the rules, RUNS=<fights> DUNGEONS=<dungeons> SEED=<first> (docs/simulate.md)
+    desc: Play random fights and whole dungeons and check the rules, RUNS=<fights> DUNGEONS=<dungeons> CAREFUL=<dungeons> SEED=<first> (docs/simulate.md)
     vars:
       RUNS: '{{.RUNS | default 1000}}'
       DUNGEONS: '{{.DUNGEONS | default 200}}'
+      # Fewer for the careful robot: its runs are long, and CI has 5 minutes.
+      CAREFUL: '{{.CAREFUL | default 50}}'
       SEED: '{{.SEED | default 1}}'
       OUT: "{{.ROOT_DIR}}/build/simulate"
     cmds:
@@ -113,6 +115,9 @@ tasks:
       - rm -f {{.OUT}}/*.json && mkdir -p {{.OUT}}
       - task: simulate:both
         vars: {RUNS: '{{.RUNS}}', DUNGEONS: '{{.DUNGEONS}}', SEED: '{{.SEED}}', OUT: '{{.OUT}}'}
+      # After them, so that the robot that checks the rules does not share the processors with a third process.
+      - task: simulate:part
+        vars: {SCRIPT: simulate_dungeons, ROBOT: careful, RUNS: '{{.CAREFUL}}', SEED: '{{.SEED}}', OUT: '{{.OUT}}'}
 
   # The two parts run at the same time, so that both fit in the time of CI.
   simulate:both:
@@ -130,8 +135,18 @@ tasks:
       - |
         set -o pipefail
         godot --headless --path {{.GAME}} -s res://features/simulate/{{.SCRIPT}}.gd \
-          -- "{{.SEED}}" "{{.RUNS}}" "{{.OUT}}" 2>&1 | tee {{.OUT}}/{{.SCRIPT}}.log
-        ! grep -q 'SCRIPT ERROR' {{.OUT}}/{{.SCRIPT}}.log
+          -- "{{.SEED}}" "{{.RUNS}}" "{{.OUT}}" {{.ROBOT}} 2>&1 | tee {{.OUT}}/{{.SCRIPT}}{{.ROBOT}}.log
+        ! grep -q 'SCRIPT ERROR' {{.OUT}}/{{.SCRIPT}}{{.ROBOT}}.log
+
+  balance:
+    desc: Print how wins change with the health and damage of each kind, DUNGEONS=<dungeons> SEED=<first> (docs/simulate.md)
+    deps: [import]
+    vars:
+      # Few, so that the table takes two minutes on 4 processors.
+      DUNGEONS: '{{.DUNGEONS | default 16}}'
+      SEED: '{{.SEED | default 1}}'
+    cmds:
+      - scripts/balance.sh {{.GAME}} "{{.SEED}}" "{{.DUNGEONS}}"
 
   dungeon:
     desc: Print three dungeons and check those of many seeds, SEEDS=<how many>
