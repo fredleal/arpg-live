@@ -12,6 +12,8 @@ static func text(simulation: Simulation) -> String:
 	for each: SimActor in simulation.actors():
 		if each.memory != SimActor.Memory.NONE:
 			lines += _memory_line(each)
+	for arrow: Arrow in simulation.arrows:
+		lines += _arrow_line(arrow)
 	return lines
 
 
@@ -24,6 +26,12 @@ static func _memory_line(hunter: SimActor) -> String:
 	var word := "sees" if hunter.memory == SimActor.Memory.SEES else "seeks"
 	var at := [_millimeters(hunter.seen_at.x), _millimeters(hunter.seen_at.y)]
 	return "%s %d %d %d\n" % ([word, hunter.id] + at)
+
+
+static func _arrow_line(arrow: Arrow) -> String:
+	var at := [_millimeters(arrow.position.x), _millimeters(arrow.position.y)]
+	var to := [_millimeters(arrow.end.x), _millimeters(arrow.end.y)]
+	return "arrow %d %d %d %d %d\n" % ([arrow.shooter] + at + to)
 
 
 static func _millimeters(meters: float) -> int:

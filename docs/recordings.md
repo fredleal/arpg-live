@@ -66,6 +66,7 @@ compressed with gzip, in base64. Recordings and scenarios both read it.
 tick <tick count>
 actor <id> <x> <y> <health>
 sees <id> <x> <y>
+arrow <id> <x> <y> <end x> <end y>
 ```
 
 - One `actor` line per actor, dead ones too, in order of id.
@@ -75,6 +76,8 @@ sees <id> <x> <y>
 - After all the `actor` lines, one line for each hunter that remembers its prey (only on a floor with walls), in order
   of id: `sees` while it notices it, `seeks` while it walks to where it last saw it (`docs/scenarios.md`). `x` and
   `y` are that place, in millimeters.
+- Last, one line for each arrow in the air, in the order they were shot: the id of its archer, where it is and where
+  its range ends, in millimeters.
 - All numbers are decimal integers, fields are separated by one space, and every line, the last one too, ends with `\n`.
 
 For example, the committed walk ends as `tick 120\nactor 1 3000 2000 100\n`.

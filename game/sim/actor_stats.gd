@@ -8,6 +8,8 @@ extends Resource
 ## Longest distance at which an actor that hunts notices its prey, in meters.
 @export var detection: float
 @export var attack: AttackStats
+## A hunter steps back from a prey that is closer than this, in meters. 0 never does.
+@export var keep_distance: float
 
 
 ## No attack at all, or one with every number at 0, which is how data writes "no attack".
