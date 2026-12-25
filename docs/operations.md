@@ -27,7 +27,7 @@ It is red when the reviewer asks for changes or did not run, and then GitHub blo
 | Red because | What to do |
 | --- | --- |
 | The review asks for changes | The agent fixes the problem and pushes, and that starts a new review. If nothing happens in about 15 minutes, no agent is watching: ask Claude to fix that pull request |
-| `godot-build` or `godot-quality` failed, so there was no review | The next push starts everything again. If you only run the failed check again, run `review` again after it passes |
+| `godot-quality` failed, or `godot-build` was already red, so there was no review | The next push starts everything again. If you only run the failed check again, run `review` again after it passes |
 | The reviewer did not run, for example at the limit of the subscription | After the limit renews, open the check and press **Re-run failed jobs** |
 | The review is wrong | Write the reason in the description of the pull request, which the reviewer reads, and run the job again |
 | It cannot wait | In Settings > Rules > Rulesets, take `review` out of the required checks of the branch, merge, and put it back |

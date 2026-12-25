@@ -16,16 +16,28 @@ results() {
     --jq '.check_runs[] | "\(.name) \(.status) \(.conclusion) \(.id)"'
 }
 
-# The review waited for the other two, so all three have ended. Asked again here, because this one merges.
+# Nothing is merged before all three passed. The review does not wait for the build, so this does, for at most
+# 10 minutes. A check that is not listed yet has not started; one that was skipped or cancelled did not pass.
 check_results() {
-  local found name
-  found=$(results "$HEAD_SHA")
-  for name in godot-build godot-quality review; do
-    if ! grep -q "^$name completed success " <<<"$found" || grep "^$name " <<<"$found" | grep -qv ' completed success '; then
-      echo "::error::Not merged: $name did not pass."
-      return 1
-    fi
+  local found name runs waiting
+  for _ in {1..60}; do
+    found=$(results "$HEAD_SHA") || found=""
+    waiting=""
+    for name in godot-build godot-quality review; do
+      runs=$(grep "^$name " <<<"$found" || true)
+      if grep ' completed ' <<<"$runs" | grep -qv ' completed success '; then
+        echo "::error::Not merged: $name did not pass."
+        return 1
+      fi
+      if [ -z "$runs" ] || grep -qv ' completed ' <<<"$runs"; then
+        waiting="$waiting $name"
+      fi
+    done
+    [ -n "$waiting" ] || return 0
+    sleep "${WAIT_SECONDS:-10}"
   done
+  echo "::error::Not merged: these checks did not end in time:$waiting. Run this job again."
+  return 1
 }
 
 check_files() {

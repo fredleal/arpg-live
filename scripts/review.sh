@@ -8,11 +8,12 @@ set -euo pipefail
 repo="$GITHUB_REPOSITORY"
 marker="<!-- pr-review -->"
 
-# Not `gh pr checks --required --watch`: this job can be required too, and would wait for itself.
-wait_for_checks() {
+# Waits only for the quick checks: reading the code does not need the build, and `night-merge` and the rulesets wait
+# for it (docs/ci-speed.md). A build that is already red stops the review too.
+wait_for_quality() {
   local attempt buckets
-  # At most 25 minutes, less than the time limit of the job.
-  for attempt in {1..100}; do
+  # At most 15 minutes, less than the time limit of the job.
+  for attempt in {1..90}; do
     # A release also has the runs of the push to `develop`, with the same names. They do not count here.
     buckets=$(gh pr checks "$PR" --repo "$repo" --json name,bucket,event \
       --jq '.[] | select(.event != "push" and (.name == "godot-build" or .name == "godot-quality")) | "\(.name) \(.bucket)"' || true)
@@ -20,12 +21,12 @@ wait_for_checks() {
       echo "::error::No review yet, because a check did not pass: $(grep -vE ' (pass|pending)$' <<<"$buckets" | tr '\n' ' ')"
       return 1
     fi
-    if [ "$(grep -c ' pass$' <<<"$buckets")" = 2 ]; then
+    if grep -q '^godot-quality pass$' <<<"$buckets"; then
       return
     fi
-    sleep 15
+    sleep 10
   done
-  echo "::error::No review: godot-build and godot-quality did not end in time. Run this job again."
+  echo "::error::No review: godot-quality did not end in time. Run this job again."
   return 1
 }
 
@@ -37,13 +38,13 @@ diff_by_file() {
       | "diff --git a/\(.previous_filename // .filename) b/\(.filename) (\(.status))\n\(.patch // "(no text to show)")"'
 }
 
-# A new push makes the previous verdict stale. Then wait for the checks.
+# A new push makes the previous verdict stale. Then wait for the quick checks.
 start() {
   gh api -X DELETE "repos/$repo/issues/$PR/labels/pre-approved" --silent 2>/dev/null || true
   if [ "${HAS_CLAUDE_TOKEN:-}" != true ]; then
     return
   fi
-  wait_for_checks
+  wait_for_quality
 
   mkdir -p build/review
   gh api "repos/$repo/pulls/$PR" --jq '"# \(.title)\n\nBase: \(.base.ref)\nHead: \(.head.ref)\n\n\(.body)"' > build/review/pr.md
