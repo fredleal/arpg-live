@@ -6,6 +6,8 @@ extends Node3D
 const HERO: PackedScene = preload("res://features/hero/hero.tscn")
 ## The first actor of a fight is its hero.
 const HERO_ID := 1
+## Ticks shown after a recording ends, so that the last to die is seen falling.
+const TAIL_TICKS := 60
 const DEFAULT_RECORDING := "res://tests/recordings/prototype_win.json"
 
 var _bodies: Dictionary[int, Node3D] = {}
@@ -56,7 +58,7 @@ func advance(ticks: int) -> void:
 
 
 func ticks_left() -> int:
-	return _ticks - _world.simulation.tick_count
+	return _ticks + TAIL_TICKS - _world.clock()
 
 
 func state_hash() -> String:
