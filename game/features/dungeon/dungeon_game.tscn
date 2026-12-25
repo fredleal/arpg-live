@@ -18,7 +18,8 @@
 
 [ext_resource type="PackedScene" path="res://features/prototype/fight_hud.tscn" id="22_hud"]
 [ext_resource type="PackedScene" path="res://features/sound/fight_sounds.tscn" id="23_sounds"]
-[ext_resource type="Script" path="res://features/combat/shake_toggle.gd" id="24_shake"]
+[ext_resource type="Script" path="res://features/combat/shake_toggle.gd" id="25_shake"]
+[ext_resource type="PackedScene" path="res://features/looks/dungeon_look_view.tscn" id="24_looks"]
 
 [node name="DungeonGame" type="Node3D"]
 script = ExtResource("1_test")
@@ -29,6 +30,10 @@ script = ExtResource("2_world")
 [node name="FloorView" parent="." instance=ExtResource("3_view")]
 
 [node name="Daylight" parent="." instance=ExtResource("4_daylight")]
+
+[node name="Looks" parent="." node_paths=PackedStringArray("floor_view", "daylight") instance=ExtResource("24_looks")]
+floor_view = NodePath("../FloorView")
+daylight = NodePath("../Daylight")
 
 [node name="Hero" parent="." instance=ExtResource("6_hero")]
 
@@ -93,6 +98,6 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 8
 theme_override_font_sizes/font_size = 28
 alignment = 2
-script = ExtResource("24_shake")
+script = ExtResource("25_shake")
 
 [node name="FightSounds" parent="." instance=ExtResource("23_sounds")]

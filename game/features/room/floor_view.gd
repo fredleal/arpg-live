@@ -66,6 +66,17 @@ func draw(map: FloorMap) -> void:
 		_place(_wall_mesh, index, walls[index], Vector2(0, WallCut.HEIGHT))
 
 
+## The floor that is drawn, or null.
+func map() -> FloorMap:
+	return _map
+
+
+## Gives the floor and the walls these colors.
+func paint(floor_color: Color, wall_color: Color) -> void:
+	_paint_one(_floor_mesh, floor_color)
+	_paint_one(_wall_mesh, wall_color)
+
+
 ## Cuts down the walls in front of these bodies, and raises the others again.
 func cut(bodies: Array[Vector2]) -> void:
 	var lowered: Array[Vector2i] = []
@@ -99,6 +110,13 @@ func wall_count() -> int:
 ## Kept here, because a headless engine does not keep the transforms of a `MultiMesh`.
 func wall_height(tile: Vector2i) -> float:
 	return WallCut.STUB if tile in _lowered else WallCut.HEIGHT
+
+
+## The material of the scene file is shared by every view, so each gets a copy of its own.
+func _paint_one(mesh: MultiMeshInstance3D, color: Color) -> void:
+	var material: StandardMaterial3D = mesh.multimesh.mesh.surface_get_material(0).duplicate()
+	material.albedo_color = color
+	mesh.material_override = material
 
 
 ## Puts a box of 1 meter on a tile, from the height `span.x` to `span.y`.
