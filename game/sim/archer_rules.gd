@@ -10,8 +10,9 @@ static func decide(simulation: Simulation, archer: SimActor, prey: SimActor) -> 
 		var step := archer.speed() / Simulation.TICKS_PER_SECOND
 		var away := prey.position.direction_to(archer.position)
 		var back := Walking.slid(simulation, archer.position, archer.position + away * step)
-		# Cornered, or nearly: it would hardly get farther, so it shoots.
-		if back.distance_to(prey.position) - distance > step * 0.5:
+		# Cornered by walls or a body, or nearly: it would hardly get farther, so it shoots.
+		var gains := back.distance_to(prey.position) - distance > step * 0.5
+		if gains and BodyRules.in_the_way(simulation, archer, back) == null:
 			archer.order = SimActor.Order.MOVE
 			archer.order_point = back
 			return

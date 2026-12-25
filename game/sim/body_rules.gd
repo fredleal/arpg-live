@@ -13,7 +13,7 @@ const RINGS := 30
 ## around the body in the way, or trades places with it, or stays.
 static func step(simulation: Simulation, walker: SimActor, next: Vector2, goal: Vector2) -> void:
 	var end := Walking.slid(simulation, walker.position, next)
-	var blocker := _blocker(simulation, walker, end)
+	var blocker := in_the_way(simulation, walker, end)
 	if blocker == null:
 		walker.turn = 0
 		walker.position = end
@@ -22,7 +22,8 @@ static func step(simulation: Simulation, walker: SimActor, next: Vector2, goal: 
 	if taken and walker.order == SimActor.Order.MOVE:
 		walker.order = SimActor.Order.NONE
 		# A search for the prey ends here too, or the next tick would order the same walk again.
-		walker.memory = SimActor.Memory.NONE
+		if walker.memory == SimActor.Memory.SEEKS:
+			walker.memory = SimActor.Memory.NONE
 	else:
 		_get_past(simulation, walker, blocker, end, goal)
 
@@ -101,11 +102,11 @@ static func _fits(
 
 ## The nearest living body that a step to `at` would overlap too much. A step that does not come
 ## closer is free, so that bodies that could not be placed apart can leave each other.
-static func _blocker(simulation: Simulation, walker: SimActor, at: Vector2) -> SimActor:
-	var blocker: SimActor = null
+static func in_the_way(simulation: Simulation, walker: SimActor, at: Vector2) -> SimActor:
+	var nearest: SimActor = null
 	var radius := walker.stats.body_radius
 	if radius <= 0.0:
-		return blocker
+		return nearest
 	for other: SimActor in simulation.actors():
 		var distance := at.distance_to(other.position)
 		# Most are far: they are left before anything that costs a call.
@@ -117,9 +118,9 @@ static func _blocker(simulation: Simulation, walker: SimActor, at: Vector2) -> S
 			continue
 		if distance >= walker.position.distance_to(other.position):
 			continue
-		if blocker == null or distance < at.distance_to(blocker.position):
-			blocker = other
-	return blocker
+		if nearest == null or distance < at.distance_to(nearest.position):
+			nearest = other
+	return nearest
 
 
 ## A step of the same length along the side of the blocker that the walker has turned to.
@@ -132,7 +133,7 @@ static func _step_around(
 	# A wall can cut a side step short. A tiny rest of it is no way around.
 	if walker.position.distance_to(spot) < length * 0.5:
 		return false
-	if _blocker(simulation, walker, spot) != null:
+	if in_the_way(simulation, walker, spot) != null:
 		return false
 	walker.position = spot
 	return true

@@ -135,6 +135,20 @@ func test_a_new_move_order_forgets_the_side_it_turned_to() -> void:
 	assert_int(_simulation.actor(1).turn).is_equal(0)
 
 
+func test_an_archer_with_a_body_behind_it_shoots_instead_of_stepping_back() -> void:
+	var prey := _add(Vector2.ZERO, 0.0)
+	var archer := _add(Vector2(1, 0), 3.0)
+	_add(Vector2(1.76, 0), 0.0)
+	_simulation.actor(archer).stats.keep_distance = 3.0
+	_simulation.actor(archer).stats.attack.damage = 1
+	_simulation.hunt(archer, prey)
+
+	for tick in 60:
+		_simulation.step()
+
+	assert_int(_simulation.actor(prey).health.current).is_less(100)
+
+
 func _corridor() -> void:
 	_simulation = Simulation.new(0, Rect2(0, 0, 8, 1))
 	_simulation.floor_map = FloorMap.new(Vector2i.ZERO, ["........"])
