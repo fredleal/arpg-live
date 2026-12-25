@@ -153,7 +153,7 @@ func _listen_to_the_page() -> void:
 
 
 func _open_for_page(arguments: Array) -> void:
-	# The page decides when the run advances, and the hit flashes advance with it.
+	# The page decides when the run advances, and with it whatever a tween moves.
 	_world.paused = true
 	Engine.time_scale = 0.0
 	var errors := open(str(arguments[0]))
