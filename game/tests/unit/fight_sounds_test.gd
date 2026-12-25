@@ -13,6 +13,8 @@ var _enemy: int
 
 
 func before_test() -> void:
+	# The texts checked here are the English ones, also on a computer in another language.
+	TranslationServer.set_locale("en")
 	DirAccess.remove_absolute(PATH)
 	_played = []
 	_world = auto_free(World.new())

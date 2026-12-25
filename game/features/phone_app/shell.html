@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 	<!-- The page of the web build: Godot's default one, with the name of the game, the progress in numbers and a
-	     way to try again. `task export:web` fills in the $GODOT_ parts. -->
+	     way to try again. `task export:web` fills in the $GODOT_ parts
+	     and puts in the texts of `features/language/texts.csv`. -->
 	<head>
 		<meta charset="utf-8">
 		<!-- Without `viewport-fit`, the browser keeps the whole page out of the notch and the home bar. -->
@@ -96,23 +97,41 @@ body {
 	</head>
 	<body>
 		<canvas id="canvas">
-			Your browser does not support the canvas tag.
+			<span data-text="NO_CANVAS"></span>
 		</canvas>
 
 		<noscript>
-			Your browser does not support JavaScript.
+			<!-- Without JavaScript nothing can choose a language, so the export writes both here. -->
+			<!--NO_JAVASCRIPT-->
 		</noscript>
 
 		<div id="status">
 			<h1 id="status-name">$GODOT_PROJECT_NAME</h1>
 			<progress id="status-progress"></progress>
-			<p id="status-percent">Loading…</p>
+			<p id="status-percent" data-text="LOADING"></p>
 			<div id="status-failure" role="alert" hidden>
 				<p id="status-reason"></p>
 				<p id="status-detail"></p>
-				<button id="status-retry" type="button">Try again</button>
+				<button id="status-retry" type="button" data-text="TRY_AGAIN"></button>
 			</div>
 		</div>
+
+		<script type="text/csv" id="texts">
+<!--TEXTS-->
+		</script>
+		<script>
+// Before the engine loads, so that the page has its texts at once. The language is chosen as in the game.
+const say = (() => {
+	const rows = document.getElementById('texts').textContent.trim().split('\n').map((line) => line.trim().split(','));
+	const texts = Object.fromEntries(rows.map(([key, en, pt]) => [key, { en, pt }]));
+	const asked = new URLSearchParams(window.location.search).get('lang');
+	const system = navigator.language.startsWith('pt') ? 'pt' : 'en';
+	const language = ['en', 'pt'].includes(asked) ? asked : system;
+	document.documentElement.lang = language;
+	return (key) => texts[key][language];
+})();
+for (const element of document.querySelectorAll('[data-text]')) element.textContent = say(element.dataset.text);
+		</script>
 
 		<script src="$GODOT_URL"></script>
 		<script>
@@ -120,7 +139,7 @@ const GODOT_CONFIG = $GODOT_CONFIG;
 const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 // How long the service worker gets to make the page able to run the game.
 const SETUP_TIMEOUT_MS = 30000;
-const NOT_LOADED = 'The game could not load. Check your internet connection and try again.';
+const NOT_LOADED = say('NOT_LOADED');
 
 (function () {
 	const byId = (id) => document.getElementById(id);
@@ -144,17 +163,17 @@ const NOT_LOADED = 'The game could not load. Check your internet connection and 
 		if (current > 0 && total > 0) {
 			const done = Math.min(current / total, 1);
 			progress.value = done;
-			percent.textContent = `Loading… ${Math.floor(done * 100)}%`;
+			percent.textContent = `${say('LOADING')} ${Math.floor(done * 100)}%`;
 		} else {
 			progress.removeAttribute('value');
-			percent.textContent = 'Loading…';
+			percent.textContent = say('LOADING');
 		}
 	}
 
 	byId('status-retry').addEventListener('click', () => window.location.reload());
 
 	if (typeof Engine === 'undefined') {
-		fail(NOT_LOADED, 'The engine script did not arrive.');
+		fail(NOT_LOADED, say('NO_ENGINE'));
 		return;
 	}
 	const engine = new Engine(GODOT_CONFIG);
@@ -168,8 +187,8 @@ const NOT_LOADED = 'The game could not load. Check your internet connection and 
 		return;
 	}
 
-	const cannotRun = 'This browser cannot run the game.';
-	const detail = `Missing: ${missing.join(', ')}`;
+	const cannotRun = say('CANNOT_RUN');
+	const detail = `${say('MISSING')} ${missing.join(', ')}`;
 	if (!GODOT_CONFIG['serviceWorker'] || !GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] || !('serviceWorker' in navigator)) {
 		fail(cannotRun, detail);
 		return;

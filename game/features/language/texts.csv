@@ -1,0 +1,17 @@
+keys,en,pt_BR
+HERO_HEALTH,Hero %d / %d,Herói %d / %d
+ENEMY_HEALTH,Enemy %d / %d,Inimigo %d / %d
+YOU_WON,You won!,Você venceu!
+YOU_LOST,You lost!,Você perdeu!
+TAP_TO_PLAY_AGAIN,Tap to play again,Toque para jogar de novo
+EXIT,EXIT,SAÍDA
+SOUND_ON,Sound on,Som ligado
+SOUND_OFF,Sound off,Som desligado
+LOADING,Loading…,Carregando…
+NOT_LOADED,The game could not load. Check your internet connection and try again.,O jogo não carregou. Verifique sua conexão com a internet e tente de novo.
+CANNOT_RUN,This browser cannot run the game.,Este navegador não consegue rodar o jogo.
+TRY_AGAIN,Try again,Tentar de novo
+MISSING,Missing:,Faltando:
+NO_ENGINE,The engine script did not arrive.,O script do motor não chegou.
+NO_CANVAS,Your browser does not support the canvas tag.,Seu navegador não suporta a tag canvas.
+NO_JAVASCRIPT,Your browser does not support JavaScript.,Seu navegador não suporta JavaScript.
