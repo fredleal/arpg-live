@@ -23,6 +23,7 @@
 [ext_resource type="PackedScene" path="res://features/looks/dungeon_look_view.tscn" id="24_looks"]
 [ext_resource type="PackedScene" path="res://features/menu/game_menu.tscn" id="26_menu"]
 [ext_resource type="PackedScene" path="res://features/chest/chest_view.tscn" id="24_chests"]
+[ext_resource type="PackedScene" path="res://features/dash/dash.tscn" id="30_dash"]
 
 [node name="DungeonGame" type="Node3D"]
 script = ExtResource("1_test")
@@ -110,5 +111,11 @@ script = ExtResource("25_shake")
 [node name="Summary" parent="Hud" instance=ExtResource("25_summary")]
 
 [node name="FightSounds" parent="." instance=ExtResource("23_sounds")]
+
+[node name="Dash" parent="." node_paths=PackedStringArray("camera", "orders", "action", "hero") instance=ExtResource("30_dash")]
+camera = NodePath("../IsoCamera")
+orders = NodePath("../HeroOrders")
+action = NodePath("../ActionMove")
+hero = NodePath("../Hero")
 
 [node name="Menu" parent="." instance=ExtResource("26_menu")]

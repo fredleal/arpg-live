@@ -79,6 +79,8 @@ arrow <id> <x> <y> <end x> <end y>
 - After all the `actor` lines, one line for each hunter that remembers its prey (only on a floor with walls), in order
   of id: `sees` while it notices it, `seeks` while it walks to where it last saw it (`docs/scenarios.md`). `x` and
   `y` are that place, in millimeters.
+- After those, `dash <id> <last tick> <ready tick>` for each dash that is under way or cooling down, in order of actor:
+  the last tick on which blows miss, and the first on which a new dash is allowed.
 - A run with items has more lines after all of those: `worn <id> <kind> <name>` for each worn item, in order of actor,
   then weapon, armor and charm; then `item <x> <y> <kind> <name>` for each item on the floor, in the order they
   got there. `kind` is as in

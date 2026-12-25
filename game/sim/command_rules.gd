@@ -11,6 +11,8 @@ const NO_ATTACK := "no attack"
 const DEVELOPER_OFF := "developer commands off"
 const NO_PICKUP := "no pickup"
 const UNKNOWN_ITEM := "unknown item"
+const NO_DASH := "no dash"
+const DASH_NOT_READY := "dash not ready"
 const UNKNOWN_CHEST := "unknown chest"
 const OPEN_CHEST := "open chest"
 const REASONS: Array[String] = [
@@ -23,6 +25,8 @@ const REASONS: Array[String] = [
 	DEVELOPER_OFF,
 	NO_PICKUP,
 	UNKNOWN_ITEM,
+	NO_DASH,
+	DASH_NOT_READY,
 	UNKNOWN_CHEST,
 	OPEN_CHEST,
 ]
@@ -30,7 +34,7 @@ const REASONS: Array[String] = [
 
 ## The reason to ignore the command, or an empty text when the simulation obeys it.
 static func why_ignored(simulation: Simulation, command: SimCommand) -> String:
-	if command.kind != SimCommand.Kind.ORDER:
+	if command.kind not in [SimCommand.Kind.ORDER, SimCommand.Kind.DASH]:
 		if not simulation.allows_developer:
 			return DEVELOPER_OFF
 		if command.kind == SimCommand.Kind.ADD_ACTOR:
@@ -44,6 +48,8 @@ static func why_ignored(simulation: Simulation, command: SimCommand) -> String:
 
 
 static func _why_no_order(simulation: Simulation, subject: SimActor, command: SimCommand) -> String:
+	if command.kind == SimCommand.Kind.DASH:
+		return _why_no_dash(simulation, subject)
 	if command.kind != SimCommand.Kind.ORDER:
 		return ""
 	if command.order == SimActor.Order.ATTACK:
@@ -52,6 +58,16 @@ static func _why_no_order(simulation: Simulation, subject: SimActor, command: Si
 		return _why_no_take(simulation, subject, command.target)
 	if command.order == SimActor.Order.OPEN:
 		return _why_no_open(simulation, subject, command.target)
+	return ""
+
+
+static func _why_no_dash(simulation: Simulation, dasher: SimActor) -> String:
+	if dasher.stats.dash == null:
+		return NO_DASH
+	var last := dasher.dash
+	var tick := simulation.tick_count
+	if last != null and (dasher.is_dashing(tick) or tick < last.ready):
+		return DASH_NOT_READY
 	return ""
 
 
