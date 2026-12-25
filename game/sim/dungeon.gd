@@ -9,20 +9,27 @@ var rooms: Array[Rect2i] = []
 var start: Vector2
 var exit: Vector2
 var exit_room: int
+## The `TileSteps` from the start and from the exit, kept so that they are counted once.
+var steps_from_start: PackedInt32Array
+var steps_from_exit: PackedInt32Array
 ## One group per room, in the order of `rooms`: where each of its enemies stands.
 var enemies: Array[PackedVector2Array] = []
+## Where the chest of a room stands, by the room's place in `rooms`. Most rooms have none.
+var chests: Dictionary[int, Vector2] = {}
 
 
 func floor_map() -> FloorMap:
 	return FloorMap.new(Vector2i.ZERO, rows)
 
 
-## The floor with the start as `S`, the exit as `X` and each enemy as `e`.
+## The floor with the start as `S`, the exit as `X`, each enemy as `e` and each chest as `C`.
 func text() -> String:
 	var lines := rows.duplicate()
 	for group: PackedVector2Array in enemies:
 		for position: Vector2 in group:
 			_mark(lines, position, "e")
+	for position: Vector2 in chests.values():
+		_mark(lines, position, "C")
 	_mark(lines, start, "S")
 	_mark(lines, exit, "X")
 	return "\n".join(lines)

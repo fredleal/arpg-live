@@ -1,8 +1,8 @@
 class_name ActionMove
 extends Node
 ## Turns keys, gamepad buttons and a stick into orders, through the actions of the input map:
-## walk the way they point on the screen, attack, or take an item. The last order wins: after
-## another one, such as a click, a direction held since before says nothing until it changes.
+## walk the way they point on the screen, attack or open, or take an item. The last order wins:
+## after another one, such as a click, a direction held since before says nothing until it changes.
 
 ## In meters. How far ahead of the hero a destination is put, unless a wall is closer.
 const AHEAD := 1.0
@@ -143,7 +143,7 @@ func _stop() -> void:
 
 
 func _attack() -> void:
-	if orders.hero().health.is_dead():
+	if orders.hero().health.is_dead() or _open():
 		return
 	var target := pick(orders.targets().filter(_can_choose), orders.hero().position, hero.looks())
 	if target:
@@ -159,6 +159,16 @@ func _can_choose(target: SimActor) -> bool:
 		return true
 	var body := Vector3(target.position.x, PointerMove.BODY_HEIGHT, target.position.y)
 	return camera.get_viewport().get_visible_rect().has_point(camera.unproject_position(body))
+
+
+## The attack key in reach of a chest that is not guarded opens it instead.
+func _open() -> bool:
+	for chest: Chest in orders.shut_chests():
+		var free := ChestRules.guards_left(orders.world.simulation, chest) == 0
+		if free and ChestRules.in_reach(orders.hero(), chest):
+			orders.open(chest.id)
+			return true
+	return false
 
 
 ## Swaps with the closest item in reach. One further away takes a tap.

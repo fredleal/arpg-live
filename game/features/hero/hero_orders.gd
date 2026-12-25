@@ -30,6 +30,12 @@ func take(item_id: int) -> void:
 	world.send(SimCommand.take(actor_id, item_id))
 
 
+## Opens the chest, and walks to it first.
+func open(chest_id: int) -> void:
+	given += 1
+	world.send(SimCommand.open(actor_id, chest_id))
+
+
 ## Not counted in `given`: a direction still held goes on after the dash.
 func dash(way: Vector2) -> void:
 	_dash_tick = world.simulation.tick_count
@@ -61,3 +67,10 @@ func items() -> Array[FloorItem]:
 	if not hero().stats.picks_up:
 		return []
 	return world.simulation.floor_items
+
+
+## The chests that the hero can try to open.
+func shut_chests() -> Array[Chest]:
+	if not hero().stats.picks_up:
+		return []
+	return world.simulation.chests.filter(func(each: Chest) -> bool: return not each.opened)

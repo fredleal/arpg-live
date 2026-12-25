@@ -16,7 +16,8 @@ static func text(simulation: Simulation) -> String:
 	for each: SimActor in simulation.actors():
 		if each.memory != SimActor.Memory.NONE:
 			lines += _memory_line(each)
-	return lines + _dashes(simulation) + _items(simulation) + _arrows(simulation)
+	var items := _items(simulation) + _chests(simulation)
+	return lines + _dashes(simulation) + items + _arrows(simulation)
 
 
 ## SHA-256 of `text`, as 64 lowercase hexadecimal digits.
@@ -49,6 +50,15 @@ static func _items(simulation: Simulation) -> String:
 	for found: FloorItem in simulation.floor_items:
 		var values := [_millimeters(found.position.x), _millimeters(found.position.y)]
 		lines += "item %d %d %s\n" % (values + [_item(found.item)])
+	return lines
+
+
+## Nothing in a run without chests, for the same reason.
+static func _chests(simulation: Simulation) -> String:
+	var lines := ""
+	for chest: Chest in simulation.chests:
+		var values := [chest.id, _millimeters(chest.position.x), _millimeters(chest.position.y)]
+		lines += "chest %d %d %d %d\n" % (values + [int(chest.opened)])
 	return lines
 
 

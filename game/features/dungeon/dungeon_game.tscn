@@ -20,6 +20,7 @@
 [ext_resource type="PackedScene" path="res://features/sound/fight_sounds.tscn" id="23_sounds"]
 [ext_resource type="Script" path="res://features/combat/shake_toggle.gd" id="25_shake"]
 [ext_resource type="PackedScene" path="res://features/looks/dungeon_look_view.tscn" id="24_looks"]
+[ext_resource type="PackedScene" path="res://features/chest/chest_view.tscn" id="24_chests"]
 [ext_resource type="PackedScene" path="res://features/dash/dash.tscn" id="30_dash"]
 
 [node name="DungeonGame" type="Node3D"]
@@ -71,6 +72,8 @@ min_view = Vector2(18, 13)
 [node name="CombatEffects" parent="." instance=ExtResource("10_effects")]
 
 [node name="LootView" parent="." instance=ExtResource("20_loot")]
+
+[node name="ChestView" parent="." instance=ExtResource("24_chests")]
 
 [node name="Hud" parent="." instance=ExtResource("22_hud")]
 
