@@ -49,6 +49,14 @@ func test_a_room_without_a_positive_size_is_refused() -> void:
 		)
 
 
+func test_an_exit_without_a_positive_radius_is_refused() -> void:
+	for radius: float in [0.0, -1.0]:
+		var data := _recording()
+		data["exit"] = {"position": [1, 1], "radius": radius}
+
+		assert_array(_errors(data)).contains_exactly(["exit: 'radius' must be above 0"])
+
+
 func test_negative_ticks_are_refused() -> void:
 	var data := _recording()
 	data["ticks"] = -1
