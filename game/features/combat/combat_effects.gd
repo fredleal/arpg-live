@@ -1,6 +1,7 @@
 class_name CombatEffects
 extends Node3D
-## Shows a fight: a flash on each hit, and the body of the dead disappears. It only draws.
+## Shows a fight: the arrows in the air, a flash on each hit, and the body of the dead disappears.
+## It only draws.
 
 const FLASH: PackedScene = preload("res://features/combat/hit_flash.tscn")
 ## Meters above the floor.
@@ -13,6 +14,10 @@ var _bodies: Dictionary[int, Node3D] = {}
 func follow(world: World) -> void:
 	_world = world
 	_world.ticked.connect(_show_events)
+	var arrows := ArrowsView.new()
+	arrows.world = world
+	# Internal, so that the children are the effects only.
+	add_child(arrows, false, Node.INTERNAL_MODE_BACK)
 
 
 ## `body` is what draws this actor.
