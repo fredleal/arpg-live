@@ -49,6 +49,8 @@ func _init(actor_id: int, actor_stats: ActorStats, start: Vector2) -> void:
 
 ## Meters per second, with what is worn.
 func speed() -> float:
+	if worn.is_empty():
+		return stats.speed
 	var total := stats.speed
 	for item: Item in worn.values():
 		total += item.speed
@@ -57,6 +59,8 @@ func speed() -> float:
 
 ## Of one hit, with what is worn. Only for an actor with an attack.
 func damage() -> int:
+	if worn.is_empty():
+		return stats.attack.damage
 	var total := stats.attack.damage
 	for item: Item in worn.values():
 		total += item.damage

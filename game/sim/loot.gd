@@ -15,6 +15,9 @@ static func drop(simulation: Simulation, dead: SimActor) -> void:
 
 
 static func pick_up(simulation: Simulation) -> void:
+	# Most ticks: the run pays for loot only while something lies on the floor.
+	if simulation.floor_items.is_empty():
+		return
 	for each: SimActor in simulation.actors():
 		if each.stats.picks_up and not each.health.is_dead():
 			_pick_up_under(simulation.floor_items, each)
