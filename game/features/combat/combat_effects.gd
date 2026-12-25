@@ -1,7 +1,7 @@
 class_name CombatEffects
 extends Node3D
-## Shows a fight: the arrows in the air, a flash on each hit, and the body of the dead disappears.
-## It only draws.
+## Shows a fight: the arrows in the air, a flash on each hit, and a body without movements of its
+## own disappears when its actor dies. It only draws.
 
 const FLASH: PackedScene = preload("res://features/combat/hit_flash.tscn")
 ## Meters above the floor.
