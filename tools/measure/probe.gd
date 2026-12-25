@@ -17,6 +17,8 @@ func _init() -> void:
 
 # Before the first scene is in the tree: the game is measured as published, without the panel.
 func _enter_tree() -> void:
+	# Drawing without a graphics card is slow, and nobody sees the frames before the pause.
+	RenderingServer.render_loop_enabled = false
 	var query := str(JavaScriptBridge.eval("window.location.search"))
 	DeveloperTools.enabled = not SceneCatalog.requested_name(query).is_empty()
 
@@ -27,6 +29,9 @@ func _physics_process(_delta: float) -> void:
 		_scene = get_tree().current_scene
 		_ticks = 0
 	_ticks += 1
+	# Some frames before the pause too: a scene can show what the last frame drew.
+	if _ticks == SETTLE_TICKS - DRAWN_FRAMES:
+		RenderingServer.render_loop_enabled = true
 	if _ticks == SETTLE_TICKS:
 		_report()
 

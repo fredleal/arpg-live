@@ -19,10 +19,12 @@ tasks:
       - task: quality
 
   quality:
-    desc: All checks that need no build, at the same time
+    desc: All checks that need no build, several at the same time
     cmds:
-      # The output of each command is shown when it ends, so that they do not mix.
-      - task --output group --parallel lint test test:scripts simulate dungeon
+      # The output of each command is shown when it ends, so that they do not mix. `dungeon` has a time limit, so
+      # nothing heavy runs next to it.
+      - task --output group --parallel dungeon lint test:scripts
+      - task --output group --parallel test simulate
 
   passed:
     desc: Fail unless every part of a CI job passed, RESULTS="success skipped ..." (CI only)
