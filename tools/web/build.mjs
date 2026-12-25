@@ -20,10 +20,20 @@ export const testScenes = (scenesDir) =>
 // "main" is the game: the address without `?scene=`.
 export const sceneQuery = (scene) => (scene === "main" ? "" : `?scene=${encodeURIComponent(scene)}`);
 
+// Godot removes #status once the game has started.
+export const waitForStart = (page) =>
+  page.waitForFunction(() => document.getElementById("canvas") && !document.getElementById("status"), null, { timeout: BOOT_TIMEOUT_MS });
+
 export async function openBuild(buildDir) {
+  // What a check does to the network: it gets the path, and answers with an HTTP status to fail with, "down" to
+  // drop the connection, or nothing to serve the file. It can also return a promise, to hold the file back.
+  let network = () => undefined;
   // No COOP/COEP headers on purpose: GitHub Pages does not send them either (ADR 0011).
-  const server = createServer((request, response) => {
+  const server = createServer(async (request, response) => {
     const { pathname } = new URL(request.url, "http://localhost");
+    const fault = await network(pathname);
+    if (fault === "down") return request.socket.destroy();
+    if (fault) return response.writeHead(fault).end();
     const file = join(buildDir, pathname === "/" ? "index.html" : pathname);
     if (!existsSync(file)) return response.writeHead(404).end();
     response.writeHead(200, { "Content-Type": TYPES[extname(file)] ?? "application/octet-stream" });
@@ -32,38 +42,45 @@ export async function openBuild(buildDir) {
   await new Promise((ready) => server.listen(0, "127.0.0.1", ready));
   const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 
-  // A started game at `query`. A new context has no cache and no service worker.
-  // `errors` and `logs` keep growing with what the page prints. `startMs` is the time from the address to the
-  // started game. Close `context` when done.
-  async function openPage(viewport, query) {
+  // A page at `query`, as a first-time visitor: a new context has no cache and no service worker.
+  // `errors` and `logs` keep growing with what the page prints. Close `context` when done.
+  async function loadPage(viewport, query) {
     const logs = [];
     const errors = [];
     const context = await browser.newContext({ viewport });
+    const page = await context.newPage();
+    page.on("console", (message) => {
+      logs.push(`[${message.type()}] ${message.text()}`);
+      if (message.type() === "error" && !message.text().startsWith(HARMLESS_ERROR)) errors.push(message.text());
+    });
+    page.on("pageerror", (error) => {
+      logs.push(`[pageerror] ${error.message}`);
+      errors.push(error.message);
+    });
+    const url = `http://127.0.0.1:${server.address().port}/${query}`;
+    await page.goto(url);
+    return { page, context, logs, errors, url };
+  }
+
+  // A started game at `query`. `startMs` is the time from the address to the started game.
+  async function openPage(viewport, query) {
+    const before = performance.now();
+    const game = await loadPage(viewport, query);
     try {
-      const page = await context.newPage();
-      page.on("console", (message) => {
-        logs.push(`[${message.type()}] ${message.text()}`);
-        if (message.type() === "error" && !message.text().startsWith(HARMLESS_ERROR)) errors.push(message.text());
-      });
-      page.on("pageerror", (error) => {
-        logs.push(`[pageerror] ${error.message}`);
-        errors.push(error.message);
-      });
-      const before = performance.now();
-      await page.goto(`http://127.0.0.1:${server.address().port}/${query}`);
-      // Godot removes #status once the game has started.
-      await page.waitForFunction(() => document.getElementById("canvas") && !document.getElementById("status"), null, { timeout: BOOT_TIMEOUT_MS });
-      return { page, context, logs, errors, startMs: performance.now() - before };
+      await waitForStart(game.page);
+      return { ...game, startMs: performance.now() - before };
     } catch (error) {
-      await context.close();
-      throw new Error(`${error.message}\n${logs.join("\n")}`);
+      await game.context.close();
+      throw new Error(`${error.message}\n${game.logs.join("\n")}`);
     }
   }
+
+  const setNetwork = (rule = () => undefined) => (network = rule);
 
   async function close() {
     await browser.close();
     server.close();
   }
 
-  return { openPage, close };
+  return { loadPage, openPage, setNetwork, close };
 }
