@@ -3,11 +3,20 @@
 import { createReadStream, existsSync, readdirSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname, join } from "node:path";
-import { chromium } from "playwright";
+import * as playwright from "playwright";
 
-const BOOT_TIMEOUT_MS = 30_000;
+// Firefox without a GPU usually needs 2 to 5 seconds, and sometimes 20.
+const BOOT_TIMEOUT_MS = 60_000;
 // Printed on every first visit: the page and Godot both register the service worker (ADR 0011).
 const HARMLESS_ERROR = "Error while registering service worker: Error: Service worker already exists.";
+// Firefox leaves the reason out. A worker that is really missing still fails: the game does not start without it.
+const HARMLESS_IN_FIREFOX = "Error while registering service worker: Error";
+const isHarmless = (text) => text.startsWith(HARMLESS_ERROR) || text === HARMLESS_IN_FIREFOX;
+// How to tell each browser to draw WebGL on a machine without a GPU. WebKit does it by itself.
+const WITHOUT_GPU = {
+  chromium: { args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] },
+  firefox: { firefoxUserPrefs: { "webgl.force-enabled": true } },
+};
 // What the probe of `task measure` prints once the scene is paused and drawn, before its numbers.
 const PROBE_LINE = "[log] METRICS ";
 const PROBE_TIMEOUT_MS = 60_000;
@@ -44,7 +53,8 @@ export async function waitForProbe({ page, logs }) {
   return JSON.parse(line.slice(PROBE_LINE.length));
 }
 
-export async function openBuild(buildDir) {
+// `engine` is the browser that Playwright starts: chromium, firefox or webkit.
+export async function openBuild(buildDir, engine = "chromium") {
   // What a check does to the network: it gets the path, and answers with an HTTP status to fail with, "down" to
   // drop the connection, or nothing to serve the file. It can also return a promise, to hold the file back.
   let network = () => undefined;
@@ -60,7 +70,7 @@ export async function openBuild(buildDir) {
     createReadStream(file).pipe(response);
   });
   await new Promise((ready) => server.listen(0, "127.0.0.1", ready));
-  const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+  const browser = await playwright[engine].launch(WITHOUT_GPU[engine]);
 
   // A page at `query`, as a first-time visitor: a new context has no cache and no service worker.
   // `errors` and `logs` keep growing with what the page prints. Close `context` when done.
@@ -71,7 +81,7 @@ export async function openBuild(buildDir) {
     const page = await context.newPage();
     page.on("console", (message) => {
       logs.push(`[${message.type()}] ${message.text()}`);
-      if (message.type() === "error" && !message.text().startsWith(HARMLESS_ERROR)) errors.push(message.text());
+      if (message.type() === "error" && !isHarmless(message.text())) errors.push(message.text());
     });
     page.on("pageerror", (error) => {
       logs.push(`[pageerror] ${error.message}`);

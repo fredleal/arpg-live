@@ -21,6 +21,12 @@ func attack(target_id: int) -> void:
 	world.send(SimCommand.attack(actor_id, target_id))
 
 
+## Swaps the item with the worn one of its kind, and walks to it first.
+func take(item_id: int) -> void:
+	given += 1
+	world.send(SimCommand.take(actor_id, item_id))
+
+
 func hero() -> SimActor:
 	return world.simulation.actor(actor_id)
 
@@ -28,3 +34,10 @@ func hero() -> SimActor:
 ## The actors the hero can attack now.
 func targets() -> Array[SimActor]:
 	return world.simulation.targets_of(actor_id)
+
+
+## The items on the floor that the hero can take.
+func items() -> Array[FloorItem]:
+	if not hero().stats.picks_up:
+		return []
+	return world.simulation.floor_items
