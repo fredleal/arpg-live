@@ -16,9 +16,7 @@ static func decide(options: Dictionary, less_motion: bool) -> bool:
 
 static func keep(on: bool, path: String = PlayerSave.PATH) -> void:
 	# Loaded again, so that the other options stay as they are now.
-	var save := PlayerSave.load_file(path)
-	save.options[OPTION] = on
-	var error := save.save_file(path)
+	var error := PlayerSave.keep_option(OPTION, on, path)
 	if error != OK:
 		push_warning("The shake choice was not saved: %s" % error_string(error))
 

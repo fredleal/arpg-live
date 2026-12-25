@@ -29,6 +29,8 @@
 
 [ext_resource type="PackedScene" path="res://features/potion/potion_button.tscn" id="26_potion"]
 
+[ext_resource type="PackedScene" path="res://features/hints/hints.tscn" id="32_hints"]
+
 [node name="DungeonGame" type="Node3D"]
 script = ExtResource("1_test")
 
@@ -138,5 +140,10 @@ hero = NodePath("../Hero")
 
 [node name="Blow" parent="." node_paths=PackedStringArray("orders") instance=ExtResource("31_blow")]
 orders = NodePath("../HeroOrders")
+
+[node name="Hints" parent="." node_paths=PackedStringArray("orders", "camera", "avoid") instance=ExtResource("32_hints")]
+orders = NodePath("../HeroOrders")
+camera = NodePath("../IsoCamera")
+avoid = [NodePath("../Menu/Pause"), NodePath("../FightSounds/Buttons/Sound"), NodePath("../Hud/Shake"), NodePath("../Hud/HeroHealth"), NodePath("../Hud/EnemyHealth"), NodePath("../Hud/Seed"), NodePath("../LootView/Hud/Panel"), NodePath("../Minimap/Box"), NodePath("../Dash/Layer/Button"), NodePath("../Blow/Layer/Button"), NodePath("../PotionButton/Drink"), NodePath("../ExitMarker/Layer/Sign")]
 
 [node name="Menu" parent="." instance=ExtResource("26_menu")]

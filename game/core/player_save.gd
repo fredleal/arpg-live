@@ -50,6 +50,13 @@ func save_file(path: String = PATH) -> Error:
 	return file.get_error()
 
 
+## Changes one option in the file and leaves the rest of it as it is.
+static func keep_option(option: String, value: Variant, path: String = PATH) -> Error:
+	var save := load_file(path)
+	save.options[option] = value
+	return save.save_file(path)
+
+
 ## One function for each change of the format: the first one turns version 1 into version 2.
 ## A step gets data that nothing checked yet, and does not set `version`.
 static func steps() -> Array[Callable]:
