@@ -29,8 +29,8 @@ func _process(delta: float) -> void:
 
 
 func show_health(hero: Health, enemy: Health) -> void:
-	_hero.text = "Hero %d / %d" % [hero.current, hero.maximum]
-	_enemy.text = "Enemy %d / %d" % [enemy.current, enemy.maximum]
+	_hero.text = tr("HERO_HEALTH") % [hero.current, hero.maximum]
+	_enemy.text = tr("ENEMY_HEALTH") % [enemy.current, enemy.maximum]
 
 
 func show_result(result: Outcome.Result) -> void:
@@ -40,8 +40,8 @@ func show_result(result: Outcome.Result) -> void:
 		_deaf_left = DEAF_SECONDS
 		_press_counts = false
 	_end.visible = ended
-	var message := "You won!" if result == Outcome.Result.WON else "You lost!"
-	_end.text = message + "\nTap to play again"
+	var message := tr("YOU_WON") if result == Outcome.Result.WON else tr("YOU_LOST")
+	_end.text = message + "\n" + tr("TAP_TO_PLAY_AGAIN")
 	if appears:
 		_end.grab_focus()
 

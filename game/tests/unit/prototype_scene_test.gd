@@ -5,6 +5,18 @@ const END_SCENE := "res://tests/scenes/prototype_end.tscn"
 ## Meters from the center of an actor to the farthest point of its body: the front of the hero.
 const BODY_REACH := 0.77
 
+var _locale: String
+
+
+# The texts checked here are the English ones, also on a computer in another language.
+func before_test() -> void:
+	_locale = TranslationServer.get_locale()
+	TranslationServer.set_locale("en")
+
+
+func after_test() -> void:
+	TranslationServer.set_locale(_locale)
+
 
 func test_shows_the_health_of_both_from_the_start() -> void:
 	var scene := scene_runner(SCENE).scene()

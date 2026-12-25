@@ -13,6 +13,7 @@ config/icon="res://icon.svg"
 
 [autoload]
 
+StartLanguage="*res://features/language/language.gd"
 Navigator="*res://features/scene_browser/scene_navigator.tscn"
 DeveloperTools="*res://features/developer/developer_tools.gd"
 
@@ -71,6 +72,10 @@ ui_cancel={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,"device":-1,"keycode":4194305), Object(InputEventJoypadButton,"device":-1,"button_index":1)]
 }
+
+[internationalization]
+
+locale/translations=PackedStringArray("res://features/language/texts.en.translation", "res://features/language/texts.pt_BR.translation")
 
 [rendering]
 

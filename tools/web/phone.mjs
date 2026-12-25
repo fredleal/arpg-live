@@ -11,6 +11,10 @@ const SHAPES = [
   { folder: "upright", viewport: { width: 720, height: 1280 } },
 ];
 const NAME = "ARPG Live";
+const FAILURES = [
+  { query: "", button: "Try again", message: "The game could not load." },
+  { query: "?lang=pt", button: "Tentar de novo", message: "O jogo não carregou." },
+];
 const TIMEOUT_MS = 30_000;
 // The last and largest part of the game: the page is still loading while this one is held back or fails.
 const GAME_FILE = ".pck";
@@ -46,8 +50,8 @@ function checkManifest() {
 }
 
 // Runs `read` on a new visit and adds what the page printed to an error.
-async function visit(site, viewport, read) {
-  const game = await site.loadPage(viewport, "");
+async function visit(site, viewport, read, query = "") {
+  const game = await site.loadPage(viewport, query);
   try {
     await read(game);
   } catch (error) {
@@ -72,16 +76,16 @@ async function checkLoadingPage(site, { folder, viewport }) {
   });
 }
 
-async function checkFailure(site) {
+async function checkFailure(site, { query, button, message }) {
   site.setNetwork((path) => (path.endsWith(GAME_FILE) ? 503 : undefined));
   await visit(site, SHAPES[1].viewport, async ({ page }) => {
-    const retry = page.getByRole("button", { name: "Try again" });
+    const retry = page.getByRole("button", { name: button });
     await retry.waitFor({ timeout: TIMEOUT_MS });
-    expect(await page.getByText("The game could not load.").isVisible(), "a failure shows no plain message");
+    expect(await page.getByText(message).isVisible(), "a failure shows no plain message");
     site.setNetwork();
     await retry.click();
     await waitForStart(page);
-  });
+  }, query);
 }
 
 async function checkOffline(site) {
@@ -106,7 +110,7 @@ try {
     mkdirSync(join(screenshotDir, shape.folder), { recursive: true });
     await checkLoadingPage(site, shape);
   }
-  await checkFailure(site);
+  for (const failurePage of FAILURES) await checkFailure(site, failurePage);
   await checkOffline(site);
 } catch (error) {
   failure = error.message;
