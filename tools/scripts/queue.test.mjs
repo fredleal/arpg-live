@@ -97,3 +97,24 @@ test("a release that GitHub interrupts can be run again", async (context) => {
   await box.release(1);
   assert.ok(box.labeledReady());
 });
+
+const hoursAgo = (hours) => ({ GIT_COMMITTER_DATE: `${Math.floor(Date.now() / 1000) - hours * 3600} +0000` });
+
+test("an agent that stopped for good loses its issue, and one that still works keeps it", async (context) => {
+  const box = queue(context, { issues: [{ number: 1 }, { number: 2 }] });
+  await box.claim("one", hoursAgo(5));
+  await box.claim("two", hoursAgo(3));
+  const { status, stdout, stderr } = await box.run("queue.sh", ["expire"], { cwd: "one" });
+  assert.equal(status, 0, stderr);
+  assert.equal(stdout.trim(), "released #1");
+  assert.ok(box.labeledReady());
+});
+
+test("an issue that was claimed again counts from the last claim", async (context) => {
+  const box = queue(context, { issues: [{ number: 1 }] });
+  await box.claim("one", hoursAgo(9));
+  await box.release(1);
+  await box.claim("two", hoursAgo(1));
+  const { stdout } = await box.run("queue.sh", ["expire"], { cwd: "one" });
+  assert.equal(stdout.trim(), "");
+});
