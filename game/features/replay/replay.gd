@@ -30,7 +30,10 @@ func _ready() -> void:
 
 ## The recording in `text`, which is one or a copied situation. Problems go to `check`.
 static func recording_in(text: String, check: DataCheck) -> Dictionary:
-	var data: Variant = JSON.parse_string(text)
+	if text.length() > Situation.MAX_LENGTH:
+		check.fail("recording", "the text is too long")
+		return {}
+	var data: Variant = DataCheck.parse_json(text)
 	if data is Dictionary and data.has("situation"):
 		return Situation.read(text, check).get("recording", {})
 	return data if data is Dictionary else {}

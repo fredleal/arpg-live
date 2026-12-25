@@ -9,6 +9,8 @@ const OPTIONAL_KEYS: Array[String] = ["developer", "floor"]
 const MAX_TICKS := 216000
 ## Tiles. A larger floor would be slow to search.
 const MAX_FLOOR_SIDE := 256
+## With the added ones. More would make each tick too slow.
+const MAX_ACTORS := 1000
 
 var simulation: Simulation
 ## The highest tick that has a command.
@@ -26,11 +28,20 @@ static func read(data: Dictionary, check: DataCheck) -> RunData:
 	run.simulation = Simulation.new(check.integer(data, "seed", "run"), bounds, developer)
 	if data.has("floor"):
 		run.simulation.floor_map = _read_floor(data, bounds, check)
-	run._read_actors(check.list(data, "actors", "run"), check)
+	var actors := check.list(data, "actors", "run")
 	var commands := command_list(data, check)
-	for index in commands.size():
-		run._read_command(commands[index], "command %d" % (index + 1), check)
+	if commands.size() > MAX_TICKS:
+		check.fail("run", "at most %d commands" % MAX_TICKS)
+	elif actors.size() + commands.reduce(_count_added, 0) > MAX_ACTORS:
+		check.fail("run", "at most %d actors" % MAX_ACTORS)
+	else:
+		run._read_actors(actors, check)
+		run._read_commands(commands, check)
 	return run
+
+
+static func _count_added(count: int, command: Variant) -> int:
+	return count + int(command is Dictionary and command.has("add"))
 
 
 ## A list, or the text that `CommandPack` makes of a long one.
@@ -108,6 +119,11 @@ func _read_actors(actors: Array, check: DataCheck) -> void:
 			check.fail("actor %d" % id, "'hunts' must be the id of another actor")
 		else:
 			simulation.hunt(id, hunts[id])
+
+
+func _read_commands(commands: Array, check: DataCheck) -> void:
+	for index in commands.size():
+		_read_command(commands[index], "command %d" % (index + 1), check)
 
 
 func _read_command(value: Variant, where: String, check: DataCheck) -> void:
