@@ -45,13 +45,13 @@ static func _shortened(situation: Dictionary, recording: Dictionary, commands: S
 
 ## Returns `recording`, `hash` and `version`. With problems in `check`, do not use them.
 static func read(text: String, check: DataCheck) -> Dictionary:
-	var json := JSON.new()
 	if text.length() > MAX_LENGTH:
 		check.fail("situation", "the text is too long")
-	elif json.parse(text) != OK or not json.data is Dictionary:
-		check.fail("situation", "not a JSON object: was the whole text copied?")
-	else:
-		return _read_parts(json.data, check)
+		return {}
+	var parsed: Variant = DataCheck.parse_json(text)
+	if parsed is Dictionary:
+		return _read_parts(parsed, check)
+	check.fail("situation", "not a JSON object: was the whole text copied?")
 	return {}
 
 
