@@ -37,7 +37,7 @@ the run never reaches, an empty `expect`, or a folder without scenarios is a fai
 
 To see the moment, paste the same text in "Open situation", in the scene that `situation.scene` names.
 
-## Run: `seed`, `bounds`, `floor`, `actors`, `commands`, `developer`
+## Run: `seed`, `bounds`, `floor`, `exit`, `actors`, `commands`, `developer`
 
 A recording is this part plus `ticks` (`docs/recordings.md`).
 
@@ -65,6 +65,10 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
   - A hunter that had noticed its prey and no longer sees it moves to where the prey was when it last noticed it
     (its order is `move`), then stops. On the way it notices the prey again as usual. A prey that only gets
     farther than `detection`, still in sight, is given up at once. A `teleport` of the hunter ends the search.
+- `exit` (optional): `{"position": [x, y], "radius": meters}`, with a radius above 0. The hero then wins by being
+  alive within the radius (the edge included) of that point, also with enemies alive, and killing every enemy does
+  not win. Without an exit the hero wins when it is the last one alive. A dead hero loses in both cases.
+  Like other points, an exit in a wall or outside the bounds becomes the nearest point of the floor.
 - `actors`: in the order they act. An actor's id is its place in the list, from 1. A starting position outside the
   floor is moved to the nearest point of it.
   - `position`, `speed` (meters per second), `max_health` (whole number), `detection` (meters).
@@ -119,7 +123,8 @@ Ignored unless `developer` is `true`. Those about a dead actor, or one that does
   - `floor`: all the items on the floor, as `{"item": <name>, "position": [x, y]}`, in the order they got there;
   - `events`: everything that happened in that tick, in order; `[]` means nothing. An event is
     `{"kind": "hit", "actor", "target", "damage"}`, `{"kind": "prepare", "actor", "target"}` or
-    `{"kind": "death", "actor"}`.
+    `{"kind": "death", "actor"}`;
+  - `outcome`: `"ongoing"`, `"won"` or `"lost"`, for actor 1 as the hero.
 
 A position matches when it is at most **0.001 meters** from the expected one. Everything else must be equal.
 
