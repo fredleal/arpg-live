@@ -18,8 +18,8 @@ const CHOICE: AttackChoice = preload("res://features/hero/attack_choice.tres")
 
 @export var camera: Camera3D
 @export var orders: HeroOrders
-## Where the hero's front is -Z: an attack looks for an enemy there.
-@export var hero: Node3D
+## An attack looks for an enemy where this body looks.
+@export var hero: Hero
 
 ## On the floor, of the last walking order. Zero while nothing is pushed.
 var _direction := Vector2.ZERO
@@ -137,9 +137,7 @@ func _stop() -> void:
 func _attack() -> void:
 	if orders.hero().health.is_dead():
 		return
-	var front := -hero.global_basis.z
-	var facing := Vector2(front.x, front.z)
-	var target := pick(orders.targets().filter(_can_choose), orders.hero().position, facing)
+	var target := pick(orders.targets().filter(_can_choose), orders.hero().position, hero.looks())
 	if target:
 		orders.attack(target.id)
 
