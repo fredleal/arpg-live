@@ -42,6 +42,19 @@ uses a temporary copy of the game with a probe (`tools/measure/probe.gd`), so th
 The copy has the developer panel, which some test scenes show. The game itself (`main`) is read without the panel.
 The times that the panel shows are replaced by a fixed text.
 
+## Every merge and pull request
+
+After each push to `develop` and `main`, CI runs `task measure` and saves the file on the branch `metrics`, which has
+only data: `merges/<date>-<commit>.json`, with `pull_request` and `branch` added. CI writes the `README.md` of that
+branch: the last 20 merges with their download size, draw calls, nodes and code lines, and the change from the merge
+before. It shows no times, because each merge runs on another machine.
+
+On a pull request, CI measures the base and the head in one job, and the preview comment lists what changed. A time per
+tick changed when the difference is larger than the spread, and the start time when it is above 10%. If the base cannot
+be measured (it is older than `task measure`, for example), the comment says that there are no numbers.
+
+The `metrics` jobs are not required checks and no deploy waits for them: a failure is red in the run and blocks nothing.
+
 ## Time per tick
 
 How long one tick of the simulation takes, without scene, drawing or file reading.
@@ -52,7 +65,8 @@ task bench BASE=origin/develop    # that version and the current one, in turns
 ```
 
 Sizes of 2, 50 and 200 actors run 1200 ticks each, 7 times, always from the same seed. The actors are invincible and
-hunt each other in a ring. The results are printed and saved as `build/bench/result.json`.
+hunt each other in a ring. **50 walled** is 50 such hunters on a floor of 60 by 60 tiles
+with blocks of walls, where they have to find ways around them (ADR 0023). The results are printed and saved as `build/bench/result.json`.
 
 - **average** and **p95** (95 % of the ticks took at most this) are in microseconds: 1000 µs are 1 ms, and a tick has
   16 667 µs at 60 per second.

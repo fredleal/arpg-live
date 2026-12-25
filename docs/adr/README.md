@@ -24,6 +24,7 @@
 | [0020](0020-ignored-commands.md) | The simulation reports ignored commands | Accepted |
 | [0021](0021-release-review-and-metrics.md) | Review and measure each release as a whole | Accepted |
 | [0022](0022-floor-with-walls.md) | A floor of 1 m tiles with walls | Accepted |
+| [0023](0023-ways-around-walls.md) | Ways around walls turn at their corners | Accepted |
 | [0024](0024-prepared-attacks.md) | Attacks with a preparation time | Accepted |
 
 New ADRs copy the structure of an existing one: Status, Date, Context, Decision, Alternatives considered, Rationale.

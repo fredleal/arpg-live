@@ -18,6 +18,8 @@ pin_node_ids() {
 # The same step as every export: the commit, and the developer panel or not (ADR 0018).
 panel() { # <DEV_PANEL value>
   env -u GITHUB_EVENT_NAME -u GITHUB_REF DEV_PANEL="$1" task export:panel GAME="$game"
+  # The commit changes on every merge and would change the compressed size by a few bytes.
+  echo 0000000 >"$game/version.txt"
 }
 
 export_web() { # <folder>

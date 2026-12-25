@@ -22,6 +22,7 @@ var events: Array[SimEvent] = []
 var ignored: Array[Dictionary] = []
 
 var _actors: Dictionary[int, SimActor] = {}
+var _routes: FloorRoutes
 
 
 func _init(run_seed: int, walkable: Rect2, developer: bool = false) -> void:
@@ -92,6 +93,13 @@ func inside_bounds(point: Vector2) -> Vector2:
 	return point.clamp(bounds.position, bounds.end)
 
 
+## The ways around walls. Null when all of the bounds is floor.
+func routes() -> FloorRoutes:
+	if _routes == null and floor_map != null:
+		_routes = FloorRoutes.new(floor_map)
+	return _routes
+
+
 ## Ends every order about an actor that has no health left. `step` calls it, and developer commands.
 func die(dead: SimActor) -> void:
 	dead.order = SimActor.Order.NONE
@@ -116,8 +124,16 @@ func _obey(command: SimCommand) -> void:
 	if command.order == SimActor.Order.ATTACK:
 		subject.order_target = command.target
 	else:
-		subject.order_point = inside_bounds(command.point)
+		subject.order_point = _destination(subject, command.point)
+		subject.route.clear()
 	subject.order = command.order
+
+
+## The point itself, or the closest one the walker can get to.
+func _destination(walker: SimActor, point: Vector2) -> Vector2:
+	if floor_map == null:
+		return inside_bounds(point)
+	return routes().reachable(walker.position, point)
 
 
 func _decide(hunter: SimActor) -> void:
@@ -133,9 +149,12 @@ func _decide(hunter: SimActor) -> void:
 
 func _walk(walker: SimActor, to: Vector2) -> void:
 	var distance := walker.stats.speed / TICKS_PER_SECOND
-	var next := to
-	if walker.position.distance_to(to) > distance + ARRIVAL_TOLERANCE:
-		next = walker.position + walker.position.direction_to(to) * distance
+	var aim := to
+	if floor_map != null:
+		aim = routes().heading(walker, _destination(walker, to))
+	var next := aim
+	if walker.position.distance_to(aim) > distance + ARRIVAL_TOLERANCE:
+		next = walker.position + walker.position.direction_to(aim) * distance
 	walker.position = next if floor_map == null else floor_map.slide(walker.position, next)
 
 

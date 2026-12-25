@@ -51,7 +51,11 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
   `[0, 0, 3, 2]` has a wall from `(2, 0)` to `(3, 1)`.
   - The floor includes its edges: a point on the side of a wall is on the floor.
   - A step goes first along `x`, then along `y`, each as far as the floor goes. So an actor slides along a wall,
-    or stops at it. Nobody finds a way around it, and attacks still only measure distance.
+    or stops at it.
+  - An actor with a wall between it and where it goes (a `move` or a target) walks the shortest way there,
+    turning at the corners of walls (ADR 0023). With a clear straight line it walks as without walls.
+    Attacks and detection still only measure distance.
+  - A `move` to a point that cannot be walked to becomes a move to the closest point that can.
   - A point in a wall (a starting position, a `move`, a `teleport`, an added actor) becomes the nearest point of
     the floor. Of several, the one in the lowest row, then the lowest column.
 - `actors`: in the order they act. An actor's id is its place in the list, from 1. A starting position outside the

@@ -1,0 +1,23 @@
+{
+	"name": "An actor inside a U-shaped wall walks out of it and around to the other side",
+	"seed": 1,
+	"bounds": [0, 0, 7, 6],
+	"floor": [
+		".......",
+		".#...#.",
+		".#...#.",
+		".#...#.",
+		".#####.",
+		"......."
+	],
+	"ticks": 120,
+	"actors": [
+		{"position": [3.5, 2.5], "speed": 6, "max_health": 10, "detection": 0, "attack": {"damage": 4, "reach": 1, "cooldown_ticks": 30}}
+	],
+	"commands": [
+		{"tick": 1, "actor": 1, "move": [3.5, 5.5]}
+	],
+	"expect": [
+		{"tick": 120, "actor": 1, "position": [3.5, 5.5], "order": "none"}
+	]
+}

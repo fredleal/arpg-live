@@ -1,5 +1,5 @@
 {
-	"name": "An actor that walks into a corner stays in it",
+	"name": "An actor shut in by walls walks to the corner closest to where it was sent",
 	"seed": 1,
 	"bounds": [0, 0, 4, 4],
 	"floor": [
@@ -16,6 +16,6 @@
 		{"tick": 1, "actor": 1, "move": [3.5, 3.5]}
 	],
 	"expect": [
-		{"tick": 60, "actor": 1, "position": [2, 2], "order": "move"}
+		{"tick": 60, "actor": 1, "position": [2, 2], "order": "none"}
 	]
 }

@@ -5,14 +5,23 @@ extends RefCounted
 
 const SEED := 70
 const ROOM := Rect2(-20, -20, 40, 40)
+## The hunters that are also measured on a floor with walls: 60 by 60 tiles with a block of
+## `BLOCK` tiles a side every `SPACING`.
+const WALLED_SIZE := 50
+const WALLED_ROOM := Rect2(-30, -30, 60, 60)
+const SPACING := 10
+const BLOCK := 4
 
 
-static func create(size: int) -> Simulation:
-	var simulation := Simulation.new(SEED, ROOM)
+static func create(size: int, walled: bool = false) -> Simulation:
+	var room := WALLED_ROOM if walled else ROOM
+	var simulation := Simulation.new(SEED, room)
+	if walled:
+		simulation.floor_map = _blocks()
 	var stats := _stats()
 	for index in size:
-		var x := simulation.rng.range_float(ROOM.position.x, ROOM.end.x)
-		var y := simulation.rng.range_float(ROOM.position.y, ROOM.end.y)
+		var x := simulation.rng.range_float(room.position.x, room.end.x)
+		var y := simulation.rng.range_float(room.position.y, room.end.y)
 		var id := simulation.add_actor(stats, Vector2(x, y))
 		simulation.actor(id).invincible = true
 	for id in range(1, size + 1):
@@ -21,8 +30,8 @@ static func create(size: int) -> Simulation:
 
 
 ## One repetition: the time of every tick in microseconds, and the final state hash.
-static func measure(size: int, ticks: int) -> Dictionary:
-	var simulation := create(size)
+static func measure(size: int, ticks: int, walled: bool = false) -> Dictionary:
+	var simulation := create(size, walled)
 	var times := PackedFloat64Array()
 	times.resize(ticks)
 	for tick in ticks:
@@ -30,6 +39,17 @@ static func measure(size: int, ticks: int) -> Dictionary:
 		simulation.step()
 		times[tick] = Time.get_ticks_usec() - start
 	return {"times": times, "hash": StateHash.of(simulation)}
+
+
+static func _blocks() -> FloorMap:
+	var rows := PackedStringArray()
+	for y in int(WALLED_ROOM.size.y):
+		var row := ""
+		for x in int(WALLED_ROOM.size.x):
+			var in_block := x % SPACING >= SPACING - BLOCK and y % SPACING >= SPACING - BLOCK
+			row += FloorMap.WALL if in_block else FloorMap.FLOOR
+		rows.append(row)
+	return FloorMap.new(Vector2i(WALLED_ROOM.position), rows)
 
 
 static func _stats() -> ActorStats:
