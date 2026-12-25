@@ -1,11 +1,19 @@
 # Numbers of every merge
 
+<img src="charts/download.svg" width="360" alt="Download kB of every merge into develop">
+<img src="charts/draw-calls.svg" width="360" alt="Draw calls of every merge into develop">
+<img src="charts/nodes.svg" width="360" alt="Nodes of every merge into develop">
+<img src="charts/code-lines.svg" width="360" alt="Code lines of every merge into develop">
+
+Each chart has the last 50 merges into develop, oldest on the left, with its biggest change marked.
+
 The last 20 merges, newest first. Under each number is the change from the merge before it into the same branch;
 ⚠️ marks a change above 5%. Download is the game without the engine, compressed; draw calls and nodes are of the
 game's first screen; code lines are the rules, the core and the features. CI writes this page: do not edit it.
 
 | Merge | Download kB | Draw calls | Nodes | Code lines |
 | --- | ---: | ---: | ---: | ---: |
+| #192<br>12-25 develop | 349.7<br>⚠️ +37.2% | 24<br>⚠️ +166.7% | 163<br>⚠️ +462.1% | 7524<br>⚠️ +69.8% |
 | #126<br>12-24 develop | 254.9<br>+0.4% | 9<br>= | 29<br>= | 4432<br>+0.9% |
 | #125<br>12-24 develop | 253.8<br>+2.9% | 9<br>= | 29<br>= | 4393<br>+2.2% |
 | #124<br>12-24 develop | 246.6<br>+0.1% | 9<br>= | 29<br>= | 4297<br>+0.0% |
