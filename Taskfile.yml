@@ -18,6 +18,7 @@ tasks:
       - task: export
       - task: lint
       - task: test
+      - task: test:scripts
       - task: simulate
       - task: dungeon
 
@@ -134,6 +135,11 @@ tasks:
     desc: Run the tests of the tools written in JavaScript
     cmds:
       - node --test tools/measure/*.test.mjs tools/release/*.test.mjs
+
+  test:scripts:
+    desc: Run the tests of the scripts that publish, review and hand out work, without network
+    cmds:
+      - node --test tools/scripts/*.test.mjs
 
   export:
     desc: Export every platform

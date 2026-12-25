@@ -1,0 +1,43 @@
+#!/usr/bin/env node
+// Stand-in for `gh`: answers from $STAND_INS/gh.json and writes each call to $STAND_INS/calls.jsonl.
+const fs = require("node:fs");
+const { execFileSync } = require("node:child_process");
+
+const dir = process.env.STAND_INS;
+const [command, ...args] = process.argv.slice(2);
+const call = { tool: "gh", method: "", path: "", fields: {} };
+let jq = "";
+for (let i = 0; i < args.length; i++) {
+  if (args[i] === "-X") call.method = args[++i];
+  else if (args[i] === "--jq") jq = args[++i];
+  else if (args[i] === "--input") call.fields = JSON.parse(fs.readFileSync(0, "utf8"));
+  else if (args[i] === "-f") {
+    const [key, ...value] = args[++i].split("=");
+    call.fields[key] = value.join("=");
+  } else if (!args[i].startsWith("--") && !call.path) call.path = args[i];
+}
+call.method ||= Object.keys(call.fields).length ? "POST" : "GET";
+if (command !== "api") call.path = `${command} ${call.path}`;
+fs.appendFileSync(`${dir}/calls.jsonl`, JSON.stringify(call) + "\n");
+
+// Holds the first list of issues of each agent until all of them asked, so that they race for sure.
+const agents = Number(process.env.RACE || 0);
+const marker = `${dir}/race-${process.env.AGENT}`;
+if (agents && call.path.includes("/issues?labels=") && !fs.existsSync(marker)) {
+  fs.writeFileSync(marker, "");
+  const deadline = Date.now() + 20000;
+  while (fs.readdirSync(dir).filter((name) => name.startsWith("race-")).length < agents) {
+    if (Date.now() > deadline) process.exit(1);
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20);
+  }
+}
+
+const routes = JSON.parse(fs.readFileSync(`${dir}/gh.json`, "utf8"));
+const route = `${call.method} ${call.path.split("?")[0]}`;
+if (!(route in routes)) {
+  if (call.method !== "GET") process.exit(0);
+  console.error(`gh: Not Found (HTTP 404): ${route}`);
+  process.exit(1);
+}
+const answer = JSON.stringify(routes[route]);
+process.stdout.write(jq ? execFileSync("jq", ["-rc", jq], { input: answer }) : answer);

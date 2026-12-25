@@ -1,0 +1,133 @@
+// Tests of scripts/preview.sh: what it deploys and what the comment on the pull request says.
+import assert from "node:assert/strict";
+import { chmodSync, rmSync } from "node:fs";
+import { test } from "node:test";
+import { repo, sandbox } from "./sandbox.mjs";
+
+const taskfile = "tasks:\n  export:panel:\n    cmds: [panel]\n  export:web:\n    cmds: [web]\n";
+const workflow = "- uses: chickensoft-games/setup-godot@abc\n  with:\n    version: 4.8.0\n";
+const oldComment = "<!-- pr-preview -->\n<!-- preview old-preview.vercel.app 0123456789abcdef abcdef0123456 -->";
+
+// A commit with the base and one on top with the pull request, plus what CI downloads before this script.
+function preview(context, { changed = true, base = "develop", state = "open", comment, ...options } = {}) {
+  const box = sandbox(context);
+  box.write("game/main.gd", "1");
+  box.write("Taskfile.yml", options.taskfile ?? taskfile);
+  box.write(".github/workflows/godot-build-web.yml", workflow);
+  box.write("tools/web/node_modules/.bin/vercel", '#!/bin/sh\nexec vercel "$@"\n');
+  box.git(".", "init", "--quiet");
+  box.git(".", "add", "game", "Taskfile.yml", ".github");
+  box.git(".", "commit", "--quiet", "-m", "base");
+  box.write(changed ? "game/main.gd" : "README.md", "2");
+  box.git(".", "add", changed ? "game" : "README.md");
+  box.git(".", "commit", "--quiet", "-m", "pull request");
+  box.write("build/evidence/start.png", "png");
+  box.write("build/evidence/replays/.keep", "");
+  box.json("gh.json", {
+    [`GET repos/${repo}/pulls/5`]: { state, head: { sha: "1234567aaaa" }, base: { ref: base } },
+    [`GET repos/${repo}/git/ref/heads/evidence`]: {},
+    [`GET repos/${repo}/issues/5/comments`]: comment
+      ? [{ id: 7, user: { login: "github-actions[bot]" }, body: comment }]
+      : [],
+  });
+  box.write("game.txt", "another game");
+  chmodSync(`${box.dir}/tools/web/node_modules/.bin/vercel`, 0o755);
+  const run = (action) => box.run("preview.sh", [action, "5"], { extra: { VERCEL_TOKEN: "stand-in" } });
+  const written = () => box.calls().find((call) => call.method !== "GET" && call.path.includes("/issues/"))?.fields.body;
+  const publish = async () => {
+    const result = await run("publish");
+    assert.equal(result.status, 0, result.stderr);
+    return written() ?? "";
+  };
+  const deploys = () => box.calls().filter((call) => call.tool === "vercel" && call.method === "deploy").length;
+  const removed = () => box.calls().filter((call) => call.method === "remove").map((call) => call.path);
+  return { ...box, run, publish, written, deploys, removed };
+}
+
+test("a changed game gets a new preview and loses the old one", async (context) => {
+  const box = preview(context);
+  box.json("vercel.json", { previews: ["old-preview.vercel.app", "new-preview.vercel.app"] });
+  const body = await box.publish();
+  assert.match(body, /\[Play this version\]\(https:\/\/new-preview\.vercel\.app\).*`1234567`/);
+  assert.match(body, /alt="start"/);
+  assert.equal(box.deploys(), 1);
+  assert.deepEqual(box.removed(), ["old-preview.vercel.app"]);
+});
+
+test("the same game as the last preview keeps its link", async (context) => {
+  const first = preview(context);
+  const [line, game] = (await first.publish()).match(/<!-- preview \S+ (\S+) \S+ -->/);
+  assert.ok(game);
+  const second = preview(context, { comment: `<!-- pr-preview -->\n${line}` });
+  assert.match(await second.publish(), /the game has not changed since/);
+  assert.equal(second.deploys(), 0);
+});
+
+test("the same game as the base is not deployed", async (context) => {
+  const box = preview(context, { changed: false });
+  assert.match(await box.publish(), /does not change the game\.\*\* \[Staging\].* had another version/);
+  assert.equal(box.deploys(), 0);
+});
+
+test("a game that staging already has links to staging", async (context) => {
+  const first = preview(context);
+  const game = (await first.publish()).match(/<!-- preview \S+ (\S+) \S+ -->/)[1];
+  const box = preview(context);
+  box.write("game.txt", `${game}\n`);
+  assert.match(await box.publish(), /\[Play this version on staging\]/);
+  assert.equal(box.deploys(), 0);
+});
+
+test("the comment says it could not check when staging does not answer", async (context) => {
+  const box = preview(context, { changed: false });
+  rmSync(`${box.dir}/game.txt`);
+  const body = await box.publish();
+  assert.match(body, /could not check/);
+  assert.doesNotMatch(body, /another version/);
+});
+
+test("at the daily limit the old preview stays and is called out of date", async (context) => {
+  const box = preview(context, { comment: oldComment });
+  box.json("vercel.json", { deploy: "limit" });
+  assert.match(await box.publish(), /\*\*Out of date:\*\*.*`abcdef0`.*old-preview\.vercel\.app/);
+});
+
+test("at the daily limit without an old preview there is no link", async (context) => {
+  const box = preview(context);
+  box.json("vercel.json", { deploy: "limit" });
+  assert.match(await box.publish(), /\*\*No link to play:\*\*/);
+});
+
+test("another error of Vercel fails and writes no comment", async (context) => {
+  const box = preview(context);
+  box.json("vercel.json", { deploy: "error" });
+  const result = await box.run("publish");
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /something else/);
+  assert.equal(box.written(), undefined);
+});
+
+test("nothing is published for a closed pull request", async (context) => {
+  const box = preview(context, { state: "closed" });
+  assert.equal(await box.publish(), "");
+  assert.equal(box.deploys(), 0);
+});
+
+test("closing a pull request deletes its previews and keeps the screenshots", async (context) => {
+  const box = preview(context, { comment: '<!-- pr-preview -->\n#### start\n<img alt="start">' });
+  box.json("vercel.json", { previews: ["old-preview.vercel.app"] });
+  const result = await box.run("remove");
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(box.removed(), ["old-preview.vercel.app"]);
+  assert.match(box.written(), /its preview was deleted[^]*#### start[^]*<img alt="start">/);
+});
+
+for (const missing of ["panel", "web"]) {
+  test(`the script stops when the task export:${missing} is missing`, async (context) => {
+    const box = preview(context, { taskfile: taskfile.replace(`export:${missing}:`, "other:") });
+    const result = await box.run("publish");
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, new RegExp(`export:${missing}`));
+    assert.equal(box.deploys(), 0);
+  });
+}
