@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://features/enemy/enemy.gd" id="1_enemy"]
+[ext_resource type="PackedScene" path="res://features/enemy/health_bar.tscn" id="7_health"]
 
 [sub_resource type="StandardMaterial3D" id="skin"]
 albedo_color = Color(0.85, 0.12, 0.12, 1)
@@ -18,3 +19,6 @@ script = ExtResource("1_enemy")
 [node name="Body" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
 mesh = SubResource("cone")
+
+[node name="HealthBar" parent="." instance=ExtResource("7_health")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.0, 0)

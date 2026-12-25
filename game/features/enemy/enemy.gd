@@ -30,6 +30,8 @@ func refresh() -> void:
 	var actor := world.simulation.actor(actor_id)
 	if actor:
 		BodyView.show_actor(self, actor)
+		var bar: HealthBar = $HealthBar
+		bar.show_health(actor.health)
 		var warning: PrepareWarning = get_node_or_null("PrepareWarning")
 		if warning:
 			warning.show_actor(actor, world.simulation.tick_count)
