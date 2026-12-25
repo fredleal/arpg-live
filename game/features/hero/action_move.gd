@@ -80,11 +80,14 @@ func _on_floor(pushed: Vector2) -> Vector2:
 
 
 func _walk(direction: Vector2) -> void:
-	var from := orders.hero().position
+	var walker := orders.hero()
+	var from := walker.position
 	var turned := _direction == Vector2.ZERO or absf(direction.angle_to(_direction)) > TURN
-	var near := orders.given == _given and from.distance_to(_sent) < REFILL
+	# A wall can end the way before `_sent`, so what counts is where the order of the hero ends.
+	var ends := walker.order == SimActor.Order.NONE or from.distance_to(walker.order_point) < REFILL
+	var near := orders.given == _given and ends
 	var point := from + direction * AHEAD
-	# Against the edge of the floor the hero stays put: the same order is not sent every frame.
+	# Against the edge of the floor the hero can stay put: the same order is not sent every frame.
 	if turned or (near and point.distance_to(_sent) > MIN_CHANGE):
 		_direction = direction
 		_sent = point

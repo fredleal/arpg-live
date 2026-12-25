@@ -73,6 +73,19 @@ func test_a_held_key_keeps_walking_and_releasing_it_stops() -> void:
 	assert_vector(_hero().position).is_equal(end)
 
 
+func test_a_held_key_slides_along_a_wall_to_its_corner() -> void:
+	var room := _world.simulation.bounds
+	var corner := room.position
+	_world.simulation.actor(2).health.apply_damage(999)
+	_hero().position = Vector2(corner.x + 1.0, room.get_center().y)
+
+	# Up on the screen is towards the corner with the lowest x and y.
+	DeviceInput.key(KEY_W, true)
+	_run(300)
+
+	assert_float(_hero().position.distance_to(corner)).is_less(ActionMove.REFILL)
+
+
 func test_attack_takes_the_closest_enemy_in_front() -> void:
 	var near_behind := _actor_at(Vector2(0, 2), 1.0)
 	var far_ahead := _actor_at(Vector2(0, -1), 4.0)

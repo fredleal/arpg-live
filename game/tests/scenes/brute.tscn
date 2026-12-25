@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" path="res://features/combat/combat_effects.tscn" id="9_effects"]
 [ext_resource type="PackedScene" path="res://features/prototype/fight_hud.tscn" id="10_hud"]
 [ext_resource type="PackedScene" path="res://features/sound/fight_sounds.tscn" id="11_sounds"]
+[ext_resource type="Script" path="res://features/hero/action_move.gd" id="20_action"]
 
 [node name="BruteTest" type="Node3D"]
 script = ExtResource("1_scene")
@@ -31,6 +32,12 @@ script = ExtResource("6_orders")
 script = ExtResource("7_pointer")
 camera = NodePath("../IsoCamera")
 orders = NodePath("../HeroOrders")
+
+[node name="ActionMove" type="Node" parent="." node_paths=PackedStringArray("camera", "orders", "hero")]
+script = ExtResource("20_action")
+camera = NodePath("../IsoCamera")
+orders = NodePath("../HeroOrders")
+hero = NodePath("../Hero")
 
 [node name="IsoCamera" parent="." instance=ExtResource("8_camera")]
 

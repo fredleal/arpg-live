@@ -13,6 +13,7 @@
 [ext_resource type="Script" path="res://features/dungeon/dungeon_bodies.gd" id="11_bodies"]
 [ext_resource type="PackedScene" path="res://features/dungeon/exit_marker.tscn" id="12_exit"]
 [ext_resource type="PackedScene" path="res://features/minimap/minimap.tscn" id="13_map"]
+[ext_resource type="Script" path="res://features/hero/action_move.gd" id="20_action"]
 
 [node name="DungeonWalk" type="Node3D"]
 script = ExtResource("1_test")
@@ -45,6 +46,12 @@ script = ExtResource("9_pointer")
 camera = NodePath("../IsoCamera")
 orders = NodePath("../HeroOrders")
 floor_view = NodePath("../FloorView")
+
+[node name="ActionMove" type="Node" parent="." node_paths=PackedStringArray("camera", "orders", "hero")]
+script = ExtResource("20_action")
+camera = NodePath("../IsoCamera")
+orders = NodePath("../HeroOrders")
+hero = NodePath("../Hero")
 
 [node name="IsoCamera" parent="." node_paths=PackedStringArray("target") instance=ExtResource("5_camera")]
 target = NodePath("../Hero")
