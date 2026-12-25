@@ -70,9 +70,9 @@ now starts in a dungeon (`README.md`).
 | Evidence: screenshot | M1 | `task test:web` opens `game/tests/scenes/` of the web build in Chromium; pictures and changed scenes in a PR comment | A scene fails to show or prints an error (changed pictures do not block) |
 | Reviewer | M1 | claude-code-action, fresh context: the PR description, the diff and `task map` | Asks for changes, or did not run (ADR 0007) |
 | Evidence: replay | M2 | `task replay:gif` plays recordings in the web build → GIF, final state hash | Hash differs from expected |
-| Metrics | M3 | `task metrics:compare`: size, drawing, code and start time of a PR and its base | Never |
+| Metrics | M3 | `task metrics:compare`: size, drawing, code, start time and time per tick of a PR and its base | Never |
 | Golden image | M3, not built (#225) | Perceptual diff against baseline | Diff above tolerance without an approved baseline |
-| Performance | M3, not built (#226) | Time per tick and frame time vs the base (`task bench` compares by hand today) | It regresses beyond the limit |
+| Performance | M3, not built (#226) | A limit on the time per tick (the numbers are already in the Metrics lane) and a check of the frame time | It regresses beyond the limit |
 
 Two invariants keep the lanes portable, and both also make them simpler:
 
