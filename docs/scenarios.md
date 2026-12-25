@@ -37,7 +37,7 @@ the run never reaches, an empty `expect`, or a folder without scenarios is a fai
 
 To see the moment, paste the same text in "Open situation", in the scene that `situation.scene` names.
 
-## Run: `seed`, `bounds`, `floor`, `actors`, `commands`, `developer`
+## Run: `seed`, `bounds`, `floor`, `exit`, `actors`, `commands`, `developer`
 
 A recording is this part plus `ticks` (`docs/recordings.md`).
 
@@ -58,6 +58,9 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
   - A `move` to a point that cannot be walked to becomes a move to the closest point that can.
   - A point in a wall (a starting position, a `move`, a `teleport`, an added actor) becomes the nearest point of
     the floor. Of several, the one in the lowest row, then the lowest column.
+- `exit` (optional): `{"position": [x, y], "radius": meters}`, with a radius above 0. The hero then wins by being
+  alive within the radius (the edge included) of that point, also with enemies alive, and killing every enemy does
+  not win. Without an exit the hero wins when it is the last one alive. A dead hero loses in both cases.
 - `actors`: in the order they act. An actor's id is its place in the list, from 1. A starting position outside the
   floor is moved to the nearest point of it.
   - `position`, `speed` (meters per second), `max_health` (whole number), `detection` (meters).
@@ -94,7 +97,8 @@ Ignored unless `developer` is `true`. Those about a dead actor, or one that does
   - `actor` and at least one of `position`, `health`, `order` (`"none"`, `"move"` or `"attack"`);
   - `events`: everything that happened in that tick, in order; `[]` means nothing. An event is
     `{"kind": "hit", "actor", "target", "damage"}`, `{"kind": "prepare", "actor", "target"}` or
-    `{"kind": "death", "actor"}`.
+    `{"kind": "death", "actor"}`;
+  - `outcome`: `"ongoing"`, `"won"` or `"lost"`, for actor 1 as the hero.
 
 A position matches when it is at most **0.001 meters** from the expected one. Everything else must be equal.
 
