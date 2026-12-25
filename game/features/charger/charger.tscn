@@ -1,0 +1,214 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://features/enemy/enemy.gd" id="1_enemy"]
+[ext_resource type="Script" path="res://features/charger/charge_lane.gd" id="2_lane"]
+[ext_resource type="Script" path="res://features/charger/stun_mark.gd" id="3_stun"]
+[ext_resource type="PackedScene" path="res://features/enemy/health_bar.tscn" id="7_health"]
+[ext_resource type="Script" path="res://features/body/body_pose.gd" id="8_pose"]
+[ext_resource type="Resource" path="res://features/charger/charger_moves.tres" id="9_moves"]
+[ext_resource type="Script" path="res://features/body/body_shape.gd" id="10_shape"]
+[ext_resource type="Script" path="res://features/body/shape_mesh.gd" id="11_mesh"]
+
+[sub_resource type="Gradient" id="hide_colors"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875)
+colors = PackedColorArray(0.75, 0.33, 0.12, 1, 0.5, 0.2, 0.08, 1, 0.3, 0.14, 0.08, 1, 0.95, 0.92, 0.82, 1, 0.15, 0.1, 0.08, 1, 0.15, 0.1, 0.08, 1, 0.15, 0.1, 0.08, 1, 0.15, 0.1, 0.08, 1)
+
+[sub_resource type="GradientTexture1D" id="hide_palette"]
+gradient = SubResource("hide_colors")
+width = 8
+
+[sub_resource type="StandardMaterial3D" id="skin"]
+albedo_texture = SubResource("hide_palette")
+texture_filter = 0
+
+[sub_resource type="Resource" id="haunch"]
+script = ExtResource("10_shape")
+sides = 6
+bottom = Vector2(0.34, 0.34)
+top = Vector2(0.26, 0.26)
+height = 0.4
+at = Vector3(0, 0.55, 0.38)
+
+[sub_resource type="Resource" id="shoulders"]
+script = ExtResource("10_shape")
+sides = 6
+bottom = Vector2(0.46, 0.4)
+top = Vector2(0.4, 0.36)
+height = 0.6
+at = Vector3(0, 0.5, -0.14)
+
+[sub_resource type="Resource" id="mane"]
+script = ExtResource("10_shape")
+bottom = Vector2(0.08, 0.42)
+top = Vector2(0.05, 0.2)
+height = 0.24
+at = Vector3(0, 1.08, -0.08)
+color = 2
+
+[sub_resource type="Resource" id="head"]
+script = ExtResource("10_shape")
+sides = 6
+bottom = Vector2(0.24, 0.22)
+top = Vector2(0.2, 0.2)
+height = 0.36
+at = Vector3(0, 0.52, -0.62)
+
+[sub_resource type="Resource" id="snout"]
+script = ExtResource("10_shape")
+bottom = Vector2(0.15, 0.12)
+top = Vector2(0.13, 0.11)
+height = 0.2
+at = Vector3(0, 0.52, -0.86)
+color = 1
+
+[sub_resource type="Resource" id="horn"]
+script = ExtResource("10_shape")
+bottom = Vector2(0.08, 0.08)
+top = Vector2(0.01, 0.01)
+height = 0.5
+at = Vector3(0.2, 0.82, -0.7)
+turn = Vector3(-65, 0, -20)
+color = 3
+pair = true
+
+[sub_resource type="PrimitiveMesh" id="body"]
+script = ExtResource("11_mesh")
+shapes = Array[ExtResource("10_shape")]([SubResource("haunch"), SubResource("shoulders"), SubResource("mane"), SubResource("head"), SubResource("snout"), SubResource("horn")])
+material = SubResource("skin")
+
+[sub_resource type="Resource" id="front_shin"]
+script = ExtResource("10_shape")
+sides = 6
+bottom = Vector2(0.1, 0.1)
+top = Vector2(0.16, 0.16)
+height = 0.55
+at = Vector3(0, -0.58, 0)
+color = 1
+
+[sub_resource type="Resource" id="front_hoof"]
+script = ExtResource("10_shape")
+bottom = Vector2(0.13, 0.16)
+top = Vector2(0.11, 0.12)
+height = 0.12
+at = Vector3(0, -0.64, -0.02)
+color = 4
+
+[sub_resource type="PrimitiveMesh" id="front_leg"]
+script = ExtResource("11_mesh")
+shapes = Array[ExtResource("10_shape")]([SubResource("front_shin"), SubResource("front_hoof")])
+material = SubResource("skin")
+
+[sub_resource type="Resource" id="hind_shin"]
+script = ExtResource("10_shape")
+sides = 6
+bottom = Vector2(0.09, 0.09)
+top = Vector2(0.15, 0.15)
+height = 0.5
+at = Vector3(0, -0.52, 0)
+color = 1
+
+[sub_resource type="Resource" id="hind_hoof"]
+script = ExtResource("10_shape")
+bottom = Vector2(0.12, 0.15)
+top = Vector2(0.1, 0.11)
+height = 0.12
+at = Vector3(0, -0.58, -0.02)
+color = 4
+
+[sub_resource type="PrimitiveMesh" id="hind_leg"]
+script = ExtResource("11_mesh")
+shapes = Array[ExtResource("10_shape")]([SubResource("hind_shin"), SubResource("hind_hoof")])
+material = SubResource("skin")
+
+[sub_resource type="StandardMaterial3D" id="area"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 0.45, 0, 0.3)
+
+[sub_resource type="BoxMesh" id="area_mesh"]
+material = SubResource("area")
+size = Vector3(1, 0.02, 1)
+
+[sub_resource type="StandardMaterial3D" id="fill"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 0.2, 0, 0.55)
+
+[sub_resource type="BoxMesh" id="fill_mesh"]
+material = SubResource("fill")
+size = Vector3(1, 0.02, 1)
+
+[sub_resource type="StandardMaterial3D" id="star"]
+shading_mode = 0
+albedo_color = Color(1, 0.9, 0.2, 1)
+
+[sub_resource type="BoxMesh" id="star_mesh"]
+material = SubResource("star")
+size = Vector3(0.18, 0.18, 0.18)
+
+[node name="Charger" type="Node3D"]
+script = ExtResource("1_enemy")
+
+[node name="Pose" type="Node3D" parent="."]
+script = ExtResource("8_pose")
+moves = ExtResource("9_moves")
+
+[node name="Body" type="MeshInstance3D" parent="Pose"]
+mesh = SubResource("body")
+
+[node name="ArmLeft" type="MeshInstance3D" parent="Pose"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.32, 0.7, -0.3)
+mesh = SubResource("front_leg")
+
+[node name="ArmRight" type="MeshInstance3D" parent="Pose"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.32, 0.7, -0.3)
+mesh = SubResource("front_leg")
+
+[node name="LegLeft" type="MeshInstance3D" parent="Pose"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.24, 0.64, 0.42)
+mesh = SubResource("hind_leg")
+
+[node name="LegRight" type="MeshInstance3D" parent="Pose"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24, 0.64, 0.42)
+mesh = SubResource("hind_leg")
+
+[node name="ChargeLane" type="Node3D" parent="."]
+visible = false
+script = ExtResource("2_lane")
+
+[node name="Area" type="MeshInstance3D" parent="ChargeLane"]
+mesh = SubResource("area_mesh")
+
+[node name="Fill" type="MeshInstance3D" parent="ChargeLane"]
+mesh = SubResource("fill_mesh")
+
+[node name="Mark" type="Label3D" parent="ChargeLane"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, 0)
+billboard = 1
+no_depth_test = true
+pixel_size = 0.02
+modulate = Color(1, 0.85, 0, 1)
+outline_size = 24
+text = "!"
+font_size = 96
+
+[node name="StunMark" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+visible = false
+script = ExtResource("3_stun")
+
+[node name="First" type="MeshInstance3D" parent="StunMark"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0, 0)
+mesh = SubResource("star_mesh")
+
+[node name="Second" type="MeshInstance3D" parent="StunMark"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.22, 0, 0.39)
+mesh = SubResource("star_mesh")
+
+[node name="Third" type="MeshInstance3D" parent="StunMark"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.22, 0, -0.39)
+mesh = SubResource("star_mesh")
+
+[node name="HealthBar" parent="." instance=ExtResource("7_health")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)

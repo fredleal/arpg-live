@@ -2,7 +2,7 @@ extends "res://features/dungeon/dungeon_game.gd"
 ## The game after a whole dungeon that a robot won, to show the end message.
 
 ## A dungeon that the robot wins.
-const SEED := 31
+const SEED := 26
 ## Three minutes. It stops a run that no longer ends.
 const MAX_TICKS := 10800
 

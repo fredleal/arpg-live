@@ -53,6 +53,8 @@ var aim := Vector2.RIGHT
 var preparing: int
 ## The tick the prepared attack lands, or misses.
 var strike_tick: int
+## Its aim, run or stun as a charger, or null.
+var charge: Charge
 ## At most one item of each kind.
 var worn: Dictionary[Item.Kind, Item] = {}
 

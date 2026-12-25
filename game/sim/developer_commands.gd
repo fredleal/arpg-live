@@ -23,6 +23,7 @@ static func apply(simulation: Simulation, command: SimCommand) -> void:
 			subject.order = SimActor.Order.NONE
 			subject.memory = SimActor.Memory.NONE
 			subject.preparing = 0
+			subject.charge = null
 			subject.route.clear()
 			subject.turn = 0
 

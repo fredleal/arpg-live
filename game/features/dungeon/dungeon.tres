@@ -7,6 +7,7 @@
 [ext_resource type="Resource" path="res://features/brute/brute.tres" id="3_brute"]
 [ext_resource type="Resource" path="res://features/archer/archer.tres" id="4_archer"]
 [ext_resource type="Resource" path="res://features/healer/healer.tres" id="6_healer"]
+[ext_resource type="Resource" path="res://features/charger/charger.tres" id="7_charger"]
 
 [ext_resource type="Resource" path="res://features/chest/chest_drops.tres" id="6_chest"]
 
@@ -27,7 +28,7 @@ l_shape_weight = 2
 enemies_min = 1
 enemies_max = 4
 enemy = ExtResource("2_enemy")
-more_enemies = Array[ExtResource("5_stats")]([ExtResource("3_brute"), ExtResource("4_archer")])
+more_enemies = Array[ExtResource("5_stats")]([ExtResource("3_brute"), ExtResource("4_archer"), ExtResource("7_charger")])
 healer = ExtResource("6_healer")
 healer_group = 3
 chest_percent = 60

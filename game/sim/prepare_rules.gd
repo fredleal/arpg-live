@@ -8,13 +8,18 @@ static func begin(simulation: Simulation, attacker: SimActor, target: SimActor) 
 	attacker.prepared = attacker.attack
 	attacker.aim = ArrowRules.toward(attacker.position, target.position)
 	attacker.strike_tick = simulation.tick_count + attacker.attack.prepare_ticks
+	if attacker.attack.charge_speed > 0.0:
+		ChargerRules.aim(simulation, attacker)
 	simulation.events.append(SimEvent.new(SimEvent.Kind.PREPARE, attacker.id, target.id))
 
 
 ## The attacker stands until the strike tick. A target out of reach or behind a wall is missed,
 ## except by arrows all around, which leave anyway. A heal needs its target all the time: it ends at
-## once when the healer cannot get to it.
+## once when the healer cannot get to it. A charger then runs, and goes on here until it is over.
 static func finish(simulation: Simulation, attacker: SimActor) -> void:
+	if ChargerRules.busy(attacker):
+		ChargerRules.act(simulation, attacker)
+		return
 	var target := simulation.actor(attacker.preparing)
 	var cut := attacker.attack.healing > 0 and not AttackRules.can_hit(simulation, attacker, target)
 	if simulation.tick_count < attacker.strike_tick and not cut:
@@ -22,6 +27,9 @@ static func finish(simulation: Simulation, attacker: SimActor) -> void:
 	attacker.preparing = 0
 	# The cooldown counts from here, hit or miss.
 	attacker.last_attack_tick = simulation.tick_count
+	if attacker.attack.charge_speed > 0.0:
+		attacker.charge.phase = Charge.Phase.RUN
+		return
 	var all_around := attacker.attack.directions > 1
 	if all_around or AttackRules.can_hit(simulation, attacker, target):
 		StrikeRules.strike(simulation, attacker, target)
