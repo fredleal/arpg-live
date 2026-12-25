@@ -15,5 +15,8 @@ static func on(body: Node) -> void:
 		var own: StandardMaterial3D = shared.duplicate()
 		own.emission_enabled = true
 		own.emission = shared.albedo_color
+		# A body with a palette glows with each of its colors.
+		own.emission_texture = shared.albedo_texture
+		own.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
 		own.emission_energy_multiplier = ENERGY
 		mesh.material_override = own

@@ -4,7 +4,13 @@ extends Node3D
 
 const RULES: DungeonRules = preload("res://features/dungeon/dungeon.tres")
 
+## Where the progress is kept. Only the published game keeps it, not the test scenes made of it.
+var save_path := PlayerSave.PATH
+
 var _hero_id: int
+var _progress: DungeonProgress
+## The run that `start` began, until it is won: no other run counts, such as an opened situation.
+var _own: Simulation
 ## The run that is drawn. Opening a situation replaces the one of the world.
 var _shown: Simulation
 
@@ -32,7 +38,11 @@ func _ready() -> void:
 	_orders.world = _world
 	_effects.follow(_world)
 	_hud.restart_requested.connect(_on_restart_requested)
-	start(DungeonRun.seed_in(query))
+	var published: bool = (
+		scene_file_path == ProjectSettings.get_setting("application/run/main_scene")
+	)
+	_progress = DungeonProgress.open(query, save_path if published else "")
+	start(_progress.seed_value)
 
 
 func _process(_delta: float) -> void:
@@ -41,10 +51,13 @@ func _process(_delta: float) -> void:
 	_show_state()
 
 
-## Begins the dungeon of `seed_value`.
+## Begins the dungeon of `seed_value`, with what the hero has kept.
 func start(seed_value: int) -> void:
 	var dungeon := DungeonGenerator.generate(RULES, seed_value)
+	_progress.seed_value = seed_value
 	_hero_id = DungeonRun.start(_world, dungeon, RULES, seed_value)
+	_own = _world.simulation
+	_progress.dress(_own.actor(_hero_id))
 	_orders.actor_id = _hero_id
 	_world.paused = false
 	_hero.basis = Basis.IDENTITY
@@ -52,15 +65,18 @@ func start(seed_value: int) -> void:
 	_show_state()
 
 
+## After a win the progress is at the next dungeon, after a loss still at the same one.
 func _on_restart_requested() -> void:
-	var result := Outcome.of(_world.simulation, _hero_id)
-	start(DungeonRun.seed_after(_world.simulation.seed_value, result))
+	start(_progress.seed_value)
 
 
 ## The hero stays at the exit: an enemy must not kill the winner.
 func _stop_when_won(_events: Array[SimEvent]) -> void:
 	if Outcome.of(_world.simulation, _hero_id) == Outcome.Result.WON:
 		_world.paused = true
+		if _world.simulation == _own:
+			_own = null
+			_progress.win(_world.simulation.actor(_hero_id))
 
 
 func _show_state() -> void:
