@@ -18,6 +18,7 @@
 
 [ext_resource type="PackedScene" path="res://features/prototype/fight_hud.tscn" id="22_hud"]
 [ext_resource type="PackedScene" path="res://features/sound/fight_sounds.tscn" id="23_sounds"]
+[ext_resource type="PackedScene" path="res://features/menu/game_menu.tscn" id="24_menu"]
 
 [node name="DungeonGame" type="Node3D"]
 script = ExtResource("1_test")
@@ -39,6 +40,7 @@ script = ExtResource("11_bodies")
 [node name="Minimap" parent="." instance=ExtResource("13_map")]
 
 [node name="ExitMarker" parent="." node_paths=PackedStringArray("camera", "avoid") instance=ExtResource("12_exit")]
+process_mode = 3
 camera = NodePath("../IsoCamera")
 avoid = NodePath("../Minimap/Box")
 
@@ -58,6 +60,7 @@ orders = NodePath("../HeroOrders")
 hero = NodePath("../Hero")
 
 [node name="IsoCamera" parent="." node_paths=PackedStringArray("target") instance=ExtResource("5_camera")]
+process_mode = 3
 target = NodePath("../Hero")
 min_view = Vector2(18, 13)
 
@@ -81,3 +84,5 @@ theme_override_constants/outline_size = 8
 theme_override_font_sizes/font_size = 28
 
 [node name="FightSounds" parent="." instance=ExtResource("23_sounds")]
+
+[node name="Menu" parent="." instance=ExtResource("24_menu")]

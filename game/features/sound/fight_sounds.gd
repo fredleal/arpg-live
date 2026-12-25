@@ -35,6 +35,12 @@ func _ready() -> void:
 	_show_choice()
 
 
+## The options can change the language while this runs.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		_show_choice()
+
+
 ## Call it again for each new fight.
 func follow(world: World, hero_id: int) -> void:
 	_world = world
