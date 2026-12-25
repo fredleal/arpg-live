@@ -102,7 +102,20 @@ func test_an_enemy_added_by_a_developer_command_has_a_bar() -> void:
 	assert_bool(_bar(added).visible).is_true()
 
 
+func test_every_kind_of_enemy_has_a_bar() -> void:
+	for kind: String in ["enemy/enemy", "brute/brute", "archer/archer"]:
+		var stats: ActorStats = load("res://features/%s.tres" % kind)
+		var id := _world.simulation.add_actor(stats, Vector2.ZERO)
+		_world.simulation.actor(id).health.apply_damage(1)
+
+		var body := Enemy.add_to(_scene, _world, id)
+
+		assert_bool(_bar(body).visible).override_failure_message(kind).is_true()
+
+
 func test_the_bar_changes_nothing_and_takes_no_tap() -> void:
+	# Or the world would tick by itself while a frame goes by.
+	_world.paused = true
 	var before := StateHash.of(_world.simulation)
 
 	_enemy(HURT).refresh()

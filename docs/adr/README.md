@@ -27,5 +27,8 @@
 | [0023](0023-ways-around-walls.md) | Ways around walls turn at their corners | Accepted |
 | [0024](0024-prepared-attacks.md) | Attacks with a preparation time | Accepted |
 | [0025](0025-walls-block-sight.md) | Walls block sight, and a hunter remembers where it saw its prey | Accepted |
+| [0026](0026-night-branch.md) | The branch `night` collects the work of the agents | Accepted |
+| [0027](0027-items-and-drops.md) | Items on the floor and what the dead drop | Accepted |
+| [0028](0028-arrows-and-kinds-of-hunter.md) | Arrows that travel, and one class per kind of hunter | Accepted |
 
 New ADRs copy the structure of an existing one: Status, Date, Context, Decision, Alternatives considered, Rationale.

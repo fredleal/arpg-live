@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://features/enemy/enemy.gd" id="1_enemy"]
 [ext_resource type="PackedScene" path="res://features/enemy/health_bar.tscn" id="7_health"]
+[ext_resource type="Script" path="res://features/body/body_pose.gd" id="8_pose"]
+[ext_resource type="Resource" path="res://features/enemy/enemy_moves.tres" id="9_moves"]
 
 [sub_resource type="StandardMaterial3D" id="skin"]
 albedo_color = Color(0.85, 0.12, 0.12, 1)
@@ -16,7 +18,11 @@ radial_segments = 6
 [node name="Enemy" type="Node3D"]
 script = ExtResource("1_enemy")
 
-[node name="Body" type="MeshInstance3D" parent="."]
+[node name="Pose" type="Node3D" parent="."]
+script = ExtResource("8_pose")
+moves = ExtResource("9_moves")
+
+[node name="Body" type="MeshInstance3D" parent="Pose"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
 mesh = SubResource("cone")
 

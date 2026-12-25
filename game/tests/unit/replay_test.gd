@@ -22,6 +22,24 @@ func test_it_shows_the_last_state_of_the_recording() -> void:
 	assert_bool(replay.bodies()[2].visible).is_false()
 
 
+func test_it_runs_on_until_the_dead_have_fallen() -> void:
+	var replay := _open("prototype_win")
+	var world: World = replay.get_node("World")
+
+	replay.advance(replay.ticks_left())
+
+	assert_int(world.clock()).is_equal(world.simulation.tick_count + Replay.TAIL_TICKS)
+
+
+func test_who_is_left_stands_at_rest_at_the_end() -> void:
+	var replay := _open("prototype_win")
+
+	replay.advance(replay.ticks_left())
+
+	var pose: BodyPose = replay.bodies()[1].get_node("Pose")
+	assert_that(pose.transform).is_equal(Transform3D.IDENTITY)
+
+
 func test_a_copied_situation_replays_too() -> void:
 	var replay := _open("copied_situation")
 
