@@ -51,3 +51,10 @@ func test_widening_leaves_no_narrow_spot() -> void:
 		var rows := FloorWidth.widened(PackedStringArray(tiles), 2)
 
 		assert_bool(DungeonFaults._has_narrow_floor(rows, 2)).is_false()
+
+
+func test_no_floor_is_narrow_for_corridors_of_one_tile() -> void:
+	var rows: PackedStringArray = ["....", ".#..", ".##.", "#..."]
+
+	assert_that(FloorWidth.narrow_spot(rows, 1)).is_equal(FloorWidth.NONE)
+	assert_array(FloorWidth.widened(rows, 1)).is_equal(rows)

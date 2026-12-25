@@ -12,6 +12,9 @@ const MAX_SIDE := 63
 
 ## The corner of a square of `width` tiles that would widen the first narrow place, or `NONE`.
 static func narrow_spot(rows: PackedStringArray, width: int) -> Vector2i:
+	# No floor is narrower than one tile.
+	if width <= 1:
+		return NONE
 	var floors := _masks(rows)
 	var squares := _squares(floors, width)
 	var spot := _narrow_step(floors, squares, width)
@@ -23,12 +26,7 @@ static func widened(rows: PackedStringArray, width: int) -> PackedStringArray:
 	var result := rows.duplicate()
 	var spot := narrow_spot(result, width)
 	while spot != NONE:
-		for y in range(spot.y, spot.y + width):
-			result[y] = (
-				result[y].substr(0, spot.x)
-				+ FloorMap.FLOOR.repeat(width)
-				+ (result[y].substr(spot.x + width))
-			)
+		RoomShapes.open(result, Rect2i(spot, Vector2i(width, width)))
 		spot = narrow_spot(result, width)
 	return result
 

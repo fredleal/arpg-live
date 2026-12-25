@@ -24,9 +24,9 @@ static func is_open(rows: PackedStringArray, room: Rect2i) -> bool:
 	return true
 
 
-## Gives a room its whole rectangle back.
-static func open(rows: PackedStringArray, room: Rect2i) -> void:
-	_fill(rows, room, FloorMap.FLOOR)
+## Makes the whole rectangle floor, such as the one of a room.
+static func open(rows: PackedStringArray, area: Rect2i) -> void:
+	_fill(rows, area, FloorMap.FLOOR)
 
 
 static func _pick(weights: PackedInt32Array, rng: Rng) -> Shape:
