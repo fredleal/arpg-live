@@ -34,6 +34,8 @@ var last_attack_tick: int
 var preparing: int
 ## The tick the prepared attack lands, or misses.
 var strike_tick: int
+## At most one item of each kind.
+var worn: Dictionary[Item.Kind, Item] = {}
 
 
 func _init(actor_id: int, actor_stats: ActorStats, start: Vector2) -> void:
@@ -43,3 +45,43 @@ func _init(actor_id: int, actor_stats: ActorStats, start: Vector2) -> void:
 	health = Health.new(stats.max_health)
 	# The first attack does not wait.
 	last_attack_tick = -stats.attack.cooldown_ticks if stats.attack else 0
+
+
+## Meters per second, with what is worn.
+func speed() -> float:
+	if worn.is_empty():
+		return stats.speed
+	var total := stats.speed
+	for item: Item in worn.values():
+		total += item.speed
+	return maxf(total, 0.0)
+
+
+## Of one hit, with what is worn. Only for an actor with an attack.
+func damage() -> int:
+	if worn.is_empty():
+		return stats.attack.damage
+	var total := stats.attack.damage
+	for item: Item in worn.values():
+		total += item.damage
+	return maxi(total, 0)
+
+
+## Returns what it wore of that kind, or null.
+func wear(item: Item) -> Item:
+	var old: Item = worn.get(item.kind)
+	worn[item.kind] = item
+	var total := stats.max_health
+	for each: Item in worn.values():
+		total += each.max_health
+	health.set_maximum(maxi(total, 1))
+	return old
+
+
+## In the order of the kinds.
+func worn_items() -> Array[Item]:
+	var items: Array[Item] = []
+	for kind: Item.Kind in Item.Kind.values():
+		if worn.has(kind):
+			items.append(worn[kind])
+	return items
