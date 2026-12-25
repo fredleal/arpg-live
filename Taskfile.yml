@@ -400,10 +400,11 @@ tasks:
       - scripts/night.sh merge
 
   night:retry:
-    desc: Run again the reviews and merges into night that stopped for a reason outside the pull request
+    desc: Run again the reviews and merges into night that stopped for a reason outside the pull request, and give back the issues of agents that stopped for good
     silent: true
     cmds:
       - scripts/night.sh retry
+      - scripts/queue.sh expire
 
   queue:claim:
     desc: Reserve the next issue for an agent; prints issue=<number> or none

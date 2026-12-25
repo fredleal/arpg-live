@@ -1,0 +1,28 @@
+{
+  "name": "A chest stays shut while an enemy of its room is alive, and opens once when they are dead",
+  "seed": 1,
+  "bounds": [-10, -10, 20, 20],
+  "developer": true,
+  "ticks": 40,
+  "actors": [
+    {"position": [0, 0], "speed": 6, "max_health": 10, "detection": 0, "attack": {"damage": 1, "reach": 1, "cooldown_ticks": 60}, "picks_up": true},
+    {"position": [8, 0], "speed": 4, "max_health": 10, "detection": 0, "attack": {"damage": 1, "reach": 1, "cooldown_ticks": 60}}
+  ],
+  "chests": [
+    {"position": [2, 0], "guards": [2], "drops": {"nothing": 0, "items": [{"weight": 1, "name": "Fine sword", "kind": "weapon", "damage": 8}]}}
+  ],
+  "commands": [
+    {"tick": 1, "actor": 1, "open": 1},
+    {"tick": 20, "actor": 2, "kill": true},
+    {"tick": 21, "actor": 1, "open": 1},
+    {"tick": 30, "actor": 1, "open": 1}
+  ],
+  "expect": [
+    {"tick": 9, "actor": 1, "order": "open"},
+    {"tick": 10, "actor": 1, "order": "none", "position": [1, 0]},
+    {"tick": 19, "floor": []},
+    {"tick": 21, "floor": [{"item": "Fine sword", "position": [2, 0]}]},
+    {"tick": 40, "floor": [{"item": "Fine sword", "position": [2, 0]}]},
+    {"tick": 40, "actor": 1, "order": "none", "wears": []}
+  ]
+}
