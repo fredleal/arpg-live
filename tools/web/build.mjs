@@ -3,7 +3,7 @@
 import { createReadStream, existsSync, readdirSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname, join } from "node:path";
-import { chromium } from "playwright";
+import * as playwright from "playwright";
 
 const BOOT_TIMEOUT_MS = 30_000;
 // Printed on every first visit: the page and Godot both register the service worker (ADR 0011).
@@ -20,7 +20,8 @@ export const testScenes = (scenesDir) =>
 // "main" is the game: the address without `?scene=`.
 export const sceneQuery = (scene) => (scene === "main" ? "" : `?scene=${encodeURIComponent(scene)}`);
 
-export async function openBuild(buildDir) {
+// `engine` is the browser that Playwright starts: chromium, firefox or webkit.
+export async function openBuild(buildDir, engine = "chromium") {
   // No COOP/COEP headers on purpose: GitHub Pages does not send them either (ADR 0011).
   const server = createServer((request, response) => {
     const { pathname } = new URL(request.url, "http://localhost");
@@ -30,7 +31,9 @@ export async function openBuild(buildDir) {
     createReadStream(file).pipe(response);
   });
   await new Promise((ready) => server.listen(0, "127.0.0.1", ready));
-  const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+  // Chromium has to be told to draw WebGL without a GPU. The others take no such switch.
+  const args = engine === "chromium" ? ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] : [];
+  const browser = await playwright[engine].launch({ args });
 
   // A started game at `query`. A new context has no cache and no service worker.
   // `errors` and `logs` keep growing with what the page prints. `startMs` is the time from the address to the

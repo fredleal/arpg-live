@@ -1,7 +1,9 @@
 // Opens the web build in a browser as a first-time visitor, once per test scene and screen shape, and takes a
 // screenshot of each: wide ones in <screenshot-dir>, upright ones in <screenshot-dir>/upright.
 // Fails if a scene does not show or if anything prints an error to the browser console.
-// Usage: node smoke.mjs <build-dir> <scenes-dir> <screenshot-dir>
+// Without <browsers> it opens every scene in Chromium. With them, such as `firefox,webkit`, it opens only the
+// game, the start scene and one fight in each, and saves the screenshots in <screenshot-dir>/<browser>.
+// Usage: node smoke.mjs <build-dir> <scenes-dir> <screenshot-dir> [browsers]
 import { mkdirSync, rmSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { openBuild, sceneQuery, testScenes } from "./build.mjs";
@@ -11,21 +13,22 @@ const SHAPES = [
   { folder: "upright", viewport: { width: 720, height: 1280 } },
 ];
 
-const [buildDir, scenesDir, screenshotDir] = process.argv.slice(2).map((path) => resolve(path));
+const FIGHT = "melee";
+
+const [buildDir, scenesDir, screenshotDir] = process.argv.slice(2, 5).map((path) => resolve(path));
+const browsers = process.argv[5]?.split(",");
 
 // The start scene goes right after the game: the others are compared with it.
-const others = testScenes(scenesDir);
+const others = browsers ? [FIGHT] : testScenes(scenesDir);
 const scenes = ["main", "start", ...others];
 
-const site = await openBuild(buildDir);
-
 // Returns the screenshot of one scene in one screen shape, or throws if it does not show.
-async function capture(scene, { folder, viewport }) {
+async function capture(site, scene, folder, viewport) {
   const { page, logs, errors, context } = await site.openPage(viewport, sceneQuery(scene));
   try {
     await page.waitForTimeout(1_000);
 
-    const image = await page.screenshot({ path: join(screenshotDir, folder, `${scene}.png`) });
+    const image = await page.screenshot({ path: join(folder, `${scene}.png`) });
     const colors = await page.evaluate(async (data) => {
       const picture = new Image();
       picture.src = `data:image/png;base64,${data}`;
@@ -46,27 +49,38 @@ async function capture(scene, { folder, viewport }) {
   }
 }
 
-let failure;
-try {
-  // Old screenshots would be posted as part of this build.
-  rmSync(screenshotDir, { recursive: true, force: true });
-  for (const shape of SHAPES) {
-    mkdirSync(join(screenshotDir, shape.folder), { recursive: true });
-    let start;
-    for (const scene of scenes) {
-      const image = await capture(scene, shape);
-      if (scene === "start") start = image;
-      // A name that the game does not know opens the start scene.
-      if (others.includes(scene) && image.equals(start)) throw new Error(`${scene}: the start scene stayed on the screen`);
+// Every scene in every screen shape, in one browser. Throws at the first one that does not show.
+async function smoke(engine, folder) {
+  const site = await openBuild(buildDir, engine);
+  try {
+    for (const shape of SHAPES) {
+      mkdirSync(join(folder, shape.folder), { recursive: true });
+      let start;
+      for (const scene of scenes) {
+        const image = await capture(site, scene, join(folder, shape.folder), shape.viewport);
+        if (scene === "start") start = image;
+        // A name that the game does not know opens the start scene.
+        if (others.includes(scene) && image.equals(start)) throw new Error(`${scene}: the start scene stayed on the screen`);
+      }
     }
+  } finally {
+    await site.close();
   }
-} catch (error) {
-  failure = error.message;
 }
-await site.close();
 
-if (failure) {
-  console.error(`Web build did not boot: ${failure}`);
-  process.exit(1);
+// Old screenshots would be posted as part of this build.
+rmSync(screenshotDir, { recursive: true, force: true });
+let failed = false;
+// One browser that fails does not hide what the next one does.
+for (const engine of browsers ?? ["chromium"]) {
+  const before = performance.now();
+  try {
+    await smoke(engine, browsers ? join(screenshotDir, engine) : screenshotDir);
+    console.log(`Web build booted in ${engine} in ${Math.round((performance.now() - before) / 1000)} s: ${scenes.join(", ")}`);
+  } catch (error) {
+    failed = true;
+    console.error(`Web build did not boot in ${engine}: ${error.message}`);
+  }
 }
-console.log(`Web build booted. Screenshots of ${scenes.join(", ")} in ${screenshotDir}`);
+if (failed) process.exit(1);
+console.log(`Screenshots in ${screenshotDir}`);
