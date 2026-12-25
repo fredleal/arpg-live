@@ -19,11 +19,21 @@ tasks:
       - task: quality
 
   quality:
-    desc: All checks that need no build, several at the same time
+    desc: All checks that need no build
     cmds:
-      # The output of each command is shown when it ends, so that they do not mix. `dungeon` has a time limit, so
-      # nothing heavy runs next to it.
+      - task: quality:code
+      - task: quality:rules
+
+  # CI runs the two parts on two machines. The output of each command is shown when it ends, so that they do not mix.
+  quality:code:
+    desc: The first part of quality, the dungeons and the light checks
+    cmds:
+      # `dungeon` has a time limit, so nothing heavy may run next to it.
       - task --output group --parallel dungeon lint test:scripts
+
+  quality:rules:
+    desc: The second part of quality, the unit tests and the simulations
+    cmds:
       - task --output group --parallel test simulate
 
   passed:
