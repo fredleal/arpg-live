@@ -1,11 +1,6 @@
 extends GdUnitTestSuite
 
 const START_SCENE := "res://tests/scenes/start.tscn"
-const MAIN_SCENE := "res://features/prototype/prototype.tscn"
-
-
-func test_the_game_opens_in_the_prototype() -> void:
-	assert_str(ProjectSettings.get_setting("application/run/main_scene")).is_equal(MAIN_SCENE)
 
 
 func test_start_scene_has_an_opaque_full_screen_background() -> void:

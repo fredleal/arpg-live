@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://tests/scenes/dungeon_walk.gd" id="1_test"]
+[ext_resource type="Script" path="res://features/dungeon/dungeon_game.gd" id="1_test"]
 [ext_resource type="Script" path="res://core/world.gd" id="2_world"]
 [ext_resource type="PackedScene" path="res://features/room/floor_view.tscn" id="3_view"]
 [ext_resource type="PackedScene" path="res://features/room/daylight.tscn" id="4_daylight"]
@@ -16,7 +16,10 @@
 [ext_resource type="Script" path="res://features/hero/action_move.gd" id="21_action"]
 [ext_resource type="PackedScene" path="res://features/loot/loot_view.tscn" id="20_loot"]
 
-[node name="DungeonWalk" type="Node3D"]
+[ext_resource type="PackedScene" path="res://features/prototype/fight_hud.tscn" id="22_hud"]
+[ext_resource type="PackedScene" path="res://features/sound/fight_sounds.tscn" id="23_sounds"]
+
+[node name="DungeonGame" type="Node3D"]
 script = ExtResource("1_test")
 
 [node name="World" type="Node" parent="."]
@@ -62,16 +65,19 @@ min_view = Vector2(18, 13)
 
 [node name="LootView" parent="." instance=ExtResource("20_loot")]
 
-[node name="Hud" type="CanvasLayer" parent="."]
+[node name="Hud" parent="." instance=ExtResource("22_hud")]
 
-[node name="Status" type="Label" parent="Hud"]
+[node name="Seed" type="Label" parent="Hud"]
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 16.0
 offset_top = -56.0
-offset_right = 480.0
+offset_right = 360.0
 offset_bottom = -16.0
+mouse_filter = 2
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 8
 theme_override_font_sizes/font_size = 28
+
+[node name="FightSounds" parent="." instance=ExtResource("23_sounds")]

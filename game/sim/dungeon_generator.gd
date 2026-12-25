@@ -114,7 +114,7 @@ static func _farthest_room(dungeon: Dungeon) -> int:
 static func _place_enemies(rules: DungeonRules, rng: Rng, dungeon: Dungeon) -> void:
 	dungeon.enemies.append(PackedVector2Array())
 	for index in range(1, dungeon.rooms.size()):
-		var places := _hidden_places(dungeon, dungeon.rooms[index], rules.enemy.detection)
+		var places := _hidden_places(dungeon, dungeon.rooms[index], rules.kind_of(index).detection)
 		var group := PackedVector2Array()
 		var count := rng.range_int(rules.enemies_min, rules.enemies_max)
 		while group.size() < count and not places.is_empty():

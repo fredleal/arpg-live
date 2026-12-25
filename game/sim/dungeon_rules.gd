@@ -24,13 +24,22 @@ extends Resource
 ## Per room, except the one the hero starts in.
 @export var enemies_min: int
 @export var enemies_max: int
-## The kind of enemy. None of them stands where it would notice the hero at the start.
+## The first kind of enemy. None of any kind stands where it would notice the hero at the start.
 @export var enemy: ActorStats
+## The other kinds, which the rooms take in turn after `enemy`.
+@export var more_enemies: Array[ActorStats] = []
 
 
 func cell_side() -> int:
 	@warning_ignore("integer_division")
 	return size / cells
+
+
+## The kind of every enemy of a room. Room 0, where the hero starts, has none.
+func kind_of(room: int) -> ActorStats:
+	var kinds: Array[ActorStats] = [enemy]
+	kinds.append_array(more_enemies)
+	return kinds[(room - 1) % kinds.size()]
 
 
 ## What is wrong with the numbers, or "" when a dungeon can be made of them.
@@ -75,6 +84,7 @@ func _hiding_problem() -> String:
 	# The nearest the farthest side of a room can be: past half a room, 2 tiles of wall and a room.
 	@warning_ignore("integer_division")
 	var hidden := room_side_min + (room_side_min + 1) / 2 + 1
-	if enemy.detection >= hidden:
+	var kinds := more_enemies + ([enemy] as Array[ActorStats])
+	if kinds.any(func(kind: ActorStats) -> bool: return kind.detection >= hidden):
 		return "the detection of the enemy must be under %d with this room_side_min" % hidden
 	return ""

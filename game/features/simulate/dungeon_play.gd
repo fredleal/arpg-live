@@ -4,8 +4,6 @@ extends RefCounted
 ## replays it.
 
 const RULES: DungeonRules = preload("res://features/dungeon/dungeon.tres")
-## Meters around the exit of the generator in which the hero has arrived.
-const EXIT_RADIUS := 1.0
 ## Three minutes of game time: several times what a run takes.
 const LIMIT := 180 * Simulation.TICKS_PER_SECOND
 
@@ -49,9 +47,7 @@ func play() -> Dictionary:
 func _simulation() -> Simulation:
 	var dungeon := DungeonGenerator.generate(RULES, _seed)
 	var simulation := Simulation.new(_seed, DungeonRun.bounds_of(dungeon))
-	DungeonRun.fill(simulation, dungeon, RULES.enemy)
-	simulation.exit_point = dungeon.exit
-	simulation.exit_radius = EXIT_RADIUS
+	DungeonRun.fill(simulation, dungeon, RULES)
 	return simulation
 
 

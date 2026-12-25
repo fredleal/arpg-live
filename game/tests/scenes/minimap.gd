@@ -1,4 +1,4 @@
-extends "res://tests/scenes/dungeon_walk.gd"
+extends "res://features/dungeon/dungeon_game.gd"
 ## The dungeon partly explored: the hero, who cannot be hurt here, has walked until the exit showed
 ## on the small map. The scene is paused there. Tap to go on.
 
