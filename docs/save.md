@@ -1,7 +1,7 @@
 # The player's save
 
 `PlayerSave` (`game/core/player_save.gd`) keeps what the player did and chose, in `user://player.json`.
-In a browser, `user://` is kept in IndexedDB, so it survives a reload. The game does not use it yet.
+In a browser, `user://` is kept in IndexedDB, so it survives a reload.
 
 ```json
 { "version": 1, "options": {}, "last_seed": 0, "dungeons_won": 0 }
@@ -19,6 +19,8 @@ var save := PlayerSave.load_file()
 save.dungeons_won += 1
 save.save_file()
 ```
+
+Options in use: `camera_shake` (true or false; without it, the reduced motion setting of the browser decides).
 
 A file that cannot be read, or has a newer version, is renamed to `player.json.<number>.old`, and the
 game starts with empty data.
