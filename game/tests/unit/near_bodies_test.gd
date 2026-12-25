@@ -31,7 +31,8 @@ func test_bodies_are_found_where_they_are_after_they_move() -> void:
 
 
 func test_a_wide_body_is_found_from_far_away() -> void:
-	_fill(40)
+	# Enough actors that the cells are looked up, and not every actor given.
+	_fill(80)
 	var wide := _simulation.add_actor(_stats(6.0), Vector2.ZERO)
 	var at := _simulation.actor(wide).position + Vector2(5.5, 0)
 
