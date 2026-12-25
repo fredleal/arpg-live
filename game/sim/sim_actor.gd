@@ -9,7 +9,13 @@ enum Memory { NONE, SEES, SEEKS }
 
 var id: int
 ## On the ground plane, in meters: x and y are the world's x and z.
-var position: Vector2
+var position: Vector2:
+	set(value):
+		position = value
+		if on_moved.is_valid():
+			on_moved.call(self)
+## Called with the actor after `position` is set (`NearBodies`).
+var on_moved: Callable
 ## Where it started.
 var home: Vector2
 ## It never leaves this area (`Simulation.keep_in`). Without a size it goes anywhere.
