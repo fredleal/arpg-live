@@ -16,7 +16,11 @@ of the rules, so replays and other languages must get the same one.
   grid point with exactly one wall among its four tiles. Ties go to the first corner by row, then by column.
 - A destination in another part of the floor becomes the closest point of the walker's part (`FloorRoutes`).
 - The corners to pass are kept in the actor and searched again only when the destination changes tile or the next
-  corner is out of sight. They are not in the state hash: they follow from the run so far.
+  corner is out of sight. A new move order to the same tile keeps them. They are not in the state hash: they follow
+  from the run so far.
+- At most 8 ways are searched in one tick, for all actors together, in the order they act. An actor with no search
+  left follows the way it has while its next corner is in sight, and otherwise waits where it is (issue #112).
+- The corners are joined when the first actor is put on the floor, so no tick has to do it.
 
 ## Alternatives considered
 
@@ -28,5 +32,11 @@ of the rules, so replays and other languages must get the same one.
 ## Rationale
 
 Shortest ways in a floor of tiles only turn at wall corners, so the search is small, exact and never zigzags. What
-each corner sees is computed once, when first needed. A search still tries every corner from the start, so floors
-with many more corners than a room has may need a better index.
+each corner sees is computed once, when the floor is set up: its cost grows with the square of the corners. A search
+still tries every corner from the start, so floors with many more corners than a room has may need a better index.
+
+The limit on searches is a rule of the game, because it can change where an actor is: another language must apply
+it too. It exists because 50 actors that all need a way in the same tick took longer than a frame. A fight with at
+most 8 searches in every tick, such as the wall scenarios and the recordings, goes as before. The price: with more,
+some actors start a few ticks later, and if the demand stayed above 8 for long, the last ones in order would get new
+ways least often.
