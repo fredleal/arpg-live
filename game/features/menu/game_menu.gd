@@ -151,6 +151,7 @@ func _fill_options() -> void:
 	if GameOptions.full_screen_allowed():
 		var state := "FULL_SCREEN_ON" if _options.full_screen else "FULL_SCREEN_OFF"
 		_rows.add_button("FullScreen", state, _change_full_screen)
+	HintMemory.add_button(_rows, options_path)
 	_rows.add_button("Back", "BACK", back)
 
 

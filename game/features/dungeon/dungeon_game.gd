@@ -56,6 +56,7 @@ func _ready() -> void:
 	)
 	_set_up_light(query)
 	_times_path = save_path if published else ""
+	($Hints as Hints).path = _times_path
 	_progress = DungeonProgress.open(query, _times_path)
 	start(_progress.seed_value)
 	# Test scenes made of the game keep `Esc` for the way back to their menu.
