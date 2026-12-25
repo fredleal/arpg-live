@@ -1,0 +1,38 @@
+class_name ArrowsView
+extends Node3D
+## Draws every arrow in the air of one world. The front of an arrow is -Z. It only draws.
+
+const ARROW: PackedScene = preload("res://features/combat/arrow.tscn")
+## Meters above the floor.
+const HEIGHT := 0.9
+
+var world: World
+
+var _drawn: Array[Node3D] = []
+
+
+func _process(_delta: float) -> void:
+	refresh()
+
+
+func refresh() -> void:
+	var arrows := world.simulation.arrows
+	while _drawn.size() < arrows.size():
+		var node: Node3D = ARROW.instantiate()
+		_drawn.append(node)
+		add_child(node)
+	for index in _drawn.size():
+		_drawn[index].visible = index < arrows.size()
+		if index < arrows.size():
+			_place(_drawn[index], arrows[index])
+
+
+## How many arrows are drawn now.
+func shown() -> int:
+	return _drawn.filter(func(node: Node3D) -> bool: return node.visible).size()
+
+
+func _place(node: Node3D, arrow: Arrow) -> void:
+	node.position = Vector3(arrow.position.x, HEIGHT, arrow.position.y)
+	var way := arrow.position.direction_to(arrow.end)
+	node.basis = Basis.looking_at(Vector3(way.x, 0, way.y))
