@@ -2,11 +2,17 @@
 
 [ext_resource type="Script" path="res://features/prototype/fight_hud.gd" id="1_hud"]
 
-[sub_resource type="StyleBoxFlat" id="shade"]
-bg_color = Color(0, 0, 0, 0.55)
+[sub_resource type="StyleBoxEmpty" id="clear"]
 
 [node name="Hud" type="CanvasLayer"]
 script = ExtResource("1_hud")
+
+[node name="Shade" type="ColorRect" parent="."]
+visible = false
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0, 0, 0, 0.55)
 
 [node name="HeroHealth" type="Label" parent="."]
 anchor_right = 0.5
@@ -35,6 +41,6 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 focus_mode = 0
 theme_override_font_sizes/font_size = 52
-theme_override_styles/normal = SubResource("shade")
-theme_override_styles/hover = SubResource("shade")
-theme_override_styles/pressed = SubResource("shade")
+theme_override_styles/normal = SubResource("clear")
+theme_override_styles/hover = SubResource("clear")
+theme_override_styles/pressed = SubResource("clear")

@@ -47,6 +47,19 @@ func test_a_press_started_too_early_does_not_restart_on_release() -> void:
 	assert_int(restarts.size()).is_equal(0)
 
 
+func test_the_dark_layer_covers_the_whole_screen_only_at_the_end() -> void:
+	var hud := await _shown_hud()
+	var shade: Control = hud.get_node("Shade")
+	var screen := hud.get_viewport().get_visible_rect()
+
+	assert_bool(shade.visible).is_true()
+	assert_that(shade.get_global_rect()).is_equal(screen)
+
+	hud.show_result(Outcome.Result.ONGOING)
+
+	assert_bool(shade.visible).is_false()
+
+
 ## The HUD of a finished fight, with its clock stopped: only the test advances it.
 func _shown_hud() -> FightHud:
 	var hud: FightHud = scene_runner(END_SCENE).scene().get_node("Hud")
