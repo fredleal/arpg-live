@@ -12,7 +12,7 @@ const RINGS := 30
 ## Moves the walker towards `next`, on the way to `goal`, without walking into a body. It steps
 ## around the body in the way, or trades places with it, or stays.
 static func step(simulation: Simulation, walker: SimActor, next: Vector2, goal: Vector2) -> void:
-	var end := _slid(simulation, walker.position, next)
+	var end := Walking.slid(simulation, walker.position, next)
 	var blocker := _blocker(simulation, walker, end)
 	if blocker == null:
 		walker.turn = 0
@@ -128,7 +128,7 @@ static func _step_around(
 ) -> bool:
 	var length := walker.position.distance_to(end)
 	var side := walker.position.direction_to(blocker.position).orthogonal() * signi(walker.turn)
-	var spot := _slid(simulation, walker.position, walker.position + side * length)
+	var spot := Walking.slid(simulation, walker.position, walker.position + side * length)
 	# A wall can cut a side step short. A tiny rest of it is no way around.
 	if walker.position.distance_to(spot) < length * 0.5:
 		return false
@@ -136,13 +136,6 @@ static func _step_around(
 		return false
 	walker.position = spot
 	return true
-
-
-## Where a step ends when only walls and the edge of the room are in the way.
-static func _slid(simulation: Simulation, from: Vector2, to: Vector2) -> Vector2:
-	if simulation.floor_map == null:
-		return simulation.inside_bounds(to)
-	return simulation.floor_map.slide(from, to)
 
 
 ## The way past a body in a one-tile corridor: a walker with a move order may trade places with

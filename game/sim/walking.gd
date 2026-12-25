@@ -15,6 +15,13 @@ static func step(simulation: Simulation, walker: SimActor, to: Vector2) -> void:
 	BodyRules.step(simulation, walker, next, to)
 
 
+## Where a step ends when only walls and the edge of the room are in the way.
+static func slid(simulation: Simulation, from: Vector2, to: Vector2) -> Vector2:
+	if simulation.floor_map == null:
+		return simulation.inside_bounds(to)
+	return simulation.floor_map.slide(from, to)
+
+
 ## The point itself, or the closest one the walker can get to.
 static func destination(simulation: Simulation, walker: SimActor, point: Vector2) -> Vector2:
 	if simulation.floor_map == null:
