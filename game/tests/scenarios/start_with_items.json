@@ -1,0 +1,13 @@
+{
+  "name": "A hero that starts with items has what they add from the first tick",
+  "seed": 0,
+  "bounds": [-8, -8, 16, 16],
+  "ticks": 1,
+  "actors": [
+    {"position": [0, 0], "speed": 4, "max_health": 100, "detection": 0, "attack": {"damage": 10, "reach": 1, "cooldown_ticks": 30}, "wears": [{"name": "Padded coat", "kind": "armor", "max_health": 20}]}
+  ],
+  "commands": [],
+  "expect": [
+    {"tick": 1, "actor": 1, "health": 120}
+  ]
+}

@@ -112,6 +112,8 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
   - `keep_distance` (optional, meters, 0 without it): a hunter that notices its prey closer than this steps away
     from it instead of attacking. When the step would take it less than half a step farther, it attacks.
   - `hunts` (optional): id of another actor. This actor then gives itself its orders.
+  - `wears` (optional): the items it has at the start, as a list like the `items` of `drops` without `weight`, at
+    most one of each kind. It starts at full health, with what they add.
   - `picks_up` (optional, `true` or `false`, `false` without it): the actor picks items up (see "Items").
   - `drops` (optional): what it may drop when it dies, as `{"nothing": 4, "items": [...]}`. Each item has `weight`,
     `name`, `kind` (`"weapon"`, `"armor"` or `"charm"`) and, optional, what it adds: `damage`, `max_health` (whole

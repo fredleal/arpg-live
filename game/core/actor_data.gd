@@ -4,7 +4,7 @@ extends RefCounted
 
 const KEYS: Array[String] = ["position", "speed", "max_health", "detection", "attack"]
 const OPTIONAL_KEYS: Array[String] = [
-	"hunts", "body_radius", "keep_distance", "picks_up", "drops", "volley", "haste", "room"
+	"hunts", "body_radius", "keep_distance", "picks_up", "drops", "volley", "haste", "room", "wears"
 ]
 
 
@@ -28,6 +28,13 @@ static func read_stats(data: Dictionary, where: String, check: DataCheck) -> Act
 	if data.has("drops"):
 		stats.drops = LootData.read_drops(data["drops"], where + " drops", check)
 	return stats
+
+
+## What the actor wears at the start.
+static func read_worn(data: Dictionary, where: String, check: DataCheck) -> Array[Item]:
+	if not data.has("wears"):
+		return []
+	return LootData.read_worn(check.list(data, "wears", where), where + " wears", check)
 
 
 static func _read_attack(

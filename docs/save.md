@@ -1,18 +1,23 @@
 # The player's save
 
 `PlayerSave` (`game/core/player_save.gd`) keeps what the player did and chose, in `user://player.json`.
-In a browser, `user://` is kept in IndexedDB, so it survives a reload. The game does not use it yet.
+In a browser, `user://` is kept in IndexedDB, so it survives a reload. The published game writes it when a
+dungeon is won, so that a loss or a reload starts the next dungeon again with what the hero had when it began.
+`?seed=<number>` neither reads nor writes it, and the test scenes do not either (`DungeonProgress`).
 
 ```json
-{ "version": 1, "options": {}, "last_seed": 0, "dungeons_won": 0 }
+{ "version": 2, "options": {}, "last_seed": 0, "dungeons_won": 0, "worn": [] }
 ```
 
 | Key | Value |
 | --- | --- |
 | `version` | Required, 1 or more |
 | `options` | One entry per option: true or false, a number or a text |
-| `last_seed` | Seed of the last dungeon, a whole number |
+| `last_seed` | Seed of the dungeon to play next, a whole number |
 | `dungeons_won` | How many dungeons were won, 0 or more |
+| `worn` | The items of the hero, as in `drops` (`docs/scenarios.md`) without `weight`, at most one of each kind |
+
+Version 1 had no `worn`; its step adds an empty list.
 
 ```gdscript
 var save := PlayerSave.load_file()
