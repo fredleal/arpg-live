@@ -12,6 +12,7 @@ set -euo pipefail
 repo="${GITHUB_REPOSITORY:-fredleal/arpg-live}"
 owner="${repo%%/*}"
 queue=agent-queue
+base=night # Where the agents start from and where their work goes (ADR 0026).
 limit=14 # PRs waiting for Fred plus issues in progress. Back to 3 after 2027-01-03 (ADR 0007).
 
 # Issues listed under the "Depends on" heading of an issue body.
@@ -19,9 +20,9 @@ dependencies() {
   awk 'tolower($0) ~ /^#+ +depends on/ { on = 1; next } /^#+ / { on = 0 } on' | grep -oE '#[0-9]+' | tr -d '#' || true
 }
 
-# An issue stays open until the release, so "done" means that develop has a commit that closes it.
+# An issue stays open until the release, so "done" means that `night` has a commit that closes it.
 is_merged() {
-  [ -n "$(git log origin/develop --extended-regexp --regexp-ignore-case --grep="(close[sd]?|fix(e[sd])?|resolve[sd]?) #$1([^0-9]|\$)" --format=%h -n 1)" ]
+  [ -n "$(git log "origin/$base" --extended-regexp --regexp-ignore-case --grep="(close[sd]?|fix(e[sd])?|resolve[sd]?) #$1([^0-9]|\$)" --format=%h -n 1)" ]
 }
 
 fetch_queue() {
@@ -84,7 +85,7 @@ claim() {
   local prs waiting held working number
   while true; do
     fetch_queue
-    git fetch --quiet origin +refs/heads/develop:refs/remotes/origin/develop
+    git fetch --quiet origin "+refs/heads/$base:refs/remotes/origin/$base"
     prs=$(gh api --paginate "repos/$repo/pulls?state=open&per_page=100" --jq '.[] | {labels: [.labels[].name], body}')
     waiting=$(jq -s '[.[] | select(.labels | index("waiting-for-fred"))] | length' <<<"$prs")
     held=$(reserved)
