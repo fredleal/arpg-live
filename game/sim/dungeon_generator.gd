@@ -3,6 +3,8 @@ extends RefCounted
 ## Makes a dungeon from a seed. It draws only whole numbers from `Rng`, so that every platform makes
 ## the same one. Each new room is beside an earlier one and joined to it, so all can be reached.
 
+## Meters. The boss stands this far from the exit, so that the shut exit can be reached.
+const BOSS_FROM_EXIT := Vector2(-3, -3)
 const SIDES: Array[Vector2i] = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
 
 
@@ -14,7 +16,7 @@ static func generate(rules: DungeonRules, seed_value: int) -> Dungeon:
 	_add_rooms(rules, rng, grid, dungeon)
 	dungeon.rows = _without_tight_places(grid.rows(), rules.corridor_width)
 	RoomShapes.apply(rules, rng, dungeon)
-	_place_start_and_exit(dungeon)
+	_place_start_and_exit(rules, dungeon)
 	_place_enemies(rules, rng, dungeon)
 	return dungeon
 
@@ -88,14 +90,22 @@ static func _join(grid: TileGrid, from: Vector2i, to: Vector2i, width: int) -> v
 
 
 ## The exit is in the middle of the room that is the most steps away from the start. That room is
-## opened, which can bring it nearer: then the choice is made again.
-static func _place_start_and_exit(dungeon: Dungeon) -> void:
+## opened, and grown for a boss, which can bring it nearer: then the choice is made again.
+static func _place_start_and_exit(rules: DungeonRules, dungeon: Dungeon) -> void:
 	dungeon.exit_room = _farthest_room(dungeon)
-	while not RoomShapes.is_open(dungeon.rows, dungeon.rooms[dungeon.exit_room]):
-		RoomShapes.open(dungeon.rows, dungeon.rooms[dungeon.exit_room])
+	while not _is_ready(rules, dungeon):
+		var room := rules.exit_area(dungeon.rooms[dungeon.exit_room])
+		dungeon.rooms[dungeon.exit_room] = room
+		RoomShapes.open(dungeon.rows, room)
+		dungeon.rows = _without_tight_places(dungeon.rows, rules.corridor_width)
 		dungeon.exit_room = _farthest_room(dungeon)
 	dungeon.start = Vector2(_middle(dungeon.rooms[0])) + Vector2(0.5, 0.5)
 	dungeon.exit = Vector2(_middle(dungeon.rooms[dungeon.exit_room])) + Vector2(0.5, 0.5)
+
+
+static func _is_ready(rules: DungeonRules, dungeon: Dungeon) -> bool:
+	var room := dungeon.rooms[dungeon.exit_room]
+	return room == rules.exit_area(room) and RoomShapes.is_open(dungeon.rows, room)
 
 
 static func _farthest_room(dungeon: Dungeon) -> int:
@@ -114,6 +124,9 @@ static func _farthest_room(dungeon: Dungeon) -> int:
 static func _place_enemies(rules: DungeonRules, rng: Rng, dungeon: Dungeon) -> void:
 	dungeon.enemies.append(PackedVector2Array())
 	for index in range(1, dungeon.rooms.size()):
+		if rules.boss != null and index == dungeon.exit_room:
+			dungeon.enemies.append(PackedVector2Array([dungeon.exit + BOSS_FROM_EXIT]))
+			continue
 		var places := _hidden_places(dungeon, dungeon.rooms[index], rules.sight_in(index))
 		var group := PackedVector2Array()
 		var count := rng.range_int(rules.enemies_min, rules.enemies_max)

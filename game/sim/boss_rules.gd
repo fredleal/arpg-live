@@ -22,6 +22,15 @@ static func is_left(simulation: Simulation, hunter: SimActor) -> bool:
 	return not prey.health.is_dead() and not inside
 
 
+## The guard of the exit while it fights the hero: it lives and the hero is in its room. Or null.
+static func fighting_guard(simulation: Simulation, hero_id: int) -> SimActor:
+	if not Outcome.is_shut(simulation):
+		return null
+	var guard := simulation.actor(simulation.exit_guard)
+	var at := simulation.actor(hero_id).position
+	return guard if guard.room.grow(Simulation.ARRIVAL_TOLERANCE).has_point(at) else null
+
+
 ## Back to where it started, unhurt. An attack it was preparing is given up.
 static func go_home(boss: SimActor) -> void:
 	boss.health.restore()

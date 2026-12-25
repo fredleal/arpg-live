@@ -26,6 +26,7 @@ var _page_calls: Array[JavaScriptObject] = []
 @onready var _hud: FightHud = $Hud
 @onready var _loot: LootView = $LootView
 @onready var _floor: FloorView = $FloorView
+@onready var _exit: ExitMarker = $ExitMarker
 @onready var _camera: IsoCamera = $IsoCamera
 @onready var _room_view := _camera.min_view
 
@@ -100,6 +101,7 @@ func _show_state() -> void:
 			_add_body(each.id)
 		_refresh_body(each.id)
 	_show_fight(actors)
+	_show_exit()
 	_loot.refresh()
 
 
@@ -131,6 +133,15 @@ func _refresh_body(actor_id: int) -> void:
 		body.refresh()
 	else:
 		(body as Enemy).refresh()
+
+
+## Only an exit with a guard, so that whether it is shut can be seen.
+func _show_exit() -> void:
+	var simulation := _world.simulation
+	_exit.visible = simulation.exit_guard != 0
+	if _exit.visible:
+		_exit.show_at(simulation.exit_point)
+		_exit.show_shut(Outcome.is_shut(simulation))
 
 
 ## The health and the end message are of one hero against one enemy.

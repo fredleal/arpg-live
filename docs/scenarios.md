@@ -70,12 +70,14 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
   - A hunter that had noticed its prey and no longer sees it moves to where the prey was when it last noticed it
     (its order is `move`), then stops. On the way it notices the prey again as usual. A prey that only gets
     farther than `detection`, still in sight, is given up at once. A `teleport` of the hunter ends the search.
-- `exit` (optional): `{"position": [x, y], "radius": meters}`, with a radius above 0. The hero then wins by being
+- `exit` (optional): `{"position": [x, y], "radius": meters, "guard": actor id}`, with a radius above 0. The hero then wins by being
   alive within the radius (the edge included) of that point, also with enemies alive, and killing every enemy does
   not win. Without an exit the hero wins when it is the last one alive. A dead hero loses in both cases.
   A win is final: it is taken at the end of a tick, and from then on the winner takes hits with `damage` 0 and
   stays the winner. Without an exit, a hero who is the only actor of the run has had nothing to win yet.
   Like other points, an exit in a wall or outside the bounds becomes the nearest point of the floor.
+  With `guard` (optional: the id of an actor other than the hero) the exit is shut while that actor lives: the hero
+  does not win there until it dies, and then also wins if it already stands within the radius (ADR 0037).
 - `actors`: in the order they act. An actor's id is its place in the list, from 1. A starting position outside the
   floor is moved to the nearest point of it.
   - `position`, `speed` (meters per second), `max_health` (whole number), `detection` (meters).

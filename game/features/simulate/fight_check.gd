@@ -35,7 +35,7 @@ func after_tick() -> Dictionary:
 	if failure.is_empty():
 		failure = _check_bodies()
 	_remember()
-	return failure
+	return failure if failure else GuardCheck.broken(_simulation)
 
 
 func _remember() -> void:

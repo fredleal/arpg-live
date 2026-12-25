@@ -1,0 +1,35 @@
+{
+  "seed": 1,
+  "bounds": [0, 0, 13, 13],
+  "floor": [
+    "#############",
+    "#...........#",
+    "#...........#",
+    "#...........#",
+    "#...........#",
+    "#...........#",
+    "#...........#",
+    "#...........#",
+    "#...........#",
+    "#...........#",
+    "#...........#",
+    "#...........#",
+    "#############"
+  ],
+  "exit": {"position": [6.5, 6.5], "radius": 1, "guard": 2},
+  "actors": [
+    {"position": [10.5, 10.5], "speed": 6, "max_health": 1000, "detection": 0, "body_radius": 0.4,
+     "attack": {"damage": 40, "reach": 1.5, "cooldown_ticks": 30}},
+    {"position": [3.5, 3.5], "speed": 2.2, "max_health": 240, "detection": 30, "body_radius": 0.9,
+     "haste": 1.5, "hunts": 1, "room": [1, 1, 11, 11],
+     "attack": {"damage": 30, "reach": 2.8, "cooldown_ticks": 90, "prepare_ticks": 60},
+     "volley": {"damage": 12, "reach": 9, "cooldown_ticks": 90, "prepare_ticks": 54,
+                "arrow_speed": 8, "directions": 8}}
+  ],
+  "commands": [
+    {"tick": 1, "actor": 1, "move": [6.5, 6.5]},
+    {"tick": 120, "actor": 1, "attack": 2},
+    {"tick": 420, "actor": 1, "move": [6.5, 6.5]}
+  ],
+  "ticks": 480
+}

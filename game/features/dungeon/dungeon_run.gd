@@ -44,8 +44,21 @@ static func fill(simulation: Simulation, dungeon: Dungeon, rules: DungeonRules) 
 	simulation.exit_radius = EXIT_RADIUS
 	var hero_id := simulation.add_actor(HERO_STATS, dungeon.start)
 	for room in range(1, dungeon.enemies.size()):
+		if rules.boss != null and room == dungeon.exit_room:
+			_add_boss(simulation, dungeon, rules.boss, hero_id)
+			continue
 		var group := dungeon.enemies[room]
 		for place in group.size():
 			var kind := rules.kind_at(room, place, group.size())
 			simulation.hunt(simulation.add_actor(kind, group[place]), hero_id)
 	return hero_id
+
+
+## The boss keeps to the room of the exit, and the exit stays shut while it lives.
+static func _add_boss(
+	simulation: Simulation, dungeon: Dungeon, stats: ActorStats, hero_id: int
+) -> void:
+	var id := simulation.add_actor(stats, dungeon.enemies[dungeon.exit_room][0])
+	simulation.hunt(id, hero_id)
+	simulation.keep_in(id, Rect2(dungeon.rooms[dungeon.exit_room]))
+	simulation.exit_guard = id

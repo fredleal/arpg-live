@@ -49,5 +49,7 @@ func refresh() -> void:
 		# The warnings and looks that only some kinds of enemy have.
 		for part in ["PrepareWarning", "VolleyWarning", "EnrageLook", "HealBeam"]:
 			var shown := get_node_or_null(part)
+			if shown is VolleyWarning:
+				shown.simulation = world.simulation
 			if shown:
 				shown.show_actor(actor, world.simulation.tick_count)

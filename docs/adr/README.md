@@ -37,3 +37,4 @@
 
 New ADRs copy the structure of an existing one: Status, Date, Context, Decision, Alternatives considered, Rationale.
 | [0032](0032-a-win-is-final.md) | A win is final in the simulation | Accepted |
+| [0037](0037-guarded-exit.md) | The exit can have a guard | Accepted |

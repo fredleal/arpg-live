@@ -82,7 +82,10 @@ func _stop_when_won(_events: Array[SimEvent]) -> void:
 
 func _show_state() -> void:
 	_seed_label.text = tr("SEED") % _world.simulation.seed_value
-	_hud.show_health(_world.simulation.actor(_hero_id).health)
+	var guard := BossRules.fighting_guard(_world.simulation, _hero_id)
+	var hero := _world.simulation.actor(_hero_id)
+	_hud.show_health(hero.health, guard.health if guard else null, "BOSS_HEALTH")
+	_exit.show_shut(Outcome.is_shut(_world.simulation))
 	_hud.show_result(Outcome.of(_world.simulation, _hero_id))
 
 

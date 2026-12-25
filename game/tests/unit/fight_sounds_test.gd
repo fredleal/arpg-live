@@ -83,11 +83,14 @@ func test_every_kind_has_one_voice_and_all_together_stay_under_full_volume() -> 
 	var loudest := 0.0
 	for kind: SoundMaker.Kind in SoundMaker.Kind.values():
 		assert_int(_sounds.voice(kind).max_polyphony).is_equal(1)
-		# A fight is won or lost, not both.
-		if kind != SoundMaker.Kind.LOSE:
+		# A fight is won or lost, not both, and the exit opens instead of a death.
+		if kind != SoundMaker.Kind.LOSE and kind != SoundMaker.Kind.OPEN:
 			loudest += SoundMaker.PEAKS[kind]
 
 	assert_float(loudest).is_less_equal(1.0)
+	assert_float(SoundMaker.PEAKS[SoundMaker.Kind.OPEN]).is_less_equal(
+		SoundMaker.PEAKS[SoundMaker.Kind.DEATH]
+	)
 	assert_float(SoundMaker.PEAKS[SoundMaker.Kind.LOSE]).is_less_equal(
 		SoundMaker.PEAKS[SoundMaker.Kind.WIN]
 	)

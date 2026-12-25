@@ -15,6 +15,7 @@ var bounds: Rect2
 var floor_map: FloorMap
 var exit_point: Vector2  # The hero's goal (`Outcome`).
 var exit_radius: float  # 0 means there is no exit.
+var exit_guard: int  # Actor id that keeps the exit shut while it lives, or 0 (`Outcome`).
 ## Whether developer commands are obeyed. Without it they are ignored.
 var allows_developer: bool
 var winner: int  # Actor id of who has won for good, or 0 (`Outcome.settle`).

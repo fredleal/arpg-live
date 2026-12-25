@@ -20,6 +20,8 @@ static func of_start(simulation: Simulation) -> Dictionary:
 	if simulation.exit_radius > 0:
 		var at := simulation.exit_point
 		data["exit"] = {"position": [at.x, at.y], "radius": simulation.exit_radius}
+		if simulation.exit_guard != 0:
+			data["exit"]["guard"] = simulation.exit_guard
 	if simulation.allows_developer:
 		data["developer"] = true
 	return data
