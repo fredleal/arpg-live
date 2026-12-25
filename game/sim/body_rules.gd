@@ -143,8 +143,8 @@ static func _slid(simulation: Simulation, from: Vector2, to: Vector2) -> Vector2
 	return simulation.floor_map.slide(from, to)
 
 
-## The way past a body in a one-tile corridor: a commanded walker may trade places with anybody,
-## and a hunter with one that stands idle. Only when that brings the walker closer to its goal.
+## The way past a body in a one-tile corridor: a walker with a move order may trade places with anybody,
+## and a chasing hunter with one that stands idle. Only when that brings the walker closer to its goal.
 static func _may_trade(
 	simulation: Simulation, walker: SimActor, blocker: SimActor, goal: Vector2
 ) -> bool:

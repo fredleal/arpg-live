@@ -52,7 +52,8 @@ writes and reads. It has two more keys: `name`, so that it is nearly a scenario,
 - `events` and `errors`: what led to the moment, from `RunLog` (`game/core/`). The last 50 hits, deaths and ignored
   commands, and the last 20 errors and warnings of the engine and of scripts. Each line starts with its tick.
   Addresses, emails and paths of the computer are taken out. Nothing reads them back, and a text may have neither.
-  In a text over the issue limit, the oldest lines go first, never the recording.
+  In a text over the issue limit, the oldest lines go first, never the recording; when the recording alone is
+  over it, they all stay.
 - `hash`: the state hash at the last tick. When opening gives another one, the rules have changed.
 
 A text that would not fit in a GitHub issue (65,536 characters) has `commands` as one string: the JSON of the list,
@@ -65,12 +66,16 @@ compressed with gzip, in base64. Recordings and scenarios both read it.
 ```
 tick <tick count>
 actor <id> <x> <y> <health>
+sees <id> <x> <y>
 ```
 
 - One `actor` line per actor, dead ones too, in order of id.
 - `x` and `y` are the position on the ground plane in **whole millimeters**: meters times 1000, rounded to the nearest
   integer, halves away from zero. Zero has no minus sign.
 - `health` is the current health.
+- After all the `actor` lines, one line for each hunter that remembers its prey (only on a floor with walls), in order
+  of id: `sees` while it notices it, `seeks` while it walks to where it last saw it (`docs/scenarios.md`). `x` and
+  `y` are that place, in millimeters.
 - All numbers are decimal integers, fields are separated by one space, and every line, the last one too, ends with `\n`.
 
 For example, the committed walk ends as `tick 120\nactor 1 3000 2000 100\n`.

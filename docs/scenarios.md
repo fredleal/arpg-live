@@ -54,17 +54,24 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
     or stops at it.
   - An actor with a wall between it and where it goes (a `move` or a target) walks the shortest way there,
     turning at the corners of walls (ADR 0023). With a clear straight line it walks as without walls.
-    Attacks and detection still only measure distance.
+    With a wall between them, nothing is noticed or hit (below).
   - A `move` to a point that cannot be walked to becomes a move to the closest point that can.
   - A point in a wall (a starting position, a `move`, a `teleport`, an added actor) becomes the nearest point of
     the floor. Of several, the one in the lowest row, then the lowest column.
+- Sight: two points see each other when the straight line between them stays on the floor. It may run along a wall
+  or touch its corner; a part inside a wall shorter than 1 mm does not count. It is the same from both ends.
+  - A hunter notices its prey only when they see each other and the prey is within `detection`.
+  - An attack happens only when the target is within `reach` and they see each other. Until then the attacker walks.
+  - A hunter that had noticed its prey and no longer sees it moves to where the prey was when it last noticed it
+    (its order is `move`), then stops. On the way it notices the prey again as usual. A prey that only gets
+    farther than `detection`, still in sight, is given up at once. A `teleport` of the hunter ends the search.
 - `actors`: in the order they act. An actor's id is its place in the list, from 1. A starting position outside the
   floor is moved to the nearest point of it.
   - `position`, `speed` (meters per second), `max_health` (whole number), `detection` (meters).
   - `attack`: `damage` (whole number), `reach` (meters), `cooldown_ticks` (whole number) and, optional,
     `prepare_ticks` (whole number, 0 without it).
   - An attack with `prepare_ticks` above 0 does not hit at once. The attacker stands still for that many ticks, and
-    then hits only if the target is still in reach; `cooldown_ticks` counts from that tick, hit or miss. Orders that
+    then hits only if the target is still in reach, with no wall between; `cooldown_ticks` counts from that tick, hit or miss. Orders that
     arrive meanwhile are obeyed afterwards. The death of the attacker or of the target, or a `teleport` of the
     attacker, cancels the preparation.
   - `max_health` is at least 1; `speed`, `detection`, `damage`, `reach`, `cooldown_ticks` and `prepare_ticks` are never negative.
@@ -73,7 +80,7 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
     more than 0.05 meters. A step that would come closer goes along the side of the body in the way, or else does not
     happen; a `move` that ends inside a body ends beside it. Where a walker cannot get around, as in a one-tile
     corridor, it trades places with the body (a `swap` event) if that brings it closer to where it goes: a commanded
-    walker with anybody, a hunting one only with an actor that has no order, and nobody with one preparing an attack.
+    walker with a `move` order (a search too) with anybody, a hunter chasing its prey only with an actor that has no order, and nobody with one preparing an attack.
     A new or teleported actor whose spot is taken gets a free one nearby. Where there is no room, bodies start
     overlapped and never get closer. An attack with a `reach` shorter than the two radii never gets there.
   - `hunts` (optional): id of another actor. This actor then gives itself its orders.

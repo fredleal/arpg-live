@@ -10,20 +10,28 @@ shopt -s inherit_errexit
 out=build/metrics-out
 report=tools/measure/report.mjs
 
-# The base is measured with its own tools, in the same job as the head, so that the times can be compared.
+# Measures a base and, in the folder of a checkout, a head, in one job, so that the times can be compared. The base
+# is measured with its own tools. Releases use it too (scripts/release.sh).
+versions() { # <base ref> <folder of the head>
+  rm -rf build/base
+  git worktree prune
+  git worktree add --quiet --detach build/base "$1"
+  # The base may pin another version of the browser.
+  task --dir build/base setup:browser
+  task --dir build/base measure
+  task --dir "$2" measure
+  # Both versions in turns, which is fairer for the times than one after the other.
+  if ! task --dir "$2" bench BASE="$1"; then
+    echo "::warning::The times per tick were not measured in turns; they are from the two separate runs."
+    rm -f "$2/build/bench/result.json"
+  fi
+}
+
 compare() {
   local bench=build/bench/result.json
-  rm -rf "$out" build/base
+  rm -rf "$out"
   mkdir -p "$out"
-  git worktree prune
-  git worktree add --quiet --detach build/base HEAD^1
-  task --dir build/base measure
-  task measure
-  # Both versions in turns, which is fairer for the times than one after the other.
-  if ! task bench BASE=HEAD^1; then
-    echo "::warning::The times per tick were not measured in turns; they are from the two separate runs."
-    rm -f "$bench"
-  fi
+  versions HEAD^1 .
   node "$report" comment build/base/build/metrics.json build/metrics.json "$bench" >"$out/comment.md"
   cat "$out/comment.md"
 }
@@ -59,5 +67,6 @@ save() {
 case "${1:-}" in
   compare) compare ;;
   save) save ;;
-  *) echo "Usage: $0 compare | save" >&2; exit 2 ;;
+  versions) versions "$2" "$3" ;;
+  *) echo "Usage: $0 compare | save | versions <base> <head folder>" >&2; exit 2 ;;
 esac

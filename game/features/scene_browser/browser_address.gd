@@ -16,8 +16,30 @@ func on_moved(callback: Callable) -> void:
 
 
 ## The value of `scene` in the address, or "" on the game.
+## Everything after the path, such as `?scene=example&seed=3`.
+func query() -> String:
+	return str(_window().location.search)
+
+
+## The value of `key` in an address query, or "" if there is none.
+static func parameter(address_query: String, key: String) -> String:
+	for pair in address_query.trim_prefix("?").split("&", false):
+		if pair.begins_with(key + "="):
+			return pair.trim_prefix(key + "=").uri_decode()
+	return ""
+
+
+## The parameters of an address query without `scene`, each with a leading `&`.
+static func other_parameters(address_query: String) -> String:
+	var others := ""
+	for pair in address_query.trim_prefix("?").split("&", false):
+		if not pair.begins_with("scene="):
+			others += "&" + pair
+	return others
+
+
 func scene_name() -> String:
-	return SceneCatalog.requested_name(str(_window().location.search))
+	return SceneCatalog.requested_name(query())
 
 
 func is_scene_entry() -> bool:
@@ -30,8 +52,10 @@ func show_menu() -> void:
 	_window().history.replaceState("", "", "%s?scene=%s" % [_window().location.pathname, menu])
 
 
-func push_scene(scene: String) -> void:
-	var url := "%s?scene=%s" % [_window().location.pathname, scene.uri_encode()]
+## `others` are more parameters, as `other_parameters` gives them.
+func push_scene(scene: String, others: String = "") -> void:
+	var values := [_window().location.pathname, scene.uri_encode(), others]
+	var url := "%s?scene=%s%s" % values
 	_window().history.pushState(SCENE_ENTRY, "", url)
 
 

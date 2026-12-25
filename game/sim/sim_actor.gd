@@ -3,6 +3,9 @@ extends RefCounted
 ## One actor of the simulation and the order it is following.
 
 enum Order { NONE, MOVE, ATTACK }
+## What a hunter knows of its prey on a floor with walls: it sees it, or it is on its way to where
+## it last saw it.
+enum Memory { NONE, SEES, SEEKS }
 
 var id: int
 ## On the ground plane, in meters: x and y are the world's x and z.
@@ -22,6 +25,9 @@ var route_tile: Vector2i
 var turn: int
 ## Actor id this one attacks on its own while it can detect it. 0 means it only obeys commands.
 var prey: int
+var memory := Memory.NONE
+## Where the prey was when it was last seen. Only with a memory.
+var seen_at: Vector2
 ## Takes hits without losing health. Only a developer command turns it on.
 var invincible := false
 ## A developer command added it: no scene set it up, so no scene draws it.
