@@ -26,7 +26,7 @@ static func launch(simulation: Simulation, archer: SimActor, target: SimActor) -
 	var aimed := count <= 1
 	var aim := toward(archer.position, target.position) if aimed else archer.aim
 	for way: Vector2 in ways(aim, count):
-		var end := archer.position + way * archer.attack.reach
+		var end := archer.position + way * archer.reach(archer.attack)
 		simulation.arrows.append(Arrow.new(archer.id, archer.attack, archer.position, end))
 
 
@@ -77,19 +77,19 @@ static func _first_in_way(simulation: Simulation, arrow: Arrow, next: Vector2) -
 	var first: SimActor = null
 	var nearest := INF
 	var way := arrow.position.direction_to(next)
-	var length := arrow.position.distance_to(next)
 	for each: SimActor in simulation.targets_of(arrow.shooter):
-		if _same_side(simulation.actor(arrow.shooter), each):
+		var allied := AttackRules.same_side(simulation.actor(arrow.shooter), each)
+		if allied or each.is_dashing(simulation.tick_count):
 			continue
-		var along := clampf((each.position - arrow.position).dot(way), 0.0, length)
-		var passes := each.position.distance_to(arrow.position + way * along)
-		if passes <= HIT_RADIUS and along < nearest:
+		var reached := along(arrow.position, next, each.position)
+		var passes := each.position.distance_to(arrow.position + way * reached)
+		if passes <= HIT_RADIUS and reached < nearest:
 			if simulation.sees(arrow.position, each.position):
 				first = each
-				nearest = along
+				nearest = reached
 	return first
 
 
-## Hunters of the same prey do not hurt each other.
-static func _same_side(archer: SimActor, other: SimActor) -> bool:
-	return archer.prey != 0 and archer.prey == other.prey
+## Meters from `from` to the point of the step to `to` that is closest to `point`.
+static func along(from: Vector2, to: Vector2, point: Vector2) -> float:
+	return clampf((point - from).dot(from.direction_to(to)), 0.0, from.distance_to(to))

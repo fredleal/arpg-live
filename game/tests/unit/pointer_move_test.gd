@@ -11,6 +11,9 @@ class SpyOrders:
 	var attacked: Array[int] = []
 	var attackable: Array[SimActor] = []
 
+	func is_over() -> bool:
+		return false
+
 	func move_to(point: Vector2) -> void:
 		sent.append(point)
 
@@ -19,6 +22,12 @@ class SpyOrders:
 
 	func targets() -> Array[SimActor]:
 		return attackable
+
+	func items() -> Array[FloorItem]:
+		return []
+
+	func shut_chests() -> Array[Chest]:
+		return []
 
 
 var _camera: IsoCamera

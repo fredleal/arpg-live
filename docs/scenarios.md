@@ -37,7 +37,7 @@ the run never reaches, an empty `expect`, or a folder without scenarios is a fai
 
 To see the moment, paste the same text in "Open situation", in the scene that `situation.scene` names.
 
-## Run: `seed`, `bounds`, `floor`, `exit`, `actors`, `commands`, `developer`
+## Run: `seed`, `bounds`, `floor`, `exit`, `actors`, `chests`, `commands`, `developer`
 
 A recording is this part plus `ticks` (`docs/recordings.md`).
 
@@ -70,18 +70,49 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
   - A hunter that had noticed its prey and no longer sees it moves to where the prey was when it last noticed it
     (its order is `move`), then stops. On the way it notices the prey again as usual. A prey that only gets
     farther than `detection`, still in sight, is given up at once. A `teleport` of the hunter ends the search.
-- `exit` (optional): `{"position": [x, y], "radius": meters}`, with a radius above 0. The hero then wins by being
+- `exit` (optional): `{"position": [x, y], "radius": meters, "guard": actor id}`, with a radius above 0. The hero then wins by being
   alive within the radius (the edge included) of that point, also with enemies alive, and killing every enemy does
   not win. Without an exit the hero wins when it is the last one alive. A dead hero loses in both cases.
+  A win is final: it is taken at the end of a tick, and from then on the winner takes hits with `damage` 0 and
+  stays the winner. Without an exit, a hero who is the only actor of the run has had nothing to win yet.
   Like other points, an exit in a wall or outside the bounds becomes the nearest point of the floor.
+  With `guard` (optional: the id of an actor other than the hero) the exit is shut while that actor lives: the hero
+  does not win there until it dies, and then also wins if it already stands within the radius (ADR 0040).
 - `actors`: in the order they act. An actor's id is its place in the list, from 1. A starting position outside the
   floor is moved to the nearest point of it.
   - `position`, `speed` (meters per second), `max_health` (whole number), `detection` (meters).
   - `attack`: `damage` (whole number), `reach` (meters), `cooldown_ticks` (whole number) and, optional,
-    `prepare_ticks` (whole number, 0 without it) and `arrow_speed` (meters per second, 0 without it).
+    `prepare_ticks` (whole number, 0 without it), `arrow_speed` and `charge_speed` (meters per second, 0 without them)
+    and `stun_ticks` (whole number, 0 without it).
   - `volley` (optional): a second attack, written as `attack`, which makes a hunter a boss. It uses the volley when
     it is ready, sees its prey in reach of it, and the prey is out of reach of `attack` or the last prepared attack
     was `attack`. Otherwise it uses `attack`.
+  - `heal` (optional): makes a hunter a healer. Written as `attack`, plus `healing` (whole number above 0): the health
+    it gives its target, up to the maximum. Its `damage` and `arrow_speed` are 0, and `healing` is allowed only here.
+    Its friends are the living actors that hunt the same prey, not itself.
+    - It walks into `reach` of a friend that is hurt and prepares (a `prepare` event), then heals it (a `heal` event). It
+      chooses the friend that lost the most health, of those it sees within `reach`, or else within `detection`. The
+      first in the list wins a tie. It does this also while it does not notice its prey, as long as that one lives.
+    - The preparation ends at once, without a heal, when the friend gets out of reach or behind a wall. The cooldown
+      counts from there. The death of one of the two ends it too. The cooldown is shared with `attack`.
+    - Closer to its prey than `keep_distance`, it steps away before anything else.
+    - It uses `attack` only while it sees no friend within `detection`. With all three numbers of `attack` at 0 it then
+      only keeps away.
+  - `dash` (optional): `{"distance": meters, "ticks", "cooldown_ticks"}`, what a `dash` command does (ADR 0037).
+    Without it the actor cannot dash. `distance` is from 0 to 100, `ticks` from 1 to 600 and `cooldown_ticks` never
+    negative.
+    - For `ticks` ticks, from the tick of the command, the actor covers `distance` in equal steps in the direction of
+      the command. Walls stop it or let it slide, as a walk, and bodies do not.
+    - Blows and arrows miss it on all of those ticks. An arrow flies on. A heal still reaches it.
+    - It drops its order and what it was preparing. Orders that arrive meanwhile are obeyed afterwards.
+    - On the last tick, if it would stand on a body, it ends at the first free spot back along the way it came,
+      trying five per step, or else at a free spot nearby.
+    - The next dash is allowed `cooldown_ticks` after the command of this one, and never while it lasts.
+  - `blow` (optional): an attack that only hits, written as `attack`, without `arrow_speed` and `directions`: what a
+    `blow` command does (ADR 0041). Without it the actor cannot strike all around.
+    - The actor stands for `prepare_ticks`, keeping its order, and then every enemy in `reach` that no wall hides is
+      hit once, in the order of the actors: a `blow` event, then the `hit` events. A dashing enemy is missed.
+    - The next blow is allowed `cooldown_ticks` after this one lands. A dash gives it up, at no cooldown.
   - `haste` (optional, never negative, 0 without it): below half of its maximum health the actor walks this many times
     as fast, and each `cooldown_ticks` is divided by it. Preparations stay as long.
   - `room` (optional, `[x, y, width, height]` in meters): the actor starts inside it and never leaves it. A hunter whose
@@ -99,6 +130,15 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
     comes within 0.4 m of its line with no wall between, except the archer and the actors that hunt the same prey as
     the archer. It ends at that hit, at a wall, at the bounds or at the end of its range. Arrows fly after the
     commands of a tick and before the actors act, in the order they were shot, also when their archer is dead.
+  - An attack with `charge_speed` above 0 is a charge (ADR 0039). It needs `prepare_ticks` above 0, and has no
+    `arrow_speed` or `healing`; only it may have `stun_ticks`. When the preparation begins, its lane is set: from the
+    attacker toward the target, as far as `reach`, cut where the floor or the `room` of the attacker ends. When the
+    preparation ends, hit or miss, the attacker runs along the lane from the next tick on, and does nothing else.
+    - It passes through bodies. Each living actor whose center it comes within the sum of the two body radii (at least
+      0.4 m), with no wall between, takes the damage once, except those that hunt the same prey as the attacker.
+    - A dashing actor is missed, as by blows and arrows.
+    - At the end of the lane the cooldown counts, and the attacker takes the nearest free spot when it is in a body.
+    - A lane that was cut short ends in a `stun` event: for `stun_ticks` ticks the attacker does nothing.
   - `max_health` is at least 1; `speed`, `detection`, `damage`, `reach`, `cooldown_ticks`, `prepare_ticks`,
     `arrow_speed` and `keep_distance` are never negative.
     An `attack` with all three at 0 is no attack: the actor ignores attack orders.
@@ -112,13 +152,20 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
   - `keep_distance` (optional, meters, 0 without it): a hunter that notices its prey closer than this steps away
     from it instead of attacking. When the step would take it less than half a step farther, it attacks.
   - `hunts` (optional): id of another actor. This actor then gives itself its orders.
+  - `wears` (optional): the items it has at the start, as a list like the `items` of `drops` without `weight`, at
+    most one of each kind. It starts at full health, with what they add.
   - `picks_up` (optional, `true` or `false`, `false` without it): the actor picks items up (see "Items").
   - `drops` (optional): what it may drop when it dies, as `{"nothing": 4, "items": [...]}`. Each item has `weight`,
-    `name`, `kind` (`"weapon"`, `"armor"` or `"charm"`) and, optional, what it adds: `damage`, `max_health` (whole
-    numbers) and `speed` (meters per second). `nothing` and the weights are whole numbers, never negative.
+    `name`, `kind` (`"weapon"`, `"armor"`, `"charm"` or `"potion"`) and, optional, what it adds: `damage`, `max_health` (whole
+    numbers) and `speed` (meters per second). A potion also needs `heals` and `carry` (see "Potions"). `nothing` and the
+    weights are whole numbers, never negative, and add up to at most 1000000000. An item may also have `bonuses`, as below, and `drops` may have `rarity`
+    (see "Items").
+- `chests` (optional): see "Chests". Each is `{"position": [x, y], "guards": [actor ids], "drops": {...}}`, with `drops` as
+  of an actor. A position in a wall becomes the nearest point of the floor.
 - `developer` (optional, `true` or `false`, `false` without it): whether the simulation obeys developer commands.
-- `commands` (may be empty, or one packed string, see `docs/recordings.md`): `tick` (from 1), `actor`, and exactly one of `move` (`[x, y]`), `attack` (actor id) or a
-  developer command. Ids of actors that do not exist are allowed. Commands of the same tick apply in the order listed.
+- `commands` (may be empty, or one packed string, see `docs/recordings.md`): `tick` (from 1), `actor`, and exactly one of `move` (`[x, y]`), `attack` (actor id),
+  `dash` (`[x, y]`, a direction of any length; `[0, 0]` is taken as `[1, 0]`), `blow` (`true`),
+  `take` (item id, see "Items"), `open` (chest id, see "Chests"), `drink` (`true`, see "Potions") or a developer command. Ids of actors that do not exist are allowed. Commands of the same tick apply in the order listed.
 
 ### Developer commands
 
@@ -137,11 +184,40 @@ Ignored unless `developer` is `true`. Those about a dead actor, or one that does
   each item is its weight over the sum of `nothing` and all the weights. The item lies where the actor died.
 - After all actors have acted, each living actor with `picks_up` takes the items at most **0.5 meters** from it, in the
   order they got to the floor.
-- It wears one item of each kind. Another of the same kind, better or worse, is swapped with it: the old one lies where
-  the new one was, and is not taken back until the actor has been farther than 0.5 meters from it.
+- It wears one item of each kind, and takes by walking over it only one of a kind it does not wear. Others stay on the
+  floor.
+- Items have ids from 1, in the order they get to the floor. A `take` order walks the actor to the item and, within
+  0.5 meters, swaps it with the worn one of its kind: the old one lies where the new one was, with a new id. The order
+  ends there, or when the item is no longer on the floor. An actor without `picks_up`, or an item that is not on the
+  floor, makes the command ignored.
+- `bonuses` of an item: at most two, as `{"damage": 3, "reach": 20}`. The kinds are `damage`, `health`, `speed`
+  (centimeters per second), `attack_speed` (percent), `reach` (centimeters) and `armor`; amounts are whole, from 1.
+  Attack speed divides the cooldown by 1 + percent / 100. Armor takes from each hit, which still does at least 1.
+- `rarity` of `drops` (optional): `{"weights": [60, 30, 10], "bonuses": {"damage": [1, 4], ...}}`, with the weights
+  of common, magic and rare (0, 1 and 2 bonuses) and the range of at least two kinds. After an item is drawn, the
+  random source draws its rarity, then for each bonus a kind among those left and an amount. Without `rarity`,
+  nothing more is drawn.
 - Worn items add to the numbers of the actor. `damage` and `speed` never go below 0, nor `max_health` below 1.
 - A change of maximum health keeps the damage taken, so swapping back and forth does not heal. It never kills: health
   stays at least 1, and the rest of the damage counts again when the maximum grows.
+
+## Potions
+
+- A potion is an item of the kind `potion`, dropped like any other, but it never draws a rarity. `heals` is the health that drinking it gives back
+  and `carry` the most that an actor can carry, both whole numbers above 0. It is never worn.
+- An actor with `picks_up` takes it by walking over it, or with a `take` order, while it carries fewer than `carry`.
+  Otherwise it stays on the floor.
+- A `drink` command uses one potion up and gives back `heals` health, up to the maximum, at once. It is not an order:
+  the actor goes on with what it does. With no potion, or with full health, it is ignored.
+
+## Chests
+
+- Chests have ids from 1, in the order listed. A chest is not a body: actors walk over it.
+- An `open` order walks the actor to the chest until it is at most **1 meter** from it. There the chest opens if all its
+  `guards` are dead, and stays shut otherwise; the order ends either way, and also when the chest is already open. An
+  actor without `picks_up`, an unknown chest or an open one makes the command ignored.
+- A chest that opens draws once from the run's random source, unless all the weights of its `drops` are 0, and the item
+  lies where the chest is (see "Items").
 
 ## Checks: `name`, `ticks`, `expect`
 
@@ -149,12 +225,15 @@ Ignored unless `developer` is `true`. Those about a dead actor, or one that does
 - `ticks`: how many ticks to run, at 60 per second, from 0 to 216000.
 - `expect` (not empty): each entry has a `tick` from 0 to `ticks` and is checked after that tick ran; tick 0 is the
   start. It has one of:
-  - `actor` and at least one of `position`, `health`, `max_health`, `order` (`"none"`, `"move"` or `"attack"`) or
-    `wears` (the names of its items, weapon first, then armor and charm);
+  - `actor` and at least one of `position`, `health`, `max_health`, `potions` (the number carried), `order` (`"none"`, `"move"`, `"attack"`, `"take"` or
+    `"open"`) or `wears` (the names of its items, weapon first, then armor and charm);
   - `floor`: all the items on the floor, as `{"item": <name>, "position": [x, y]}`, in the order they got there;
   - `events`: everything that happened in that tick, in order; `[]` means nothing. An event is
-    `{"kind": "hit", "actor", "target", "damage"}`, `{"kind": "prepare", "actor", "target"}`,
-    `{"kind": "death", "actor"}` or `{"kind": "swap", "actor", "target"}`;
+    `{"kind": "blow", "actor"}`, `{"kind": "hit", "actor", "target", "damage"}`, `{"kind": "prepare", "actor", "target"}`,
+    `{"kind": "heal", "actor", "target", "healing"}` (what the target really got back, above 0),
+    `{"kind": "death", "actor"}`, `{"kind": "stun", "actor"}`, `{"kind": "swap", "actor", "target"}` or
+    `{"kind": "find", "actor", "target"}` (the id of the item, worn for the first time: taking back one that was
+    left behind in a swap is no find);
   - `outcome`: `"ongoing"`, `"won"` or `"lost"`, for actor 1 as the hero.
 
 A position matches when it is at most **0.001 meters** from the expected one. Everything else must be equal.

@@ -15,8 +15,10 @@ var bounds: Rect2
 var floor_map: FloorMap
 var exit_point: Vector2  # The hero's goal (`Outcome`).
 var exit_radius: float  # 0 means there is no exit.
+var exit_guard: int  # Actor id that keeps the exit shut while it lives, or 0 (`Outcome`).
 ## Whether developer commands are obeyed. Without it they are ignored.
 var allows_developer: bool
+var winner: int  # Actor id of who has won for good, or 0 (`Outcome.settle`).
 var rng: Rng
 ## What happened in the last tick.
 var events: Array[SimEvent] = []
@@ -26,6 +28,12 @@ var arrows: Array[Arrow] = []
 var ignored: Array[Dictionary] = []
 ## What lies on the floor, in the order it got there.
 var floor_items: Array[FloorItem] = []
+## Who is near a point. It holds every actor.
+var near := NearBodies.new()
+## How many items have got to the floor: the id of the last one (`Loot.lay`).
+var items_laid: int
+## In the order of their ids.
+var chests: Array[Chest] = []
 
 var _actors: Dictionary[int, SimActor] = {}
 var _routes: FloorRoutes
@@ -44,9 +52,14 @@ func add_actor(stats: ActorStats, position: Vector2) -> int:
 	var added := SimActor.new(id, stats, inside_bounds(position))
 	added.position = PlaceRules.place(self, added, added.position)
 	_actors[id] = added
+	near.add(added)
 	if floor_map != null:
 		routes().prepare(added.position)
 	return id
+
+
+func add_chest(at: Vector2, guards: PackedInt32Array, drops: DropTable) -> void:
+	chests.append(Chest.new(chests.size() + 1, inside_bounds(at), guards, drops))
 
 
 ## Returns null for an unknown id.
@@ -86,6 +99,7 @@ func step(commands: Array[SimCommand] = []) -> void:
 		if not each.health.is_dead():
 			_act(each)
 	Loot.pick_up(self)
+	Outcome.settle(self)
 
 
 ## The actors this one can attack: the others that are alive, in the order they were added.
@@ -118,9 +132,8 @@ func routes() -> FloorRoutes:
 
 ## Ends every order about an actor that has no health left. `step` calls it, and developer commands.
 func die(dead: SimActor) -> void:
-	dead.order = SimActor.Order.NONE
-	dead.memory = SimActor.Memory.NONE
-	dead.preparing = 0
+	dead.halt()
+	dead.dash = null
 	for each: SimActor in _actors.values():
 		if each.preparing == dead.id:
 			each.preparing = 0
@@ -135,24 +148,23 @@ func _obey(command: SimCommand) -> void:
 	if not reason.is_empty():
 		ignored.append({"command": command, "reason": reason})
 		return
-	if command.kind != SimCommand.Kind.ORDER:
-		DeveloperCommands.apply(self, command)
+	if Potions.obeys(self, command):
 		return
-	var subject := actor(command.actor)
-	if command.order == SimActor.Order.ATTACK:
-		subject.order_target = command.target
-	else:
-		subject.order_point = Walking.destination(self, subject, command.point)
-		subject.turn = 0
-	subject.order = command.order
+	OrderRules.obey(self, command)
 
 
 ## What one living actor does in one tick.
 func _act(each: SimActor) -> void:
+	if each.is_dashing(tick_count):
+		DashRules.step(self, each)
+		return
+	if each.blow_strike != 0:
+		BlowRules.finish(self, each)
+		return
 	var left := BossRules.is_left(self, each)
 	if left:
 		BossRules.go_home(each)
-	if each.preparing != 0:
+	if each.preparing != 0 or ChargerRules.busy(each):
 		PrepareRules.finish(self, each)
 		return
 	if each.prey != 0 and not left:
@@ -163,8 +175,11 @@ func _act(each: SimActor) -> void:
 			each.order = SimActor.Order.NONE
 	elif each.order == SimActor.Order.ATTACK:
 		_fight(each, _actors[each.order_target])
-	if each.room.has_area():
-		each.position = each.position.clamp(each.room.position, each.room.end)
+	elif each.order == SimActor.Order.TAKE:
+		Loot.take(self, each)
+	elif each.order == SimActor.Order.OPEN:
+		ChestRules.open(self, each)
+	each.stay_in_room()
 
 
 func _fight(attacker: SimActor, target: SimActor) -> void:

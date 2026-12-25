@@ -23,10 +23,10 @@ func refresh() -> void:
 	for each: SimActor in world.simulation.actors():
 		if each.health.is_dead():
 			continue
-		var attack := each.stats.attack
-		if attack and attack.reach > 0:
-			_show_ring(used, each.position, attack.reach, REACH_COLOR)
-			used += 1
+		for attack: AttackStats in [each.stats.attack, each.stats.volley]:
+			if attack and attack.reach > 0:
+				_show_ring(used, each.position, each.reach(attack), REACH_COLOR)
+				used += 1
 		if each.stats.detection > 0:
 			_show_ring(used, each.position, each.stats.detection, DETECTION_COLOR)
 			used += 1

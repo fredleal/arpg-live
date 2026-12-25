@@ -1,8 +1,8 @@
 class_name ActionMove
 extends Node
 ## Turns keys, gamepad buttons and a stick into orders, through the actions of the input map:
-## walk the way they point on the screen, or attack. The last order wins: after another one, such
-## as a click, a direction held since before says nothing until it changes.
+## walk the way they point, attack or open, take an item, or drink a potion. The last order wins:
+## after another one, such as a click, a direction held since before says nothing until it changes.
 
 ## In meters. How far ahead of the hero a destination is put, unless a wall is closer.
 const AHEAD := 1.0
@@ -14,11 +14,12 @@ const TURN := PI / 36
 const MIN_CHANGE := 0.05
 ## In screen units. Any length gives the same direction: the camera is orthographic.
 const PROBE := 100.0
+const CHOICE: AttackChoice = preload("res://features/hero/attack_choice.tres")
 
 @export var camera: Camera3D
 @export var orders: HeroOrders
-## Where the hero's front is -Z: an attack looks for an enemy there.
-@export var hero: Node3D
+## An attack looks for an enemy where this body looks.
+@export var hero: Hero
 
 ## On the floor, of the last walking order. Zero while nothing is pushed.
 var _direction := Vector2.ZERO
@@ -32,6 +33,10 @@ var _sent_tick := 0
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("attack"):
 		_attack()
+	elif event.is_action_pressed("take"):
+		_take()
+	elif event.is_action_pressed("drink") and not orders.is_over():
+		orders.drink()
 
 
 func _process(_delta: float) -> void:
@@ -50,10 +55,18 @@ func advance() -> void:
 	# The rules ignore the orders of the dead, but the recording and the log would keep them.
 	if orders.hero().health.is_dead():
 		release()
+	elif orders.is_dashing():
+		return
 	elif not pushed.is_zero_approx():
 		_walk(_on_floor(pushed))
 	else:
 		_stop()
+
+
+## The direction on the floor that the keys or the stick point, or zero.
+func heading() -> Vector2:
+	var pushed := _pushed()
+	return Vector2.ZERO if pushed.is_zero_approx() else _on_floor(pushed)
 
 
 ## The closest target in the half of the floor that `facing` points to, else the closest one.
@@ -132,10 +145,46 @@ func _stop() -> void:
 
 
 func _attack() -> void:
-	if orders.hero().health.is_dead():
+	if orders.hero().health.is_dead() or _open():
 		return
-	var front := -hero.global_basis.z
-	var facing := Vector2(front.x, front.z)
-	var target := pick(orders.targets(), orders.hero().position, facing)
+	var target := pick(orders.targets().filter(_can_choose), orders.hero().position, hero.looks())
 	if target:
 		orders.attack(target.id)
+
+
+## Whether the hero sees it, and it is on the screen or close.
+func _can_choose(target: SimActor) -> bool:
+	var from := orders.hero().position
+	if not orders.world.simulation.sees(from, target.position):
+		return false
+	if from.distance_to(target.position) <= CHOICE.close:
+		return true
+	var body := Vector3(target.position.x, PointerMove.BODY_HEIGHT, target.position.y)
+	return camera.get_viewport().get_visible_rect().has_point(camera.unproject_position(body))
+
+
+## The attack key in reach of a chest that is not guarded opens it instead.
+func _open() -> bool:
+	for chest: Chest in orders.shut_chests():
+		var free := ChestRules.guards_left(orders.world.simulation, chest) == 0
+		if free and ChestRules.in_reach(orders.hero(), chest):
+			orders.open(chest.id)
+			return true
+	return false
+
+
+## Swaps with the closest item in reach. One further away takes a tap.
+func _take() -> void:
+	var hero_actor := orders.hero()
+	if hero_actor.health.is_dead():
+		return
+	var closest: FloorItem = null
+	for found: FloorItem in orders.items():
+		# A potion is taken by walking over it: it must not hide an item that can be swapped.
+		if found.item.kind == Item.Kind.POTION or not Loot.in_reach(hero_actor, found):
+			continue
+		var distance := hero_actor.position.distance_squared_to(found.position)
+		if closest == null or distance < hero_actor.position.distance_squared_to(closest.position):
+			closest = found
+	if closest:
+		orders.take(closest.id)

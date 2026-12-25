@@ -5,6 +5,9 @@
 [ext_resource type="Resource" path="res://features/loot/rusty_sword.tres" id="rusty_sword"]
 [ext_resource type="Resource" path="res://features/loot/padded_coat.tres" id="padded_coat"]
 [ext_resource type="Resource" path="res://features/loot/swift_charm.tres" id="swift_charm"]
+[ext_resource type="Resource" path="res://features/potion/healing_potion.tres" id="healing_potion"]
+
+[ext_resource type="Resource" path="res://features/loot/rarity.tres" id="rarity"]
 
 [sub_resource type="Resource" id="rusty_sword_entry"]
 script = ExtResource("entry")
@@ -21,7 +24,13 @@ script = ExtResource("entry")
 item = ExtResource("swift_charm")
 weight = 1
 
+[sub_resource type="Resource" id="healing_potion_entry"]
+script = ExtResource("entry")
+item = ExtResource("healing_potion")
+weight = 2
+
 [resource]
 script = ExtResource("table")
-nothing = 4
-entries = Array[ExtResource("entry")]([SubResource("rusty_sword_entry"), SubResource("padded_coat_entry"), SubResource("swift_charm_entry")])
+nothing = 2
+rarity = ExtResource("rarity")
+entries = Array[ExtResource("entry")]([SubResource("rusty_sword_entry"), SubResource("padded_coat_entry"), SubResource("swift_charm_entry"), SubResource("healing_potion_entry")])

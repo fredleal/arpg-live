@@ -4,7 +4,7 @@ extends RefCounted
 ## recordings can. The format is in `docs/scenarios.md`. It reads no file.
 
 const KEYS: Array[String] = ["seed", "bounds", "actors", "commands"]
-const OPTIONAL_KEYS: Array[String] = ["developer", "floor", "exit"]
+const OPTIONAL_KEYS: Array[String] = ["developer", "floor", "exit", "chests"]
 ## One hour at 60 ticks per second. A longer run would freeze the game while it is replayed.
 const MAX_TICKS := 216000
 ## Tiles. A larger floor would be slow to search.
@@ -38,6 +38,9 @@ static func read(data: Dictionary, check: DataCheck) -> RunData:
 		check.fail("run", "at most %d actors" % MAX_ACTORS)
 	else:
 		run._read_actors(actors, check)
+		_check_guard(run.simulation, check)
+		if data.has("chests"):
+			ChestData.read_into(run.simulation, check.list(data, "chests", "run"), check)
 		run._read_commands(commands, check)
 	return run
 
@@ -72,11 +75,24 @@ static func _read_bounds(data: Dictionary, check: DataCheck) -> Rect2:
 
 ## After the floor: an exit in a wall moves to the floor, like any other point.
 static func _read_exit(into: Simulation, value: Variant, check: DataCheck) -> void:
-	var data := check.object(value, "exit", ["position", "radius"])
+	var data := check.object(value, "exit", ["position", "radius"], ["guard"])
 	into.exit_point = into.inside_bounds(check.point(data, "position", "exit"))
 	into.exit_radius = check.number(data, "radius", "exit")
 	if data.has("radius") and into.exit_radius <= 0:
 		check.fail("exit", "'radius' must be above 0")
+	if data.has("guard"):
+		into.exit_guard = check.integer(data, "guard", "exit")
+		# 0 would mean no guard, so it is as wrong as an id that no actor has.
+		if into.exit_guard < 2:
+			into.exit_guard = 0
+			check.fail("exit", "'guard' must be the id of an actor other than the hero")
+
+
+## After the actors: a guard that does not exist is taken out, so that no rule looks for it.
+static func _check_guard(into: Simulation, check: DataCheck) -> void:
+	if into.exit_guard != 0 and into.actor(into.exit_guard) == null:
+		check.fail("exit", "'guard' must be the id of an actor other than the hero")
+		into.exit_guard = 0
 
 
 ## The rows of `floor`, which cover `bounds` exactly. Returns null when they do not.
@@ -115,23 +131,40 @@ func advance() -> void:
 
 
 ## Actor ids are the positions in the list, from 1, so a hunter can name an actor that comes later.
+## All are read before any is added: a refused run is never played, and finding free places in a
+## crowd is slow, so then they are added without bodies.
 func _read_actors(actors: Array, check: DataCheck) -> void:
-	var hunts: Dictionary[int, int] = {}
+	var read: Array[Dictionary] = []
+	var kinds: Array[ActorStats] = []
+	var places: Array[Vector2] = []
 	for index in actors.size():
 		var where := "actor %d" % (index + 1)
 		var data := check.object(actors[index], where, ActorData.KEYS, ActorData.OPTIONAL_KEYS)
-		var id := simulation.add_actor(
-			ActorData.read_stats(data, where, check), check.point(data, "position", where)
-		)
-		if data.has("room"):
-			_read_room(id, data, where, check)
-		if data.has("hunts"):
-			hunts[id] = check.integer(data, "hunts", where)
+		read.append(data)
+		kinds.append(ActorData.read_stats(data, where, check))
+		places.append(check.point(data, "position", where))
+	var hunts: Dictionary[int, int] = {}
+	for index in read.size():
+		if not check.errors.is_empty():
+			kinds[index].body_radius = 0.0
+		var id := simulation.add_actor(kinds[index], places[index])
+		_read_extras(id, read[index], check, hunts)
 	for id: int in hunts:
 		if hunts[id] == id or simulation.actor(hunts[id]) == null:
 			check.fail("actor %d" % id, "'hunts' must be the id of another actor")
 		else:
 			simulation.hunt(id, hunts[id])
+
+
+## What an actor that was added has besides its stats and place.
+func _read_extras(id: int, data: Dictionary, check: DataCheck, hunts: Dictionary[int, int]) -> void:
+	var where := "actor %d" % id
+	for item: Item in ActorData.read_worn(data, where, check):
+		simulation.actor(id).wear(item)
+	if data.has("room"):
+		_read_room(id, data, where, check)
+	if data.has("hunts"):
+		hunts[id] = check.integer(data, "hunts", where)
 
 
 func _read_room(id: int, data: Dictionary, where: String, check: DataCheck) -> void:

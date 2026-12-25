@@ -3,6 +3,8 @@ extends Resource
 ## The numbers of one attack, so that attacks are data.
 
 @export var damage: int
+## Health it gives to its target instead of hitting it. Only for the `heal` of a healer.
+@export var healing: int
 ## Longest distance that still hits, in meters.
 @export var reach: float
 ## Ticks from one attack until the next one is allowed.
@@ -14,3 +16,8 @@ extends Resource
 ## Arrows shot at once, spread evenly all around, one of them at the target as it was when the
 ## preparation began. 0 or 1 is one arrow at the target.
 @export var directions: int
+## Meters per second at which the attacker runs along its aim, as far as `reach`, once prepared
+## (`ChargerRules`). 0 is no charge.
+@export var charge_speed: float
+## Ticks a charge that a wall ends leaves the attacker stunned.
+@export var stun_ticks: int

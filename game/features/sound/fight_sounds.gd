@@ -1,6 +1,6 @@
 class_name FightSounds
 extends Node
-## Lets a fight be heard, and shows the button that turns the sound off. It only listens.
+## Lets a fight be heard, with its music, and shows the button that turns both off. It only listens.
 
 ## A sound began. Nothing begins while the sound is off.
 signal started(kind: SoundMaker.Kind)
@@ -9,6 +9,7 @@ const KIND_OF: Dictionary[SimEvent.Kind, SoundMaker.Kind] = {
 	SimEvent.Kind.HIT: SoundMaker.Kind.HIT,
 	SimEvent.Kind.PREPARE: SoundMaker.Kind.PREPARE,
 	SimEvent.Kind.DEATH: SoundMaker.Kind.DEATH,
+	SimEvent.Kind.HEAL: SoundMaker.Kind.HEAL,
 }
 
 ## Tests use another file, so that they keep the choice of the player.
@@ -17,11 +18,13 @@ var choice_path := SoundChoice.PATH
 var _world: World
 var _hero_id: int
 var _over := false
+var _shut := false
 var _on := true
 ## One player per kind: a sound that comes again starts over instead of adding up.
 var _voices: Dictionary[SoundMaker.Kind, AudioStreamPlayer] = {}
 
 @onready var _button: Button = $Buttons/Sound
+@onready var _music: FightMusic = $Music
 
 
 func _ready() -> void:
@@ -31,8 +34,15 @@ func _ready() -> void:
 		add_child(player)
 		_voices[kind] = player
 	_on = SoundChoice.is_on(choice_path)
+	_music.set_on(_on)
 	_button.pressed.connect(_toggle)
 	_show_choice()
+
+
+## The options can change the language while this runs.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		_show_choice()
 
 
 ## Call it again for each new fight.
@@ -40,6 +50,8 @@ func follow(world: World, hero_id: int) -> void:
 	_world = world
 	_hero_id = hero_id
 	_over = false
+	_shut = Outcome.is_shut(world.simulation)
+	_music.follow(world, hero_id)
 	if not _world.ticked.is_connected(_hear):
 		_world.ticked.connect(_hear)
 
@@ -68,13 +80,24 @@ func _hear(events: Array[SimEvent]) -> void:
 		var won := result == Outcome.Result.WON
 		kinds[SoundMaker.Kind.WIN if won else SoundMaker.Kind.LOSE] = true
 	_over = result != Outcome.Result.ONGOING
+	_hear_exit(kinds)
 	for kind in kinds:
 		play(kind)
+
+
+## The exit that opens is heard instead of the death that opened it.
+func _hear_exit(kinds: Dictionary[SoundMaker.Kind, bool]) -> void:
+	var shut := Outcome.is_shut(_world.simulation)
+	if _shut and not shut:
+		kinds.erase(SoundMaker.Kind.DEATH)
+		kinds[SoundMaker.Kind.OPEN] = true
+	_shut = shut
 
 
 func _toggle() -> void:
 	_on = not _on
 	SoundChoice.keep(choice_path, _on)
+	_music.set_on(_on)
 	if not _on:
 		for player: AudioStreamPlayer in _voices.values():
 			player.stop()

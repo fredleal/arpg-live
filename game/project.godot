@@ -44,9 +44,29 @@ move_down={
 "deadzone": 0.25,
 "events": [Object(InputEventKey,"device":-1,"keycode":4194322), Object(InputEventKey,"device":-1,"physical_keycode":83), Object(InputEventJoypadMotion,"device":-1,"axis":1,"axis_value":1.0)]
 }
+take={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"device":-1,"keycode":69), Object(InputEventJoypadButton,"device":-1,"button_index":2)]
+}
+drink={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"device":-1,"keycode":72), Object(InputEventKey,"device":-1,"keycode":81), Object(InputEventJoypadButton,"device":-1,"button_index":3)]
+}
 attack={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,"device":-1,"keycode":32), Object(InputEventJoypadButton,"device":-1,"button_index":0)]
+}
+dash={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"device":-1,"keycode":4194325), Object(InputEventJoypadButton,"device":-1,"button_index":10)]
+}
+blow={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"device":-1,"keycode":82), Object(InputEventJoypadButton,"device":-1,"button_index":9)]
+}
+pause={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"device":-1,"keycode":4194305), Object(InputEventJoypadButton,"device":-1,"button_index":6)]
 }
 ui_left={
 "deadzone": 0.5,

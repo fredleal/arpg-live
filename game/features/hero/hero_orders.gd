@@ -10,6 +10,9 @@ var actor_id: int
 ## How many orders were given, so that a device can tell whether another one spoke after it.
 var given := 0
 
+## The tick of the run when the last dash was asked for.
+var _dash_tick := -1
+
 
 func move_to(point: Vector2) -> void:
 	given += 1
@@ -21,10 +24,63 @@ func attack(target_id: int) -> void:
 	world.send(SimCommand.attack(actor_id, target_id))
 
 
+## Swaps the item with the worn one of its kind, and walks to it first.
+func take(item_id: int) -> void:
+	given += 1
+	world.send(SimCommand.take(actor_id, item_id))
+
+
+## Drinks a potion. It is no order: the hero goes on with what it does, and a held direction too.
+func drink() -> void:
+	world.send(SimCommand.drink(actor_id))
+
+
+## Opens the chest, and walks to it first.
+func open(chest_id: int) -> void:
+	given += 1
+	world.send(SimCommand.open(actor_id, chest_id))
+
+
+## Not counted in `given`: a direction still held goes on after the dash.
+func dash(way: Vector2) -> void:
+	_dash_tick = world.simulation.tick_count
+	world.send(SimCommand.dash(actor_id, way.snapped(PRECISION)))
+
+
+## Not counted in `given` either: what the hero was doing goes on after the blow.
+func blow() -> void:
+	world.send(SimCommand.blow(actor_id))
+
+
+## Whether a dash is asked for or under way. A walk sent now would lead back where it began.
+func is_dashing() -> bool:
+	var tick := world.simulation.tick_count
+	return _dash_tick == tick or hero().is_dashing(tick + 1)
+
+
 func hero() -> SimActor:
 	return world.simulation.actor(actor_id)
+
+
+## Whether the run is over for the hero: it died or it won.
+func is_over() -> bool:
+	return hero().health.is_dead() or world.simulation.winner == actor_id
 
 
 ## The actors the hero can attack now.
 func targets() -> Array[SimActor]:
 	return world.simulation.targets_of(actor_id)
+
+
+## The items on the floor that the hero can take.
+func items() -> Array[FloorItem]:
+	if not hero().stats.picks_up:
+		return []
+	return world.simulation.floor_items
+
+
+## The chests that the hero can try to open.
+func shut_chests() -> Array[Chest]:
+	if not hero().stats.picks_up:
+		return []
+	return world.simulation.chests.filter(func(each: Chest) -> bool: return not each.opened)

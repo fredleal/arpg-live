@@ -16,12 +16,26 @@ static func text(simulation: Simulation) -> String:
 	for each: SimActor in simulation.actors():
 		if each.memory != SimActor.Memory.NONE:
 			lines += _memory_line(each)
-	return lines + _items(simulation) + _arrows(simulation)
+	lines += _charges(simulation) + _potions(simulation) + _dashes(simulation)
+	var items := _items(simulation) + _chests(simulation)
+	return lines + _blows(simulation) + items + _arrows(simulation)
 
 
 ## SHA-256 of `text`, as 64 lowercase hexadecimal digits.
 static func of(simulation: Simulation) -> String:
 	return text(simulation).sha256_text()
+
+
+## Nothing in a run in which nobody runs or is stunned, for the same reason as `_items`.
+static func _charges(simulation: Simulation) -> String:
+	var lines := ""
+	for each: SimActor in simulation.actors():
+		if ChargerRules.runs(each):
+			var to := [_millimeters(each.charge.end.x), _millimeters(each.charge.end.y)]
+			lines += "runs %d %d %d\n" % ([each.id] + to)
+		elif ChargerRules.busy(each):
+			lines += "stunned %d %d\n" % [each.id, each.charge.stun_until]
+	return lines
 
 
 static func _memory_line(hunter: SimActor) -> String:
@@ -30,15 +44,52 @@ static func _memory_line(hunter: SimActor) -> String:
 	return "%s %d %d %d\n" % ([word, hunter.id] + at)
 
 
+## Nothing for an actor without potions, for the same reason as `_items`.
+static func _potions(simulation: Simulation) -> String:
+	var lines := ""
+	for each: SimActor in simulation.actors():
+		if each.potions > 0:
+			lines += "potions %d %d\n" % [each.id, each.potions]
+	return lines
+
+
+## Only for a dash that is under way or cooling down, so that other runs keep their hash.
+static func _dashes(simulation: Simulation) -> String:
+	var lines := ""
+	for each: SimActor in simulation.actors():
+		var tick := simulation.tick_count
+		if each.dash != null and (each.is_dashing(tick) or tick < each.dash.ready):
+			lines += "dash %d %d %d\n" % [each.id, each.dash.end, each.dash.ready]
+	return lines
+
+
+## As for dashes: only for a blow that is being prepared or cooling down.
+static func _blows(simulation: Simulation) -> String:
+	var lines := ""
+	for each: SimActor in simulation.actors():
+		if each.blow_strike != 0 or simulation.tick_count < each.blow_ready:
+			lines += "blow %d %d %d\n" % [each.id, each.blow_strike, each.blow_ready]
+	return lines
+
+
 ## Nothing in a run without items, so that its hash is the one it had before there were any.
 static func _items(simulation: Simulation) -> String:
 	var lines := ""
 	for each: SimActor in simulation.actors():
 		for item: Item in each.worn_items():
-			lines += "worn %d %s\n" % [each.id, _item(item)]
+			lines += "worn %d %s\n" % [each.id, _item(item)] + _bonuses(item)
 	for found: FloorItem in simulation.floor_items:
 		var values := [_millimeters(found.position.x), _millimeters(found.position.y)]
-		lines += "item %d %d %d %s\n" % (values + [found.waits_for, _item(found.item)])
+		lines += "item %d %d %s\n" % (values + [_item(found.item)]) + _bonuses(found.item)
+	return lines
+
+
+## Nothing in a run without chests, for the same reason.
+static func _chests(simulation: Simulation) -> String:
+	var lines := ""
+	for chest: Chest in simulation.chests:
+		var values := [chest.id, _millimeters(chest.position.x), _millimeters(chest.position.y)]
+		lines += "chest %d %d %d %d\n" % (values + [int(chest.opened)])
 	return lines
 
 
@@ -46,6 +97,15 @@ static func _items(simulation: Simulation) -> String:
 static func _item(item: Item) -> String:
 	var kind: String = Item.Kind.find_key(item.kind)
 	return "%s %s" % [kind.to_lower(), item.title]
+
+
+## One line for each, in the order of the kinds, after the line of the item.
+static func _bonuses(item: Item) -> String:
+	var lines := ""
+	for stat: Item.Stat in Item.Stat.values():
+		if item.bonuses.has(stat):
+			lines += "bonus %s %d\n" % [Item.stat_name(stat), item.bonuses[stat]]
+	return lines
 
 
 static func _arrows(simulation: Simulation) -> String:

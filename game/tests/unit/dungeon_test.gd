@@ -33,6 +33,31 @@ func test_more_enemies_than_a_side_of_a_room_is_a_problem() -> void:
 	assert_str(rules.problem()).contains("enemies_max")
 
 
+func test_a_healer_that_could_be_alone_is_a_problem() -> void:
+	var rules: DungeonRules = RULES.duplicate()
+	rules.healer_group = 1
+
+	assert_str(rules.problem()).contains("healer_group")
+
+
+func test_a_healer_that_would_see_into_every_tile_is_a_problem() -> void:
+	var rules: DungeonRules = RULES.duplicate()
+	rules.healer = RULES.healer.duplicate()
+	rules.healer.detection = 12.0
+
+	assert_str(rules.problem()).contains("detection")
+
+
+func test_a_group_has_at_most_one_healer_and_never_alone() -> void:
+	for count in range(1, RULES.enemies_max + 1):
+		var healers := 0
+		for place in count:
+			healers += int(RULES.kind_at(1, place, count) == RULES.healer)
+
+		assert_int(healers).is_equal(1 if count >= RULES.healer_group else 0)
+	assert_object(RULES.kind_at(1, 0, 1)).is_same(RULES.enemy)
+
+
 func test_two_wide_places_joined_by_one_tile_are_a_narrow_passage() -> void:
 	var dungeon := DungeonGenerator.generate(RULES, 1)
 	var shifted := PackedStringArray(["..##", "....", "##..", "####"])
@@ -68,7 +93,8 @@ func test_a_room_that_cannot_be_reached_is_a_fault() -> void:
 
 func test_an_enemy_that_sees_the_start_is_a_fault() -> void:
 	var dungeon := DungeonGenerator.generate(RULES, 1)
-	dungeon.enemies[dungeon.exit_room].append(dungeon.start)
+	var room := 2 if dungeon.exit_room == 1 else 1
+	dungeon.enemies[room].append(dungeon.start)
 
 	assert_array(DungeonFaults.of(RULES, dungeon)).contains(["an enemy sees the start"])
 

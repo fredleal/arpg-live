@@ -3,7 +3,27 @@ extends RefCounted
 ## One command as plain data, in both directions, without its tick. The format is in
 ## `docs/scenarios.md`.
 
-const KINDS: Array[String] = ["move", "attack", "invincible", "heal", "kill", "teleport", "add"]
+const KINDS: Array[String] = [
+	"move",
+	"attack",
+	"take",
+	"open",
+	"dash",
+	"invincible",
+	"heal",
+	"kill",
+	"teleport",
+	"add",
+	"drink",
+	"blow"
+]
+## The commands that are written as `true`.
+const FLAGS: Dictionary[SimCommand.Kind, String] = {
+	SimCommand.Kind.HEAL: "heal",
+	SimCommand.Kind.KILL: "kill",
+	SimCommand.Kind.DRINK: "drink",
+	SimCommand.Kind.BLOW: "blow",
+}
 
 
 ## Returns null when `data` does not say which command it is.
@@ -27,16 +47,20 @@ static func write(command: SimCommand) -> Dictionary:
 	var data := {"actor": command.actor}
 	var point := [command.point.x, command.point.y]
 	match command.kind:
+		SimCommand.Kind.HEAL, SimCommand.Kind.KILL, SimCommand.Kind.DRINK, SimCommand.Kind.BLOW:
+			data[FLAGS[command.kind]] = true
+		SimCommand.Kind.DASH:
+			data["dash"] = point
 		SimCommand.Kind.INVINCIBLE:
 			data["invincible"] = command.on
-		SimCommand.Kind.HEAL:
-			data["heal"] = true
-		SimCommand.Kind.KILL:
-			data["kill"] = true
 		SimCommand.Kind.TELEPORT:
 			data["teleport"] = point
 		SimCommand.Kind.ORDER when command.order == SimActor.Order.ATTACK:
 			data["attack"] = command.target
+		SimCommand.Kind.ORDER when command.order == SimActor.Order.TAKE:
+			data["take"] = command.target
+		SimCommand.Kind.ORDER when command.order == SimActor.Order.OPEN:
+			data["open"] = command.target
 		SimCommand.Kind.ORDER:
 			data["move"] = point
 	return data
@@ -51,13 +75,30 @@ static func _read_order(
 			return SimCommand.move(actor, check.point(data, kind, where))
 		"attack":
 			return SimCommand.attack(actor, check.integer(data, kind, where))
-		"teleport":
-			return SimCommand.teleport(actor, check.point(data, kind, where))
+		"take", "open":
+			var make := SimCommand.take if kind == "take" else SimCommand.open
+			return make.call(actor, check.integer(data, kind, where))
+		"dash", "teleport":
+			return _read_pointed(kind, actor, data, where, check)
 		"invincible":
 			return SimCommand.invincible(actor, check.boolean(data, kind, where))
 	if not (data[kind] is bool and data[kind]):
 		check.fail(where, "'%s' must be true" % kind)
-	return SimCommand.heal(actor) if kind == "heal" else SimCommand.kill(actor)
+	var plain := {
+		"heal": SimCommand.heal,
+		"kill": SimCommand.kill,
+		"drink": SimCommand.drink,
+		"blow": SimCommand.blow,
+	}
+	return plain[kind].call(actor)
+
+
+## The commands that carry a point: a place to teleport to, or the direction of a dash.
+static func _read_pointed(
+	kind: String, actor: int, data: Dictionary, where: String, check: DataCheck
+) -> SimCommand:
+	var point := check.point(data, kind, where)
+	return SimCommand.dash(actor, point) if kind == "dash" else SimCommand.teleport(actor, point)
 
 
 static func _read_add(value: Variant, where: String, check: DataCheck) -> SimCommand:

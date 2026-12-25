@@ -5,9 +5,28 @@ YOU_WON,You won!,Você venceu!
 YOU_LOST,You lost!,Você perdeu!
 TAP_TO_PLAY_AGAIN,Tap to play again,Toque para jogar de novo
 EXIT,EXIT,SAÍDA
+EXIT_SHUT,SHUT,FECHADA
+BOSS_HEALTH,Boss %d / %d,Chefe %d / %d
 SEED,Seed %d,Semente %d
+RUN_TIME,Time %s,Tempo %s
+BEST_TIME,Best %s,Recorde %s
+NEW_BEST,New best %s!,Novo recorde %s!
+DEFEATED,Defeated: %s,Derrotados: %s
+DAMAGE,Damage dealt %d / taken %d,Dano causado %d / sofrido %d
+ITEMS_FOUND,Items found: %d,Itens achados: %d
+KILLED_BY,Killed by: %s,Morto por: %s
+COPY_LINK,Copy link,Copiar link
+LINK_COPIED,Link copied,Link copiado
+FOE_ENEMY,Grunt,Capanga
+FOE_ARCHER,Archer,Arqueiro
+FOE_BRUTE,Brute,Brutamontes
+FOE_CHARGER,Charger,Investida
+FOE_BOSS,Boss,Chefe
+FOE_HEALER,Healer,Curandeiro
+FOE_UNKNOWN,Enemy,Inimigo
 SOUND_ON,Sound on,Som ligado
 SOUND_OFF,Sound off,Som desligado
+CAMERA_SHAKE,Camera shake,Tremor da câmera
 LOADING,Loading…,Carregando…
 NOT_LOADED,The game could not load. Check your internet connection and try again.,O jogo não carregou. Verifique sua conexão com a internet e tente de novo.
 CANNOT_RUN,This browser cannot run the game.,Este navegador não consegue rodar o jogo.
@@ -32,3 +51,35 @@ STAT_SPEED,speed,de velocidade
 Rusty sword,Rusty sword,Espada enferrujada
 Padded coat,Padded coat,Casaco acolchoado
 Swift charm,Swift charm,Amuleto veloz
+DASH,DASH,ESQUIVA
+BLOW,BLOW,GOLPE
+STAT_ATTACK_SPEED,attack speed,de velocidade de ataque
+STAT_REACH,reach,de alcance
+STAT_ARMOR,armor,de armadura
+RARITY_COMMON,Common,Comum
+RARITY_MAGIC,Magic,Mágico
+RARITY_RARE,Rare,Raro
+CONTINUE,Continue,Continuar
+NEW_DUNGEON,New dungeon,Nova masmorra
+CHOOSE_SEED,Choose a seed,Escolher uma semente
+OPTIONS,Options,Opções
+PAUSED,Paused,Pausado
+RESUME,Resume,Retomar
+TO_TITLE,Title screen,Tela inicial
+VOLUME,Volume %d%%,Volume %d%%
+QUIETER,Quieter,Mais baixo
+LOUDER,Louder,Mais alto
+LANGUAGE,Language: English,Idioma: Português
+FULL_SCREEN_ON,Full screen: on,Tela cheia: ligada
+FULL_SCREEN_OFF,Full screen: off,Tela cheia: desligada
+BACK,Back,Voltar
+START,Start,Começar
+PAUSE_SIGN,II,II
+Keen blade,Keen blade,Lâmina afiada
+Plated coat,Plated coat,Casaco reforçado
+Winged charm,Winged charm,Amuleto alado
+CHEST_GUARDED,Shut: enemies left %d,Fechado: inimigos restantes %d
+CHEST_READY,Tap or attack to open,Toque ou ataque para abrir
+POTION_BUTTON,Potion %d,Poção %d
+POTION_HEALS,Heals %d,Cura %d
+Healing potion,Healing potion,Poção de cura

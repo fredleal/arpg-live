@@ -11,17 +11,25 @@ out=build/metrics-out
 report=tools/measure/report.mjs
 
 # Measures a base and, in the folder of a checkout, a head, in one job, so that the times can be compared. The base
-# is measured with its own tools. Releases use it too (scripts/release.sh).
+# is measured with its own tools, apart from the times per tick. Releases use it too (scripts/release.sh).
 versions() { # <base ref> <folder of the head>
+  local folder
   rm -rf build/base
   git worktree prune
   git worktree add --quiet --detach build/base "$1"
   # The base may pin another version of the browser.
   task --dir build/base setup:browser
-  task --dir build/base measure
-  task --dir "$2" measure
   # Both versions in turns, which is fairer for the times than one after the other.
-  if ! task --dir "$2" bench BASE="$1"; then
+  if task --dir "$2" bench BASE="$1"; then
+    mkdir -p build/base/build/bench
+    jq '{current: .base}' "$2/build/bench/result.json" >build/base/build/bench/result.json
+    for folder in build/base "$2"; do
+      task --dir "$folder" import setup:web
+      (cd "$folder" && scripts/measure.sh)
+    done
+  else
+    task --dir build/base measure
+    task --dir "$2" measure
     echo "::warning::The times per tick were not measured in turns; they are from the two separate runs."
     # Which of the two separate times differ by noise only, which only the benchmark decides.
     godot --headless --path "$2/game" -s res://features/bench/bench.gd -- compare \
@@ -33,6 +41,10 @@ compare() {
   local bench=build/bench/result.json
   rm -rf "$out"
   mkdir -p "$out"
+  if git diff --quiet HEAD^1 HEAD -- . ':!docs' ':!*.md'; then
+    echo "**Numbers:** not measured, because only documents changed." >"$out/comment.md"
+    return
+  fi
   versions HEAD^1 .
   node "$report" comment build/base/build/metrics.json build/metrics.json "$bench" >"$out/comment.md"
   cat "$out/comment.md"

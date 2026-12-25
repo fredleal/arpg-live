@@ -2,6 +2,7 @@
 # Publishes or removes the temporary preview of a pull request (ADR 0012), or updates staging (ADR 0013).
 # Usage: scripts/preview.sh publish|remove <pr-number>
 #        scripts/preview.sh staging
+#        scripts/preview.sh details <pr-number>   adds the pictures and the numbers to the comment of `publish`
 #        Both publish only when the game changed. `publish` needs a checkout with the merge commit and its parents.
 # Needs GH_TOKEN and GITHUB_REPOSITORY. VERCEL_TOKEN is optional: without it there is no preview URL.
 set -euo pipefail
@@ -13,6 +14,8 @@ pr="${2:-}"
 repo="$GITHUB_REPOSITORY"
 project="arpg-live-preview"
 marker="<!-- pr-preview -->"
+# In the comment until `details` replaces it, so that nobody waits for these to play.
+pending="**Pictures and numbers:** CI is still making them; they will appear here."
 # shellcheck source=scripts/save-file.sh
 source "$(dirname "$0")/save-file.sh"
 staging_url="https://arpg-live-staging.vercel.app"
@@ -234,25 +237,35 @@ new_preview() {
 }
 
 publish() {
-  local state sha base images replays link numbers
+  local state sha base link
   read -r state sha base < <(gh api "repos/$repo/pulls/$pr" --jq '"\(.state) \(.head.sha) \(.base.ref)"')
   if [ "$state" != open ]; then
     echo "PR $pr is closed; nothing to publish."
     return
   fi
   sha="${HEAD_SHA:-$sha}"
-  images=$(save_screenshots "$sha")
-  replays=$(save_replays "$sha")
-
   if [ -n "${VERCEL_TOKEN:-}" ]; then
     link=$(play_link "$sha" "$base")
   else
     link="No preview URL: the \`VERCEL_TOKEN\` secret is not set."
   fi
-  # Written by the `metrics` job, which may have failed without stopping this one.
+  comment "### Preview"$'\n\n'"$link"$'\n\n'"Commit \`${sha:0:7}\`, opened by CI in a browser as a first-time visitor."$'\n\n'"$pending"
+}
+
+# Puts the pictures and the numbers in the comment about the same commit. The jobs that make them may have failed.
+details() {
+  local body numbers images replays
+  body=$(read_comment)
+  if [[ "$body" != *"$pending"* || "$body" != *"Commit \`${HEAD_SHA:0:7}\`"* ]]; then
+    echo "The comment is about another commit or has its details; nothing to add."
+    return
+  fi
+  images=$(save_screenshots "$HEAD_SHA")
+  replays=$(save_replays "$HEAD_SHA")
   numbers=$(cat build/metrics-out/comment.md 2>/dev/null ||
     echo "**Numbers:** not measured; see the \`metrics\` job of this run.")
-  comment "### Preview"$'\n\n'"$link"$'\n\n'"$numbers"$'\n\n'"Commit \`${sha:0:7}\`, opened by CI in a browser as a first-time visitor:"$'\n'"$images"$'\n'"$replays"
+  body="${body#"$marker"$'\n'}"
+  comment "${body/"$pending"/"$numbers"$'\n'"$images"$'\n'"$replays"}"
 }
 
 remove() {
@@ -299,6 +312,7 @@ staging() {
 
 case "$action" in
   publish) publish ;;
+  details) details ;;
   remove) remove ;;
   staging) staging ;;
   *) echo "Unknown action: $action" >&2; exit 2 ;;

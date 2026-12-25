@@ -29,9 +29,20 @@
 | [0025](0025-walls-block-sight.md) | Walls block sight, and a hunter remembers where it saw its prey | Accepted |
 | [0026](0026-night-branch.md) | The branch `night` collects the work of the agents | Accepted |
 | [0027](0027-items-and-drops.md) | Items on the floor and what the dead drop | Accepted |
-| [0029](0029-bodies-block.md) | Bodies block, and nobody is pushed | Accepted |
 | [0028](0028-arrows-and-kinds-of-hunter.md) | Arrows that travel, and one class per kind of hunter | Accepted |
+| [0029](0029-bodies-block.md) | Bodies block, and nobody is pushed | Accepted |
 | [0030](0030-sight-only-when-it-decides.md) | A hunter checks its line of sight only when the answer matters | Accepted |
 | [0031](0031-boss-and-rooms.md) | A boss, a second attack and a room it keeps to | Accepted |
+| [0032](0032-a-win-is-final.md) | A win is final in the simulation | Accepted |
+| [0034](0034-healer.md) | A healer: a second attack that heals a friend | Accepted |
+| [0035](0035-find-event.md) | An event for a found item | Accepted |
+| [0039](0039-charger.md) | A charger: a prepared attack that is a run | Accepted |
 
 New ADRs copy the structure of an existing one: Status, Date, Context, Decision, Alternatives considered, Rationale.
+| [0032](0032-a-win-is-final.md) | A win is final in the simulation | Accepted |
+| [0036](0036-item-rarities.md) | Rarities and bonuses of items | Accepted |
+| [0033](0033-chests.md) | Chests are not bodies, and their guards are a list of actors | Accepted |
+| [0037](0037-dash.md) | A dash is a command, and it misses instead of being blocked | Accepted |
+| [0038](0038-potions.md) | Potions are items that are carried, and drinking is a command | Accepted |
+| [0040](0040-guarded-exit.md) | The exit can have a guard | Accepted |
+| [0041](0041-blow.md) | A blow all around is a command with its own preparation and cooldown | Accepted |

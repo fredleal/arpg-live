@@ -12,12 +12,36 @@ top_radius = 0.9
 bottom_radius = 0.9
 height = 0.1
 
+[sub_resource type="StandardMaterial3D" id="shut"]
+shading_mode = 0
+albedo_color = Color(0.45, 0.12, 0.12, 1)
+
+[sub_resource type="StandardMaterial3D" id="iron"]
+shading_mode = 0
+albedo_color = Color(0.75, 0.75, 0.8, 1)
+
+[sub_resource type="BoxMesh" id="bar"]
+material = SubResource("iron")
+size = Vector3(1.7, 0.08, 0.2)
+
 [node name="ExitMarker" type="Node3D"]
 script = ExtResource("1_marker")
+shut_material = SubResource("shut")
 
 [node name="Disc" type="MeshInstance3D" parent="."]
 position = Vector3(0, 0.05, 0)
 mesh = SubResource("disc")
+
+[node name="Bars" type="Node3D" parent="."]
+visible = false
+
+[node name="First" type="MeshInstance3D" parent="Bars"]
+transform = Transform3D(0.707, 0, 0.707, 0, 1, 0, -0.707, 0, 0.707, 0, 0.14, 0)
+mesh = SubResource("bar")
+
+[node name="Second" type="MeshInstance3D" parent="Bars"]
+transform = Transform3D(0.707, 0, -0.707, 0, 1, 0, 0.707, 0, 0.707, 0, 0.14, 0)
+mesh = SubResource("bar")
 
 [node name="Layer" type="CanvasLayer" parent="."]
 

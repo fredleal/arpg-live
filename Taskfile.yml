@@ -16,11 +16,35 @@ tasks:
     desc: All local checks, build first
     cmds:
       - task: export
-      - task: lint
-      - task: test
-      - task: test:scripts
-      - task: simulate
-      - task: dungeon
+      - task: quality
+
+  quality:
+    desc: All checks that need no build
+    cmds:
+      - task: quality:code
+      - task: quality:rules
+
+  # CI runs the two parts on two machines. The output of each command is shown when it ends, so that they do not mix.
+  quality:code:
+    desc: The first part of quality, the dungeons and the light checks
+    cmds:
+      # `dungeon` has a time limit, so nothing heavy may run next to it.
+      - task --output group --parallel dungeon lint test:scripts
+
+  quality:rules:
+    desc: The second part of quality, the unit tests and the simulations
+    cmds:
+      - task --output group --parallel test simulate
+
+  passed:
+    desc: Fail unless every part of a CI job passed, RESULTS="success skipped ..." (CI only)
+    requires: { vars: [RESULTS] }
+    cmds:
+      - |
+        test -n "{{.RESULTS}}"
+        for result in {{.RESULTS}}; do
+          [ "$result" = success ] || { echo "::error::A part did not pass: {{.RESULTS}}"; exit 1; }
+        done
 
   setup:lint:
     desc: Install the pinned GDScript linter and formatter
@@ -29,6 +53,7 @@ tasks:
 
   setup:gdunit:
     desc: Fetch the pinned gdUnit4 addon
+    run: once
     vars:
       DIR: "{{.GAME}}/addons/gdUnit4"
       URL: https://github.com/godot-gdunit-labs/gdUnit4/archive/{{.GDUNIT_COMMIT}}.tar.gz
@@ -42,6 +67,7 @@ tasks:
 
   import:
     desc: Import assets and register script classes
+    run: once # several tasks need it, and some run at the same time
     deps: [setup:gdunit]
     cmds:
       - godot --headless --path {{.GAME}} --import
@@ -129,12 +155,12 @@ tasks:
       - scripts/bench.sh "{{.BASE}}"
 
   screens:
-    desc: Show which test scenes look different from BASE=<git ref> (docs/screens.md; once before, task setup:browser)
+    desc: Show which test scenes look different from BASE=<git ref> (docs/screens.md; once before, task setup:browser), SHAPE=wide or upright only takes the pictures of that shape
     deps: [import, setup:web]
     vars:
       BASE: '{{.BASE | default "origin/develop"}}'
     cmds:
-      - scripts/screens.sh "{{.BASE}}"
+      - scripts/screens.sh "{{.BASE}}" "{{.SHAPE}}"
 
   screens:compare:
     desc: Compare two folders of screenshots, BEFORE=<folder> AFTER=<folder>, into build/screens/changes
@@ -252,12 +278,35 @@ tasks:
         test -n "$browser" || exit 1
         if ldd "$browser" | grep -q 'not found'; then npx playwright install-deps chromium-headless-shell; fi
 
+  setup:browsers:
+    desc: Install the browsers used by test:browsers, and their system libraries (asks for sudo)
+    deps: [setup:web]
+    dir: tools/web
+    cmds:
+      - npx playwright install --with-deps firefox webkit
+
   test:web:
     desc: Open every test scene of the web build in a browser, fail if one does not show or prints an error, check that it works as an app on a phone, save wide and upright screenshots
     cmds:
-      - node tools/web/smoke.mjs build/web {{.GAME}}/tests/scenes build/evidence
+      - task: test:web:scenes
+      - task: test:web:app
+
+  test:web:scenes:
+    desc: The first half of test:web, every test scene, PART=1/3 for a third of them
+    cmds:
+      - node tools/web/smoke.mjs build/web {{.GAME}}/tests/scenes build/evidence {{.PART}}
+
+  test:web:app:
+    desc: The second half of test:web, the app on a phone and the replays
+    cmds:
       - node tools/web/phone.mjs build/web build/evidence
       - task: replay:gif
+
+  test:browsers:
+    desc: Open the game, the start scene and one fight of the web build in Firefox and WebKit (export:web first, once before setup:browsers)
+    cmds:
+      # Firefox only finds the graphics driver on a screen, so it gets a virtual one.
+      - xvfb-run --auto-servernum node tools/web/smoke.mjs build/web {{.GAME}}/tests/scenes build/browsers firefox,webkit
 
   replay:gif:
     desc: Draw recordings to GIFs in build/evidence/replays with the web build (export:web first), RECORDING=<file> for one
@@ -273,6 +322,12 @@ tasks:
     requires: { vars: [PR] }
     cmds:
       - scripts/preview.sh publish {{.PR}}
+
+  preview:details:
+    desc: Add the pictures and the numbers to the preview comment of a pull request (CI only), PR=<number>
+    requires: { vars: [PR] }
+    cmds:
+      - scripts/preview.sh details {{.PR}}
 
   preview:remove:
     desc: Delete the preview of a pull request (CI only), PR=<number>
@@ -305,7 +360,7 @@ tasks:
       - scripts/release.sh publish
 
   review:start:
-    desc: Drop a stale verdict and wait for the build and quality checks (CI only)
+    desc: Drop a stale verdict and wait for the quality check (CI only)
     cmds:
       - scripts/review.sh start
 
@@ -330,10 +385,11 @@ tasks:
       - scripts/night.sh merge
 
   night:retry:
-    desc: Run again the reviews and merges into night that stopped for a reason outside the pull request
+    desc: Run again the reviews and merges into night that stopped for a reason outside the pull request, and give back the issues of agents that stopped for good
     silent: true
     cmds:
       - scripts/night.sh retry
+      - scripts/queue.sh expire
 
   queue:claim:
     desc: Reserve the next issue for an agent; prints issue=<number> or none

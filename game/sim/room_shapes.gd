@@ -13,7 +13,8 @@ const GAP := 2
 static func apply(rules: DungeonRules, rng: Rng, dungeon: Dungeon) -> void:
 	for index in range(1, dungeon.rooms.size()):
 		var room := dungeon.rooms[index]
-		for block: Rect2i in _blocks(_pick(rules.shape_weights(), rng), room, rng, dungeon.rows):
+		var shape := rng.pick_weighted(rules.shape_weights()) as Shape
+		for block: Rect2i in _blocks(shape, room, rng, dungeon.rows):
 			_fill(dungeon.rows, block, FloorMap.WALL)
 
 
@@ -27,18 +28,6 @@ static func is_open(rows: PackedStringArray, room: Rect2i) -> bool:
 ## Makes the whole rectangle floor, such as the one of a room.
 static func open(rows: PackedStringArray, area: Rect2i) -> void:
 	_fill(rows, area, FloorMap.FLOOR)
-
-
-static func _pick(weights: PackedInt32Array, rng: Rng) -> Shape:
-	var total := 0
-	for weight in weights:
-		total += weight
-	var left := rng.range_int(0, total - 1)
-	var shape := 0
-	while left >= weights[shape]:
-		left -= weights[shape]
-		shape += 1
-	return shape as Shape
 
 
 ## The parts of the room that become wall.

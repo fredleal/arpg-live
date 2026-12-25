@@ -9,6 +9,9 @@ signal restart_requested
 ## How long the message takes no press after it appears.
 const DEAF_SECONDS := 0.5
 
+## Off when something else, over the button, says who won.
+var shows_message := true
+
 var _deaf_left := 0.0
 ## True while the press on the message is one that started after the deaf time.
 var _press_counts := false
@@ -29,12 +32,12 @@ func _process(delta: float) -> void:
 	advance(delta)
 
 
-## Without `enemy`, only the health of the hero is shown.
-func show_health(hero: Health, enemy: Health = null) -> void:
+## Without `enemy`, only the health of the hero is shown. `enemy_text` says who the other is.
+func show_health(hero: Health, enemy: Health = null, enemy_text: String = "ENEMY_HEALTH") -> void:
 	_hero.text = tr("HERO_HEALTH") % [hero.current, hero.maximum]
 	_enemy.visible = enemy != null
 	if enemy:
-		_enemy.text = tr("ENEMY_HEALTH") % [enemy.current, enemy.maximum]
+		_enemy.text = tr(enemy_text) % [enemy.current, enemy.maximum]
 
 
 func show_result(result: Outcome.Result) -> void:
@@ -46,7 +49,7 @@ func show_result(result: Outcome.Result) -> void:
 	_end.visible = ended
 	_shade.visible = ended
 	var message := tr("YOU_WON") if result == Outcome.Result.WON else tr("YOU_LOST")
-	_end.text = message + "\n" + tr("TAP_TO_PLAY_AGAIN")
+	_end.text = message + "\n" + tr("TAP_TO_PLAY_AGAIN") if shows_message else ""
 	if appears:
 		_end.grab_focus()
 

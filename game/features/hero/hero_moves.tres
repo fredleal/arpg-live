@@ -16,3 +16,7 @@ knock_meters = 0.25
 squash = 0.18
 die_ticks = 30
 lie_meters = 0.4
+step_degrees = 38.0
+raised_degrees = Vector2(20, 125)
+struck_degrees = Vector2(35, -35)
+flail_degrees = 55.0

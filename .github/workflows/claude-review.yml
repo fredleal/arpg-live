@@ -41,7 +41,7 @@ jobs:
           prompt: Follow the prompt in docs/agent-prompts/reviewer.md for pull request ${{ github.event.number }}.
           claude_args: |
             --model claude-sonnet-5-6
-            --max-turns 40
+            --max-turns 100
             --setting-sources user
             --permission-mode dontAsk
             --tools "Read,Grep,Glob"
@@ -71,6 +71,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # The script that decides is the one of `night`: the one of the pull request could let itself in.
+          ref: night
           fetch-depth: 0
           persist-credentials: false
       - uses: go-task/setup-task@a00fbb05ce67b35648be3c78cbc9fd85354c757e # v2.2.0

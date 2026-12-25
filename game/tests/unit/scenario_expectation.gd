@@ -6,9 +6,24 @@ extends RefCounted
 ## Meters.
 const TOLERANCE := 0.001
 ## What an actor expectation can check.
-const CHECKS: Array[String] = ["position", "health", "order", "max_health", "wears"]
+const CHECKS: Array[String] = ["position", "health", "order", "max_health", "wears", "potions"]
+## What an expectation can have besides its tick.
+const OPTIONAL_KEYS: Array[String] = [
+	"actor",
+	"position",
+	"health",
+	"order",
+	"events",
+	"outcome",
+	"max_health",
+	"wears",
+	"floor",
+	"potions"
+]
 ## In the order of `Outcome.Result`.
 const OUTCOMES: Array[String] = ["ongoing", "won", "lost"]
+## What the events with an amount call it.
+const AMOUNTS: Dictionary[String, String] = {"hit": "damage", "heal": "healing"}
 ## The hero of an `outcome`.
 const HERO := 1
 
@@ -24,10 +39,7 @@ var _max_health: int
 
 static func read(value: Variant, where: String, check: DataCheck) -> ScenarioExpectation:
 	var expectation := ScenarioExpectation.new()
-	var optional := [
-		"actor", "position", "health", "order", "events", "outcome", "max_health", "wears", "floor"
-	]
-	var data := check.object(value, where, ["tick"], optional)
+	var data := check.object(value, where, ["tick"], OPTIONAL_KEYS)
 	expectation._data = data
 	expectation.tick = check.integer(data, "tick", where)
 	if data.has("events"):
@@ -66,11 +78,21 @@ func differences(simulation: Simulation) -> PackedStringArray:
 	var order := SimActor.order_name(actor.order)
 	if _data.has("order") and order != _data["order"]:
 		found.append(message % [_actor, "order", _data["order"], order])
+	found.append_array(_gear_differences(actor))
+	return found
+
+
+## What it has besides its position, health and order.
+func _gear_differences(actor: SimActor) -> PackedStringArray:
+	var found := PackedStringArray()
+	var message := "actor %d %s: expected %s, got %s"
 	if _data.has("max_health") and actor.health.maximum != _max_health:
 		found.append(message % [_actor, "max_health", _max_health, actor.health.maximum])
 	var titles := actor.worn_items().map(func(item: Item) -> String: return item.title)
 	if _data.has("wears") and str(titles) != str(Array(_data["wears"])):
 		found.append(message % [_actor, "wears", _data["wears"], titles])
+	if _data.has("potions") and actor.potions != _data["potions"]:
+		found.append(message % [_actor, "potions", _data["potions"], actor.potions])
 	return found
 
 
@@ -107,36 +129,39 @@ func _outcome_differences(simulation: Simulation) -> PackedStringArray:
 
 ## This and `_event_differences` build the keys in the same order, so that the texts compare.
 static func _read_event(value: Variant, where: String, check: DataCheck) -> Dictionary:
-	var is_hit: bool = value is Dictionary and str(value.get("kind")) == "hit"
-	# A preparation and a swap: they name a target and no damage.
 	var kind: String = str(value.get("kind")) if value is Dictionary else ""
-	var has_target := is_hit or kind in ["prepare", "swap"]
+	var amount: String = AMOUNTS.get(kind, "")
+	# A preparation, a swap and a find name a target and no amount.
+	var has_target := amount != "" or kind in ["prepare", "swap", "find"]
 	var required := ["kind", "actor"]
-	if is_hit:
-		required += ["target", "damage"]
-	elif has_target:
+	if has_target:
 		required += ["target"]
+	if amount != "":
+		required += [amount]
 	var data := check.object(value, where + " event", required)
 	var event := {"kind": str(data.get("kind")), "actor": check.integer(data, "actor", where)}
 	if has_target:
 		event["target"] = check.integer(data, "target", where)
-	if is_hit:
-		event["damage"] = check.integer(data, "damage", where)
-	elif not has_target and event["kind"] != "death":
-		check.fail(where, "'kind' must be 'hit', 'death', 'prepare' or 'swap'")
+	if amount != "":
+		event[amount] = check.integer(data, amount, where)
+	elif not has_target and event["kind"] not in ["death", "stun", "blow"]:
+		var kinds := "'hit', 'heal', 'death', 'prepare', 'swap', 'find', 'stun' or 'blow'"
+		check.fail(where, "'kind' must be " + kinds)
 	return event
 
 
 func _event_differences(simulation: Simulation) -> PackedStringArray:
 	var happened: Array[Dictionary] = []
 	for event: SimEvent in simulation.events:
-		if event.kind == SimEvent.Kind.DEATH:
-			happened.append({"kind": "death", "actor": event.actor})
-			continue
 		var kind := str(SimEvent.Kind.find_key(event.kind)).to_lower()
+		if event.kind in [SimEvent.Kind.DEATH, SimEvent.Kind.STUN, SimEvent.Kind.BLOW]:
+			happened.append({"kind": kind, "actor": event.actor})
+			continue
 		var told := {"kind": kind, "actor": event.actor, "target": event.target}
 		if event.kind == SimEvent.Kind.HIT:
 			told["damage"] = event.damage
+		elif event.kind == SimEvent.Kind.HEAL:
+			told["healing"] = event.healing
 		happened.append(told)
 	if str(happened) == str(_events):
 		return []

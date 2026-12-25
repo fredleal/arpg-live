@@ -1,14 +1,15 @@
 class_name SimCommand
 extends RefCounted
-## Plain data that changes one tick: a new order for an actor, or a developer command, which only a
-## simulation that allows them obeys.
+## Plain data that changes one tick: a new order for an actor, a dash, a drink or a blow, which
+## leave the order as it is, or a developer command, which only a simulation that allows them obeys.
 
-enum Kind { ORDER, INVINCIBLE, HEAL, KILL, TELEPORT, ADD_ACTOR }
+enum Kind { ORDER, INVINCIBLE, HEAL, KILL, TELEPORT, ADD_ACTOR, DASH, DRINK, BLOW }
 
 var kind := Kind.ORDER
 ## Who the command is about. 0 for `ADD_ACTOR`.
 var actor: int
 var order: SimActor.Order
+## Destination of a move or a teleport, or the direction of a dash.
 var point: Vector2
 var target: int
 ## Only for `INVINCIBLE`: on or off.
@@ -31,6 +32,44 @@ static func attack(actor_id: int, target_id: int) -> SimCommand:
 	command.actor = actor_id
 	command.order = SimActor.Order.ATTACK
 	command.target = target_id
+	return command
+
+
+static func take(actor_id: int, item_id: int) -> SimCommand:
+	var command := SimCommand.new()
+	command.actor = actor_id
+	command.order = SimActor.Order.TAKE
+	command.target = item_id
+	return command
+
+
+static func dash(actor_id: int, way: Vector2) -> SimCommand:
+	var command := SimCommand.new()
+	command.kind = Kind.DASH
+	command.actor = actor_id
+	command.point = way
+	return command
+
+
+static func blow(actor_id: int) -> SimCommand:
+	var command := SimCommand.new()
+	command.kind = Kind.BLOW
+	command.actor = actor_id
+	return command
+
+
+static func open(actor_id: int, chest_id: int) -> SimCommand:
+	var command := SimCommand.new()
+	command.actor = actor_id
+	command.order = SimActor.Order.OPEN
+	command.target = chest_id
+	return command
+
+
+static func drink(actor_id: int) -> SimCommand:
+	var command := SimCommand.new()
+	command.kind = Kind.DRINK
+	command.actor = actor_id
 	return command
 
 

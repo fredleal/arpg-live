@@ -9,6 +9,16 @@ const DEAD_TARGET := "dead target"
 const OWN_TARGET := "own target"
 const NO_ATTACK := "no attack"
 const DEVELOPER_OFF := "developer commands off"
+const NO_PICKUP := "no pickup"
+const UNKNOWN_ITEM := "unknown item"
+const NO_DASH := "no dash"
+const DASH_NOT_READY := "dash not ready"
+const NO_BLOW := "no blow"
+const BLOW_NOT_READY := "blow not ready"
+const UNKNOWN_CHEST := "unknown chest"
+const OPEN_CHEST := "open chest"
+const NO_POTION := "no potion"
+const FULL_HEALTH := "full health"
 const REASONS: Array[String] = [
 	UNKNOWN_ACTOR,
 	DEAD_ACTOR,
@@ -17,12 +27,23 @@ const REASONS: Array[String] = [
 	OWN_TARGET,
 	NO_ATTACK,
 	DEVELOPER_OFF,
+	NO_PICKUP,
+	UNKNOWN_ITEM,
+	NO_DASH,
+	DASH_NOT_READY,
+	UNKNOWN_CHEST,
+	OPEN_CHEST,
+	NO_POTION,
+	FULL_HEALTH,
+	NO_BLOW,
+	BLOW_NOT_READY,
 ]
 
 
 ## The reason to ignore the command, or an empty text when the simulation obeys it.
 static func why_ignored(simulation: Simulation, command: SimCommand) -> String:
-	if command.kind != SimCommand.Kind.ORDER:
+	var played := [SimCommand.Kind.ORDER, SimCommand.Kind.DASH, SimCommand.Kind.DRINK]
+	if command.kind not in played + [SimCommand.Kind.BLOW]:
 		if not simulation.allows_developer:
 			return DEVELOPER_OFF
 		if command.kind == SimCommand.Kind.ADD_ACTOR:
@@ -32,9 +53,72 @@ static func why_ignored(simulation: Simulation, command: SimCommand) -> String:
 		return UNKNOWN_ACTOR
 	if subject.health.is_dead():
 		return DEAD_ACTOR
-	if command.kind == SimCommand.Kind.ORDER and command.order == SimActor.Order.ATTACK:
+	if command.kind == SimCommand.Kind.DRINK:
+		return _why_no_drink(subject)
+	return _why_no_order(simulation, subject, command)
+
+
+static func _why_no_order(simulation: Simulation, subject: SimActor, command: SimCommand) -> String:
+	if command.kind != SimCommand.Kind.ORDER:
+		return _why_no_skill(simulation, subject, command.kind)
+	if command.order == SimActor.Order.ATTACK:
 		return _why_no_attack(simulation, subject, command.target)
+	if command.order == SimActor.Order.TAKE:
+		return _why_no_take(simulation, subject, command.target)
+	if command.order == SimActor.Order.OPEN:
+		return _why_no_open(simulation, subject, command.target)
 	return ""
+
+
+## A developer command has no reason here.
+static func _why_no_skill(
+	simulation: Simulation, subject: SimActor, kind: SimCommand.Kind
+) -> String:
+	if kind == SimCommand.Kind.DASH:
+		return _why_no_dash(simulation, subject)
+	if kind == SimCommand.Kind.DRINK:
+		return _why_no_drink(subject)
+	return _why_no_blow(simulation, subject) if kind == SimCommand.Kind.BLOW else ""
+
+
+static func _why_no_drink(drinker: SimActor) -> String:
+	if drinker.potions == 0:
+		return NO_POTION
+	return FULL_HEALTH if drinker.health.current == drinker.health.maximum else ""
+
+
+static func _why_no_dash(simulation: Simulation, dasher: SimActor) -> String:
+	if dasher.stats.dash == null:
+		return NO_DASH
+	var last := dasher.dash
+	var tick := simulation.tick_count
+	if last != null and (dasher.is_dashing(tick) or tick < last.ready):
+		return DASH_NOT_READY
+	return ""
+
+
+static func _why_no_blow(simulation: Simulation, striker: SimActor) -> String:
+	if striker.stats.blow == null:
+		return NO_BLOW
+	var tick := simulation.tick_count
+	var busy := striker.blow_strike != 0 or striker.is_dashing(tick)
+	return BLOW_NOT_READY if busy or tick < striker.blow_ready else ""
+
+
+## A guarded chest is no reason: the actor walks there and finds it shut.
+static func _why_no_open(simulation: Simulation, opener: SimActor, chest_id: int) -> String:
+	if not opener.stats.picks_up:
+		return NO_PICKUP
+	var chest := ChestRules.find(simulation, chest_id)
+	if chest == null:
+		return UNKNOWN_CHEST
+	return OPEN_CHEST if chest.opened else ""
+
+
+static func _why_no_take(simulation: Simulation, taker: SimActor, item_id: int) -> String:
+	if not taker.stats.picks_up:
+		return NO_PICKUP
+	return "" if Loot.find(simulation, item_id) != null else UNKNOWN_ITEM
 
 
 ## `targets_of` alone decides who can be attacked. The rest only names why it said no.

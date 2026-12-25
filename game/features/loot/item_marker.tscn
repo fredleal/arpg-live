@@ -29,6 +29,21 @@ height = 0.6
 radial_segments = 4
 rings = 1
 
+[sub_resource type="StandardMaterial3D" id="red"]
+shading_mode = 0
+albedo_color = Color(0.92, 0.2, 0.3, 1)
+
+[sub_resource type="SphereMesh" id="flask"]
+material = SubResource("red")
+radius = 0.24
+height = 0.48
+
+[sub_resource type="CylinderMesh" id="neck"]
+material = SubResource("paint")
+top_radius = 0.09
+bottom_radius = 0.09
+height = 0.22
+
 [node name="ItemMarker" type="Node3D"]
 script = ExtResource("1_marker")
 
@@ -58,6 +73,16 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
 [node name="Gem" type="MeshInstance3D" parent="Charm"]
 mesh = SubResource("gem")
 
+[node name="Potion" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24, 0)
+
+[node name="Flask" type="MeshInstance3D" parent="Potion"]
+mesh = SubResource("flask")
+
+[node name="Neck" type="MeshInstance3D" parent="Potion"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+mesh = SubResource("neck")
+
 [node name="Text" type="Control" parent="."]
 layout_mode = 3
 anchors_preset = 0
@@ -79,6 +104,15 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 8
 theme_override_font_sizes/font_size = 22
 horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Adds" type="Label" parent="Text/Lines"]
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1
+autowrap_mode = 3
 
 [node name="Comparison" type="Label" parent="Text/Lines"]
 layout_mode = 2
@@ -86,3 +120,4 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 8
 theme_override_font_sizes/font_size = 20
 horizontal_alignment = 1
+autowrap_mode = 3

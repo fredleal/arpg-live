@@ -2,14 +2,20 @@ class_name SimActor
 extends RefCounted
 ## One actor of the simulation and the order it is following.
 
-enum Order { NONE, MOVE, ATTACK }
+enum Order { NONE, MOVE, ATTACK, TAKE, OPEN }
 ## What a hunter knows of its prey on a floor with walls: it sees it, or it is on its way to where
 ## it last saw it.
 enum Memory { NONE, SEES, SEEKS }
 
 var id: int
 ## On the ground plane, in meters: x and y are the world's x and z.
-var position: Vector2
+var position: Vector2:
+	set(value):
+		position = value
+		if on_moved.is_valid():
+			on_moved.call(self)
+## Called with the actor after `position` is set (`NearBodies`).
+var on_moved: Callable
 ## Where it started.
 var home: Vector2
 ## It never leaves this area (`Simulation.keep_in`). Without a size it goes anywhere.
@@ -19,7 +25,7 @@ var health: Health
 var order := Order.NONE
 ## Destination of a move order.
 var order_point: Vector2
-## Actor id of an attack order.
+## Actor id of an attack order, item id of a take order, or chest id of an open order.
 var order_target: int
 ## The corners still to pass on the way around walls, and the tile the way leads to (`FloorRoutes`).
 var route: Array[Vector2] = []
@@ -37,7 +43,13 @@ var invincible := false
 ## A developer command added it: no scene set it up, so no scene draws it.
 var added := false
 var last_attack_tick: int
-## The attack it uses now. Only a boss changes it.
+## Its last dash, or null before the first one.
+var dash: Dash
+## The tick the blow being prepared lands, or 0 when none is.
+var blow_strike: int
+## The first tick on which the next blow is allowed.
+var blow_ready: int
+## The attack it uses now. Only a boss and a healer change it.
 var attack: AttackStats
 ## The last attack it prepared, or null.
 var prepared: AttackStats
@@ -47,8 +59,13 @@ var aim := Vector2.RIGHT
 var preparing: int
 ## The tick the prepared attack lands, or misses.
 var strike_tick: int
+## Its aim, run or stun as a charger, or null.
+var charge: Charge
 ## At most one item of each kind.
 var worn: Dictionary[Item.Kind, Item] = {}
+## How many potions it carries, and of which one (`Potions`).
+var potions: int
+var potion: Item
 
 
 ## The name of an order as text shows it, such as "move".
@@ -65,7 +82,32 @@ func _init(actor_id: int, actor_stats: ActorStats, start: Vector2) -> void:
 	attack = stats.attack
 	health = Health.new(stats.max_health)
 	# The first attack does not wait.
-	last_attack_tick = -stats.attack.cooldown_ticks if stats.attack else 0
+	for each: AttackStats in [stats.attack, stats.heal]:
+		if each != null:
+			last_attack_tick = mini(last_attack_tick, -each.cooldown_ticks)
+
+
+## Whether a dash is under way on that tick.
+func is_dashing(tick: int) -> bool:
+	return dash != null and tick <= dash.end
+
+
+## Drops the order and what it was doing for it: the walk, the search, the preparation and the
+## charge.
+func halt() -> void:
+	order = Order.NONE
+	memory = Memory.NONE
+	preparing = 0
+	blow_strike = 0
+	charge = null
+	route.clear()
+	turn = 0
+
+
+## Brings it back into its room. Without one it goes anywhere.
+func stay_in_room() -> void:
+	if room.has_area():
+		position = position.clamp(room.position, room.end)
 
 
 ## Meters per second, with what is worn.
@@ -74,7 +116,7 @@ func speed() -> float:
 		return stats.speed * haste()
 	var total := stats.speed
 	for item: Item in worn.values():
-		total += item.speed
+		total += item.total(Item.Stat.SPEED)
 	return maxf(total, 0.0) * haste()
 
 
@@ -89,27 +131,47 @@ func haste() -> float:
 
 ## Ticks from the last attack until `attack` is allowed.
 func cooldown() -> int:
-	return roundi(attack.cooldown_ticks / haste())
+	return cooldown_of(attack)
+
+
+## Ticks from one use of `used` to the next, with haste and what is worn.
+func cooldown_of(used: AttackStats) -> int:
+	var faster := 1.0 + worn_total(Item.Stat.ATTACK_SPEED) / 100.0
+	return roundi(used.cooldown_ticks / (haste() * faster))
+
+
+## Meters that `used` hits from, with what is worn.
+func reach(used: AttackStats) -> float:
+	return used.reach + worn_total(Item.Stat.REACH)
 
 
 ## Of one hit of `used`, with what is worn.
 func damage(used: AttackStats) -> int:
 	if worn.is_empty():
 		return used.damage
-	var total := used.damage
+	return maxi(used.damage + int(worn_total(Item.Stat.DAMAGE)), 0)
+
+
+## What is left of a hit of `amount` after the armor: a hit that does anything does at least 1.
+func taken(amount: int) -> int:
+	if amount <= 0:
+		return amount
+	return maxi(amount - int(worn_total(Item.Stat.ARMOR)), 1)
+
+
+## What all worn items together give of `stat`.
+func worn_total(stat: Item.Stat) -> float:
+	var total := 0.0
 	for item: Item in worn.values():
-		total += item.damage
-	return maxi(total, 0)
+		total += item.total(stat)
+	return total
 
 
 ## Returns what it wore of that kind, or null.
 func wear(item: Item) -> Item:
 	var old: Item = worn.get(item.kind)
 	worn[item.kind] = item
-	var total := stats.max_health
-	for each: Item in worn.values():
-		total += each.max_health
-	health.set_maximum(maxi(total, 1))
+	health.set_maximum(maxi(stats.max_health + int(worn_total(Item.Stat.HEALTH)), 1))
 	return old
 
 

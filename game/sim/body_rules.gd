@@ -16,7 +16,7 @@ static func step(simulation: Simulation, walker: SimActor, next: Vector2, goal: 
 		walker.position = end
 		return
 	var taken := blocker.position.distance_to(goal) < apart(walker, blocker)
-	if taken and walker.order == SimActor.Order.MOVE:
+	if taken and walker.order in [SimActor.Order.MOVE, SimActor.Order.TAKE, SimActor.Order.OPEN]:
 		walker.order = SimActor.Order.NONE
 		# A search for the prey ends here too, or the next tick would order the same walk again.
 		if walker.memory == SimActor.Memory.SEEKS:
@@ -53,7 +53,9 @@ static func apart(body: SimActor, other: SimActor) -> float:
 static func obstacles(
 	simulation: Simulation, body: SimActor, at: Vector2, reach: float
 ) -> Array[SimActor]:
-	return simulation.actors().filter(
+	# Two bodies are never farther apart than their radii, and `around` adds the other's.
+	var close := simulation.near.around(at, reach + body.stats.body_radius)
+	return close.filter(
 		func(other: SimActor) -> bool:
 			if other == body or other.health.is_dead():
 				return false
@@ -92,7 +94,7 @@ static func in_the_way(simulation: Simulation, walker: SimActor, at: Vector2) ->
 	var radius := walker.stats.body_radius
 	if radius <= 0.0:
 		return nearest
-	for other: SimActor in simulation.actors():
+	for other: SimActor in simulation.near.around(at, radius):
 		var distance := at.distance_to(other.position)
 		# Most are far: they are left before anything that costs a call.
 		if distance >= radius + other.stats.body_radius:
@@ -131,7 +133,9 @@ static func _may_trade(
 	simulation: Simulation, walker: SimActor, blocker: SimActor, goal: Vector2
 ) -> bool:
 	# A goal inside the blocker is not past it: trading back and forth would never end.
-	if blocker.preparing != 0 or blocker.position.distance_to(goal) < apart(walker, blocker):
+	if blocker.preparing != 0 or ChargerRules.runs(blocker):
+		return false
+	if blocker.position.distance_to(goal) < apart(walker, blocker):
 		return false
 	if walker.order == SimActor.Order.ATTACK:
 		if blocker.order != SimActor.Order.NONE or blocker.id == walker.order_target:
