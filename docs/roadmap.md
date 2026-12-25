@@ -16,6 +16,13 @@ not in the game yet.
 
 Still open from the finished milestones: the Discord notifications (M0) and the subscription decision (M1, ADR 0006).
 
+## After the second package: a companion
+
+Fred chose a direction on Dec 25, 2026: a dungeon with hordes and a companion that fights by itself
+(`docs/game-design.md`). First the rules lose what locks them to one hero against everyone (#256 to #260). Then a
+prototype in a test scene (#261 to #265) answers whether the idea is fun. A base, expeditions and more items wait for
+that answer.
+
 ## Out of scope for the MVP
 
 - Live streaming, overlays, Twitch or Kick integration.
