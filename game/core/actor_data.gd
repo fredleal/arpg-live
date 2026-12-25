@@ -52,6 +52,8 @@ static func _read_attack(
 		check.at_least(data, key, 0, where)
 	if attack.directions > 0 and ArrowRules.AROUND.size() % attack.directions != 0:
 		check.fail(where, "'directions' must be 0, 1, 2, 4 or 8")
+	if attack.directions > 1 and (attack.arrow_speed <= 0.0 or attack.prepare_ticks <= 0):
+		check.fail(where, "'directions' above 1 needs 'arrow_speed' and 'prepare_ticks'")
 	return attack
 
 

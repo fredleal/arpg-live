@@ -83,7 +83,8 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
     as fast, and each `cooldown_ticks` is divided by it. Preparations stay as long.
   - `room` (optional, `[x, y, width, height]` in meters): the actor starts inside it and never leaves it. A hunter whose
     living prey is outside it goes back to where it started, gets its health back and gives up what it prepared.
-  - An attack may have `directions` (0, 1, 2, 4 or 8, 0 without it). Above 1, its `arrow_speed` shoots that many
+  - An attack may have `directions` (0, 1, 2, 4 or 8, 0 without it). Above 1, it needs `arrow_speed` and
+    `prepare_ticks` above 0, and shoots that many
     arrows, evenly all around, when the preparation ends, also with the target out of reach. The first flies along the
     direction to the target when the preparation began.
   - An attack with `prepare_ticks` above 0 does not hit at once. The attacker stands still for that many ticks, and
