@@ -6,5 +6,6 @@ game's first screen; code lines are the rules, the core and the features. CI wri
 
 | Merge | Download kB | Draw calls | Nodes | Code lines |
 | --- | ---: | ---: | ---: | ---: |
+| #111<br>12-24 develop | 243.7<br>+2.7% | 9<br>= | 29<br>= | 4223<br>+2.5% |
 | #110<br>12-24 develop | 237.3 | 9 | 29 | 4120 |
 
