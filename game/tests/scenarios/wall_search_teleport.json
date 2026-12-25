@@ -1,0 +1,24 @@
+{
+	"name": "Teleporting a hunter ends its search for the prey",
+	"seed": 1,
+	"bounds": [0, 0, 6, 3],
+	"floor": [
+		"......",
+		".####.",
+		"......"
+	],
+	"developer": true,
+	"ticks": 30,
+	"actors": [
+		{"position": [0.5, 0.5], "speed": 6, "max_health": 10, "detection": 10, "attack": {"damage": 4, "reach": 1, "cooldown_ticks": 30}, "hunts": 2},
+		{"position": [5.5, 0.5], "speed": 6, "max_health": 10, "detection": 0, "attack": {"damage": 4, "reach": 1, "cooldown_ticks": 30}}
+	],
+	"commands": [
+		{"tick": 3, "actor": 2, "teleport": [2.5, 2.5]},
+		{"tick": 5, "actor": 1, "teleport": [0.5, 0.5]}
+	],
+	"expect": [
+		{"tick": 4, "actor": 1, "order": "move"},
+		{"tick": 30, "actor": 1, "position": [0.5, 0.5], "order": "none"}
+	]
+}
