@@ -33,6 +33,22 @@ func test_every_mesh_of_every_kind_of_body_flashes_and_then_stops() -> void:
 		world.step()
 
 
+func test_the_hero_flashes_when_it_is_hit() -> void:
+	var world: World = auto_free(World.new())
+	world.start(Rect2(-20, -20, 40, 40))
+	var hero_id := world.simulation.add_actor(HERO_STATS, Vector2.ZERO)
+	var hero: Hero = auto_free(HERO.instantiate())
+	add_child(hero)
+	hero.follow(world, hero_id)
+	var attacker := world.simulation.add_actor(HERO_STATS, Vector2(1, 0))
+	world.send(SimCommand.attack(attacker, hero_id))
+
+	_step_until_hit(world, hero_id)
+	hero.refresh()
+
+	assert_bool(_flashes(hero.get_node("Pose"), true)).is_true()
+
+
 func test_a_part_that_the_body_lost_meanwhile_does_not_break_it() -> void:
 	var body: Node3D = auto_free(Node3D.new())
 	var kept := MeshInstance3D.new()

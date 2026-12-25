@@ -53,7 +53,9 @@ static func apart(body: SimActor, other: SimActor) -> float:
 static func obstacles(
 	simulation: Simulation, body: SimActor, at: Vector2, reach: float
 ) -> Array[SimActor]:
-	return simulation.actors().filter(
+	# Two bodies are never farther apart than their radii, and `around` adds the other's.
+	var close := simulation.near.around(at, reach + body.stats.body_radius)
+	return close.filter(
 		func(other: SimActor) -> bool:
 			if other == body or other.health.is_dead():
 				return false
@@ -92,7 +94,7 @@ static func in_the_way(simulation: Simulation, walker: SimActor, at: Vector2) ->
 	var radius := walker.stats.body_radius
 	if radius <= 0.0:
 		return nearest
-	for other: SimActor in simulation.actors():
+	for other: SimActor in simulation.near.around(at, radius):
 		var distance := at.distance_to(other.position)
 		# Most are far: they are left before anything that costs a call.
 		if distance >= radius + other.stats.body_radius:

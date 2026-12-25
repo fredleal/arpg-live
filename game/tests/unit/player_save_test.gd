@@ -13,6 +13,9 @@ const BROKEN := [
 	'{"version": 1, "options": []}',
 	'{"version": 1, "options": {"sound": [1]}}',
 	'{"version": 1, "gold": 5}',
+	'{"version": 2, "worn": 3}',
+	'{"version": 2, "worn": [{"name": "x", "kind": "hat"}]}',
+	'{"version": 2, "worn": [{"name": "a", "kind": "charm"}, {"name": "b", "kind": "charm"}]}',
 ]
 
 var _path: String
@@ -92,6 +95,31 @@ func test_a_second_broken_file_does_not_replace_the_first_one() -> void:
 
 	assert_str(FileAccess.get_file_as_string(first)).is_equal("first")
 	assert_str(FileAccess.get_file_as_string(second)).is_equal("second")
+
+
+func test_the_worn_items_are_there_on_the_next_load() -> void:
+	var save := PlayerSave.new()
+	save.worn = [load("res://features/loot/rusty_sword.tres")]
+
+	save.save_file(_path)
+	var loaded := PlayerSave.load_file(_path)
+
+	assert_int(loaded.worn.size()).is_equal(1)
+	assert_str(loaded.worn[0].title).is_equal("Rusty sword")
+	assert_int(loaded.worn[0].damage).is_equal(4)
+
+
+func test_a_file_of_version_1_keeps_its_data_and_wears_nothing() -> void:
+	var options := '"options": {"sound": false}'
+	_write('{"version": 1, %s, "last_seed": 6, "dungeons_won": 5}' % options)
+
+	var save := PlayerSave.load_file(_path)
+
+	assert_str(save.set_aside).is_empty()
+	assert_dict(save.options).is_equal({"sound": false})
+	assert_int(save.last_seed).is_equal(6)
+	assert_int(save.dungeons_won).is_equal(5)
+	assert_array(save.worn).is_empty()
 
 
 func test_an_old_version_goes_up_one_step_at_a_time() -> void:

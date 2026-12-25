@@ -82,5 +82,22 @@ func test_a_recording_of_a_run_with_loot_replays_to_the_same_hash() -> void:
 	assert_str(StateHash.text(replayed)).is_equal(StateHash.text(played))
 
 
+func test_a_recording_holds_what_is_worn_at_the_start() -> void:
+	var simulation := Simulation.new(0, Rect2(-8, -8, 16, 16))
+	var hero_id := simulation.add_actor(DungeonRun.HERO_STATS, Vector2.ZERO)
+	var coat: Item = load("res://features/loot/padded_coat.tres")
+	simulation.actor(hero_id).wear(coat)
+	var data := Recording.of_start(simulation)
+	data["ticks"] = 0
+	var check := DataCheck.new()
+
+	var replayed := Recording.replay(data, check)
+
+	assert_array(check.errors).is_empty()
+	assert_str(StateHash.text(replayed)).is_equal(StateHash.text(simulation))
+	var health := replayed.actor(hero_id).health
+	assert_int(health.current).is_equal(DungeonRun.HERO_STATS.max_health + coat.max_health)
+
+
 func _assert_share(count: int, expected: float) -> void:
 	assert_float(count / float(DRAWS)).is_equal_approx(expected, 0.015)
