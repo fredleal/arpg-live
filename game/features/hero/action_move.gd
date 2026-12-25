@@ -159,8 +159,7 @@ func _can_choose(target: SimActor) -> bool:
 		return false
 	if from.distance_to(target.position) <= CHOICE.close:
 		return true
-	var body := Vector3(target.position.x, PointerMove.BODY_HEIGHT, target.position.y)
-	return camera.get_viewport().get_visible_rect().has_point(camera.unproject_position(body))
+	return FloorPoint.is_on_screen(camera, target.position, PointerMove.BODY_HEIGHT)
 
 
 ## The attack key in reach of a chest that is not guarded opens it instead.

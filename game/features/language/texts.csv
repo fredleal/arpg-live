@@ -84,3 +84,17 @@ CHEST_READY,Tap or attack to open,Toque ou ataque para abrir
 POTION_BUTTON,Potion %d,Poção %d
 POTION_HEALS,Heals %d,Cura %d
 Healing potion,Healing potion,Poção de cura
+HINT_WALK_TOUCH,Tap the floor to walk. Hold to keep going.,Toque no chão para andar. Segure para continuar.
+HINT_WALK_KEYS,"Walk with WASD or the arrows, or click the floor","Ande com WASD ou as setas, ou clique no chão"
+HINT_WALK_PAD,Walk with the left stick,Ande com o analógico esquerdo
+HINT_ATTACK_TOUCH,Tap an enemy to attack it,Toque em um inimigo para atacar
+HINT_ATTACK_KEYS,Attack: click an enemy or press Space,Ataque: clique em um inimigo ou aperte Espaço
+HINT_ATTACK_PAD,Press A to attack,Aperte A para atacar
+HINT_DASH_TOUCH,Tap DASH to get out of the way,Toque em ESQUIVA para sair do caminho
+HINT_DASH_KEYS,Press Shift to dash out of the way,Aperte Shift para esquivar
+HINT_DASH_PAD,Press RB to dash out of the way,Aperte RB para esquivar
+HINT_DRINK_TOUCH,Hurt? Tap the Potion button to drink,Ferido? Toque no botão Poção para beber
+HINT_DRINK_KEYS,Hurt? Press Q to drink a potion,Ferido? Aperte Q para beber uma poção
+HINT_DRINK_PAD,Hurt? Press Y to drink a potion,Ferido? Aperte Y para beber uma poção
+SHOW_HINTS,Show the hints again,Mostrar as dicas de novo
+HINTS_AGAIN,The hints will show again,As dicas vão voltar
