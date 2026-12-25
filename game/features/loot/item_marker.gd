@@ -9,7 +9,7 @@ const COLORS: Array[Color] = [
 
 var _words := ItemText.new()
 
-@onready var _shapes: Array[Node3D] = [$Weapon, $Armor, $Charm]
+@onready var _shapes: Array[Node3D] = [$Weapon, $Armor, $Charm, $Potion]
 @onready var _text: Control = $Text
 @onready var _title: Label = $Text/Lines/Title
 @onready var _comparison: Label = $Text/Lines/Comparison
@@ -30,9 +30,12 @@ func show_item(found: FloorItem, worn: Item) -> void:
 	for kind in _shapes.size():
 		_shapes[kind].visible = kind == found.item.kind
 	_title.text = tr(found.item.title)
-	_comparison.text = _words.comparison(found.item, worn)
-	var color := COLORS[ItemText.verdict(found.item, worn)]
-	_comparison.self_modulate = color
+	# A potion replaces nothing, so it says what it does instead of a comparison.
+	var potion := found.item.kind == Item.Kind.POTION
+	var heals := tr("POTION_HEALS") % found.item.heals
+	_comparison.text = heals if potion else _words.comparison(found.item, worn)
+	var verdict := ItemText.Verdict.BETTER if potion else ItemText.verdict(found.item, worn)
+	_comparison.self_modulate = COLORS[verdict]
 	_place()
 
 

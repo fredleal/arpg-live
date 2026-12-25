@@ -13,6 +13,8 @@ const NO_PICKUP := "no pickup"
 const UNKNOWN_ITEM := "unknown item"
 const UNKNOWN_CHEST := "unknown chest"
 const OPEN_CHEST := "open chest"
+const NO_POTION := "no potion"
+const FULL_HEALTH := "full health"
 const REASONS: Array[String] = [
 	UNKNOWN_ACTOR,
 	DEAD_ACTOR,
@@ -25,12 +27,14 @@ const REASONS: Array[String] = [
 	UNKNOWN_ITEM,
 	UNKNOWN_CHEST,
 	OPEN_CHEST,
+	NO_POTION,
+	FULL_HEALTH,
 ]
 
 
 ## The reason to ignore the command, or an empty text when the simulation obeys it.
 static func why_ignored(simulation: Simulation, command: SimCommand) -> String:
-	if command.kind != SimCommand.Kind.ORDER:
+	if command.kind != SimCommand.Kind.ORDER and command.kind != SimCommand.Kind.DRINK:
 		if not simulation.allows_developer:
 			return DEVELOPER_OFF
 		if command.kind == SimCommand.Kind.ADD_ACTOR:
@@ -40,6 +44,8 @@ static func why_ignored(simulation: Simulation, command: SimCommand) -> String:
 		return UNKNOWN_ACTOR
 	if subject.health.is_dead():
 		return DEAD_ACTOR
+	if command.kind == SimCommand.Kind.DRINK:
+		return _why_no_drink(subject)
 	return _why_no_order(simulation, subject, command)
 
 
@@ -53,6 +59,12 @@ static func _why_no_order(simulation: Simulation, subject: SimActor, command: Si
 	if command.order == SimActor.Order.OPEN:
 		return _why_no_open(simulation, subject, command.target)
 	return ""
+
+
+static func _why_no_drink(drinker: SimActor) -> String:
+	if drinker.potions == 0:
+		return NO_POTION
+	return FULL_HEALTH if drinker.health.current == drinker.health.maximum else ""
 
 
 ## A guarded chest is no reason: the actor walks there and finds it shut.

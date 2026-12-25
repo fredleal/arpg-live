@@ -2,8 +2,8 @@ class_name LootData
 extends RefCounted
 ## Items and drop tables as plain data, in both directions. The format is in `docs/scenarios.md`.
 
-const KINDS: Array[String] = ["weapon", "armor", "charm"]
-const NUMBERS: Array[String] = ["damage", "max_health", "speed"]
+const KINDS: Array[String] = ["weapon", "armor", "charm", "potion"]
+const NUMBERS: Array[String] = ["damage", "max_health", "speed", "heals", "carry"]
 
 
 static func read_drops(value: Variant, where: String, check: DataCheck) -> DropTable:
@@ -20,7 +20,7 @@ static func write_drops(table: DropTable) -> Dictionary:
 	return {"nothing": table.nothing, "items": table.entries.map(_entry_data)}
 
 
-## A list of worn items, at most one of each kind.
+## A list of worn items, at most one of each kind, and no potion.
 static func read_worn(values: Array, where: String, check: DataCheck) -> Array[Item]:
 	var items: Array[Item] = []
 	var kinds: Array[Item.Kind] = []
@@ -29,6 +29,8 @@ static func read_worn(values: Array, where: String, check: DataCheck) -> Array[I
 		var item := _read_item(data, where, check)
 		if kinds.has(item.kind):
 			check.fail(where, "at most one item of each kind")
+		if item.kind == Item.Kind.POTION:
+			check.fail(where, "a potion is not worn")
 		kinds.append(item.kind)
 		items.append(item)
 	return items
@@ -59,6 +61,10 @@ static func _read_item(data: Dictionary, where: String, check: DataCheck) -> Ite
 	item.damage = check.integer(data, "damage", where)
 	item.max_health = check.integer(data, "max_health", where)
 	item.speed = check.number(data, "speed", where)
+	item.heals = check.integer(data, "heals", where)
+	item.carry = check.integer(data, "carry", where)
+	if item.kind == Item.Kind.POTION and (item.heals <= 0 or item.carry <= 0):
+		check.fail(where, "a potion needs 'heals' and 'carry' above 0")
 	return item
 
 
@@ -71,7 +77,7 @@ static func _entry_data(entry: DropEntry) -> Dictionary:
 
 static func _item_data(item: Item) -> Dictionary:
 	var data := {"name": item.title, "kind": KINDS[item.kind]}
-	var added := [item.damage, item.max_health, item.speed]
+	var added := [item.damage, item.max_health, item.speed, item.heals, item.carry]
 	for index in NUMBERS.size():
 		if added[index] != 0:
 			data[NUMBERS[index]] = added[index]

@@ -4,7 +4,7 @@ extends RefCounted
 ## `docs/scenarios.md`.
 
 const KINDS: Array[String] = [
-	"move", "attack", "take", "open", "invincible", "heal", "kill", "teleport", "add"
+	"move", "attack", "take", "open", "invincible", "heal", "kill", "teleport", "add", "drink"
 ]
 
 
@@ -29,6 +29,8 @@ static func write(command: SimCommand) -> Dictionary:
 	var data := {"actor": command.actor}
 	var point := [command.point.x, command.point.y]
 	match command.kind:
+		SimCommand.Kind.DRINK:
+			data["drink"] = true
 		SimCommand.Kind.INVINCIBLE:
 			data["invincible"] = command.on
 		SimCommand.Kind.HEAL:
@@ -66,7 +68,8 @@ static func _read_order(
 			return SimCommand.invincible(actor, check.boolean(data, kind, where))
 	if not (data[kind] is bool and data[kind]):
 		check.fail(where, "'%s' must be true" % kind)
-	return SimCommand.heal(actor) if kind == "heal" else SimCommand.kill(actor)
+	var plain := {"heal": SimCommand.heal, "kill": SimCommand.kill, "drink": SimCommand.drink}
+	return plain[kind].call(actor)
 
 
 static func _read_add(value: Variant, where: String, check: DataCheck) -> SimCommand:

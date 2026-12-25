@@ -33,7 +33,8 @@ func test_there_is_one_example_item_of_each_kind() -> void:
 
 	var kinds := table.entries.map(func(entry: DropEntry) -> int: return entry.item.kind)
 
-	assert_array(kinds).contains_exactly([Item.Kind.WEAPON, Item.Kind.ARMOR, Item.Kind.CHARM])
+	var all: Array = Item.Kind.values()
+	assert_array(kinds).contains_exactly(all)
 
 
 func test_a_change_of_maximum_health_keeps_the_damage_taken() -> void:

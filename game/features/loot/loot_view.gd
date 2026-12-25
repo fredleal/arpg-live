@@ -49,7 +49,8 @@ func _show_floor(hero: SimActor) -> void:
 func _show_worn(hero: SimActor) -> void:
 	var kinds: Array[String] = [tr("KIND_WEAPON"), tr("KIND_ARMOR"), tr("KIND_CHARM")]
 	var lines := PackedStringArray()
-	for kind: Item.Kind in Item.Kind.values():
+	# The kinds that can be worn: the ones with a name here.
+	for kind in kinds.size():
 		var item: Item = hero.worn.get(kind)
 		var worn := tr("NOTHING_WORN")
 		if item != null:

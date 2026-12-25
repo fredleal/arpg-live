@@ -22,6 +22,8 @@
 [ext_resource type="PackedScene" path="res://features/looks/dungeon_look_view.tscn" id="24_looks"]
 [ext_resource type="PackedScene" path="res://features/chest/chest_view.tscn" id="24_chests"]
 
+[ext_resource type="PackedScene" path="res://features/potion/potion_button.tscn" id="26_potion"]
+
 [node name="DungeonGame" type="Node3D"]
 script = ExtResource("1_test")
 
@@ -73,6 +75,9 @@ min_view = Vector2(18, 13)
 [node name="LootView" parent="." instance=ExtResource("20_loot")]
 
 [node name="ChestView" parent="." instance=ExtResource("24_chests")]
+
+[node name="PotionButton" parent="." node_paths=PackedStringArray("orders") instance=ExtResource("26_potion")]
+orders = NodePath("../HeroOrders")
 
 [node name="Hud" parent="." instance=ExtResource("22_hud")]
 

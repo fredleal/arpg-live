@@ -148,6 +148,8 @@ func _obey(command: SimCommand) -> void:
 	if not reason.is_empty():
 		ignored.append({"command": command, "reason": reason})
 		return
+	if Potions.obeys(self, command):
+		return
 	if command.kind != SimCommand.Kind.ORDER:
 		DeveloperCommands.apply(self, command)
 		return

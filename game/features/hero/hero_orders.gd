@@ -27,6 +27,11 @@ func take(item_id: int) -> void:
 	world.send(SimCommand.take(actor_id, item_id))
 
 
+## Drinks a potion. It is no order: the hero goes on with what it does, and a held direction too.
+func drink() -> void:
+	world.send(SimCommand.drink(actor_id))
+
+
 ## Opens the chest, and walks to it first.
 func open(chest_id: int) -> void:
 	given += 1

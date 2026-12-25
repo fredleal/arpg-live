@@ -6,7 +6,20 @@ extends RefCounted
 ## Meters.
 const TOLERANCE := 0.001
 ## What an actor expectation can check.
-const CHECKS: Array[String] = ["position", "health", "order", "max_health", "wears"]
+const CHECKS: Array[String] = ["position", "health", "order", "max_health", "wears", "potions"]
+## What an expectation can have besides its tick.
+const OPTIONAL_KEYS: Array[String] = [
+	"actor",
+	"position",
+	"health",
+	"order",
+	"events",
+	"outcome",
+	"max_health",
+	"wears",
+	"floor",
+	"potions"
+]
 ## In the order of `Outcome.Result`.
 const OUTCOMES: Array[String] = ["ongoing", "won", "lost"]
 ## What the events with an amount call it.
@@ -26,10 +39,7 @@ var _max_health: int
 
 static func read(value: Variant, where: String, check: DataCheck) -> ScenarioExpectation:
 	var expectation := ScenarioExpectation.new()
-	var optional := [
-		"actor", "position", "health", "order", "events", "outcome", "max_health", "wears", "floor"
-	]
-	var data := check.object(value, where, ["tick"], optional)
+	var data := check.object(value, where, ["tick"], OPTIONAL_KEYS)
 	expectation._data = data
 	expectation.tick = check.integer(data, "tick", where)
 	if data.has("events"):
@@ -68,11 +78,21 @@ func differences(simulation: Simulation) -> PackedStringArray:
 	var order := SimActor.order_name(actor.order)
 	if _data.has("order") and order != _data["order"]:
 		found.append(message % [_actor, "order", _data["order"], order])
+	found.append_array(_gear_differences(actor))
+	return found
+
+
+## What it has besides its position, health and order.
+func _gear_differences(actor: SimActor) -> PackedStringArray:
+	var found := PackedStringArray()
+	var message := "actor %d %s: expected %s, got %s"
 	if _data.has("max_health") and actor.health.maximum != _max_health:
 		found.append(message % [_actor, "max_health", _max_health, actor.health.maximum])
 	var titles := actor.worn_items().map(func(item: Item) -> String: return item.title)
 	if _data.has("wears") and str(titles) != str(Array(_data["wears"])):
 		found.append(message % [_actor, "wears", _data["wears"], titles])
+	if _data.has("potions") and actor.potions != _data["potions"]:
+		found.append(message % [_actor, "potions", _data["potions"], actor.potions])
 	return found
 
 

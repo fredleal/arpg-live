@@ -79,6 +79,8 @@ arrow <id> <x> <y> <end x> <end y>
 - After all the `actor` lines, one line for each hunter that remembers its prey (only on a floor with walls), in order
   of id: `sees` while it notices it, `seeks` while it walks to where it last saw it (`docs/scenarios.md`). `x` and
   `y` are that place, in millimeters.
+- After those, one line `potions <id> <number>` for each actor that carries potions, in order of id. An actor that
+  carries none has no such line.
 - A run with items has more lines after all of those: `worn <id> <kind> <name>` for each worn item, in order of actor,
   then weapon, armor and charm; then `item <x> <y> <kind> <name>` for each item on the floor, in the order they
   got there. `kind` is as in

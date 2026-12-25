@@ -129,13 +129,13 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
     most one of each kind. It starts at full health, with what they add.
   - `picks_up` (optional, `true` or `false`, `false` without it): the actor picks items up (see "Items").
   - `drops` (optional): what it may drop when it dies, as `{"nothing": 4, "items": [...]}`. Each item has `weight`,
-    `name`, `kind` (`"weapon"`, `"armor"` or `"charm"`) and, optional, what it adds: `damage`, `max_health` (whole
-    numbers) and `speed` (meters per second). `nothing` and the weights are whole numbers, never negative.
+    `name`, `kind` (`"weapon"`, `"armor"`, `"charm"` or `"potion"`) and, optional, what it adds: `damage`, `max_health` (whole
+    numbers) and `speed` (meters per second). A potion also needs `heals` and `carry` (see "Potions"). `nothing` and the weights are whole numbers, never negative.
 - `chests` (optional): see "Chests". Each is `{"position": [x, y], "guards": [actor ids], "drops": {...}}`, with `drops` as
   of an actor. A position in a wall becomes the nearest point of the floor.
 - `developer` (optional, `true` or `false`, `false` without it): whether the simulation obeys developer commands.
 - `commands` (may be empty, or one packed string, see `docs/recordings.md`): `tick` (from 1), `actor`, and exactly one of `move` (`[x, y]`), `attack` (actor id),
-  `take` (item id, see "Items"), `open` (chest id, see "Chests") or a developer command. Ids of actors that do not exist are allowed. Commands of the same tick apply in the order listed.
+  `take` (item id, see "Items"), `open` (chest id, see "Chests"), `drink` (`true`, see "Potions") or a developer command. Ids of actors that do not exist are allowed. Commands of the same tick apply in the order listed.
 
 ### Developer commands
 
@@ -164,6 +164,15 @@ Ignored unless `developer` is `true`. Those about a dead actor, or one that does
 - A change of maximum health keeps the damage taken, so swapping back and forth does not heal. It never kills: health
   stays at least 1, and the rest of the damage counts again when the maximum grows.
 
+## Potions
+
+- A potion is an item of the kind `potion`, dropped like any other. `heals` is the health that drinking it gives back
+  and `carry` the most that an actor can carry, both whole numbers above 0. It is never worn.
+- An actor with `picks_up` takes it by walking over it, or with a `take` order, while it carries fewer than `carry`.
+  Otherwise it stays on the floor.
+- A `drink` command uses one potion up and gives back `heals` health, up to the maximum, at once. It is not an order:
+  the actor goes on with what it does. With no potion, or with full health, it is ignored.
+
 ## Chests
 
 - Chests have ids from 1, in the order listed. A chest is not a body: actors walk over it.
@@ -179,8 +188,8 @@ Ignored unless `developer` is `true`. Those about a dead actor, or one that does
 - `ticks`: how many ticks to run, at 60 per second, from 0 to 216000.
 - `expect` (not empty): each entry has a `tick` from 0 to `ticks` and is checked after that tick ran; tick 0 is the
   start. It has one of:
-  - `actor` and at least one of `position`, `health`, `max_health`, `order` (`"none"`, `"move"`, `"attack"`, `"take"` or `"open"`) or
-    `wears` (the names of its items, weapon first, then armor and charm);
+  - `actor` and at least one of `position`, `health`, `max_health`, `potions` (the number carried), `order` (`"none"`, `"move"`, `"attack"`, `"take"` or
+    `"open"`) or `wears` (the names of its items, weapon first, then armor and charm);
   - `floor`: all the items on the floor, as `{"item": <name>, "position": [x, y]}`, in the order they got there;
   - `events`: everything that happened in that tick, in order; `[]` means nothing. An event is
     `{"kind": "hit", "actor", "target", "damage"}`, `{"kind": "prepare", "actor", "target"}`,
