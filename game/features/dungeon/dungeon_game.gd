@@ -20,6 +20,7 @@ var _new_best := false
 
 @onready var _world: World = $World
 @onready var _view: FloorView = $FloorView
+@onready var _looks: DungeonLookView = $Looks
 @onready var _hero: Hero = $Hero
 @onready var _marker: DestinationMarker = $DestinationMarker
 @onready var _bodies: DungeonBodies = $Bodies
@@ -121,6 +122,7 @@ func _show_run() -> void:
 	_hero.follow(_world, _hero_id)
 	_marker.follow(_world, _hero_id)
 	_view.follow(_world, _hero_id)
+	_looks.show_look(_shown)
 	_bodies.show_run(_world, _hero_id)
 	_show_exit()
 	_minimap.follow(_world, _hero_id)

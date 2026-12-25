@@ -19,6 +19,7 @@
 [ext_resource type="PackedScene" path="res://features/prototype/fight_hud.tscn" id="22_hud"]
 [ext_resource type="PackedScene" path="res://features/sound/fight_sounds.tscn" id="23_sounds"]
 [ext_resource type="PackedScene" path="res://features/run_summary/run_summary.tscn" id="25_summary"]
+[ext_resource type="PackedScene" path="res://features/looks/dungeon_look_view.tscn" id="24_looks"]
 
 [node name="DungeonGame" type="Node3D"]
 script = ExtResource("1_test")
@@ -29,6 +30,10 @@ script = ExtResource("2_world")
 [node name="FloorView" parent="." instance=ExtResource("3_view")]
 
 [node name="Daylight" parent="." instance=ExtResource("4_daylight")]
+
+[node name="Looks" parent="." node_paths=PackedStringArray("floor_view", "daylight") instance=ExtResource("24_looks")]
+floor_view = NodePath("../FloorView")
+daylight = NodePath("../Daylight")
 
 [node name="Hero" parent="." instance=ExtResource("6_hero")]
 
