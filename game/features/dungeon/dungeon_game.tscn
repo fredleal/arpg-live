@@ -18,6 +18,7 @@
 
 [ext_resource type="PackedScene" path="res://features/prototype/fight_hud.tscn" id="22_hud"]
 [ext_resource type="PackedScene" path="res://features/sound/fight_sounds.tscn" id="23_sounds"]
+[ext_resource type="PackedScene" path="res://features/run_summary/run_summary.tscn" id="25_summary"]
 
 [node name="DungeonGame" type="Node3D"]
 script = ExtResource("1_test")
@@ -79,5 +80,7 @@ mouse_filter = 2
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 8
 theme_override_font_sizes/font_size = 28
+
+[node name="Summary" parent="Hud" instance=ExtResource("25_summary")]
 
 [node name="FightSounds" parent="." instance=ExtResource("23_sounds")]

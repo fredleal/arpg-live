@@ -1,0 +1,92 @@
+extends GdUnitTestSuite
+## The summary that the published game shows at the end of a run.
+
+const GAME := "res://features/dungeon/dungeon_game.tscn"
+
+
+func test_the_time_is_in_minutes_and_seconds() -> void:
+	assert_str(RunText.time(0)).is_equal("0:00.0")
+	assert_str(RunText.time(3930)).is_equal("1:05.5")
+
+
+func test_the_link_opens_the_dungeon_of_the_seed() -> void:
+	var link := BrowserAddress.link("https://example.org/play/", -7)
+
+	assert_str(link).is_equal("https://example.org/play/?seed=-7")
+	assert_int(DungeonRun.seed_in("?seed=-7")).is_equal(-7)
+
+
+func test_a_time_is_kept_only_when_it_is_the_best_of_its_seed() -> void:
+	var path := _empty_path()
+
+	assert_bool(PlayerSave.keep_time(path, 4, 600)).is_true()
+	assert_bool(PlayerSave.keep_time(path, 4, 700)).is_false()
+	assert_bool(PlayerSave.keep_time(path, 4, 500)).is_true()
+	assert_bool(PlayerSave.keep_time(path, 5, 900)).is_true()
+
+	assert_dict(PlayerSave.load_file(path).best_times).is_equal({4: 500, 5: 900})
+
+
+func test_without_a_path_no_time_is_kept() -> void:
+	assert_bool(PlayerSave.keep_time("", 4, 600)).is_false()
+
+
+func test_a_win_shows_the_new_best_and_a_tap_still_goes_on() -> void:
+	var path := _empty_path()
+	var scene := _open_game(path)
+	await scene.simulate_frames(2)
+	var world: World = scene.find_child("World")
+	world.allows_developer = true
+	scene.scene().start(1)
+	var exit := DungeonGenerator.generate(scene.scene().RULES, 1).exit
+
+	world.send(SimCommand.teleport(1, exit))
+	world.step()
+	await scene.simulate_frames(2)
+
+	var summary: RunSummary = scene.find_child("Summary")
+	assert_bool(summary.visible).is_true()
+	assert_bool((summary.find_child("Best") as Label).visible).is_true()
+	assert_bool(PlayerSave.load_file(path).best_times.has(1)).is_true()
+	assert_int(PlayerSave.load_file(path).last_seed).is_equal(2)
+	(scene.scene().get_node("Hud") as FightHud).restart_requested.emit()
+	await scene.simulate_frames(2)
+	assert_bool(summary.visible).is_false()
+
+
+func test_a_loss_has_no_best_time() -> void:
+	var path := _empty_path()
+	var scene := _open_game(path)
+	await scene.simulate_frames(2)
+	var world: World = scene.find_child("World")
+	world.allows_developer = true
+	scene.scene().start(5)
+
+	world.send(SimCommand.kill(1))
+	world.step()
+	await scene.simulate_frames(2)
+
+	var summary: RunSummary = scene.find_child("Summary")
+	assert_bool(summary.visible).is_true()
+	assert_bool((summary.find_child("Best") as Label).visible).is_false()
+	assert_dict(PlayerSave.load_file(path).best_times).is_empty()
+
+
+func _empty_path() -> String:
+	var path := create_temp_dir("run_summary").path_join("player.json")
+	DirAccess.remove_absolute(path)
+	return path
+
+
+func _open_game(path: String) -> GdUnitSceneRunner:
+	var game: Node = auto_free((load(GAME) as PackedScene).instantiate())
+	game.save_path = path
+	return scene_runner(game)
+
+
+func test_the_loss_test_scene_shows_a_lost_dungeon() -> void:
+	var scene := scene_runner("res://tests/scenes/dungeon_loss.tscn")
+	await scene.simulate_frames(2)
+
+	var world: World = scene.find_child("World")
+	assert_int(Outcome.of(world.simulation, 1)).is_equal(Outcome.Result.LOST)

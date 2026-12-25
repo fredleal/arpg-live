@@ -58,6 +58,8 @@ func _check_events() -> Dictionary:
 		if event.kind == SimEvent.Kind.SWAP:
 			_trade(event.actor, event.target)
 			continue
+		if event.kind == SimEvent.Kind.FIND:
+			continue
 		killer = event.actor
 		var rule := _broken_by_hit(event)
 		if not rule.is_empty():

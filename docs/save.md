@@ -4,9 +4,10 @@
 In a browser, `user://` is kept in IndexedDB, so it survives a reload. The published game writes it when a
 dungeon is won, so that a loss or a reload starts the next dungeon again with what the hero had when it began.
 `?seed=<number>` neither reads nor writes it, and the test scenes do not either (`DungeonProgress`).
+Best times are the exception: the published game keeps them also with `?seed=`.
 
 ```json
-{ "version": 2, "options": {}, "last_seed": 0, "dungeons_won": 0, "worn": [] }
+{ "version": 3, "options": {}, "last_seed": 0, "dungeons_won": 0, "worn": [], "best_times": {} }
 ```
 
 | Key | Value |
@@ -16,8 +17,9 @@ dungeon is won, so that a loss or a reload starts the next dungeon again with wh
 | `last_seed` | Seed of the dungeon to play next, a whole number |
 | `dungeons_won` | How many dungeons were won, 0 or more |
 | `worn` | The items of the hero, as in `drops` (`docs/scenarios.md`) without `weight`, at most one of each kind |
+| `best_times` | For each seed, as text, the ticks of its shortest won run, 1 or more |
 
-Version 1 had no `worn`; its step adds an empty list.
+Version 1 had no `worn` and version 2 no `best_times`; their steps add them empty.
 
 ```gdscript
 var save := PlayerSave.load_file()
