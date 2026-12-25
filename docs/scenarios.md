@@ -41,6 +41,8 @@ To see the moment, paste the same text in "Open situation", in the scene that `s
 
 A recording is this part plus `ticks` (`docs/recordings.md`).
 
+- Limits, for scenarios and recordings: at most **1000** actors, with the added ones, and **216000** commands. A
+  packed list of commands unpacks to at most 16 MB. Only the first 100 problems of a text are reported.
 - `seed`: whole number for the random source.
 - `bounds`: `[x, y, width, height]` of the walkable area, in meters; width and height above 0. Positions are `[x, y]` on the ground plane.
 - `floor` (optional): walls inside the bounds, as tiles of 1 meter (ADR 0022). Without it all of the bounds is floor.
