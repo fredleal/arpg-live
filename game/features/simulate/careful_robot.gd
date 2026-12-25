@@ -1,0 +1,115 @@
+class_name CarefulRobot
+extends RefCounted
+## Plays a dungeon as a person who dodges: leaves the area of a warning, steps off the line of an
+## arrow, goes back from a group to a corridor and takes better items. It only knows what
+## `RobotEyes` notices, and only gives the orders a player can give.
+
+const HERO := DungeonRobot.HERO
+
+var _habits: RobotHabits
+var _eyes: RobotEyes
+var _retreat: RobotRetreat
+
+
+func _init(habits: RobotHabits) -> void:
+	_habits = habits
+	_eyes = RobotEyes.new(habits)
+	_retreat = RobotRetreat.new(habits)
+
+
+## The commands for the next tick: none while the order of the hero is still the right one.
+func commands(simulation: Simulation) -> Array[SimCommand]:
+	var hero := simulation.actor(HERO)
+	if hero.health.is_dead():
+		return []
+	_eyes.look(simulation, hero)
+	var danger := RobotDanger.new(_eyes, _habits.margin)
+	if not danger.is_safe(hero.position):
+		var out := danger.way_out(simulation, hero.position, _habits.dodge_steps)
+		if out != Vector2.INF:
+			return _walk(hero, out)
+	return _go_on(simulation, hero, danger)
+
+
+## What it does while no warning and no arrow is on it.
+func _go_on(simulation: Simulation, hero: SimActor, danger: RobotDanger) -> Array[SimCommand]:
+	var place := _retreat.place(simulation, hero, _eyes.enemies)
+	if place != Vector2.INF:
+		return _walk_clear(hero, danger, place)
+	if not _eyes.enemies.is_empty():
+		return _fight(hero, danger)
+	var item := _better_item(hero)
+	if item != null:
+		return _take(hero, item)
+	return _walk_clear(hero, danger, simulation.exit_point)
+
+
+## Walks to `to`, but stops while the next steps would take it into danger.
+func _walk_clear(hero: SimActor, danger: RobotDanger, to: Vector2) -> Array[SimCommand]:
+	var ahead := hero.position.move_toward(to, _habits.margin)
+	if danger.is_safe(hero.position) and not danger.is_safe(ahead):
+		return _walk(hero, hero.position)
+	return _walk(hero, to)
+
+
+## Attacks the nearest enemy, but does not walk into a warning to get to it.
+func _fight(hero: SimActor, danger: RobotDanger) -> Array[SimCommand]:
+	var target := _target(hero)
+	var reached := AttackRules.is_in_reach(hero.position, target.position, hero.attack.reach)
+	var ahead := hero.position.move_toward(target.position, _habits.margin)
+	if not reached and not (danger.is_safe(target.position) and danger.is_safe(ahead)):
+		return _walk(hero, hero.position)
+	if hero.order == SimActor.Order.ATTACK and hero.order_target == target.id:
+		return []
+	return [SimCommand.attack(HERO, target.id)]
+
+
+## The one it attacks already while it is in reach, else the nearest.
+func _target(hero: SimActor) -> SimActor:
+	var nearest: SimActor = null
+	var closest := INF
+	for each: SimActor in _eyes.enemies:
+		var distance := hero.position.distance_to(each.position)
+		var current := hero.order == SimActor.Order.ATTACK and hero.order_target == each.id
+		if current and distance <= hero.attack.reach:
+			return each
+		if distance < closest:
+			nearest = each
+			closest = distance
+	return nearest
+
+
+## The nearest item with no number worse than the worn one and at least one better, or any item for
+## an empty place.
+func _better_item(hero: SimActor) -> FloorItem:
+	var nearest: FloorItem = null
+	for found: FloorItem in _eyes.items:
+		if not _is_better(found.item, hero.worn.get(found.item.kind)):
+			continue
+		var distance := hero.position.distance_to(found.position)
+		if nearest == null or distance < hero.position.distance_to(nearest.position):
+			nearest = found
+	return nearest
+
+
+static func _is_better(item: Item, worn: Item) -> bool:
+	if worn == null:
+		return true
+	var more := Vector3(item.damage - worn.damage, item.max_health - worn.max_health, 0)
+	more.z = item.speed - worn.speed
+	return more != Vector3.ZERO and more.min(Vector3.ZERO) == Vector3.ZERO
+
+
+static func _take(hero: SimActor, item: FloorItem) -> Array[SimCommand]:
+	if hero.order == SimActor.Order.TAKE and hero.order_target == item.id:
+		return []
+	return [SimCommand.take(HERO, item.id)]
+
+
+static func _walk(hero: SimActor, to: Vector2) -> Array[SimCommand]:
+	var there := to == hero.position and hero.order == SimActor.Order.NONE
+	# A point next to a wall is moved by the simulation a little.
+	var going := hero.order == SimActor.Order.MOVE and hero.order_point.distance_to(to) < 0.5
+	if there or going:
+		return []
+	return [SimCommand.move(HERO, to)]

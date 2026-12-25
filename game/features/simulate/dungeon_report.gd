@@ -7,16 +7,18 @@ var _won_lengths: Array[int] = []
 var _lost := 0
 var _killed_by := {}
 var _stopped_seeds: Array[int] = []
+var _health_left_won: Array[int] = []
+var _by_kind := {}
 
 
 ## Run `n` uses the seed `first_seed + n`. The dungeons are played at the same time, each on its
 ## own, and summed up in the order of their seeds up to the first broken rule. Then `failure` also
 ## has the `recording`.
-static func run(first_seed: int, runs: int) -> Dictionary:
+static func run(first_seed: int, runs: int, careful := false) -> Dictionary:
 	var total := DungeonReport.new()
 	var failure := {}
 	var hashes := ""
-	var played := _play_all(first_seed, runs)
+	var played := _play_careful(first_seed, runs) if careful else _play_all(first_seed, runs)
 	for index in played.size():
 		var result: Dictionary = played[index]["result"]
 		total.add(first_seed + index, result)
@@ -42,11 +44,24 @@ static func _play_all(first_seed: int, runs: int) -> Array[Dictionary]:
 	return played
 
 
+## The same with the `CarefulRobot`, one after the other and without checking the rules: without the
+## checks, threads get in each other's way and take longer than this.
+static func _play_careful(first_seed: int, runs: int) -> Array[Dictionary]:
+	var played: Array[Dictionary] = []
+	for index in runs:
+		var dungeon := DungeonPlay.careful(first_seed + index)
+		dungeon.checked = false
+		played.append({"result": dungeon.play(), "recording": dungeon.recording})
+	return played
+
+
 ## `result` is what `DungeonPlay.play` returns. A run that is neither won nor lost was stopped.
 func add(seed_value: int, result: Dictionary) -> void:
 	_lengths.append(result["ticks"])
+	_add_kinds(result)
 	if result["outcome"] == Outcome.Result.WON:
 		_won_lengths.append(result["ticks"])
+		_health_left_won.append(result.get("health_left", 0))
 	elif result["outcome"] == Outcome.Result.LOST:
 		_lost += 1
 		var killer: String = result["killer"]
@@ -69,7 +84,19 @@ func summary() -> Dictionary:
 		"shortest_won_ticks": _won_lengths.min() if not _won_lengths.is_empty() else 0,
 		"average_won_ticks": _average(_won_lengths),
 		"longest_won_ticks": _won_lengths.max() if not _won_lengths.is_empty() else 0,
+		"average_health_left_won": _average(_health_left_won),
+		"by_kind": _by_kind.duplicate(true),
 	}
+
+
+## For each kind: the dungeons in which the hero fought it, how many of those were won, and how
+## many of that kind it killed.
+func _add_kinds(result: Dictionary) -> void:
+	for kind: String in result.get("met", []):
+		var sums: Dictionary = _by_kind.get_or_add(kind, {"met": 0, "won": 0, "killed": 0})
+		sums["met"] += 1
+		sums["won"] += int(result["outcome"] == Outcome.Result.WON)
+		sums["killed"] += result.get("killed", {}).get(kind, 0)
 
 
 static func _average(lengths: Array[int]) -> float:

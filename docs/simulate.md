@@ -25,9 +25,30 @@ orders of a player: it attacks the nearest enemy that it sees within 8 m, and ot
 (`game/features/simulate/dungeon_robot.gd`). Each run is checked after every tick and replayed from its recording.
 
 The report is saved as `build/simulate/dungeons.json`: the dungeons won and lost, what killed the hero (the kind that
-struck last), and the lengths in ticks of all runs and of the won ones. A run that is still going after 3 minutes of
+struck last), the lengths in ticks of all runs and of the won ones, the average health left in the won ones, and for
+each kind of enemy the dungeons in which the hero fought it, how many of those were won and how many of that kind it
+killed. A run that is still going after 3 minutes of
 game time is stopped and its seed is listed in `stopped_seeds`. That does not fail the task, a broken rule does: the
 recording is then saved as `build/simulate/failure-dungeon-seed-<seed>.json`, to be used as below.
+
+### The careful robot
+
+A second robot plays the same dungeons as a person who dodges does (`game/features/simulate/careful_robot.gd`). It
+leaves the area of a warning, steps off the line of an arrow, goes back from a group to the last corridor it walked
+through and takes better items. It only knows what is in view, after a reaction time, and only gives the orders of a
+player. Its habits, the reaction time among them, are in `careful_habits.tres`. Its report is saved as
+`build/simulate/careful-dungeons.json`. The rules of the game are not checked in its runs: the simple robot does that.
+
+## Balance
+
+```bash
+task balance               # 60 dungeons from seed 1, in about two minutes on 4 processors
+task balance DUNGEONS=200  # about three times as long
+```
+
+The careful robot plays the dungeons as they are, then with the health and the damage of each kind of enemy in turn 25%
+lower and higher, on copies of the data. The table of wins is printed and saved as `build/balance/table.md`. The boss is
+left out: generated dungeons have none.
 
 ## From a broken rule to a failing scenario
 
