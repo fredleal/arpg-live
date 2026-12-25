@@ -19,7 +19,7 @@ static func apply(simulation: Simulation, command: SimCommand) -> void:
 			simulation.die(subject)
 		SimCommand.Kind.TELEPORT:
 			var spot := simulation.inside_bounds(command.point)
-			subject.position = BodyRules.place(simulation, subject, spot)
+			subject.position = PlaceRules.place(simulation, subject, spot)
 			subject.order = SimActor.Order.NONE
 			subject.memory = SimActor.Memory.NONE
 			subject.preparing = 0
