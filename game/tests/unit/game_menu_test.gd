@@ -123,3 +123,12 @@ func test_a_seed_or_a_scene_in_the_address_skips_the_title() -> void:
 	assert_bool(GameMenu.skips_title("?lang=pt&scene=dungeon_game")).is_true()
 	assert_bool(GameMenu.skips_title("?lang=pt")).is_false()
 	assert_bool(GameMenu.skips_title("")).is_false()
+
+
+func test_enter_after_a_typed_seed_starts_that_dungeon() -> void:
+	await _press([KEY_DOWN, KEY_DOWN, KEY_ENTER])
+
+	await _press([KEY_4, KEY_KP_2, KEY_ENTER])
+
+	assert_int(_menu.screen).is_equal(GameMenu.Screen.NONE)
+	assert_int(_world.simulation.seed_value).is_equal(42)
