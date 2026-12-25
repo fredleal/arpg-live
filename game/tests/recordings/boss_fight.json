@@ -1,0 +1,105 @@
+{
+  "seed": 0,
+  "bounds": [
+    -7.199999809265137,
+    -7.199999809265137,
+    14.399999618530273,
+    14.399999618530273
+  ],
+  "actors": [
+    {
+      "position": [
+        -4.0,
+        4.0
+      ],
+      "speed": 4.0,
+      "max_health": 100,
+      "detection": 0.0,
+      "attack": {
+        "damage": 10,
+        "reach": 1.5,
+        "cooldown_ticks": 30
+      },
+      "body_radius": 0.4
+    },
+    {
+      "position": [
+        2.0,
+        -2.0
+      ],
+      "speed": 2.2,
+      "max_health": 240,
+      "detection": 30.0,
+      "attack": {
+        "damage": 30,
+        "reach": 2.8,
+        "cooldown_ticks": 90,
+        "prepare_ticks": 60
+      },
+      "body_radius": 0.9,
+      "volley": {
+        "damage": 12,
+        "reach": 9.0,
+        "cooldown_ticks": 90,
+        "prepare_ticks": 54,
+        "arrow_speed": 8.0,
+        "directions": 8
+      },
+      "haste": 1.5,
+      "hunts": 1,
+      "room": [
+        -7.199999809265137,
+        -7.199999809265137,
+        14.399999618530273,
+        14.399999618530273
+      ]
+    }
+  ],
+  "commands": [
+    {
+      "tick": 1,
+      "actor": 1,
+      "attack": 2
+    },
+    {
+      "tick": 2,
+      "actor": 1,
+      "move": [
+        -4.801387786865234,
+        3.1043314933776855
+      ]
+    },
+    {
+      "tick": 56,
+      "actor": 1,
+      "attack": 2
+    },
+    {
+      "tick": 674,
+      "actor": 1,
+      "move": [
+        -3.2017617225646973,
+        1.9038385152816772
+      ]
+    },
+    {
+      "tick": 734,
+      "actor": 1,
+      "attack": 2
+    },
+    {
+      "tick": 794,
+      "actor": 1,
+      "move": [
+        -0.6685535311698914,
+        1.5030546188354492
+      ]
+    },
+    {
+      "tick": 848,
+      "actor": 1,
+      "attack": 2
+    }
+  ],
+  "ticks": 943
+}

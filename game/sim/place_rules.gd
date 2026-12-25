@@ -41,7 +41,8 @@ static func _ring(ring: int) -> Array[Vector2i]:
 
 static func _is_reachable(simulation: Simulation, from: Vector2, spot: Vector2) -> bool:
 	if simulation.floor_map == null:
-		return simulation.bounds.grow(Simulation.ARRIVAL_TOLERANCE).has_point(spot)
+		# Bounds of a refused run can have a negative size.
+		return simulation.bounds.abs().grow(Simulation.ARRIVAL_TOLERANCE).has_point(spot)
 	if not simulation.floor_map.is_floor(spot):
 		return false
 	return simulation.routes().reachable(from, spot) == spot

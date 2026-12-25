@@ -14,7 +14,7 @@ const TYPES = {
 };
 const NAMED = 3;
 // Each merge runs on another machine, so only one job that measures both versions can compare these.
-const TIMES = /^(rules\.[^.]+\.(average|p95)\.value|start_time\.median_ms)$/;
+const TIMES = /^(rules\.[^.]+\.(average|p95|slowest)\.value|start_time\.median_ms)$/;
 
 // `log` is one record per commit: \x1e, the subject, \x1f and the body.
 export function pulls(log) {
@@ -43,19 +43,19 @@ function changes(log) {
 
 const names = (numbers) => Object.keys(numbers).filter((name) => !SKIPPED.test(name));
 
-function change(name, before, after) {
+function change(name, before, after, noise) {
   if (before[name] === after[name]) return "=";
-  if (TIMES.test(name) && !changed(name, before, after)) return "no measurable change";
+  if (TIMES.test(name) && !changed(name, before, after, noise)) return "no measurable change";
   return difference(before[name], after[name]);
 }
 
-function table(before, after, previous, version) {
+function table(before, after, previous, version, noise) {
   if (!before) {
     const rows = names(after).map((name) => `| ${label(name)} | ${shown(after[name])} |`);
     return [`| Number | v${version} |`, "| --- | ---: |", ...rows];
   }
   const rows = names({ ...after, ...before }).map((name) =>
-    `| ${label(name)} | ${shown(before[name])} | ${shown(after[name])} | ${change(name, before, after)} |`);
+    `| ${label(name)} | ${shown(before[name])} | ${shown(after[name])} | ${change(name, before, after, noise)} |`);
   return [`| Number | v${previous} | v${version} | Change |`, "| --- | ---: | ---: | ---: |", ...rows];
 }
 
@@ -101,7 +101,7 @@ function numbers({ version, previous, base, head, bench, entries }) {
   const lines = [];
   if (previous && !base) lines.push(`v${previous} has no numbers: it is older than \`task measure\`.`, "");
   if (base && !comparable) lines.push(`Not compared: v${previous} has format ${base.format}, this one ${head.format}.`, "");
-  lines.push(...table(before && flatten(before), flatten(after), previous, version));
+  lines.push(...table(before && flatten(before), flatten(after), previous, version, bench?.noise));
   if (before) lines.push("", ...attribution(before, after, entries));
   return lines;
 }

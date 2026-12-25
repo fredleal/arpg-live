@@ -1,14 +1,17 @@
 # Roadmap
 
-The flow comes first, then the game. Dates are estimates, reviewed at each weekly retro.
+The flow comes first, then the game. Dates of finished and started milestones are real (all 2026); the others are
+estimates, reviewed at each weekly retro.
 
 | Milestone | Period | Delivers | Done when |
 | --- | --- | --- | --- |
-| M0 Foundation | Dec 22 – Jan 3 | Environment, repos, docs and ADRs, Godot skeleton, quality and web build lanes, cloud tasks | The Phase 7 smoke test passes without touching the PC |
-| M1 Prototype v0 | Jan 5 – Jan 18 | "One room, one hero, one enemy"; screenshot lane; reviewer; daily package | v0 playable on GitHub Pages, built by agent PRs; subscription decision taken |
-| M2 Replay and dungeon | Jan 19 – Feb 8 | `InputRecorder`, replay lane with GIF, procedural dungeon, 3 enemies | Every gameplay PR arrives with a GIF and a state hash |
+| M0 Foundation | Done, Dec 22 – Dec 24 | Environment, repos, docs and ADRs, Godot skeleton, quality and web build lanes, cloud tasks | The Phase 7 smoke test passes without touching the PC |
+| M1 Prototype v0 | Done, Dec 24 | "One room, one hero, one enemy"; screenshot lane; reviewer; daily package | v0 playable on GitHub Pages, built by agent PRs; subscription decision taken |
+| M2 Replay and dungeon | Being built since Dec 24 | `InputRecorder`, replay lane with GIF, procedural dungeon, 3 enemies | Every gameplay PR arrives with a GIF and a state hash |
 | M3 MVP | Feb 9 – Mar 8 | Boss, loot, versioned save, golden image, performance lane | A full run is playable; the whole pipeline is live |
 | M4 Portfolio | Mar 9 – Mar 29 | Site with devlog, README case study, agent metrics, demo video | The project can be shown in a 10-minute interview |
+
+Still open from the finished milestones: the Discord notifications (M0) and the subscription decision (M1, ADR 0006).
 
 ## Out of scope for the MVP
 

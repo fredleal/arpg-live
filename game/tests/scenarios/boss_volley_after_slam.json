@@ -1,0 +1,17 @@
+{
+	"name": "A boss shoots arrows after its slam, although the hero is still near",
+	"seed": 1,
+	"bounds": [-10, -10, 20, 20],
+	"ticks": 180,
+	"actors": [
+		{"position": [1.5, 0], "speed": 6, "max_health": 100, "detection": 0, "attack": {"damage": 0, "reach": 0, "cooldown_ticks": 0}},
+		{"position": [0, 0], "speed": 0, "max_health": 100, "detection": 30, "attack": {"damage": 30, "reach": 2, "cooldown_ticks": 100, "prepare_ticks": 30}, "volley": {"damage": 5, "reach": 10, "cooldown_ticks": 100, "prepare_ticks": 30, "arrow_speed": 6, "directions": 4}, "hunts": 1}
+	],
+	"commands": [],
+	"expect": [
+		{"tick": 31, "events": [{"kind": "hit", "actor": 2, "target": 1, "damage": 30}]},
+		{"tick": 131, "events": [{"kind": "prepare", "actor": 2, "target": 1}]},
+		{"tick": 161, "events": []},
+		{"tick": 180, "actor": 1, "health": 65}
+	]
+}
