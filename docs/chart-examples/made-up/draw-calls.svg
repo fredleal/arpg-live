@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="180" viewBox="0 0 360 180" font-family="sans-serif" font-size="13">
+<text x="12" y="22" fill="#767e87" font-weight="bold" font-size="15">Draw calls</text>
+<text x="348" y="46" fill="#767e87" text-anchor="end">now 9</text>
+<text x="12" y="176" fill="#767e87">#101 01-02</text>
+<text x="348" y="176" fill="#767e87" text-anchor="end">#150 02-20</text>
+<polyline points="12,100 18.9,100 25.7,100 32.6,100 39.4,100 46.3,100 53.1,100 60,100 66.9,100 73.7,100 80.6,100 87.4,100 94.3,100 101.1,100 108,100 114.9,100 121.7,100 128.6,100 135.4,100" fill="none" stroke="#2f81f7" stroke-width="2"/>
+<polyline points="169.7,100 176.6,100 183.4,100 190.3,100 197.1,100 204,100 210.9,100 217.7,100 224.6,100 231.4,100 238.3,100 245.1,100 252,100 258.9,100 265.7,100 272.6,100 279.4,100 286.3,100 293.1,100 300,100 306.9,100 313.7,100 320.6,100 327.4,100 334.3,100 341.1,100 348,100" fill="none" stroke="#2f81f7" stroke-width="2"/>
+<circle class="value" cx="12" cy="100" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="18.9" cy="100" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="25.7" cy="100" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="32.6" cy="100" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="39.4" cy="100" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="46.3" cy="100" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="53.1" cy="100" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="60" cy="100" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="66.9" cy="100" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="73.7" cy="100" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="80.6" cy="100" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="87.4" cy="100" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="94.3" cy="100" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="101.1" cy="100" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="108" cy="100" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="114.9" cy="100" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="121.7" cy="100" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="128.6" cy="100" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="135.4" cy="100" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="169.7" cy="100" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="176.6" cy="100" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="183.4" cy="100" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="190.3" cy="100" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="197.1" cy="100" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="204" cy="100" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="210.9" cy="100" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="217.7" cy="100" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="224.6" cy="100" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="231.4" cy="100" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="238.3" cy="100" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="245.1" cy="100" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="252" cy="100" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="258.9" cy="100" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="265.7" cy="100" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="272.6" cy="100" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="279.4" cy="100" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="286.3" cy="100" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="293.1" cy="100" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="300" cy="100" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="306.9" cy="100" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="313.7" cy="100" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="320.6" cy="100" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="327.4" cy="100" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="334.3" cy="100" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="341.1" cy="100" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="348" cy="100" r="2.5" fill="#2f81f7"/>
+</svg>
