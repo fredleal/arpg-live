@@ -14,12 +14,16 @@ static func place(simulation: Simulation, body: SimActor, at: Vector2) -> Vector
 	var near := BodyRules.obstacles(simulation, body, at, farthest)
 	if BodyRules.is_free(body, at, near):
 		return at
+	# `is_free` puts the last body in the way first. `_ring` takes the four sides in turns, so each
+	# side has its own list: the body in the way on one side is not in the way on the others.
+	var sides: Array[Array] = [near, near.duplicate(), near.duplicate(), near.duplicate()]
 	for ring in range(1, RINGS + 1):
 		var best := at
-		for offset: Vector2i in _ring(ring):
-			var spot := at + Vector2(offset) * SPACING
+		var offsets := _ring(ring)
+		for index in offsets.size():
+			var spot := at + Vector2(offsets[index]) * SPACING
 			var closer := best == at or at.distance_squared_to(spot) < at.distance_squared_to(best)
-			if not closer or not BodyRules.is_free(body, spot, near):
+			if not closer or not BodyRules.is_free(body, spot, sides[index % 4]):
 				continue
 			if _is_reachable(simulation, at, spot):
 				best = spot
