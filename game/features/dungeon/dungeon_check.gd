@@ -7,8 +7,9 @@ const PRINTED := 3
 ## The most that making one dungeon may take on average, in yardsticks: about four times what it
 ## takes, so a ten times slower one fails.
 const LIMIT_PER_DUNGEON := 0.25
-## The same for making and checking one, which bounds the whole check: about four times as much.
-const LIMIT_PER_SEED := 0.5
+## The same for making and checking one, which bounds the whole check: about three times what it
+## takes, so that a ten times slower fault check, a third of it, fails too.
+const LIMIT_PER_SEED := 0.35
 
 
 func _init() -> void:
@@ -23,10 +24,10 @@ func _init() -> void:
 
 
 func _check(count: int) -> bool:
+	var yardstick := Yardstick.usec()
 	var started := Time.get_ticks_msec()
 	var making := 0
 	var failed := 0
-	var yardstick := Yardstick.usec()
 	for seed_value in range(1, count + 1):
 		var before := Time.get_ticks_usec()
 		var dungeon := DungeonGenerator.generate(RULES, seed_value)
