@@ -28,5 +28,9 @@ rm -rf "$out" build/base
 git worktree prune
 git worktree add --quiet --detach build/base "$base"
 take "$root/build/base" before
-take "$root" after
+if git diff --quiet "$base" -- game && [ -z "$(git status --porcelain game)" ]; then
+  cp -r "$out/before" "$out/after" # the same game
+else
+  take "$root" after
+fi
 [ -n "$shape" ] || task screens:compare BEFORE="$out/before" AFTER="$out/after"
