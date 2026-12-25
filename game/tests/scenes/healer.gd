@@ -4,7 +4,7 @@ extends "res://tests/scenes/brute.gd"
 
 const HEALER_STATS: ActorStats = preload("res://features/healer/healer.tres")
 ## Meters from the hero: farther than the healer keeps, with the brute in its reach.
-const HEALER_AWAY := Vector2(-1.0, -5.0)
+const HEALER_AWAY := Vector2(5.0, -0.2)
 ## Ticks the scene runs before it pauses: most of the preparation.
 const HEALER_OPENING_TICKS := 44
 
