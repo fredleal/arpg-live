@@ -9,10 +9,12 @@ const TICKS_AFTER_SEEN := 60
 
 
 func _ready() -> void:
+	# Before the run starts, so that it obeys the command and records it.
+	_world.allows_developer = true
 	super()
 	var exit := _minimap.exit
 	var tile := _shown.floor_map.floor_tile_at(exit)
-	_world.simulation.actor(_hero_id).invincible = true
+	_world.send(SimCommand.invincible(_hero_id, true))
 	_orders.move_to(exit)
 	for tick in MAX_WAY_TICKS:
 		if _minimap.seen.has(tile):

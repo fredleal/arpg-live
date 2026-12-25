@@ -102,6 +102,41 @@ func test_the_test_scene_opens_partly_explored_with_the_exit_seen() -> void:
 	assert_int(map.seen.count()).is_between(1, floor_tiles - 1)
 
 
+func test_the_exit_sign_stays_off_the_map_on_wide_and_upright_screens() -> void:
+	for screen: Vector2i in SCREENS:
+		var viewport: SubViewport = auto_free(SubViewport.new())
+		viewport.size = screen
+		add_child(viewport)
+		var scene: Node = (load(WALK) as PackedScene).instantiate()
+		viewport.add_child(scene)
+		await get_tree().process_frame
+		var camera: IsoCamera = scene.find_child("IsoCamera")
+		var exit: ExitMarker = scene.find_child("ExitMarker")
+		var box: Control = scene.find_child("Box")
+		var sign_label: Label = exit.get_node("Layer/Sign")
+		# Out of view: to the bottom right, below, and to the right.
+		for toward: Vector2 in [Vector2(1, 1), Vector2(0.1, 1), Vector2(1, 0.1)]:
+			var point := camera.project_ray_origin(Vector2(screen) / 2 + toward * 3000)
+			var ground := FloorPoint.under(camera, camera.unproject_position(point))
+			exit.show_at(ground)
+			await get_tree().process_frame
+			var overlaps := sign_label.get_global_rect().intersects(box.get_global_rect())
+			assert_bool(overlaps).override_failure_message("%s %s" % [screen, toward]).is_false()
+
+
+func test_a_situation_of_the_test_scene_replays_as_it_was() -> void:
+	var scene := scene_runner(EXPLORED)
+	await scene.simulate_frames(2)
+	var world: World = scene.find_child("World")
+	var copy: World = auto_free(World.new())
+	copy.opens_any_run = true
+
+	assert_array(copy.open(world.recording())).is_empty()
+
+	assert_str(StateHash.of(copy.simulation)).is_equal(StateHash.of(world.simulation))
+	assert_bool(copy.simulation.actor(1).invincible).is_true()
+
+
 func _world() -> World:
 	var world: World = auto_free(World.new())
 	world.start(Rect2(0, 0, 24, 1))
