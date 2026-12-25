@@ -1,0 +1,48 @@
+{
+"situation": {
+  "format": 1,
+  "summary": [
+    "tick 648",
+    "actor 1: position (54.00, 37.64), health 79/100, order move",
+    "actor 2: position (38.50, 38.50), health 30/30, order none",
+    "actor 3: position (24.50, 54.50), health 80/80, order none",
+    "actor 4: position (24.50, 53.30), health 80/80, order none",
+    "actor 5: position (22.50, 40.50), health 20/20, order none",
+    "actor 6: position (26.50, 34.50), health 20/20, order none",
+    "actor 7: position (19.50, 37.50), health 20/20, order none",
+    "actor 8: position (24.50, 38.50), health 20/20, order none",
+    "actor 9: position (48.25, 51.86), health 0/30, order none",
+    "actor 10: position (11.50, 53.50), health 80/80, order none",
+    "actor 11: position (52.37, 34.02), health 0/20, order none"
+  ],
+  "version": "0.2.0",
+  "scene": "dungeon_game",
+  "hash": "c8aa7cb527bb66550132474e8c25f1c5c6fd9de740c089a588052c77414d7a79"
+},
+"name": "A copied situation",
+"seed": 31,
+"bounds": [0.0,0.0,60.0,60.0],
+"floor": ["############################################################","############################################################","############################################################","############################################################","############################################################","############################################################","############################################################","############################################################","############################################################","############################################################","############################################################","############################################################","############################################################","############################################################","############################################################","############################################################","############################################################","############################################################","############################################################","############################################################","############################################################","############################################################","############################################################","############################################################","############################################################","############################################################","############################################################","############################################################","############################################################","############################################################","############################################################","###################........#################################","###################........#################################","###################........#################################","###################........##########....##########.......##","###################........##########....##########.......##","###################........##########....##########.......##","###################........##########....##########.......##","###################........##########....##########.......##","###################........#######.......##########.......##","###################........#######.......##########.......##","###################........#######.......##########.......##","#######################..#########.......##########.......##","#######################..#########.......#############..####","#######################..############..###############..####","#######################..############..###############..####","#######################..##########.......############..####","#################........##########.......############..####","#################........##########.......############..####","#################........##########.......############..####","#######......####........##########.......####.....###..####","#######.............................................##..####","#######..............................................#..####","#######......####........##########.......####.......#..####","##...........####........##########.......####..........####","##...........######################.......####..........####","##...........######################.......#####......#######","##...........###################################.....#######","##...........###############################################","############################################################"],
+"exit": {"position":[54.5,38.5],"radius":1.0},
+"ticks": 648,
+"actors": [
+  {"position":[38.5,51.5],"speed":4.0,"max_health":100,"detection":0.0,"attack":{"damage":10,"reach":1.5,"cooldown_ticks":30},"body_radius":0.4,"picks_up":true},
+  {"position":[38.5,38.5],"speed":4.0,"max_health":30,"detection":8.0,"attack":{"damage":5,"reach":1.5,"cooldown_ticks":60},"body_radius":0.4,"hunts":1,"drops":{"nothing":4,"items":[{"weight":3,"name":"Rusty sword","kind":"weapon","damage":4},{"weight":2,"name":"Padded coat","kind":"armor","max_health":20},{"weight":1,"name":"Swift charm","kind":"charm","speed":0.5}]}},
+  {"position":[24.5,54.5],"speed":2.0,"max_health":80,"detection":9.0,"attack":{"damage":35,"reach":2.2,"cooldown_ticks":60,"prepare_ticks":48},"body_radius":0.6,"hunts":1,"drops":{"nothing":4,"items":[{"weight":3,"name":"Rusty sword","kind":"weapon","damage":4},{"weight":2,"name":"Padded coat","kind":"armor","max_health":20},{"weight":1,"name":"Swift charm","kind":"charm","speed":0.5}]}},
+  {"position":[24.5,53.29999923706055],"speed":2.0,"max_health":80,"detection":9.0,"attack":{"damage":35,"reach":2.2,"cooldown_ticks":60,"prepare_ticks":48},"body_radius":0.6,"hunts":1,"drops":{"nothing":4,"items":[{"weight":3,"name":"Rusty sword","kind":"weapon","damage":4},{"weight":2,"name":"Padded coat","kind":"armor","max_health":20},{"weight":1,"name":"Swift charm","kind":"charm","speed":0.5}]}},
+  {"position":[22.5,40.5],"speed":2.5,"max_health":20,"detection":10.0,"attack":{"damage":8,"reach":9.0,"cooldown_ticks":90,"arrow_speed":10.0},"body_radius":0.4,"keep_distance":4.0,"hunts":1,"drops":{"nothing":4,"items":[{"weight":3,"name":"Rusty sword","kind":"weapon","damage":4},{"weight":2,"name":"Padded coat","kind":"armor","max_health":20},{"weight":1,"name":"Swift charm","kind":"charm","speed":0.5}]}},
+  {"position":[26.5,34.5],"speed":2.5,"max_health":20,"detection":10.0,"attack":{"damage":8,"reach":9.0,"cooldown_ticks":90,"arrow_speed":10.0},"body_radius":0.4,"keep_distance":4.0,"hunts":1,"drops":{"nothing":4,"items":[{"weight":3,"name":"Rusty sword","kind":"weapon","damage":4},{"weight":2,"name":"Padded coat","kind":"armor","max_health":20},{"weight":1,"name":"Swift charm","kind":"charm","speed":0.5}]}},
+  {"position":[19.5,37.5],"speed":2.5,"max_health":20,"detection":10.0,"attack":{"damage":8,"reach":9.0,"cooldown_ticks":90,"arrow_speed":10.0},"body_radius":0.4,"keep_distance":4.0,"hunts":1,"drops":{"nothing":4,"items":[{"weight":3,"name":"Rusty sword","kind":"weapon","damage":4},{"weight":2,"name":"Padded coat","kind":"armor","max_health":20},{"weight":1,"name":"Swift charm","kind":"charm","speed":0.5}]}},
+  {"position":[24.5,38.5],"speed":2.5,"max_health":20,"detection":10.0,"attack":{"damage":8,"reach":9.0,"cooldown_ticks":90,"arrow_speed":10.0},"body_radius":0.4,"keep_distance":4.0,"hunts":1,"drops":{"nothing":4,"items":[{"weight":3,"name":"Rusty sword","kind":"weapon","damage":4},{"weight":2,"name":"Padded coat","kind":"armor","max_health":20},{"weight":1,"name":"Swift charm","kind":"charm","speed":0.5}]}},
+  {"position":[51.5,51.5],"speed":4.0,"max_health":30,"detection":8.0,"attack":{"damage":5,"reach":1.5,"cooldown_ticks":60},"body_radius":0.4,"hunts":1,"drops":{"nothing":4,"items":[{"weight":3,"name":"Rusty sword","kind":"weapon","damage":4},{"weight":2,"name":"Padded coat","kind":"armor","max_health":20},{"weight":1,"name":"Swift charm","kind":"charm","speed":0.5}]}},
+  {"position":[11.5,53.5],"speed":2.0,"max_health":80,"detection":9.0,"attack":{"damage":35,"reach":2.2,"cooldown_ticks":60,"prepare_ticks":48},"body_radius":0.6,"hunts":1,"drops":{"nothing":4,"items":[{"weight":3,"name":"Rusty sword","kind":"weapon","damage":4},{"weight":2,"name":"Padded coat","kind":"armor","max_health":20},{"weight":1,"name":"Swift charm","kind":"charm","speed":0.5}]}},
+  {"position":[52.5,34.5],"speed":2.5,"max_health":20,"detection":10.0,"attack":{"damage":8,"reach":9.0,"cooldown_ticks":90,"arrow_speed":10.0},"body_radius":0.4,"keep_distance":4.0,"hunts":1,"drops":{"nothing":4,"items":[{"weight":3,"name":"Rusty sword","kind":"weapon","damage":4},{"weight":2,"name":"Padded coat","kind":"armor","max_health":20},{"weight":1,"name":"Swift charm","kind":"charm","speed":0.5}]}}
+],
+"commands": [
+  {"tick":1,"actor":1,"move":[54.5,38.5]},
+  {"tick":78,"actor":1,"attack":9},
+  {"tick":187,"actor":1,"move":[54.5,38.5]},
+  {"tick":471,"actor":1,"attack":11},
+  {"tick":611,"actor":1,"move":[54.5,38.5]}
+]
+}
