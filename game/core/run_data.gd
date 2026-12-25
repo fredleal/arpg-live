@@ -126,8 +126,12 @@ static func _is_row(row: Variant, width: int) -> bool:
 ## Steps the simulation once, with the commands of the tick that it runs.
 func advance() -> void:
 	var commands: Array[SimCommand] = []
-	commands.assign(_commands.get(simulation.tick_count + 1, []))
+	commands.assign(commands_at(simulation.tick_count + 1))
 	simulation.step(commands)
+
+
+func commands_at(tick: int) -> Array:
+	return _commands.get(tick, [])
 
 
 ## Actor ids are the positions in the list, from 1, so a hunter can name an actor that comes later.

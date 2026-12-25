@@ -20,6 +20,20 @@ func _ready() -> void:
 	_copy.pressed.connect(_copy_link)
 
 
+## Shows nothing while the run goes on. Otherwise fills it once, when the run ends, with the best
+## time that `times_path` keeps, unless that is "".
+func show_end(
+	tally: RunTally, result: Outcome.Result, seed_value: int, times_path: String, is_new: bool
+) -> void:
+	if result == Outcome.Result.ONGOING:
+		hide()
+	elif not visible:
+		var best := 0
+		if not times_path.is_empty():
+			best = PlayerSave.load_file(times_path).best_times.get(seed_value, 0)
+		present(tally, result == Outcome.Result.WON, seed_value, best, is_new)
+
+
 ## `best` is the best time of the seed in ticks, or 0 when none is kept.
 func present(tally: RunTally, won: bool, seed_value: int, best: int, is_new: bool) -> void:
 	_title.text = tr("YOU_WON") if won else tr("YOU_LOST")

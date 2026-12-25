@@ -37,6 +37,27 @@ Options in use: `camera_shake` (true or false; without it, the reduced motion se
 A file that cannot be read, or has a newer version, is renamed to `player.json.<number>.old`, and the
 game starts with empty data.
 
+## The kept run
+
+When the page is hidden or closed, the published game keeps the run that is going on (`RunKeeper`), and
+the title offers to go on with it. It is one JSON object (`KeptRun`), in `localStorage` in a browser and in
+`user://kept_run.json` elsewhere (`KeptStore`). A browser may never write `user://` of a tab being closed.
+
+| Key | Value |
+| --- | --- |
+| `format` | 1 |
+| `version` | The commit of the build. Another one is refused |
+| `seed` | Seed of the dungeon |
+| `chosen` | Whether the player chose the seed, so that a win leaves the progress alone |
+| `worn` | What the hero wore when the run began |
+| `ticks` | How long the run lasted, at most one hour |
+| `hash` | The state hash at the last tick (`docs/recordings.md`) |
+| `commands` | The packed commands, as in `docs/recordings.md` |
+
+Going on with it starts the dungeon again and runs every tick. A run that is broken, too long, from another
+version or ends in another state is refused with a message and deleted. Dying, winning, and choosing a new
+dungeon or a seed on the title delete it.
+
 ## Changing the format
 
 1. Add a function to the list in `PlayerSave.steps()`, with its own test. It gets the data of the version

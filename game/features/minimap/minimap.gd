@@ -62,6 +62,14 @@ func refresh() -> void:
 		_place(_exit, exit)
 
 
+## Also shows what was seen from `places`, where the hero has been in this run.
+func remember(places: Array) -> void:
+	refresh()
+	if seen != null:
+		for place: Vector2 in places:
+			_draw_tiles(seen.look(place))
+
+
 ## How many chests the map shows.
 func chests_shown() -> int:
 	return _chests.filter(func(marker: ColorRect) -> bool: return marker.visible).size()

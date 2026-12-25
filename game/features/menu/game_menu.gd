@@ -5,20 +5,26 @@ extends CanvasLayer
 
 signal new_dungeon_chosen
 signal seed_chosen(seed_value: int)
+## The player wants to go on with the run of an earlier visit.
+signal kept_run_chosen
 ## The run goes on.
 signal closed
 
 enum Screen { NONE, TITLE, PAUSE, OPTIONS, SEED }
 
-const VOLUME_STEP := 10
-
 ## Where the options are kept.
 var options_path := PlayerSave.PATH
 var screen := Screen.NONE
+## Whether an earlier visit left a run: the title then offers to go on with it.
+var offers_kept_run := false
+## A key of `texts.csv` that the title says under its name, or "".
+var notice := ""
 
 var _options := GameOptions.new()
 ## The screen that the options go back to.
 var _options_from := Screen.TITLE
+## Keeps the buttons of the options screen working.
+var _options_rows: OptionsRows
 ## What had the focus in the game, such as the end message.
 var _focus_before: Control
 var _tab := TabWatch.new()
@@ -122,14 +128,20 @@ func _fill() -> void:
 		Screen.PAUSE:
 			_fill_pause()
 		Screen.OPTIONS:
-			_fill_options()
+			_options_rows = OptionsRows.new(_options, options_path, show_screen.bind(screen))
+			_options_rows.fill(_rows, back)
 		Screen.SEED:
 			_fill_seed()
 
 
 func _fill_title() -> void:
 	_rows.add_text("ARPG Live", 72)
-	_rows.add_button("Continue", "CONTINUE", _play.bind(Callable()))
+	if not notice.is_empty():
+		_rows.add_text(notice, 28).name = "Notice"
+		(_rows.get_node("Notice") as Label).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var go_on := kept_run_chosen.emit if offers_kept_run else Callable()
+	var words := "CONTINUE_RUN" if offers_kept_run else "CONTINUE"
+	_rows.add_button("Continue", words, _play.bind(go_on))
 	_rows.add_button("NewDungeon", "NEW_DUNGEON", _play.bind(new_dungeon_chosen.emit))
 	_rows.add_button("ChooseSeed", "CHOOSE_SEED", show_screen.bind(Screen.SEED))
 	_rows.add_button("Options", "OPTIONS", _open_options)
@@ -140,18 +152,6 @@ func _fill_pause() -> void:
 	_rows.add_button("Resume", "RESUME", show_screen.bind(Screen.NONE))
 	_rows.add_button("Options", "OPTIONS", _open_options)
 	_rows.add_button("Title", "TO_TITLE", show_screen.bind(Screen.TITLE))
-
-
-func _fill_options() -> void:
-	_rows.add_text("OPTIONS", 56)
-	_rows.add_text(tr("VOLUME") % _options.volume)
-	_rows.add_button("Quieter", "QUIETER", _change_volume.bind(-VOLUME_STEP))
-	_rows.add_button("Louder", "LOUDER", _change_volume.bind(VOLUME_STEP))
-	_rows.add_button("Language", "LANGUAGE", _change_language)
-	if GameOptions.full_screen_allowed():
-		var state := "FULL_SCREEN_ON" if _options.full_screen else "FULL_SCREEN_OFF"
-		_rows.add_button("FullScreen", state, _change_full_screen)
-	_rows.add_button("Back", "BACK", back)
 
 
 func _fill_seed() -> void:
@@ -166,33 +166,13 @@ func _play(choose: Callable) -> void:
 	# A browser allows full screen only now, in a press.
 	if _options.full_screen and GameOptions.full_screen_allowed():
 		GameOptions.show_full_screen(true)
+	notice = ""
 	if choose.is_valid():
 		choose.call()
-	show_screen(Screen.NONE)
+	# A choice that failed says why, on the title.
+	show_screen(Screen.NONE if notice.is_empty() else Screen.TITLE)
 
 
 func _open_options() -> void:
 	_options_from = screen
 	show_screen(Screen.OPTIONS)
-
-
-func _change_volume(by: int) -> void:
-	_options.volume = clampi(_options.volume + by, 0, 100)
-	_keep()
-
-
-func _change_language() -> void:
-	_options.change_language()
-	_keep()
-
-
-func _change_full_screen() -> void:
-	_options.full_screen = not _options.full_screen
-	GameOptions.show_full_screen(_options.full_screen)
-	_keep()
-
-
-func _keep() -> void:
-	_options.keep(options_path)
-	_options.apply(_options.address_query)
-	show_screen(screen)

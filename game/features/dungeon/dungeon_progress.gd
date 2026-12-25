@@ -24,6 +24,21 @@ static func open(query: String, path: String) -> DungeonProgress:
 	return progress
 
 
+## As the run that was left had it: the hero wears `items`, and a chosen seed keeps nothing.
+static func resume(
+	seed_value: int, chosen: bool, items: Array[Item], path: String
+) -> DungeonProgress:
+	var progress := open("?seed=%d" % seed_value if chosen else "", path)
+	progress.seed_value = seed_value
+	progress.worn = items
+	return progress
+
+
+## Whether the player chose the seed, so that nothing is kept.
+func is_chosen() -> bool:
+	return _path.is_empty()
+
+
 ## Puts the kept items on a hero that is about to start.
 func dress(hero: SimActor) -> void:
 	for item: Item in worn:

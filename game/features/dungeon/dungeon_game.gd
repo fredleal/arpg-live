@@ -19,6 +19,8 @@ var _tally: RunTally
 ## Where best times are kept, also with `?seed=`, or "" when they are not.
 var _times_path := ""
 var _new_best := false
+## Null in the test scenes made of the game.
+var _keeper: RunKeeper
 
 @onready var _world: World = $World
 @onready var _view: FloorView = $FloorView
@@ -57,6 +59,9 @@ func _ready() -> void:
 	_set_up_light(query)
 	_times_path = save_path if published else ""
 	_progress = DungeonProgress.open(query, _times_path)
+	if published:
+		_keeper = RunKeeper.new(_world, save_path)
+		add_child(_keeper)
 	start(_progress.seed_value)
 	# Test scenes made of the game keep `Esc` for the way back to their menu.
 	if published:
@@ -84,6 +89,8 @@ func start(seed_value: int) -> void:
 	_hero_id = DungeonRun.start(_world, dungeon, RULES, seed_value)
 	_own = _world.simulation
 	_progress.dress(_own.actor(_hero_id))
+	if _keeper:
+		_keeper.begin(_hero_id, _progress.is_chosen(), _progress.worn)
 	_orders.actor_id = _hero_id
 	_world.paused = false
 	_hero.basis = Basis.IDENTITY
@@ -99,8 +106,29 @@ func _set_up_menu(query: String) -> void:
 	# A press held since before the pause is over.
 	_menu.closed.connect(_pointer.release)
 	_menu.closed.connect(_action.release)
+	_menu.kept_run_chosen.connect(_on_kept_run_chosen)
+	_keeper.offer(_menu)
 	if shows_title and not GameMenu.skips_title(query):
 		_menu.show_screen(GameMenu.Screen.TITLE)
+
+
+## A run that cannot go on is deleted, and the game is as without it.
+func _on_kept_run_chosen() -> void:
+	var kept := _keeper.kept()
+	var before := _progress
+	_menu.offers_kept_run = false
+	if kept.refusal.is_empty():
+		_progress = DungeonProgress.resume(kept.seed_value, kept.chosen, kept.worn, save_path)
+		start(kept.seed_value)
+		var places := _keeper.go_on(kept, _tally)
+		if not places.is_empty():
+			_follow_run()
+			_minimap.remember(places)
+			return
+		_progress = before
+		start(before.seed_value)
+	_menu.notice = kept.refusal if kept.refusal else "KEPT_BROKEN"
+	_keeper.drop()
 
 
 func _on_new_dungeon() -> void:
@@ -140,20 +168,8 @@ func _show_state() -> void:
 	_exit.show_shut(Outcome.is_shut(_world.simulation))
 	var result := Outcome.of(_world.simulation, _hero_id)
 	_hud.show_result(result)
-	_show_summary(result)
-
-
-## Filled once, when the run ends.
-func _show_summary(result: Outcome.Result) -> void:
-	if result == Outcome.Result.ONGOING:
-		_summary.hide()
-	elif not _summary.visible:
-		var seed_value := _world.simulation.seed_value
-		var best := 0
-		if not _times_path.is_empty():
-			best = PlayerSave.load_file(_times_path).best_times.get(seed_value, 0)
-		var won := result == Outcome.Result.WON
-		_summary.present(_tally, won, seed_value, best, _new_best)
+	var seed_value := _world.simulation.seed_value
+	_summary.show_end(_tally, result, seed_value, _times_path, _new_best)
 
 
 func _show_run() -> void:
@@ -161,6 +177,11 @@ func _show_run() -> void:
 	_tally = RunTally.new(_hero_id)
 	_new_best = false
 	_summary.hide()
+	_follow_run()
+
+
+## Draws the run as it is now.
+func _follow_run() -> void:
 	# A press that was still held when the last run ended must not move the new hero.
 	_pointer.release()
 	_action.release()
@@ -169,30 +190,10 @@ func _show_run() -> void:
 	_view.follow(_world, _hero_id)
 	_looks.show_look(_shown)
 	_bodies.show_run(_world, _hero_id)
-	_show_exit()
+	DungeonScenery.exit(_exit, _minimap, _shown)
 	_minimap.follow(_world, _hero_id)
 	_sounds.follow(_world, _hero_id)
 	_loot.follow(_world, _hero_id)
 	_chests.follow(_world, _hero_id)
-	_show_light()
-
-
-## The bodies glow, so that they stand out also far from a torch. A run of another scene has no
-## rooms here, and so it may get few torches or none.
-func _show_light() -> void:
-	var rooms := DungeonGenerator.generate(RULES, _shown.seed_value).rooms
-	var torches: Array[Vector3] = []
-	if _view.map():
-		torches = TorchPlan.of(_view.map(), rooms, _shown.seed_value)
-	_torches.show_torches(torches)
-	for bodies: Node in [_hero, _bodies, _chests]:
-		Glow.on(bodies)
-
-
-## A run without an exit, such as one of another scene, gets no marker.
-func _show_exit() -> void:
-	_exit.hide()
-	_minimap.exit = Vector2.INF
-	if _shown.exit_radius > 0:
-		_exit.show_at(_shown.exit_point)
-		_minimap.exit = _shown.exit_point
+	var bodies: Array[Node] = [_hero, _bodies, _chests]
+	DungeonScenery.light(_torches, _view.map(), RULES, _shown.seed_value, bodies)

@@ -140,6 +140,18 @@ func step() -> void:
 	ticked.emit(simulation.events)
 
 
+## Runs a live run on to tick `ticks`, with the commands that `run` has for each one. It tells no
+## view: `seen` is called after each tick, for what has to count them.
+func catch_up(run: RunData, ticks: int, seen: Callable) -> void:
+	while simulation.tick_count < ticks:
+		_commands = []
+		_commands.assign(run.commands_at(simulation.tick_count + 1))
+		history.tick = simulation.tick_count + 1
+		_step_live()
+		history.add_tick(simulation.tick_count, simulation.events, simulation.ignored)
+		seen.call()
+
+
 func _step_live() -> void:
 	# A build with the developer panel can copy the situation at any moment.
 	if allows_developer and _record.is_empty():
