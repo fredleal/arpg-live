@@ -39,9 +39,12 @@ ensure_project() {
 # It covers the files that the export reads, the tasks and the script that export, and the version of Godot.
 # Only those tasks: the rest of Taskfile.yml changes often and never changes the build.
 game_id() {
-  local files tasks godot
+  local files tasks godot name
   files=$(git ls-tree -r "$1" -- game scripts/export-web.sh | grep -vE '\sgame/tests/unit/|\.md$')
   tasks=$(git show "$1:Taskfile.yml" | awk '/^  [a-z]/ { on = /^  export:(web|panel):/ } on' | grep .)
+  for name in panel web; do
+    grep -qx "  export:$name:" <<<"$tasks" || { echo "Taskfile.yml of $1 has no task export:$name" >&2; return 1; }
+  done
   godot=$(git show "$1:.github/workflows/godot-build-web.yml" | grep -A 3 'setup-godot@' | grep 'version:')
   sha256sum <<<"$files$tasks$godot" | cut -c1-16
 }
@@ -157,6 +160,9 @@ play_link() {
   elif [ "$game" = "$base_game" ] && [ "$game" = "$served" ]; then
     remove_previews_except ""
     echo "**This pull request does not change the game.** Play it on [staging]($staging_url), which has the same game."
+  elif [ "$game" = "$base_game" ] && [ -z "$served" ]; then
+    remove_previews_except ""
+    echo "**This pull request does not change the game.** This comment could not check whether [staging]($staging_url) has the same game: staging did not answer."
   elif [ "$game" = "$base_game" ]; then
     remove_previews_except ""
     echo "**This pull request does not change the game.** [Staging]($staging_url) had another version when this was written, probably an older one: it is still updating, or Vercel refused its last update."

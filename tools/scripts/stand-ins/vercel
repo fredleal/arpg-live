@@ -1,0 +1,20 @@
+#!/usr/bin/env node
+// Stand-in for the Vercel CLI: $STAND_INS/vercel.json says which previews exist and how `deploy` ends.
+const fs = require("node:fs");
+
+const dir = process.env.STAND_INS;
+const args = process.argv.slice(2);
+const { previews = [], deploy = "ok" } = JSON.parse(fs.readFileSync(`${dir}/vercel.json`, "utf8"));
+fs.appendFileSync(`${dir}/calls.jsonl`, JSON.stringify({ tool: "vercel", method: args[0], path: args[1] }) + "\n");
+
+if (args[0] === "list") {
+  const production = args.includes("production");
+  const urls = production ? ["placeholder.vercel.app"] : previews;
+  console.log(JSON.stringify({ deployments: urls.map((url) => ({ url })) }));
+} else if (args[0] === "deploy") {
+  if (deploy === "ok") console.log(JSON.stringify({ url: "https://new-preview.vercel.app" }));
+  else {
+    console.error(deploy === "limit" ? "Error: api-deployments-free-per-day" : "Error: something else");
+    process.exit(1);
+  }
+}
