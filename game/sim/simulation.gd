@@ -70,7 +70,7 @@ func step(commands: Array[SimCommand] = []) -> void:
 			_finish_preparing(each)
 			continue
 		if each.prey != 0:
-			_decide(each)
+			HuntRules.decide(self, each)
 		if each.order == SimActor.Order.MOVE:
 			Walking.step(self, each, each.order_point)
 			if each.position == each.order_point:
@@ -96,6 +96,11 @@ func inside_bounds(point: Vector2) -> Vector2:
 	return point.clamp(bounds.position, bounds.end)
 
 
+## Whether no wall is between the two points.
+func sees(from: Vector2, to: Vector2) -> bool:
+	return floor_map == null or FloorSight.is_clear(floor_map, from, to)
+
+
 ## The ways around walls. Null when all of the bounds is floor.
 func routes() -> FloorRoutes:
 	if _routes == null and floor_map != null:
@@ -106,6 +111,7 @@ func routes() -> FloorRoutes:
 ## Ends every order about an actor that has no health left. `step` calls it, and developer commands.
 func die(dead: SimActor) -> void:
 	dead.order = SimActor.Order.NONE
+	dead.memory = SimActor.Memory.NONE
 	dead.preparing = 0
 	for each: SimActor in _actors.values():
 		if each.preparing == dead.id:
@@ -133,22 +139,11 @@ func _obey(command: SimCommand) -> void:
 	subject.order = command.order
 
 
-func _decide(hunter: SimActor) -> void:
-	var prey := _actors[hunter.prey]
-	var detected := (
-		hunter.stats.has_attack()
-		and not prey.health.is_dead()
-		and AttackRules.is_in_reach(hunter.position, prey.position, hunter.stats.detection)
-	)
-	hunter.order = SimActor.Order.ATTACK if detected else SimActor.Order.NONE
-	hunter.order_target = prey.id
-
-
 func _fight(attacker: SimActor, target: SimActor) -> void:
 	var attack := attacker.stats.attack
-	if not AttackRules.is_in_reach(attacker.position, target.position, attack.reach):
+	if not AttackRules.can_hit(self, attacker, target):
 		Walking.step(self, attacker, target.position)
-	if not AttackRules.is_in_reach(attacker.position, target.position, attack.reach):
+	if not AttackRules.can_hit(self, attacker, target):
 		return
 	if not AttackRules.is_cooldown_over(
 		attacker.last_attack_tick, tick_count, attack.cooldown_ticks
@@ -162,7 +157,7 @@ func _fight(attacker: SimActor, target: SimActor) -> void:
 	_hit(attacker, target)
 
 
-## The attacker stands until the strike tick. A target that left the reach by then is missed.
+## The attacker stands until the strike tick. A target out of reach or behind a wall is missed.
 func _finish_preparing(attacker: SimActor) -> void:
 	if tick_count < attacker.strike_tick:
 		return
@@ -170,7 +165,7 @@ func _finish_preparing(attacker: SimActor) -> void:
 	attacker.preparing = 0
 	# The cooldown counts from here, hit or miss.
 	attacker.last_attack_tick = tick_count
-	if AttackRules.is_in_reach(attacker.position, target.position, attacker.stats.attack.reach):
+	if AttackRules.can_hit(self, attacker, target):
 		_hit(attacker, target)
 
 

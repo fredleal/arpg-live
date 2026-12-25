@@ -12,6 +12,8 @@ own review.
 
 ## The pull request
 
+- Raise `config/version` in `game/project.godot` (`major.minor.patch`), in a pull request into `develop` if need be.
+  `godot-quality` fails while the version already has a tag. A hotfix needs a new version too.
 - Title: `chore: release develop to main`. The description says what a player gets, and lists the issues with
   `Closes #<number>`, one by one.
 - If `develop` receives something while it is open, update the description: it goes along.
@@ -22,6 +24,9 @@ own review.
 1. Merge with **Create a merge commit**, never squash.
 2. In **Actions**, "Godot build and web deploy" on `main` must have `deploy` green. A merge alone publishes nothing.
 3. Open https://fredleal.github.io/arpg-live/ and play one fight.
+4. CI then creates the tag `v<version>` and the release page: the pull requests since the last version, the numbers
+   next to those of that version, and who changed them the most. Running it again changes nothing. To see the page
+   before, run `task setup:browser` once and then `task release:notes`.
 
 ## To undo a release
 

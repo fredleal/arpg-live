@@ -65,13 +65,17 @@ compressed with gzip, in base64. Recordings and scenarios both read it.
 ```
 tick <tick count>
 actor <id> <x> <y> <health>
+sees <id> <x> <y>
 ```
 
 - One `actor` line per actor, dead ones too, in order of id.
 - `x` and `y` are the position on the ground plane in **whole millimeters**: meters times 1000, rounded to the nearest
   integer, halves away from zero. Zero has no minus sign.
 - `health` is the current health.
-- A run with items has more lines after the actors: `worn <id> <kind> <name>` for each worn item, in order of actor,
+- After all the `actor` lines, one line for each hunter that remembers its prey (only on a floor with walls), in order
+  of id: `sees` while it notices it, `seeks` while it walks to where it last saw it (`docs/scenarios.md`). `x` and
+  `y` are that place, in millimeters.
+- A run with items has more lines after all of those: `worn <id> <kind> <name>` for each worn item, in order of actor,
   then weapon, armor and charm; then `item <x> <y> <waits> <kind> <name>` for each item on the floor, in the order they
   got there. `waits` is the id of the actor that must walk away before it takes the item back, or 0. `kind` is as in
   `docs/scenarios.md`, and `name` is the rest of the line. A run without items has no such lines.

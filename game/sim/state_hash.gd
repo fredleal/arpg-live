@@ -9,12 +9,21 @@ static func text(simulation: Simulation) -> String:
 	for each: SimActor in simulation.actors():
 		var values := [each.id, _millimeters(each.position.x), _millimeters(each.position.y)]
 		lines += "actor %d %d %d %d\n" % (values + [each.health.current])
+	for each: SimActor in simulation.actors():
+		if each.memory != SimActor.Memory.NONE:
+			lines += _memory_line(each)
 	return lines + _items(simulation)
 
 
 ## SHA-256 of `text`, as 64 lowercase hexadecimal digits.
 static func of(simulation: Simulation) -> String:
 	return text(simulation).sha256_text()
+
+
+static func _memory_line(hunter: SimActor) -> String:
+	var word := "sees" if hunter.memory == SimActor.Memory.SEES else "seeks"
+	var at := [_millimeters(hunter.seen_at.x), _millimeters(hunter.seen_at.y)]
+	return "%s %d %d %d\n" % ([word, hunter.id] + at)
 
 
 ## Nothing in a run without items, so that its hash is the one it had before there were any.

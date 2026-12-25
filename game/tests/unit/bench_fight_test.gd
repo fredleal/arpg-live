@@ -13,6 +13,17 @@ func test_every_actor_hunts_another_and_none_dies() -> void:
 		assert_bool(each.health.is_dead()).is_false()
 
 
+## A hunter does not notice prey behind a wall, so these need orders that do not depend on sight.
+func test_every_walled_actor_has_an_attack_order_from_start_to_end() -> void:
+	var fight := BenchFight.create(50, true)
+
+	for tick in 600:
+		fight.step()
+
+	for each: SimActor in fight.actors():
+		assert_int(each.order).is_equal(SimActor.Order.ATTACK)
+
+
 func test_the_same_size_ends_in_the_same_state() -> void:
 	var first := BenchFight.measure(2, 30)
 	var second := BenchFight.measure(2, 30)

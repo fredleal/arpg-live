@@ -1,6 +1,6 @@
 # ADR 0017: Enemies decide inside the tick
 
-- Status: Accepted
+- Status: Accepted; when a hunter notices its prey, and what it does after, is replaced by [0025](0025-walls-block-sight.md)
 - Date: 2026-12-24
 
 ## Context
