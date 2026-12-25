@@ -66,6 +66,8 @@ func test_a_tap_on_the_map_does_not_walk() -> void:
 
 	PointerInput.click(box.get_viewport(), box.get_global_rect().get_center())
 	await scene.simulate_frames(2)
+	# Drawn frames do not have to bring a tick, and an order counts from the next one.
+	world.step()
 
 	assert_int(world.simulation.actor(1).order).is_equal(SimActor.Order.NONE)
 
