@@ -5,6 +5,9 @@ extends RefCounted
 
 const _GOAL := -1
 const _START := -1
+## Linking costs the square of the corners. Up to this many, a floor is linked when it is set up;
+## a larger one corner by corner, as searches get there, so that setting it up does not freeze.
+const EAGER_CORNERS := 256
 
 ## How many searches were made.
 var searches := 0
@@ -15,7 +18,7 @@ var _corners: Array[Vector2] = []
 ## For each corner, the diagonal direction of its wall.
 var _walls: Array[Vector2] = []
 ## For each corner, the corners a way can go to from it, in order.
-var _links: Array[PackedInt32Array] = []
+var _links: Dictionary[int, PackedInt32Array] = {}
 
 
 func _init(map: FloorMap) -> void:
@@ -23,7 +26,8 @@ func _init(map: FloorMap) -> void:
 	for y in range(1, map.rows.size()):
 		for x in range(1, map.rows[y].length()):
 			_add_corner(x, y)
-	_link_corners()
+	if _corners.size() <= EAGER_CORNERS:
+		_link_corners()
 
 
 ## The corners to pass, in order, on the way between two floor points that see no straight line.
@@ -60,7 +64,7 @@ func _expand(
 ) -> void:
 	var here := _corners[index]
 	_offer(open, _GOAL, length + here.distance_to(to), index, to)
-	for next: int in _links[index]:
+	for next: int in _linked(index):
 		if not previous.has(next):
 			_offer(open, next, length + here.distance_to(_corners[next]), index, to)
 
@@ -82,19 +86,40 @@ func _way(previous: Dictionary[int, int], last: int) -> Array[Vector2]:
 	return way
 
 
+## How many corners know what they see.
+func linked_corners() -> int:
+	return _links.size()
+
+
 ## All at once, when the floor is set up, so that no tick of a run has to do it. A link goes both
 ## ways, so each pair is looked at once.
 func _link_corners() -> void:
-	_links.resize(_corners.size())
+	for index in _corners.size():
+		_links[index] = PackedInt32Array()
 	for index in _corners.size():
 		for next in range(index + 1, _corners.size()):
-			var here := _corners[index]
-			var there := _corners[next]
-			if not _bends(index, there) or not _bends(next, here):
-				continue
-			if FloorSight.is_clear(_map, here, there):
+			if _sees_to_turn(index, next):
 				_links[index].append(next)
 				_links[next].append(index)
+
+
+func _linked(index: int) -> PackedInt32Array:
+	if not _links.has(index):
+		var linked := PackedInt32Array()
+		for next in _corners.size():
+			if next != index and _sees_to_turn(index, next):
+				linked.append(next)
+		_links[index] = linked
+	return _links[index]
+
+
+## Whether a way can go from one corner to the other, turning at both.
+func _sees_to_turn(index: int, next: int) -> bool:
+	var here := _corners[index]
+	var there := _corners[next]
+	if not _bends(index, there) or not _bends(next, here):
+		return false
+	return FloorSight.is_clear(_map, here, there)
 
 
 ## Whether a shortest way can turn at the corner on its way to or from the point. It cannot when the

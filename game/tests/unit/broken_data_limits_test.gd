@@ -130,3 +130,30 @@ func _recording() -> Dictionary:
 	var actor := {"position": [1, 1], "speed": 0, "max_health": 1, "detection": 0}
 	actor["attack"] = {"damage": 0, "reach": 0, "cooldown_ticks": 0}
 	return {"seed": 1, "bounds": [0, 0, 5, 5], "actors": [actor], "commands": [], "ticks": 1}
+
+
+## The run is refused, but its actors are placed while it is read.
+func test_bodies_on_one_spot_in_bounds_of_negative_size_print_nothing() -> void:
+	var actor := (
+		'{"position": [0, 0], "speed": 0, "max_health": 1, "detection": 0, ' + '"body_radius": 0.4}'
+	)
+	var check := DataCheck.new()
+
+	(
+		Recording
+		. replay(
+			(
+				JSON
+				. parse_string(
+					(
+						'{"seed": 1, "bounds": [0, 0, -5, 5], "ticks": 0, "commands": [], "actors": [%s, %s]}'
+						% [actor, actor]
+					)
+				)
+			),
+			check
+		)
+	)
+
+	assert_array(check.errors).is_not_empty()
+	assert_int(_history.error_count()).is_equal(0)

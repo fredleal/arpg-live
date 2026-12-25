@@ -22,7 +22,8 @@ of the rules, so replays and other languages must get the same one.
   left follows the way it has while its next corner is in sight, and otherwise waits where it is (issue #112).
 - The limit is for the way an actor walks. The length of a way that a trade of places compares (ADR 0029) is not
   counted.
-- The corners are joined when the first actor is put on the floor, so no tick has to do it.
+- With up to 256 corners, they are joined when the first actor is put on the floor, so no tick has to do it. A
+  floor with more, which a pasted situation can hold, joins each corner when a search first gets to it.
 
 ## Alternatives considered
 
@@ -34,7 +35,7 @@ of the rules, so replays and other languages must get the same one.
 ## Rationale
 
 Shortest ways in a floor of tiles only turn at wall corners, so the search is small, exact and never zigzags. What
-each corner sees is computed once, when the floor is set up: its cost grows with the square of the corners. A search
+each corner sees is computed once. Joining all of them costs the square of the corners. A search
 still tries every corner from the start, so floors with many more corners than a room has may need a better index.
 
 The limit on searches is a rule of the game, because it can change where an actor is: another language must apply

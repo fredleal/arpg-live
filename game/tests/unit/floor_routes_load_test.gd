@@ -87,3 +87,19 @@ func _only_the_left_part(rows: PackedStringArray) -> PackedStringArray:
 			row += FloorMap.WALL if steps[y * rows[y].length() + x] < 0 else FloorMap.FLOOR
 		part.append(row)
 	return part
+
+
+## A pasted situation can hold such a floor: linking all of it at once took seconds (issue #112).
+func test_a_floor_with_many_corners_is_not_linked_all_at_once() -> void:
+	var rows := PackedStringArray()
+	for y in 48:
+		rows.append(".#.".repeat(16) if y % 3 == 1 else "...".repeat(16))
+	var paths := PathFinder.new(FloorMap.new(Vector2i.ZERO, rows))
+
+	assert_int(paths.linked_corners()).is_equal(0)
+
+
+func test_a_floor_of_a_room_is_linked_when_it_is_set_up() -> void:
+	var paths := PathFinder.new(FloorMap.new(Vector2i.ZERO, PackedStringArray(RouteActors.WALL)))
+
+	assert_int(paths.linked_corners()).is_greater(0)
