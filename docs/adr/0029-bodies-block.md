@@ -1,4 +1,4 @@
-# ADR 0027: Bodies block, and nobody is pushed
+# ADR 0029: Bodies block, and nobody is pushed
 
 - Status: Accepted
 - Date: 2026-12-24

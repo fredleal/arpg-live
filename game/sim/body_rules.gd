@@ -21,6 +21,8 @@ static func step(simulation: Simulation, walker: SimActor, next: Vector2, goal: 
 	var taken := blocker.position.distance_to(goal) < _apart(walker, blocker)
 	if taken and walker.order == SimActor.Order.MOVE:
 		walker.order = SimActor.Order.NONE
+		# A search for the prey ends here too, or the next tick would order the same walk again.
+		walker.memory = SimActor.Memory.NONE
 	else:
 		_get_past(simulation, walker, blocker, end, goal)
 
@@ -155,12 +157,24 @@ static func _may_trade(
 	if walker.order == SimActor.Order.ATTACK:
 		if blocker.order != SimActor.Order.NONE or blocker.id == walker.order_target:
 			return false
-	if goal.distance_to(blocker.position) >= goal.distance_to(walker.position):
+	if _way(simulation, blocker.position, goal) >= _way(simulation, walker.position, goal):
 		return false
 	return (
 		_fits(simulation, walker, blocker.position, blocker)
 		and _fits(simulation, blocker, walker.position, walker)
 	)
+
+
+## Meters to walk from one floor point to another, around the walls.
+static func _way(simulation: Simulation, from: Vector2, to: Vector2) -> float:
+	if simulation.sees(from, to):
+		return from.distance_to(to)
+	var length := 0.0
+	var at := from
+	for corner: Vector2 in simulation.routes().paths.find(from, to):
+		length += at.distance_to(corner)
+		at = corner
+	return length + at.distance_to(to)
 
 
 static func _trade(simulation: Simulation, walker: SimActor, blocker: SimActor) -> void:

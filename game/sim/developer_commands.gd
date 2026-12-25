@@ -24,6 +24,7 @@ static func apply(simulation: Simulation, command: SimCommand) -> void:
 			subject.memory = SimActor.Memory.NONE
 			subject.preparing = 0
 			subject.route.clear()
+			subject.turn = 0
 
 
 static func _add_actor(simulation: Simulation, command: SimCommand) -> void:

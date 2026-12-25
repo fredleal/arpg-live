@@ -140,6 +140,7 @@ func _obey(command: SimCommand) -> void:
 	else:
 		subject.order_point = Walking.destination(self, subject, command.point)
 		subject.route.clear()
+		subject.turn = 0
 	subject.order = command.order
 
 

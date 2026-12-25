@@ -97,6 +97,44 @@ func test_a_hunter_gets_past_an_idle_body_in_a_corridor() -> void:
 	assert_float(_at(3).distance_to(_at(1))).is_less_equal(1.501)
 
 
+func test_a_walker_gets_past_a_body_in_a_corridor_that_bends() -> void:
+	_simulation = Simulation.new(0, Rect2(0, 0, 12, 3))
+	var rows: PackedStringArray = ["............", "###########.", "............"]
+	_simulation.floor_map = FloorMap.new(Vector2i.ZERO, rows)
+	_add(Vector2(0.5, 0.5), 3.0)
+	_add(Vector2(6, 0.5), 0.0)
+
+	_walk(1, Vector2(0.5, 2.5), 900)
+
+	assert_vector(_at(1)).is_equal_approx(Vector2(0.5, 2.5), Vector2.ONE * 0.001)
+
+
+func test_a_search_ends_beside_a_body_on_the_spot() -> void:
+	var prey := _add(Vector2(-9, -9), 0.0)
+	_add(Vector2(3, 0), 0.0)
+	var id := _add(Vector2.ZERO, 3.0)
+	_simulation.hunt(id, prey)
+	var hunter := _simulation.actor(id)
+	hunter.stats.detection = 2.0
+	hunter.memory = SimActor.Memory.SEEKS
+	hunter.seen_at = Vector2(3, 0)
+
+	for tick in 120:
+		_simulation.step()
+
+	assert_int(hunter.memory).is_equal(SimActor.Memory.NONE)
+	assert_int(hunter.order).is_equal(SimActor.Order.NONE)
+
+
+func test_a_new_move_order_forgets_the_side_it_turned_to() -> void:
+	_add(Vector2.ZERO, 0.0)
+	_simulation.actor(1).turn = -2
+
+	_simulation.step([SimCommand.move(1, Vector2(3, 0))])
+
+	assert_int(_simulation.actor(1).turn).is_equal(0)
+
+
 func _corridor() -> void:
 	_simulation = Simulation.new(0, Rect2(0, 0, 8, 1))
 	_simulation.floor_map = FloorMap.new(Vector2i.ZERO, ["........"])
