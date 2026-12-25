@@ -29,6 +29,16 @@ static func parameter(address_query: String, key: String) -> String:
 	return ""
 
 
+## The address of the page without its query. Only for the web build.
+func page() -> String:
+	return str(_window().location.origin) + str(_window().location.pathname)
+
+
+## The address that opens the dungeon of `seed_value` at `page_address`.
+static func link(page_address: String, seed_value: int) -> String:
+	return "%s?seed=%d" % [page_address, seed_value]
+
+
 ## The parameters of an address query without `scene`, each with a leading `&`.
 static func other_parameters(address_query: String) -> String:
 	var others := ""

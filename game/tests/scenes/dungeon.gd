@@ -4,12 +4,13 @@ extends Control
 
 const RULES: DungeonRules = preload("res://features/dungeon/dungeon.tres")
 const SEED := 1
-const FINGERPRINT := "08980086569837d9289cd2ec754fc8a0c06b3427892d4d0b8f08eb5cb8619fee"
+const FINGERPRINT := "7a05bcf46e4de51cf53970aaf0c873fe3fcda281f02240f87a74fcc73a8935a9"
 const COLORS: Dictionary[String, Color] = {
 	".": Color(0.35, 0.37, 0.45),
 	"S": Color(0.3, 0.85, 0.4),
 	"X": Color(0.95, 0.8, 0.25),
 	"e": Color(0.9, 0.3, 0.3),
+	"C": Color(0.85, 0.5, 0.15),
 }
 
 var _lines: PackedStringArray

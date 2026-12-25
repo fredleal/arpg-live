@@ -4,7 +4,7 @@ extends RefCounted
 ## recordings can. The format is in `docs/scenarios.md`. It reads no file.
 
 const KEYS: Array[String] = ["seed", "bounds", "actors", "commands"]
-const OPTIONAL_KEYS: Array[String] = ["developer", "floor", "exit"]
+const OPTIONAL_KEYS: Array[String] = ["developer", "floor", "exit", "chests"]
 ## One hour at 60 ticks per second. A longer run would freeze the game while it is replayed.
 const MAX_TICKS := 216000
 ## Tiles. A larger floor would be slow to search.
@@ -39,6 +39,8 @@ static func read(data: Dictionary, check: DataCheck) -> RunData:
 	else:
 		run._read_actors(actors, check)
 		_check_guard(run.simulation, check)
+		if data.has("chests"):
+			ChestData.read_into(run.simulation, check.list(data, "chests", "run"), check)
 		run._read_commands(commands, check)
 	return run
 

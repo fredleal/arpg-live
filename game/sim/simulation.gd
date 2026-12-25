@@ -32,6 +32,8 @@ var floor_items: Array[FloorItem] = []
 var near := NearBodies.new()
 ## How many items have got to the floor: the id of the last one (`Loot.lay`).
 var items_laid: int
+## In the order of their ids.
+var chests: Array[Chest] = []
 
 var _actors: Dictionary[int, SimActor] = {}
 var _routes: FloorRoutes
@@ -54,6 +56,10 @@ func add_actor(stats: ActorStats, position: Vector2) -> int:
 	if floor_map != null:
 		routes().prepare(added.position)
 	return id
+
+
+func add_chest(at: Vector2, guards: PackedInt32Array, drops: DropTable) -> void:
+	chests.append(Chest.new(chests.size() + 1, inside_bounds(at), guards, drops))
 
 
 ## Returns null for an unknown id.
@@ -174,6 +180,8 @@ func _act(each: SimActor) -> void:
 		_fight(each, _actors[each.order_target])
 	elif each.order == SimActor.Order.TAKE:
 		Loot.take(self, each)
+	elif each.order == SimActor.Order.OPEN:
+		ChestRules.open(self, each)
 	if each.room.has_area():
 		each.position = each.position.clamp(each.room.position, each.room.end)
 

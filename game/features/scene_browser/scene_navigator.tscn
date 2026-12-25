@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://features/scene_browser/scene_navigator.gd" id="1_navigator"]
 
 [node name="Navigator" type="CanvasLayer"]
+process_mode = 3
 layer = 100
 script = ExtResource("1_navigator")
 

@@ -25,6 +25,7 @@ var _page_calls: Array[JavaScriptObject] = []
 @onready var _effects: CombatEffects = $CombatEffects
 @onready var _hud: FightHud = $Hud
 @onready var _loot: LootView = $LootView
+@onready var _chests: ChestView = $ChestView
 @onready var _floor: FloorView = $FloorView
 @onready var _exit: ExitMarker = $ExitMarker
 @onready var _camera: IsoCamera = $IsoCamera
@@ -34,6 +35,7 @@ var _page_calls: Array[JavaScriptObject] = []
 func _ready() -> void:
 	_effects.follow(_world)
 	_loot.follow(_world, HERO_ID)
+	_chests.follow(_world, HERO_ID)
 	_hud.restart_requested.connect(func() -> void: open(_text))
 	open(FileAccess.get_file_as_string(DEFAULT_RECORDING))
 	if OS.has_feature("web"):

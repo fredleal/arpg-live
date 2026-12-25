@@ -1,6 +1,6 @@
 class_name FightSounds
 extends Node
-## Lets a fight be heard, and shows the button that turns the sound off. It only listens.
+## Lets a fight be heard, with its music, and shows the button that turns both off. It only listens.
 
 ## A sound began. Nothing begins while the sound is off.
 signal started(kind: SoundMaker.Kind)
@@ -24,6 +24,7 @@ var _on := true
 var _voices: Dictionary[SoundMaker.Kind, AudioStreamPlayer] = {}
 
 @onready var _button: Button = $Buttons/Sound
+@onready var _music: FightMusic = $Music
 
 
 func _ready() -> void:
@@ -33,8 +34,15 @@ func _ready() -> void:
 		add_child(player)
 		_voices[kind] = player
 	_on = SoundChoice.is_on(choice_path)
+	_music.set_on(_on)
 	_button.pressed.connect(_toggle)
 	_show_choice()
+
+
+## The options can change the language while this runs.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		_show_choice()
 
 
 ## Call it again for each new fight.
@@ -43,6 +51,7 @@ func follow(world: World, hero_id: int) -> void:
 	_hero_id = hero_id
 	_over = false
 	_shut = Outcome.is_shut(world.simulation)
+	_music.follow(world, hero_id)
 	if not _world.ticked.is_connected(_hear):
 		_world.ticked.connect(_hear)
 
@@ -88,6 +97,7 @@ func _hear_exit(kinds: Dictionary[SoundMaker.Kind, bool]) -> void:
 func _toggle() -> void:
 	_on = not _on
 	SoundChoice.keep(choice_path, _on)
+	_music.set_on(_on)
 	if not _on:
 		for player: AudioStreamPlayer in _voices.values():
 			player.stop()

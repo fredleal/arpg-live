@@ -18,6 +18,8 @@ static func generate(rules: DungeonRules, seed_value: int) -> Dungeon:
 	RoomShapes.apply(rules, rng, dungeon)
 	_place_start_and_exit(rules, dungeon)
 	_place_enemies(rules, rng, dungeon)
+	# Last, so that the rest of a seed's dungeon is what it was without chests.
+	DungeonChests.place(rules, rng, dungeon)
 	return dungeon
 
 
@@ -110,6 +112,7 @@ static func _is_ready(rules: DungeonRules, dungeon: Dungeon) -> bool:
 
 static func _farthest_room(dungeon: Dungeon) -> int:
 	var steps := TileSteps.from(dungeon.rows, _middle(dungeon.rooms[0]))
+	dungeon.steps_from_start = steps
 	var longest := -1
 	var farthest := 0
 	for index in dungeon.rooms.size():

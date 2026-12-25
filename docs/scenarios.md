@@ -37,7 +37,7 @@ the run never reaches, an empty `expect`, or a folder without scenarios is a fai
 
 To see the moment, paste the same text in "Open situation", in the scene that `situation.scene` names.
 
-## Run: `seed`, `bounds`, `floor`, `exit`, `actors`, `commands`, `developer`
+## Run: `seed`, `bounds`, `floor`, `exit`, `actors`, `chests`, `commands`, `developer`
 
 A recording is this part plus `ticks` (`docs/recordings.md`).
 
@@ -133,9 +133,11 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
   - `drops` (optional): what it may drop when it dies, as `{"nothing": 4, "items": [...]}`. Each item has `weight`,
     `name`, `kind` (`"weapon"`, `"armor"` or `"charm"`) and, optional, what it adds: `damage`, `max_health` (whole
     numbers) and `speed` (meters per second). `nothing` and the weights are whole numbers, never negative.
+- `chests` (optional): see "Chests". Each is `{"position": [x, y], "guards": [actor ids], "drops": {...}}`, with `drops` as
+  of an actor. A position in a wall becomes the nearest point of the floor.
 - `developer` (optional, `true` or `false`, `false` without it): whether the simulation obeys developer commands.
 - `commands` (may be empty, or one packed string, see `docs/recordings.md`): `tick` (from 1), `actor`, and exactly one of `move` (`[x, y]`), `attack` (actor id),
-  `take` (item id, see "Items") or a developer command. Ids of actors that do not exist are allowed. Commands of the same tick apply in the order listed.
+  `take` (item id, see "Items"), `open` (chest id, see "Chests") or a developer command. Ids of actors that do not exist are allowed. Commands of the same tick apply in the order listed.
 
 ### Developer commands
 
@@ -164,19 +166,30 @@ Ignored unless `developer` is `true`. Those about a dead actor, or one that does
 - A change of maximum health keeps the damage taken, so swapping back and forth does not heal. It never kills: health
   stays at least 1, and the rest of the damage counts again when the maximum grows.
 
+## Chests
+
+- Chests have ids from 1, in the order listed. A chest is not a body: actors walk over it.
+- An `open` order walks the actor to the chest until it is at most **1 meter** from it. There the chest opens if all its
+  `guards` are dead, and stays shut otherwise; the order ends either way, and also when the chest is already open. An
+  actor without `picks_up`, an unknown chest or an open one makes the command ignored.
+- A chest that opens draws once from the run's random source, unless all the weights of its `drops` are 0, and the item
+  lies where the chest is (see "Items").
+
 ## Checks: `name`, `ticks`, `expect`
 
 - `name`: says in plain English what must happen.
 - `ticks`: how many ticks to run, at 60 per second, from 0 to 216000.
 - `expect` (not empty): each entry has a `tick` from 0 to `ticks` and is checked after that tick ran; tick 0 is the
   start. It has one of:
-  - `actor` and at least one of `position`, `health`, `max_health`, `order` (`"none"`, `"move"`, `"attack"` or `"take"`) or
+  - `actor` and at least one of `position`, `health`, `max_health`, `order` (`"none"`, `"move"`, `"attack"`, `"take"` or `"open"`) or
     `wears` (the names of its items, weapon first, then armor and charm);
   - `floor`: all the items on the floor, as `{"item": <name>, "position": [x, y]}`, in the order they got there;
   - `events`: everything that happened in that tick, in order; `[]` means nothing. An event is
     `{"kind": "hit", "actor", "target", "damage"}`, `{"kind": "prepare", "actor", "target"}`,
     `{"kind": "heal", "actor", "target", "healing"}` (what the target really got back, above 0),
-    `{"kind": "death", "actor"}` or `{"kind": "swap", "actor", "target"}`;
+    `{"kind": "death", "actor"}`, `{"kind": "swap", "actor", "target"}` or
+    `{"kind": "find", "actor", "target"}` (the id of the item, worn for the first time: taking back one that was
+    left behind in a swap is no find);
   - `outcome`: `"ongoing"`, `"won"` or `"lost"`, for actor 1 as the hero.
 
 A position matches when it is at most **0.001 meters** from the expected one. Everything else must be equal.

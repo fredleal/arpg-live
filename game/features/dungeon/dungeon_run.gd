@@ -47,10 +47,14 @@ static func fill(simulation: Simulation, dungeon: Dungeon, rules: DungeonRules) 
 		if rules.boss != null and room == dungeon.exit_room:
 			_add_boss(simulation, dungeon, rules.boss, hero_id)
 			continue
+		var guards := PackedInt32Array()
 		var group := dungeon.enemies[room]
 		for place in group.size():
 			var kind := rules.kind_at(room, place, group.size())
-			simulation.hunt(simulation.add_actor(kind, group[place]), hero_id)
+			guards.append(simulation.add_actor(kind, group[place]))
+			simulation.hunt(guards[-1], hero_id)
+		if dungeon.chests.has(room):
+			simulation.add_chest(dungeon.chests[room], guards, rules.chest_drops)
 	return hero_id
 
 

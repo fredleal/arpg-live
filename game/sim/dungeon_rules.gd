@@ -34,6 +34,9 @@ extends Resource
 ## Alone in the room of the exit, which then fills its cell, and keeps the exit shut while it lives.
 ## Null for no boss.
 @export var boss: ActorStats
+## Of 100 rooms off every shortest way to the exit, how many get a chest.
+@export var chest_percent: int
+@export var chest_drops: DropTable
 
 
 func cell_side() -> int:
@@ -82,13 +85,21 @@ func problem() -> String:
 		return "corridor_width must be from 1 to half of room_side_min"
 	if enemies_min < 1 or enemies_min > enemies_max or enemy == null:
 		return "enemies_min and enemies_max must be at least 1 and in order, of a given enemy"
-	var shapes := _shape_problem()
-	return shapes if not shapes.is_empty() else _hiding_problem()
+	var other := _chest_problem()
+	if other.is_empty():
+		other = _shape_problem()
+	return other if not other.is_empty() else _hiding_problem()
 
 
 ## In the order of `RoomShapes.Shape`.
 func shape_weights() -> PackedInt32Array:
 	return [plain_weight, pillars_weight, cut_corners_weight, inner_wall_weight, l_shape_weight]
+
+
+func _chest_problem() -> String:
+	if chest_percent < 0 or chest_percent > 100 or (chest_percent > 0 and chest_drops == null):
+		return "chest_percent must be from 0 to 100, with chest_drops above 0"
+	return ""
 
 
 func _shape_problem() -> String:

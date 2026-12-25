@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://features/loot/loot_view.tscn" id="20_loot"]
 
 [ext_resource type="PackedScene" path="res://features/room/floor_view.tscn" id="21_floor"]
+[ext_resource type="PackedScene" path="res://features/chest/chest_view.tscn" id="22_chests"]
 
 [ext_resource type="PackedScene" path="res://features/dungeon/exit_marker.tscn" id="22_exit"]
 
@@ -31,5 +32,7 @@ camera = NodePath("../IsoCamera")
 [node name="CombatEffects" parent="." instance=ExtResource("5_effects")]
 
 [node name="LootView" parent="." instance=ExtResource("20_loot")]
+
+[node name="ChestView" parent="." instance=ExtResource("22_chests")]
 
 [node name="Hud" parent="." instance=ExtResource("6_hud")]
