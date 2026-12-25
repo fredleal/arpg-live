@@ -10,7 +10,7 @@ script = ExtResource("1_dash")
 
 [node name="Button" parent="Layer" instance=ExtResource("2_button")]
 offset_left = -184.0
-offset_top = -400.0
+offset_top = -184.0
 offset_right = -24.0
-offset_bottom = -240.0
+offset_bottom = -24.0
 title = "DASH"
