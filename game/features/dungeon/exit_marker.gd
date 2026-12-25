@@ -26,6 +26,16 @@ func _process(_delta: float) -> void:
 	_sign.position = _clear_of(at.clamp(half + MARGIN, screen - half - MARGIN) - half)
 
 
+## Marks the exit of `simulation` and returns it. A run without an exit, such as one of another
+## scene, gets no marker and `Vector2.INF`.
+func show_run(simulation: Simulation) -> Vector2:
+	hide()
+	if simulation.exit_radius <= 0:
+		return Vector2.INF
+	show_at(simulation.exit_point)
+	return simulation.exit_point
+
+
 ## `at` is a point of the floor, in meters.
 func show_at(at: Vector2) -> void:
 	position = Vector3(at.x, 0, at.y)

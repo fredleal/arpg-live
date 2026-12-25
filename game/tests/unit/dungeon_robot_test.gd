@@ -50,6 +50,12 @@ func test_a_dungeon_is_played_to_its_exit_the_same_way_each_time() -> void:
 	assert_int(first["outcome"]).is_not_equal(Outcome.Result.ONGOING)
 
 
+func test_a_run_goes_down_while_its_floors_are_won() -> void:
+	var won := DungeonPlay.careful(1).play()
+
+	assert_int(won["floor"]).is_equal(3)
+
+
 func test_a_run_stops_at_its_limit_of_ticks() -> void:
 	var run := DungeonPlay.new(1)
 	run.limit = 10
@@ -77,7 +83,7 @@ func test_a_broken_rule_is_reported_with_its_seed_and_recording() -> void:
 func test_the_report_counts_wins_deaths_and_stopped_runs() -> void:
 	var report := DungeonReport.new()
 	report.add(1, {"outcome": Outcome.Result.WON, "ticks": 100, "killer": ""})
-	report.add(2, {"outcome": Outcome.Result.LOST, "ticks": 300, "killer": "enemy"})
+	report.add(2, {"outcome": Outcome.Result.LOST, "ticks": 300, "killer": "enemy", "floor": 2})
 	report.add(3, {"outcome": Outcome.Result.ONGOING, "ticks": 500, "killer": ""})
 
 	var summary := report.summary()
@@ -85,6 +91,7 @@ func test_the_report_counts_wins_deaths_and_stopped_runs() -> void:
 	assert_int(summary["dungeons"]).is_equal(3)
 	assert_int(summary["won"]).is_equal(1)
 	assert_int(summary["lost"]).is_equal(1)
+	assert_dict(summary["lost_on_floor"]).is_equal({2: 1})
 	assert_dict(summary["killed_by"]).is_equal({"enemy": 1})
 	assert_array(summary["stopped_seeds"]).is_equal([3])
 	assert_int(summary["shortest_won_ticks"]).is_equal(100)

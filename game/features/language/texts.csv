@@ -8,6 +8,7 @@ EXIT,EXIT,SAÍDA
 EXIT_SHUT,SHUT,FECHADA
 BOSS_HEALTH,Boss %d / %d,Chefe %d / %d
 SEED,Seed %d,Semente %d
+FLOOR,Floor %d of %d,Andar %d de %d
 RUN_TIME,Time %s,Tempo %s
 BEST_TIME,Best %s,Recorde %s
 NEW_BEST,New best %s!,Novo recorde %s!

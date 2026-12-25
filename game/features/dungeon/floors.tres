@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="RunFloors" format=3]
+
+[ext_resource type="Script" path="res://sim/run_floors.gd" id="1_run"]
+[ext_resource type="Script" path="res://sim/floor_rules.gd" id="2_floor"]
+[ext_resource type="Script" path="res://sim/actor_stats.gd" id="3_stats"]
+[ext_resource type="Resource" path="res://features/enemy/enemy.tres" id="enemy"]
+[ext_resource type="Resource" path="res://features/brute/brute.tres" id="brute"]
+[ext_resource type="Resource" path="res://features/archer/archer.tres" id="archer"]
+[ext_resource type="Resource" path="res://features/charger/charger.tres" id="charger"]
+[ext_resource type="Resource" path="res://features/healer/healer.tres" id="healer"]
+[ext_resource type="Resource" path="res://features/boss/boss.tres" id="boss"]
+
+[sub_resource type="Resource" id="floor_1"]
+script = ExtResource("2_floor")
+enemy = ExtResource("enemy")
+more_enemies = Array[ExtResource("3_stats")]([ExtResource("archer")])
+enemies_min = 1
+enemies_max = 3
+health_percent = 75
+damage_percent = 75
+
+[sub_resource type="Resource" id="floor_2"]
+script = ExtResource("2_floor")
+enemy = ExtResource("enemy")
+more_enemies = Array[ExtResource("3_stats")]([ExtResource("brute"), ExtResource("archer"), ExtResource("charger")])
+healer = ExtResource("healer")
+enemies_min = 1
+enemies_max = 3
+health_percent = 90
+damage_percent = 90
+
+[sub_resource type="Resource" id="floor_3"]
+script = ExtResource("2_floor")
+enemy = ExtResource("enemy")
+more_enemies = Array[ExtResource("3_stats")]([ExtResource("brute"), ExtResource("archer"), ExtResource("charger")])
+healer = ExtResource("healer")
+boss = ExtResource("boss")
+enemies_min = 1
+enemies_max = 4
+health_percent = 100
+damage_percent = 100
+
+[resource]
+script = ExtResource("1_run")
+floors = Array[ExtResource("2_floor")]([SubResource("floor_1"), SubResource("floor_2"), SubResource("floor_3")])
