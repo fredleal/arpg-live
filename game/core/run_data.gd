@@ -120,9 +120,12 @@ func _read_actors(actors: Array, check: DataCheck) -> void:
 	for index in actors.size():
 		var where := "actor %d" % (index + 1)
 		var data := check.object(actors[index], where, ActorData.KEYS, ActorData.OPTIONAL_KEYS)
-		var id := simulation.add_actor(
-			ActorData.read_stats(data, where, check), check.point(data, "position", where)
-		)
+		var stats := ActorData.read_stats(data, where, check)
+		var at := check.point(data, "position", where)
+		# A refused run is never played, and finding free places in a crowd is slow.
+		if not check.errors.is_empty():
+			stats.body_radius = 0.0
+		var id := simulation.add_actor(stats, at)
 		for item: Item in ActorData.read_worn(data, where, check):
 			simulation.actor(id).wear(item)
 		if data.has("room"):
