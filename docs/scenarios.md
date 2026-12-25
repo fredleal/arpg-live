@@ -41,6 +41,8 @@ To see the moment, paste the same text in "Open situation", in the scene that `s
 
 A recording is this part plus `ticks` (`docs/recordings.md`).
 
+- Limits, for scenarios and recordings: at most **1000** actors, with the added ones, and **216000** commands. A
+  packed list of commands unpacks to at most 16 MB. Only the first 100 problems of a text are reported.
 - `seed`: whole number for the random source.
 - `bounds`: `[x, y, width, height]` of the walkable area, in meters; width and height above 0. Positions are `[x, y]` on the ground plane.
 - `floor` (optional): walls inside the bounds, as tiles of 1 meter (ADR 0022). Without it all of the bounds is floor.
@@ -55,6 +57,9 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
   - An actor with a wall between it and where it goes (a `move` or a target) walks the shortest way there,
     turning at the corners of walls (ADR 0023). With a clear straight line it walks as without walls.
     With a wall between them, nothing is noticed or hit (below).
+  - At most **8** ways around walls are searched in one tick, for all actors together, in the order they act. An actor
+    whose turn does not come follows the way it has while its next corner is in sight, or else waits where it is.
+    A new `move` to the same tile keeps the way and needs no search.
   - A `move` to a point that cannot be walked to becomes a move to the closest point that can.
   - A point in a wall (a starting position, a `move`, a `teleport`, an added actor) becomes the nearest point of
     the floor. Of several, the one in the lowest row, then the lowest column.

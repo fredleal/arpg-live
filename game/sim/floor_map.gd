@@ -45,7 +45,11 @@ func floor_tile_at(point: Vector2) -> Vector2i:
 func nearest(point: Vector2) -> Vector2:
 	if is_floor(point):
 		return point
-	return nearest_among(point, floor_tiles())
+	var tiles: Array[Vector2i] = []
+	for y in rows.size():
+		for x: int in _nearest_columns(point.x - origin.x, y):
+			tiles.append(Vector2i(x, y))
+	return nearest_among(point, tiles)
 
 
 ## The closest point to `point` on these floor tiles, the first one winning a tie. The point itself
@@ -72,6 +76,19 @@ func floor_tiles() -> Array[Vector2i]:
 			if is_floor_tile(x, y):
 				tiles.append(Vector2i(x, y))
 	return tiles
+
+
+## The floor tiles of a row that can be the nearest ones to `at`, lowest column first: the last
+## one left of it and the first one from there on. A crowd that looked at every tile of a large
+## floor would take seconds.
+func _nearest_columns(at: float, y: int) -> Array[int]:
+	var column := int(clampf(floorf(at), 0, maxi(rows[y].length() - 1, 0)))
+	var found: Array[int] = []
+	# From -1, `rfind` would search from the end.
+	if column > 0:
+		found.append(rows[y].rfind(FLOOR, column - 1))
+	found.append(rows[y].find(FLOOR, column))
+	return found.filter(func(x: int) -> bool: return x >= 0)
 
 
 ## The first place where two floor tiles touch only at a corner, as the column and row of the

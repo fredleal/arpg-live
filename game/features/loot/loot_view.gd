@@ -1,0 +1,58 @@
+class_name LootView
+extends Node3D
+## Shows the loot of one world: the items on the floor, and always what the hero wears and what
+## each worn item adds. It only draws.
+
+const MARKER: PackedScene = preload("res://features/loot/item_marker.tscn")
+
+var _world: World
+var _hero_id := 0
+var _words := ItemText.new()
+
+@onready var _floor: Node3D = $Floor
+@onready var _worn: Label = $Hud/Worn
+
+
+## Call it again when the world has a new run.
+func follow(world: World, hero_id: int) -> void:
+	_world = world
+	_hero_id = hero_id
+	refresh()
+
+
+func _process(_delta: float) -> void:
+	refresh()
+
+
+func refresh() -> void:
+	if _world == null:
+		return
+	var hero := _world.simulation.actor(_hero_id)
+	# A run that was opened may not have this actor.
+	if hero == null:
+		return
+	_show_floor(hero)
+	_show_worn(hero)
+
+
+func _show_floor(hero: SimActor) -> void:
+	var items := _world.simulation.floor_items
+	while _floor.get_child_count() < items.size():
+		_floor.add_child(MARKER.instantiate())
+	for index in _floor.get_child_count():
+		var marker: ItemMarker = _floor.get_child(index)
+		marker.visible = index < items.size()
+		if marker.visible:
+			marker.show_item(items[index], hero.worn.get(items[index].item.kind))
+
+
+func _show_worn(hero: SimActor) -> void:
+	var kinds: Array[String] = [tr("KIND_WEAPON"), tr("KIND_ARMOR"), tr("KIND_CHARM")]
+	var lines := PackedStringArray()
+	for kind: Item.Kind in Item.Kind.values():
+		var item: Item = hero.worn.get(kind)
+		var worn := tr("NOTHING_WORN")
+		if item != null:
+			worn = "%s (%s)" % [tr(item.title), _words.adds(item)]
+		lines.append("%s: %s" % [kinds[kind], worn])
+	_worn.text = "\n".join(lines)

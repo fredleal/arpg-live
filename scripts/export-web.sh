@@ -25,6 +25,15 @@ cp "$app/icons/icon_180.png" "$out/index.apple-touch-icon.png"
 cp "$app/icons/icon_192.png" "$out/index.192x192.png"
 cp "$app/icons/icon_512.png" "$out/index.512x512.png"
 
+# The loading page runs before the game, so it gets the texts of the game written into it.
+page="$out/index.html"
+texts="$project/features/language/texts.csv"
+no_script=$(awk -F, '$1 == "NO_JAVASCRIPT" { sub(/\r$/, ""); print $2 "<br>" $3 }' "$texts")
+sed -i.bak -e "/<!--TEXTS-->/{r $texts" -e 'd;}' -e "s|<!--NO_JAVASCRIPT-->|$no_script|" "$page"
+rm "$page.bak"
+grep -q '^TRY_AGAIN,' "$page"
+grep -q 'JavaScript.<br>' "$page"
+
 # Godot's service worker also keeps a failed answer, such as a server error, and would then never ask again.
 # It also keeps only the address with `index.html`, so without the network the address people type did not open.
 # A page that is not in the cache still comes from the network first.

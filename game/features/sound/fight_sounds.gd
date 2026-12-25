@@ -82,7 +82,7 @@ func _toggle() -> void:
 
 
 func _show_choice() -> void:
-	_button.text = "Sound on" if _on else "Sound off"
+	_button.text = tr("SOUND_ON") if _on else tr("SOUND_OFF")
 
 
 ## A browser plays nothing before the first tap or key, and would play late what it was given
