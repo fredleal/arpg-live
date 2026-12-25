@@ -1,5 +1,5 @@
-// Serves the web build and opens it in a headless browser without a GPU. Shared by smoke.mjs, replay-gif.mjs
-// and measure.mjs.
+// Serves the web build and opens it in a headless browser without a GPU. Shared by smoke.mjs, replay-gif.mjs,
+// screens.mjs and measure.mjs.
 import { createReadStream, existsSync, readdirSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname, join } from "node:path";
@@ -17,7 +17,16 @@ const WITHOUT_GPU = {
   chromium: { args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] },
   firefox: { firefoxUserPrefs: { "webgl.force-enabled": true } },
 };
+// What the probe of `task measure` prints once the scene is paused and drawn, before its numbers.
+const PROBE_LINE = "[log] METRICS ";
+const PROBE_TIMEOUT_MS = 60_000;
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".wasm": "application/wasm", ".png": "image/png", ".json": "application/json" };
+
+// The screen shapes every scene is seen in (ADR 0016), and the folder of their screenshots.
+export const SHAPES = [
+  { name: "wide", folder: ".", viewport: { width: 1280, height: 720 } },
+  { name: "upright", folder: "upright", viewport: { width: 720, height: 1280 } },
+];
 
 // The test scenes without the start scene.
 export const testScenes = (scenesDir) =>
@@ -32,6 +41,17 @@ export const sceneQuery = (scene) => (scene === "main" ? "" : `?scene=${encodeUR
 // Godot removes #status once the game has started.
 export const waitForStart = (page) =>
   page.waitForFunction(() => document.getElementById("canvas") && !document.getElementById("status"), null, { timeout: BOOT_TIMEOUT_MS });
+
+// The numbers of the probe. They can be there before the page counts as started.
+export async function waitForProbe({ page, logs }) {
+  const deadline = performance.now() + PROBE_TIMEOUT_MS;
+  let line;
+  while (!(line = logs.find((text) => text.startsWith(PROBE_LINE)))) {
+    if (performance.now() > deadline) throw new Error("the probe printed no numbers");
+    await page.waitForTimeout(50);
+  }
+  return JSON.parse(line.slice(PROBE_LINE.length));
+}
 
 // `engine` is the browser that Playwright starts: chromium, firefox or webkit.
 export async function openBuild(buildDir, engine = "chromium") {
