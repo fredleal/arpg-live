@@ -14,6 +14,9 @@ Only Fred merges. At most 3 PRs waiting for him. Red/green TDD for game logic. P
 **Changed on 2026-12-24:** the `review` check is red while the reviewer agent asks for changes, or when it did not run.
 As a required check of `develop` and `main`, it blocks the merge. A green one never merges by itself.
 
+**Changed until 2027-01-03:** the limit is 14 instead of 3. The subscription has twice its usage until then, and with 3
+the agents stop for most of a night. The cost is more to review at once and more conflicts between pull requests.
+
 ## Alternatives considered
 
 - Auto-merge on green checks.
