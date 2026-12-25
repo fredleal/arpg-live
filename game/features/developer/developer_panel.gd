@@ -82,7 +82,7 @@ func _describe(simulation: Simulation) -> String:
 	)
 	for each: SimActor in simulation.actors():
 		var health := each.health
-		var order: String = SimActor.Order.find_key(each.order)
-		var values := [each.id, health.current, health.maximum, order.to_lower()]
+		var order := SimActor.order_name(each.order)
+		var values := [each.id, health.current, health.maximum, order]
 		parts.append("#%d: %d/%d %s" % values + (" god" if each.invincible else ""))
 	return "  |  ".join(parts)

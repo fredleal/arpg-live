@@ -63,7 +63,7 @@ func differences(simulation: Simulation) -> PackedStringArray:
 		found.append(message % [_actor, "position", _position, actor.position])
 	if _data.has("health") and actor.health.current != _health:
 		found.append(message % [_actor, "health", _health, actor.health.current])
-	var order: String = SimActor.Order.find_key(actor.order).to_lower()
+	var order := SimActor.order_name(actor.order)
 	if _data.has("order") and order != _data["order"]:
 		found.append(message % [_actor, "order", _data["order"], order])
 	if _data.has("max_health") and actor.health.maximum != _max_health:

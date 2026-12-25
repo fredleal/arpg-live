@@ -92,8 +92,8 @@ static func _summary(simulation: Simulation) -> Array[String]:
 	var summary: Array[String] = ["tick %d" % simulation.tick_count]
 	for each: SimActor in simulation.actors():
 		var values := [each.id, each.position.x, each.position.y]
-		var order: String = SimActor.Order.find_key(each.order)
-		values += [each.health.current, each.health.maximum, order.to_lower()]
+		var order := SimActor.order_name(each.order)
+		values += [each.health.current, each.health.maximum, order]
 		summary.append("actor %d: position (%.2f, %.2f), health %d/%d, order %s" % values)
 	return summary
 

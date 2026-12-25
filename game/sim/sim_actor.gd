@@ -38,6 +38,12 @@ var strike_tick: int
 var worn: Dictionary[Item.Kind, Item] = {}
 
 
+## The name of an order as text shows it, such as "move".
+static func order_name(of_order: Order) -> String:
+	var found: String = Order.find_key(of_order)
+	return found.to_lower()
+
+
 func _init(actor_id: int, actor_stats: ActorStats, start: Vector2) -> void:
 	id = actor_id
 	stats = actor_stats
