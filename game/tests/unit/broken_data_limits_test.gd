@@ -50,6 +50,18 @@ func test_damaged_packed_commands_print_nothing() -> void:
 	assert_int(_history.error_count()).is_equal(0)
 
 
+## The engine's `decompress_dynamic` never returned from this one.
+func test_cut_packed_commands_do_not_freeze_the_game() -> void:
+	var cut := (
+		"H4sIAAAAAAAAA4uuVkpMLskvUrIy1DPQUUosKUlMzlayMgJxSjJBTKB4rQ5c" + "lTEeVbEAqNyqfE0AAAA+"
+	)
+	var check := DataCheck.new()
+
+	assert_array(CommandPack.unpack(cut, check)).is_empty()
+	assert_int(check.errors.size()).is_equal(1)
+	assert_int(_history.error_count()).is_equal(0)
+
+
 func test_packed_commands_that_unpack_to_something_huge_are_refused() -> void:
 	var bytes := PackedByteArray()
 	bytes.resize(CommandPack.MAX_BYTES + 1)

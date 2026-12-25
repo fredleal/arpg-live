@@ -4,7 +4,7 @@ extends RefCounted
 ## recordings can. The format is in `docs/scenarios.md`. It reads no file.
 
 const KEYS: Array[String] = ["seed", "bounds", "actors", "commands"]
-const OPTIONAL_KEYS: Array[String] = ["developer", "floor"]
+const OPTIONAL_KEYS: Array[String] = ["developer", "floor", "exit"]
 ## One hour at 60 ticks per second. A longer run would freeze the game while it is replayed.
 const MAX_TICKS := 216000
 ## Tiles. A larger floor would be slow to search.
@@ -28,6 +28,8 @@ static func read(data: Dictionary, check: DataCheck) -> RunData:
 	run.simulation = Simulation.new(check.integer(data, "seed", "run"), bounds, developer)
 	if data.has("floor"):
 		run.simulation.floor_map = _read_floor(data, bounds, check)
+	if data.has("exit"):
+		_read_exit(run.simulation, data["exit"], check)
 	var actors := check.list(data, "actors", "run")
 	var commands := command_list(data, check)
 	if commands.size() > MAX_TICKS:
@@ -66,6 +68,15 @@ static func _read_bounds(data: Dictionary, check: DataCheck) -> Rect2:
 	if data.has("bounds") and (area[2] <= 0 or area[3] <= 0):
 		check.fail("run", "'bounds' must have a width and a height above 0")
 	return Rect2(area[0], area[1], area[2], area[3])
+
+
+## After the floor: an exit in a wall moves to the floor, like any other point.
+static func _read_exit(into: Simulation, value: Variant, check: DataCheck) -> void:
+	var data := check.object(value, "exit", ["position", "radius"])
+	into.exit_point = into.inside_bounds(check.point(data, "position", "exit"))
+	into.exit_radius = check.number(data, "radius", "exit")
+	if data.has("radius") and into.exit_radius <= 0:
+		check.fail("exit", "'radius' must be above 0")
 
 
 ## The rows of `floor`, which cover `bounds` exactly. Returns null when they do not.

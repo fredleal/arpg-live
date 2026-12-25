@@ -24,13 +24,17 @@ static func unpack(text: String, check: DataCheck) -> Array:
 
 
 ## Empty when the bytes are damaged or unpack to more than the limit. It prints nothing: the engine
-## would, about both.
+## would, about both. The last four bytes of gzip say how long the result is, so one pass is enough:
+## `decompress_dynamic` never returns from some damaged texts.
 static func _unzipped(text: String) -> String:
 	var printing := Engine.print_error_messages
 	Engine.print_error_messages = false
 	var packed := Marshalls.base64_to_raw(text)
-	var bytes := packed.decompress_dynamic(MAX_BYTES, FileAccess.COMPRESSION_GZIP)
-	var unzipped := bytes.get_string_from_utf8()
+	var size := packed.decode_u32(packed.size() - 4) if packed.size() >= 4 else 0
+	var unzipped := ""
+	if size > 0 and size <= MAX_BYTES:
+		var bytes := packed.decompress(size, FileAccess.COMPRESSION_GZIP)
+		unzipped = bytes.get_string_from_utf8()
 	Engine.print_error_messages = printing
 	return unzipped
 
