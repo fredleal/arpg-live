@@ -42,6 +42,31 @@ jobs:
           name: evidence
           path: build/evidence/
 
+  # Firefox and the engine of Safari (docs/browsers.md). Not a required check and no deploy waits for it, so a
+  # failure here blocks nothing.
+  browsers:
+    needs: godot-build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: go-task/setup-task@a00fbb05ce67b35648be3c78cbc9fd85354c757e # v2.2.0
+        with:
+          version: 3.55.0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: web
+          path: build/web
+      - run: task setup:browsers
+      - run: task test:browsers
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: '!cancelled()'
+        with:
+          name: browsers
+          path: build/browsers/
+
   # The numbers of a merge, or of a pull request and its base (docs/metrics.md). Not a required check and no
   # deploy waits for it, so a failure here blocks nothing. It runs the code of the pull request: read access only.
   metrics:
