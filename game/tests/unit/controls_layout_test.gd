@@ -36,11 +36,13 @@ const SMALLEST_TARGET := 44.0
 const SHORT_SIDE := 720.0
 const EDGE := 16.0
 const THUMB_REACH := 320.0
+## The least room between two controls, so that they never look glued.
+const GAP := 8.0
 
 
 func test_no_control_overlaps_another_or_leaves_the_screen() -> void:
 	for points: Vector2 in SCREENS:
-		var rects := await _controls_on(points)
+		var rects := _rects_of(await _game_on(points))
 		var safe := Rect2(Vector2.ZERO, _units(points)).grow(-EDGE)
 		var names := rects.keys()
 		for first in names.size():
@@ -52,15 +54,17 @@ func test_no_control_overlaps_another_or_leaves_the_screen() -> void:
 			)
 			for other: String in names.slice(first + 1):
 				(
-					assert_bool((rects[one] as Rect2).intersects(rects[other]))
-					. override_failure_message("%s overlaps %s at %s" % [one, other, points])
+					assert_bool((rects[one] as Rect2).grow(GAP).intersects(rects[other]))
+					. override_failure_message(
+						"%s overlaps or touches %s at %s" % [one, other, points]
+					)
 					. is_false()
 				)
 
 
 func test_touch_targets_are_large_enough_on_the_smallest_phone() -> void:
 	var smallest := SMALLEST_TARGET * SHORT_SIDE / SMALLEST_PHONE
-	var rects := await _controls_on(SCREENS[0])
+	var rects := _rects_of(await _game_on(SCREENS[0]))
 	rects.erase("Box")
 	rects.erase("LootView/Hud/Panel")
 	for each: String in rects:
@@ -74,7 +78,7 @@ func test_touch_targets_are_large_enough_on_the_smallest_phone() -> void:
 
 func test_the_most_used_buttons_are_within_reach_of_the_right_thumb() -> void:
 	for points: Vector2 in SCREENS:
-		var rects := await _controls_on(points)
+		var rects := _rects_of(await _game_on(points))
 		for each: String in MOST_USED:
 			var far := (rects[each] as Rect2).get_center().distance_to(_units(points))
 			(
@@ -84,13 +88,34 @@ func test_the_most_used_buttons_are_within_reach_of_the_right_thumb() -> void:
 			)
 
 
+func test_the_exit_sign_stays_off_the_controls_in_the_right_corners() -> void:
+	for points: Vector2 in SCREENS:
+		var scene := await _game_on(points)
+		var screen := _units(points)
+		var camera: IsoCamera = scene.find_child("IsoCamera")
+		var exit: ExitMarker = scene.find_child("ExitMarker")
+		var sign_label: Label = exit.get_node("Layer/Sign")
+		var rects := _rects_of(scene)
+		# Out of view to the right, at every height of the screen.
+		for height in range(0, int(screen.y), 40):
+			var point := Vector2(screen.x + 3000, height)
+			exit.show_at(FloorPoint.under(camera, point))
+			await get_tree().process_frame
+			for each: String in ["Shake", "Box"] + Array(MOST_USED):
+				(
+					assert_bool(sign_label.get_global_rect().intersects(rects[each]))
+					. override_failure_message("sign on %s at %s, %d" % [each, points, height])
+					. is_false()
+				)
+
+
 ## The size of the screen as the game sees it: `canvas_items` stretch with `expand`.
 func _units(points: Vector2) -> Vector2:
 	return (points * SHORT_SIDE / minf(points.x, points.y)).round()
 
 
-## Where each of `CONTROLS` is, by its path, in a dungeon on a screen of this size.
-func _controls_on(points: Vector2) -> Dictionary:
+## A dungeon on a screen of this size.
+func _game_on(points: Vector2) -> Node:
 	var viewport: SubViewport = auto_free(SubViewport.new())
 	viewport.size = Vector2i(_units(points))
 	add_child(viewport)
@@ -100,6 +125,11 @@ func _controls_on(points: Vector2) -> Dictionary:
 	viewport.add_child(scene)
 	await get_tree().process_frame
 	await get_tree().process_frame
+	return scene
+
+
+## Where each of `CONTROLS` is, by its path.
+func _rects_of(scene: Node) -> Dictionary:
 	var rects := {}
 	for path: String in CONTROLS:
 		var parts := path.split("/")

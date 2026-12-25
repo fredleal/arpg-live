@@ -9,7 +9,7 @@ const MARGIN := Vector2(16, 96)
 @export var shut_material: Material
 
 @export var camera: Camera3D
-## Parts of the screen that the sign keeps off, such as the small map and the buttons.
+## Parts of the screen that the sign keeps off, such as the small map, the switch and the buttons.
 @export var avoid: Array[Control] = []
 
 @onready var _layer: CanvasLayer = $Layer
