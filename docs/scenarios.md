@@ -82,6 +82,17 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
   - `volley` (optional): a second attack, written as `attack`, which makes a hunter a boss. It uses the volley when
     it is ready, sees its prey in reach of it, and the prey is out of reach of `attack` or the last prepared attack
     was `attack`. Otherwise it uses `attack`.
+  - `heal` (optional): makes a hunter a healer. Written as `attack`, plus `healing` (whole number above 0): the health
+    it gives its target, up to the maximum. Its `damage` and `arrow_speed` are 0, and `healing` is allowed only here.
+    Its friends are the living actors that hunt the same prey, not itself.
+    - It walks into `reach` of a friend that is hurt and prepares (a `prepare` event), then heals it (a `heal` event). It
+      chooses the friend that lost the most health, of those it sees within `reach`, or else within `detection`. The
+      first in the list wins a tie. It does this also while it does not notice its prey, as long as that one lives.
+    - The preparation ends at once, without a heal, when the friend gets out of reach or behind a wall. The cooldown
+      counts from there. The death of one of the two ends it too. The cooldown is shared with `attack`.
+    - Closer to its prey than `keep_distance`, it steps away before anything else.
+    - It uses `attack` only while it sees no friend within `detection`. With all three numbers of `attack` at 0 it then
+      only keeps away.
   - `haste` (optional, never negative, 0 without it): below half of its maximum health the actor walks this many times
     as fast, and each `cooldown_ticks` is divided by it. Preparations stay as long.
   - `room` (optional, `[x, y, width, height]` in meters): the actor starts inside it and never leaves it. A hunter whose
@@ -158,6 +169,7 @@ Ignored unless `developer` is `true`. Those about a dead actor, or one that does
   - `floor`: all the items on the floor, as `{"item": <name>, "position": [x, y]}`, in the order they got there;
   - `events`: everything that happened in that tick, in order; `[]` means nothing. An event is
     `{"kind": "hit", "actor", "target", "damage"}`, `{"kind": "prepare", "actor", "target"}`,
+    `{"kind": "heal", "actor", "target", "healing"}` (what the target really got back),
     `{"kind": "death", "actor"}` or `{"kind": "swap", "actor", "target"}`;
   - `outcome`: `"ongoing"`, `"won"` or `"lost"`, for actor 1 as the hero.
 

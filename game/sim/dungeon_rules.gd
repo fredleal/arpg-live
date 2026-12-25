@@ -70,8 +70,6 @@ func problem() -> String:
 		return "corridor_width must be from 1 to half of room_side_min"
 	if enemies_min < 1 or enemies_min > enemies_max or enemy == null:
 		return "enemies_min and enemies_max must be at least 1 and in order, of a given enemy"
-	if healer != null and healer_group < 2:
-		return "healer_group must be at least 2, so that no healer is alone"
 	var shapes := _shape_problem()
 	return shapes if not shapes.is_empty() else _hiding_problem()
 
@@ -96,6 +94,8 @@ func _shape_problem() -> String:
 
 ## Every room but the first needs a whole side of tiles that the start cannot be noticed from.
 func _hiding_problem() -> String:
+	if healer != null and healer_group < 2:
+		return "healer_group must be at least 2, so that no healer is alone"
 	if enemies_max >= room_side_min:
 		return "enemies_max must be under room_side_min"
 	# The nearest the farthest side of a room can be: past half a room, 2 tiles of wall and a room.

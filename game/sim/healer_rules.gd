@@ -1,14 +1,16 @@
 class_name HealerRules
 extends RefCounted
 ## What a healer does: it keeps away from its prey and heals the friend that lost the most health.
-## With nobody to heal it attacks as an archer does or, without an attack, only keeps away.
+## Near friends that are not hurt it waits. Alone it attacks as an archer does or, without an
+## attack, only keeps away.
 
 
 static func decide(simulation: Simulation, healer: SimActor, prey: SimActor) -> void:
 	if ArcherRules.steps_back(simulation, healer, prey) or tends(simulation, healer):
 		return
 	healer.attack = healer.stats.attack
-	if healer.stats.has_attack():
+	var alone := _neediest(simulation, healer, healer.stats.detection) == null
+	if alone and healer.stats.has_attack():
 		ChaserRules.decide(healer, prey)
 	else:
 		healer.order = SimActor.Order.NONE
@@ -19,10 +21,10 @@ static func decide(simulation: Simulation, healer: SimActor, prey: SimActor) -> 
 static func tends(simulation: Simulation, healer: SimActor) -> bool:
 	if healer.stats.heal == null:
 		return false
-	var friend := _most_hurt(simulation, healer, healer.stats.heal.reach)
-	if friend == null:
-		friend = _most_hurt(simulation, healer, healer.stats.detection)
-	if friend == null:
+	var friend := _neediest(simulation, healer, healer.stats.heal.reach)
+	if not _is_hurt(friend):
+		friend = _neediest(simulation, healer, healer.stats.detection)
+	if not _is_hurt(friend):
 		return false
 	healer.attack = healer.stats.heal
 	healer.order = SimActor.Order.ATTACK
@@ -35,11 +37,15 @@ static func heal(simulation: Simulation, healer: SimActor, friend: SimActor) -> 
 	simulation.events.append(SimEvent.new(SimEvent.Kind.HEAL, healer.id, friend.id, given))
 
 
-## Of the friends that it sees within `meters`, the one that lost the most health, or null when
-## none is hurt. The first one added wins a tie.
-static func _most_hurt(simulation: Simulation, healer: SimActor, meters: float) -> SimActor:
+static func _is_hurt(friend: SimActor) -> bool:
+	return friend != null and friend.health.current < friend.health.maximum
+
+
+## Of the friends that it sees within `meters`, the one that lost the most health, which may be
+## none, or null without a friend there. The first one added wins a tie.
+static func _neediest(simulation: Simulation, healer: SimActor, meters: float) -> SimActor:
 	var found: SimActor = null
-	var most := 0
+	var most := -1
 	for each: SimActor in simulation.targets_of(healer.id):
 		var lost := each.health.maximum - each.health.current
 		if lost <= most or not AttackRules.same_side(healer, each):

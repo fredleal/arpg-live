@@ -33,5 +33,6 @@
 | [0028](0028-arrows-and-kinds-of-hunter.md) | Arrows that travel, and one class per kind of hunter | Accepted |
 | [0030](0030-sight-only-when-it-decides.md) | A hunter checks its line of sight only when the answer matters | Accepted |
 | [0031](0031-boss-and-rooms.md) | A boss, a second attack and a room it keeps to | Accepted |
+| [0032](0032-healer.md) | A healer: a second attack that heals a friend | Accepted |
 
 New ADRs copy the structure of an existing one: Status, Date, Context, Decision, Alternatives considered, Rationale.

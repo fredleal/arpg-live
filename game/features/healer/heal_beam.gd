@@ -1,7 +1,7 @@
 class_name HealBeam
 extends Node3D
-## Shows that a heal is coming and for whom: a lane on the floor from the healer to its friend, which
-## a second lane fills up until the heal, and a plus sign. It only draws.
+## Shows that a heal is coming and for whom: a lane on the floor from the healer to its friend,
+## which a second lane fills up until the heal, and a plus sign. It only draws.
 
 ## Meters above the floor.
 const AREA_HEIGHT := 0.05

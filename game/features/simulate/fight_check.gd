@@ -53,26 +53,22 @@ func _check_events() -> Dictionary:
 			_killers[event.actor] = killer
 			continue
 		if event.kind == SimEvent.Kind.PREPARE:
-			var now := _simulation.tick_count
-			_due[event.actor] = Vector3i(now + _wait_of(event), event.target, now)
+			var due := _simulation.tick_count + HealCheck.wait_of(_simulation, event)
+			_due[event.actor] = Vector3i(due, event.target, _simulation.tick_count)
 			continue
 		if event.kind == SimEvent.Kind.SWAP:
 			_trade(event.actor, event.target)
 			continue
-		var heals := event.kind == SimEvent.Kind.HEAL
-		if not heals:
+		if event.kind == SimEvent.Kind.HIT:
 			killer = event.actor
-		var rule := _broken_by_heal(event) if heals else _broken_by_hit(event)
+		var rule := _broken_by_act(event)
 		if not rule.is_empty():
 			return _broken(event.actor, rule)
 	return {}
 
 
-func _wait_of(preparation: SimEvent) -> int:
-	var stats := _simulation.actor(preparation.actor).stats
-	if HealCheck.is_for_friend(_simulation, preparation.actor, preparation.target):
-		return stats.heal.prepare_ticks
-	return stats.attack.prepare_ticks
+func _broken_by_act(event: SimEvent) -> String:
+	return _broken_by_hit(event) if event.kind == SimEvent.Kind.HIT else _broken_by_heal(event)
 
 
 func _broken_by_heal(heal: SimEvent) -> String:
@@ -175,7 +171,10 @@ func _is_preparing(actor: int) -> bool:
 		return false
 	var due := _due[actor]
 	var now := _simulation.tick_count
-	if HealCheck.is_for_friend(_simulation, actor, due.y) and _simulation.actor(actor).preparing == 0:
+	if (
+		HealCheck.is_for_friend(_simulation, actor, due.y)
+		and _simulation.actor(actor).preparing == 0
+	):
 		return false
 	return now > due.z and now <= due.x and not _dead.has(due.y)
 

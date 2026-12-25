@@ -1,5 +1,5 @@
 {
-	"name": "A healer with nobody to heal uses its weak attack from afar",
+	"name": "A healer without a friend near uses its weak attack from afar",
 	"seed": 1,
 	"bounds": [-10, -10, 20, 20],
 	"ticks": 60,

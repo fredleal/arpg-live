@@ -1,0 +1,193 @@
+{
+  "seed": 5,
+  "bounds": [
+    -8.0,
+    -8.0,
+    16.0,
+    16.0
+  ],
+  "actors": [
+    {
+      "position": [
+        -2.0,
+        4.0
+      ],
+      "speed": 4.0,
+      "max_health": 100,
+      "detection": 0.0,
+      "attack": {
+        "damage": 10,
+        "reach": 1.5,
+        "cooldown_ticks": 30
+      },
+      "body_radius": 0.4,
+      "picks_up": true
+    },
+    {
+      "position": [
+        1.0,
+        0.0
+      ],
+      "speed": 2.0,
+      "max_health": 80,
+      "detection": 9.0,
+      "attack": {
+        "damage": 35,
+        "reach": 2.2,
+        "cooldown_ticks": 60,
+        "prepare_ticks": 48
+      },
+      "body_radius": 0.6,
+      "hunts": 1,
+      "drops": {
+        "nothing": 4,
+        "items": [
+          {
+            "weight": 3,
+            "name": "Rusty sword",
+            "kind": "weapon",
+            "damage": 4
+          },
+          {
+            "weight": 2,
+            "name": "Padded coat",
+            "kind": "armor",
+            "max_health": 20
+          },
+          {
+            "weight": 1,
+            "name": "Swift charm",
+            "kind": "charm",
+            "speed": 0.5
+          }
+        ]
+      }
+    },
+    {
+      "position": [
+        3.0,
+        -4.0
+      ],
+      "speed": 2.8,
+      "max_health": 20,
+      "detection": 8.0,
+      "attack": {
+        "damage": 3,
+        "reach": 6.0,
+        "cooldown_ticks": 100,
+        "arrow_speed": 8.0
+      },
+      "body_radius": 0.4,
+      "keep_distance": 4.0,
+      "heal": {
+        "damage": 0,
+        "reach": 6.0,
+        "cooldown_ticks": 80,
+        "prepare_ticks": 45,
+        "healing": 15
+      },
+      "hunts": 1,
+      "drops": {
+        "nothing": 4,
+        "items": [
+          {
+            "weight": 3,
+            "name": "Rusty sword",
+            "kind": "weapon",
+            "damage": 4
+          },
+          {
+            "weight": 2,
+            "name": "Padded coat",
+            "kind": "armor",
+            "max_health": 20
+          },
+          {
+            "weight": 1,
+            "name": "Swift charm",
+            "kind": "charm",
+            "speed": 0.5
+          }
+        ]
+      }
+    }
+  ],
+  "commands": [
+    {
+      "tick": 1,
+      "actor": 1,
+      "attack": 2
+    },
+    {
+      "tick": 29,
+      "actor": 1,
+      "move": [
+        -2.080000877380371,
+        4.106667995452881
+      ]
+    },
+    {
+      "tick": 77,
+      "actor": 1,
+      "attack": 2
+    },
+    {
+      "tick": 137,
+      "actor": 1,
+      "move": [
+        -2.040001630783081,
+        4.0533366203308105
+      ]
+    },
+    {
+      "tick": 185,
+      "actor": 1,
+      "attack": 2
+    },
+    {
+      "tick": 245,
+      "actor": 1,
+      "move": [
+        -2.280001640319824,
+        4.37333869934082
+      ]
+    },
+    {
+      "tick": 279,
+      "actor": 1,
+      "attack": 3
+    },
+    {
+      "tick": 293,
+      "actor": 1,
+      "attack": 3
+    },
+    {
+      "tick": 353,
+      "actor": 1,
+      "move": [
+        -0.3435286581516266,
+        -1.7940672636032104
+      ]
+    },
+    {
+      "tick": 401,
+      "actor": 1,
+      "attack": 3
+    },
+    {
+      "tick": 523,
+      "actor": 1,
+      "attack": 2
+    },
+    {
+      "tick": 559,
+      "actor": 1,
+      "move": [
+        5.927883148193359,
+        -5.213375568389893
+      ]
+    }
+  ],
+  "ticks": 581
+}
