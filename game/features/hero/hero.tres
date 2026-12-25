@@ -3,6 +3,14 @@
 [ext_resource type="Script" path="res://sim/actor_stats.gd" id="1_stats"]
 [ext_resource type="Script" path="res://sim/attack_stats.gd" id="2_attack"]
 
+[ext_resource type="Script" path="res://sim/dash_stats.gd" id="3_dash"]
+
+[sub_resource type="Resource" id="dash"]
+script = ExtResource("3_dash")
+distance = 3.0
+ticks = 12
+cooldown_ticks = 90
+
 [sub_resource type="Resource" id="attack"]
 script = ExtResource("2_attack")
 damage = 10
@@ -16,3 +24,4 @@ max_health = 100
 body_radius = 0.4
 picks_up = true
 attack = SubResource("attack")
+dash = SubResource("dash")

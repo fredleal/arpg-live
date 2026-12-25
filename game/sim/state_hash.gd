@@ -16,8 +16,9 @@ static func text(simulation: Simulation) -> String:
 	for each: SimActor in simulation.actors():
 		if each.memory != SimActor.Memory.NONE:
 			lines += _memory_line(each)
-	lines += _charges(simulation)
-	return lines + _items(simulation) + _chests(simulation) + _arrows(simulation)
+	var items := _items(simulation) + _chests(simulation)
+	var moving := _charges(simulation) + _dashes(simulation)
+	return lines + moving + items + _arrows(simulation)
 
 
 ## SHA-256 of `text`, as 64 lowercase hexadecimal digits.
@@ -41,6 +42,16 @@ static func _memory_line(hunter: SimActor) -> String:
 	var word := "sees" if hunter.memory == SimActor.Memory.SEES else "seeks"
 	var at := [_millimeters(hunter.seen_at.x), _millimeters(hunter.seen_at.y)]
 	return "%s %d %d %d\n" % ([word, hunter.id] + at)
+
+
+## Only for a dash that is under way or cooling down, so that other runs keep their hash.
+static func _dashes(simulation: Simulation) -> String:
+	var lines := ""
+	for each: SimActor in simulation.actors():
+		var tick := simulation.tick_count
+		if each.dash != null and (each.is_dashing(tick) or tick < each.dash.ready):
+			lines += "dash %d %d %d\n" % [each.id, each.dash.end, each.dash.ready]
+	return lines
 
 
 ## Nothing in a run without items, so that its hash is the one it had before there were any.

@@ -78,7 +78,8 @@ static func _first_in_way(simulation: Simulation, arrow: Arrow, next: Vector2) -
 	var nearest := INF
 	var way := arrow.position.direction_to(next)
 	for each: SimActor in simulation.targets_of(arrow.shooter):
-		if AttackRules.same_side(simulation.actor(arrow.shooter), each):
+		var allied := AttackRules.same_side(simulation.actor(arrow.shooter), each)
+		if allied or each.is_dashing(simulation.tick_count):
 			continue
 		var reached := along(arrow.position, next, each.position)
 		var passes := each.position.distance_to(arrow.position + way * reached)

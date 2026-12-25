@@ -96,6 +96,16 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
     - Closer to its prey than `keep_distance`, it steps away before anything else.
     - It uses `attack` only while it sees no friend within `detection`. With all three numbers of `attack` at 0 it then
       only keeps away.
+  - `dash` (optional): `{"distance": meters, "ticks", "cooldown_ticks"}`, what a `dash` command does (ADR 0037).
+    Without it the actor cannot dash. `distance` is from 0 to 100, `ticks` from 1 to 600 and `cooldown_ticks` never
+    negative.
+    - For `ticks` ticks, from the tick of the command, the actor covers `distance` in equal steps in the direction of
+      the command. Walls stop it or let it slide, as a walk, and bodies do not.
+    - Blows and arrows miss it on all of those ticks. An arrow flies on. A heal still reaches it.
+    - It drops its order and what it was preparing. Orders that arrive meanwhile are obeyed afterwards.
+    - On the last tick, if it would stand on a body, it ends at the first free spot back along the way it came,
+      trying five per step, or else at a free spot nearby.
+    - The next dash is allowed `cooldown_ticks` after the command of this one, and never while it lasts.
   - `haste` (optional, never negative, 0 without it): below half of its maximum health the actor walks this many times
     as fast, and each `cooldown_ticks` is divided by it. Preparations stay as long.
   - `room` (optional, `[x, y, width, height]` in meters): the actor starts inside it and never leaves it. A hunter whose
@@ -113,12 +123,13 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
     comes within 0.4 m of its line with no wall between, except the archer and the actors that hunt the same prey as
     the archer. It ends at that hit, at a wall, at the bounds or at the end of its range. Arrows fly after the
     commands of a tick and before the actors act, in the order they were shot, also when their archer is dead.
-  - An attack with `charge_speed` above 0 is a charge (ADR 0037). It needs `prepare_ticks` above 0, and has no
+  - An attack with `charge_speed` above 0 is a charge (ADR 0039). It needs `prepare_ticks` above 0, and has no
     `arrow_speed` or `healing`; only it may have `stun_ticks`. When the preparation begins, its lane is set: from the
     attacker toward the target, as far as `reach`, cut where the floor or the `room` of the attacker ends. When the
     preparation ends, hit or miss, the attacker runs along the lane from the next tick on, and does nothing else.
     - It passes through bodies. Each living actor whose center it comes within the sum of the two body radii (at least
       0.4 m), with no wall between, takes the damage once, except those that hunt the same prey as the attacker.
+    - A dashing actor is missed, as by blows and arrows.
     - At the end of the lane the cooldown counts, and the attacker takes the nearest free spot when it is in a body.
     - A lane that was cut short ends in a `stun` event: for `stun_ticks` ticks the attacker does nothing.
   - `max_health` is at least 1; `speed`, `detection`, `damage`, `reach`, `cooldown_ticks`, `prepare_ticks`,
@@ -145,6 +156,7 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
   of an actor. A position in a wall becomes the nearest point of the floor.
 - `developer` (optional, `true` or `false`, `false` without it): whether the simulation obeys developer commands.
 - `commands` (may be empty, or one packed string, see `docs/recordings.md`): `tick` (from 1), `actor`, and exactly one of `move` (`[x, y]`), `attack` (actor id),
+  `dash` (`[x, y]`, a direction of any length; `[0, 0]` is taken as `[1, 0]`),
   `take` (item id, see "Items"), `open` (chest id, see "Chests") or a developer command. Ids of actors that do not exist are allowed. Commands of the same tick apply in the order listed.
 
 ### Developer commands

@@ -131,10 +131,8 @@ func routes() -> FloorRoutes:
 
 ## Ends every order about an actor that has no health left. `step` calls it, and developer commands.
 func die(dead: SimActor) -> void:
-	dead.order = SimActor.Order.NONE
-	dead.memory = SimActor.Memory.NONE
-	dead.preparing = 0
-	dead.charge = null
+	dead.halt()
+	dead.dash = null
 	for each: SimActor in _actors.values():
 		if each.preparing == dead.id:
 			each.preparing = 0
@@ -149,21 +147,20 @@ func _obey(command: SimCommand) -> void:
 	if not reason.is_empty():
 		ignored.append({"command": command, "reason": reason})
 		return
+	if command.kind == SimCommand.Kind.DASH:
+		DashRules.begin(self, actor(command.actor), command.point)
+		return
 	if command.kind != SimCommand.Kind.ORDER:
 		DeveloperCommands.apply(self, command)
 		return
-	var subject := actor(command.actor)
-	if command.order == SimActor.Order.MOVE:
-		subject.order_point = Walking.destination(self, subject, command.point)
-	else:
-		subject.order_target = command.target
-	if command.order != SimActor.Order.ATTACK:
-		subject.turn = 0
-	subject.order = command.order
+	OrderRules.give(self, command)
 
 
 ## What one living actor does in one tick.
 func _act(each: SimActor) -> void:
+	if each.is_dashing(tick_count):
+		DashRules.step(self, each)
+		return
 	var left := BossRules.is_left(self, each)
 	if left:
 		BossRules.go_home(each)
@@ -182,8 +179,7 @@ func _act(each: SimActor) -> void:
 		Loot.take(self, each)
 	elif each.order == SimActor.Order.OPEN:
 		ChestRules.open(self, each)
-	if each.room.has_area():
-		each.position = each.position.clamp(each.room.position, each.room.end)
+	each.stay_in_room()
 
 
 func _fight(attacker: SimActor, target: SimActor) -> void:

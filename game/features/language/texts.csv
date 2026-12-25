@@ -49,6 +49,7 @@ STAT_SPEED,speed,de velocidade
 Rusty sword,Rusty sword,Espada enferrujada
 Padded coat,Padded coat,Casaco acolchoado
 Swift charm,Swift charm,Amuleto veloz
+DASH,DASH,ESQUIVA
 STAT_ATTACK_SPEED,attack speed,de velocidade de ataque
 STAT_REACH,reach,de alcance
 STAT_ARMOR,armor,de armadura

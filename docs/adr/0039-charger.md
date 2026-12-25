@@ -1,4 +1,4 @@
-# ADR 0037: A charger: a prepared attack that is a run
+# ADR 0039: A charger: a prepared attack that is a run
 
 - Status: Accepted
 - Date: 2026-12-25

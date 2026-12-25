@@ -14,7 +14,11 @@ const OPTIONAL_KEYS: Array[String] = [
 	"haste",
 	"room",
 	"wears",
+	"dash",
 ]
+## A longer dash or one that lasts more is a mistake in the data.
+const MAX_DASH_METERS := 100.0
+const MAX_DASH_TICKS := 600
 
 
 static func read_stats(data: Dictionary, where: String, check: DataCheck) -> ActorStats:
@@ -32,6 +36,8 @@ static func read_stats(data: Dictionary, where: String, check: DataCheck) -> Act
 	if data.has("heal"):
 		stats.heal = _read_attack(data["heal"], where, "heal", check)
 	stats.haste = check.number(data, "haste", where)
+	if data.has("dash"):
+		stats.dash = _read_dash(data["dash"], where + " dash", check)
 	for key: String in ["speed", "detection", "body_radius", "keep_distance", "haste"]:
 		check.at_least(data, key, 0, where)
 	check.at_least(data, "max_health", 1, where)
@@ -98,6 +104,27 @@ static func _read_charge(
 		check.fail(where, "'stun_ticks' needs 'charge_speed'")
 
 
+static func _read_dash(value: Variant, where: String, check: DataCheck) -> DashStats:
+	var data := check.object(value, where, ["distance", "ticks", "cooldown_ticks"])
+	var dash := DashStats.new()
+	dash.distance = check.number(data, "distance", where)
+	dash.ticks = check.integer(data, "ticks", where)
+	dash.cooldown_ticks = check.integer(data, "cooldown_ticks", where)
+	check.at_least(data, "distance", 0, where)
+	check.at_least(data, "ticks", 1, where)
+	check.at_least(data, "cooldown_ticks", 0, where)
+	if dash.distance > MAX_DASH_METERS or dash.ticks > MAX_DASH_TICKS:
+		var message := "'distance' is at most %d and 'ticks' at most %d"
+		check.fail(where, message % [MAX_DASH_METERS, MAX_DASH_TICKS])
+	return dash
+
+
+static func _dash_data(dash: DashStats) -> Dictionary:
+	var data := {"distance": dash.distance, "ticks": dash.ticks}
+	data["cooldown_ticks"] = dash.cooldown_ticks
+	return data
+
+
 ## A `prey` of 0 means that the actor hunts nobody.
 static func write(stats: ActorStats, position: Vector2, prey: int) -> Dictionary:
 	var data := {
@@ -120,12 +147,18 @@ static func write(stats: ActorStats, position: Vector2, prey: int) -> Dictionary
 		data["haste"] = stats.haste
 	if prey != 0:
 		data["hunts"] = prey
-	# Left out when unused, so that older recordings are written as before.
+	_write_extras(stats, data)
+	return data
+
+
+## Left out when unused, so that older recordings are written as before.
+static func _write_extras(stats: ActorStats, data: Dictionary) -> void:
 	if stats.picks_up:
 		data["picks_up"] = true
 	if stats.drops != null:
 		data["drops"] = LootData.write_drops(stats.drops)
-	return data
+	if stats.dash != null:
+		data["dash"] = _dash_data(stats.dash)
 
 
 ## An actor without an attack, such as a training target, is written with all zeros.

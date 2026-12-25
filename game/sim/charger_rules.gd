@@ -1,6 +1,6 @@
 class_name ChargerRules
 extends RefCounted
-## What a charger does once it has aimed (ADR 0037): it runs down its lane, hits whoever is in the
+## What a charger does once it has aimed (ADR 0039): it runs down its lane, hits whoever is in the
 ## way once, except its own side, and is stunned when a wall ends the run. It closes in and aims as
 ## a chaser does.
 
@@ -50,7 +50,8 @@ static func _run(simulation: Simulation, charger: SimActor) -> void:
 static func _strike_along(simulation: Simulation, charger: SimActor, from: Vector2) -> void:
 	var way := from.direction_to(charger.position)
 	for each: SimActor in simulation.targets_of(charger.id):
-		if AttackRules.same_side(charger, each) or each.id in charger.charge.struck:
+		var allied := AttackRules.same_side(charger, each)
+		if allied or each.id in charger.charge.struck or each.is_dashing(simulation.tick_count):
 			continue
 		var at := from + way * ArrowRules.along(from, charger.position, each.position)
 		var radii := charger.stats.body_radius + each.stats.body_radius

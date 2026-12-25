@@ -1,0 +1,19 @@
+{
+	"name": "A dash is ignored during the cooldown of the last one, and works again after it",
+	"seed": 1,
+	"bounds": [-10, -10, 20, 20],
+	"ticks": 103,
+	"actors": [
+		{"position": [0, 0], "speed": 4, "max_health": 100, "detection": 0, "body_radius": 0.4, "attack": {"damage": 10, "reach": 1.5, "cooldown_ticks": 30}, "dash": {"distance": 3, "ticks": 12, "cooldown_ticks": 90}}
+	],
+	"commands": [
+		{"tick": 1, "actor": 1, "dash": [1, 0]},
+		{"tick": 90, "actor": 1, "dash": [0, 1]},
+		{"tick": 91, "actor": 1, "dash": [0, 2]}
+	],
+	"expect": [
+		{"tick": 12, "actor": 1, "position": [3, 0]},
+		{"tick": 90, "actor": 1, "position": [3, 0]},
+		{"tick": 103, "actor": 1, "position": [3, 3]}
+	]
+}
