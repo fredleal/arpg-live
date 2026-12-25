@@ -29,5 +29,6 @@
 | [0025](0025-walls-block-sight.md) | Walls block sight, and a hunter remembers where it saw its prey | Accepted |
 | [0026](0026-night-branch.md) | The branch `night` collects the work of the agents | Accepted |
 | [0027](0027-bodies-block.md) | Bodies block, and nobody is pushed | Accepted |
+| [0027](0027-items-and-drops.md) | Items on the floor and what the dead drop | Accepted |
 
 New ADRs copy the structure of an existing one: Status, Date, Context, Decision, Alternatives considered, Rationale.

@@ -11,6 +11,10 @@ extends Resource
 ## Meters around the position that other bodies keep out of (`BodyRules`). 0 is no body. A reach
 ## shorter than two radii never gets to its target.
 @export var body_radius: float
+## Picks items up by walking over them.
+@export var picks_up: bool
+## What it drops when it dies, or null for nothing.
+@export var drops: DropTable
 
 
 ## No attack at all, or one with every number at 0, which is how data writes "no attack".
