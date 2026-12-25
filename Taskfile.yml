@@ -115,7 +115,7 @@ tasks:
       - rm -f {{.OUT}}/*.json && mkdir -p {{.OUT}}
       - task: simulate:both
         vars: {RUNS: '{{.RUNS}}', DUNGEONS: '{{.DUNGEONS}}', SEED: '{{.SEED}}', OUT: '{{.OUT}}'}
-      # After them: a third process at the same time would slow `task dungeon` past its limit in CI.
+      # After them, so that the robot that checks the rules does not share the processors with a third process.
       - task: simulate:part
         vars: {SCRIPT: simulate_dungeons, ROBOT: careful, RUNS: '{{.CAREFUL}}', SEED: '{{.SEED}}', OUT: '{{.OUT}}'}
 

@@ -159,3 +159,17 @@ func test_it_does_not_flee_from_a_heal() -> void:
 	var commands := _after_reaction(CarefulRobot.new(HABITS), simulation)
 
 	assert_int(commands[0].order).is_equal(SimActor.Order.ATTACK)
+
+
+func test_it_takes_the_reaction_time_again_for_what_went_out_of_view() -> void:
+	var simulation := _room()
+	var enemy := simulation.actor(simulation.add_actor(RULES.enemy, Vector2(0, 3)))
+	var robot := CarefulRobot.new(HABITS)
+	_after_reaction(robot, simulation)
+	enemy.position = Vector2(-9, -9)
+	robot.commands(simulation)
+	enemy.position = Vector2(0, 3)
+
+	var commands := robot.commands(simulation)
+
+	assert_int(commands[0].order).is_equal(SimActor.Order.MOVE)

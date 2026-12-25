@@ -79,25 +79,17 @@ func _target(hero: SimActor) -> SimActor:
 	return nearest
 
 
-## The nearest item with no number worse than the worn one and at least one better, or any item for
-## an empty place.
+## The nearest item that the screen calls better (`ItemText`), or any item for an empty place.
 func _better_item(hero: SimActor) -> FloorItem:
 	var nearest: FloorItem = null
 	for found: FloorItem in _eyes.items:
-		if not _is_better(found.item, hero.worn.get(found.item.kind)):
+		var worn: Item = hero.worn.get(found.item.kind)
+		if worn != null and ItemText.verdict(found.item, worn) != ItemText.Verdict.BETTER:
 			continue
 		var distance := hero.position.distance_to(found.position)
 		if nearest == null or distance < hero.position.distance_to(nearest.position):
 			nearest = found
 	return nearest
-
-
-static func _is_better(item: Item, worn: Item) -> bool:
-	if worn == null:
-		return true
-	var more := Vector3(item.damage - worn.damage, item.max_health - worn.max_health, 0)
-	more.z = item.speed - worn.speed
-	return more != Vector3.ZERO and more.min(Vector3.ZERO) == Vector3.ZERO
 
 
 static func _take(hero: SimActor, item: FloorItem) -> Array[SimCommand]:

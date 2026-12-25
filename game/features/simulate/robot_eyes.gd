@@ -10,7 +10,7 @@ var arrows: Array[Arrow] = []
 var items: Array[FloorItem] = []
 
 var _habits: RobotHabits
-## The tick each thing was first in view.
+## The tick each thing that is in view came into it.
 var _since := {}
 ## The warnings it has reacted to: their areas stay on its mind until the strike.
 var _known := {}
@@ -55,6 +55,8 @@ func _look_at_enemies(hero_id: int) -> void:
 
 func _notices(thing: Variant, at: Vector2) -> bool:
 	if _from.distance_to(at) > _habits.sight or not _simulation.sees(_from, at):
+		# Out of view: when it comes back it takes the reaction time again.
+		_since.erase(thing)
 		return false
 	var since: int = _since.get_or_add(thing, _simulation.tick_count)
 	return _simulation.tick_count - since >= _habits.reaction_ticks
