@@ -22,8 +22,7 @@ func _ready() -> void:
 	_archer_id = _world.simulation.add_actor(ARCHER_STATS, start)
 	_world.simulation.hunt(_archer_id, _hero_id)
 	_effects.follow(_world)
-	_effects.track(_hero_id, _hero)
-	_effects.track(_archer_id, Enemy.add_to(self, _world, _archer_id))
+	Enemy.add_to(self, _world, _archer_id)
 	_hud.restart_requested.connect(func() -> void: get_tree().reload_current_scene())
 	for tick in OPENING_TICKS:
 		_world.step()

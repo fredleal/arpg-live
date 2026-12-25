@@ -15,15 +15,19 @@ func follow(world: World, actor_id: int) -> void:
 	_actor_id = actor_id
 	var start := _world.simulation.actor(_actor_id).position
 	position = Vector3(start.x, 0, start.y)
+	refresh()
 
 
 func refresh() -> void:
 	if _world == null:
 		return
 	var actor := _world.simulation.actor(_actor_id)
-	visible = not actor.health.is_dead()
 	var on_floor := actor.position
 	var next := Vector3(on_floor.x, 0, on_floor.y)
 	if not next.is_equal_approx(position):
 		basis = Basis.looking_at(next - position)
 		position = next
+	# Not `@onready`: a hero is also drawn before it is in the tree.
+	var pose: BodyPose = $Pose
+	pose.show_actor(_world, _actor_id)
+	visible = pose.shows_body()

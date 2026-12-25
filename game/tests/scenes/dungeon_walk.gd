@@ -14,6 +14,7 @@ var _shown: Simulation
 @onready var _marker: DestinationMarker = $DestinationMarker
 @onready var _bodies: DungeonBodies = $Bodies
 @onready var _exit: ExitMarker = $ExitMarker
+@onready var _minimap: Minimap = $Minimap
 @onready var _orders: HeroOrders = $HeroOrders
 @onready var _pointer: PointerMove = $PointerMove
 @onready var _effects: CombatEffects = $CombatEffects
@@ -29,7 +30,6 @@ func _ready() -> void:
 	_orders.world = _world
 	_orders.actor_id = _hero_id
 	_effects.follow(_world)
-	_effects.track(_hero_id, _hero)
 	_show_run()
 
 
@@ -45,11 +45,11 @@ func _show_run() -> void:
 	_shown = _world.simulation
 	_pointer.release()
 	_hero.follow(_world, _hero_id)
-	_hero.visible = not _shown.actor(_hero_id).health.is_dead()
 	_marker.follow(_world, _hero_id)
 	_view.follow(_world, _hero_id)
 	_bodies.show_run(_world, _hero_id)
 	_show_exit()
+	_minimap.follow(_world, _hero_id)
 
 
 ## The exit is not part of a run yet, so it comes from the seed. A run on another floor, such as
@@ -57,5 +57,7 @@ func _show_run() -> void:
 func _show_exit() -> void:
 	var dungeon := DungeonGenerator.generate(RULES, _shown.seed_value)
 	_exit.hide()
+	_minimap.exit = Vector2.INF
 	if _shown.floor_map != null and _shown.floor_map.rows == dungeon.rows:
 		_exit.show_at(dungeon.exit)
+		_minimap.exit = dungeon.exit
