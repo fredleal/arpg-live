@@ -20,6 +20,7 @@
 [ext_resource type="PackedScene" path="res://features/sound/fight_sounds.tscn" id="23_sounds"]
 [ext_resource type="Script" path="res://features/combat/shake_toggle.gd" id="25_shake"]
 [ext_resource type="PackedScene" path="res://features/looks/dungeon_look_view.tscn" id="24_looks"]
+[ext_resource type="PackedScene" path="res://features/menu/game_menu.tscn" id="26_menu"]
 [ext_resource type="PackedScene" path="res://features/chest/chest_view.tscn" id="24_chests"]
 
 [node name="DungeonGame" type="Node3D"]
@@ -46,6 +47,7 @@ script = ExtResource("11_bodies")
 [node name="Minimap" parent="." instance=ExtResource("13_map")]
 
 [node name="ExitMarker" parent="." node_paths=PackedStringArray("camera", "avoid") instance=ExtResource("12_exit")]
+process_mode = 3
 camera = NodePath("../IsoCamera")
 avoid = NodePath("../Minimap/Box")
 
@@ -65,6 +67,7 @@ orders = NodePath("../HeroOrders")
 hero = NodePath("../Hero")
 
 [node name="IsoCamera" parent="." node_paths=PackedStringArray("target") instance=ExtResource("5_camera")]
+process_mode = 3
 target = NodePath("../Hero")
 min_view = Vector2(18, 13)
 
@@ -104,3 +107,5 @@ alignment = 2
 script = ExtResource("25_shake")
 
 [node name="FightSounds" parent="." instance=ExtResource("23_sounds")]
+
+[node name="Menu" parent="." instance=ExtResource("26_menu")]
