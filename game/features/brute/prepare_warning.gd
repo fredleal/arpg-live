@@ -13,8 +13,12 @@ func show_actor(actor: SimActor, tick: int) -> void:
 	visible = actor.preparing != 0 and attack.directions <= 1
 	if not visible:
 		return
-	var left := float(actor.strike_tick - tick) / attack.prepare_ticks
+	show_fill(attack.reach, float(actor.strike_tick - tick) / attack.prepare_ticks)
+
+
+## The disc of `reach` meters, filled up to what of the preparation is not `left`, from 0 to 1.
+func show_fill(reach: float, left: float) -> void:
 	# Both meshes have a radius of 1 m.
-	_area.scale = Vector3(attack.reach, 1, attack.reach)
-	var filled := clampf(1.0 - left, 0.05, 1.0) * attack.reach
+	_area.scale = Vector3(reach, 1, reach)
+	var filled := clampf(1.0 - left, 0.05, 1.0) * reach
 	_fill.scale = Vector3(filled, 1, filled)

@@ -1,0 +1,20 @@
+{
+	"name": "A blow with no enemy near hits nothing, and the hero stands until it lands",
+	"seed": 1,
+	"bounds": [-10, -10, 20, 20],
+	"ticks": 40,
+	"actors": [
+		{"position": [0, 0], "speed": 4, "max_health": 100, "detection": 0, "attack": {"damage": 10, "reach": 1.5, "cooldown_ticks": 30}, "blow": {"damage": 12, "reach": 2.0, "cooldown_ticks": 240, "prepare_ticks": 18}},
+		{"position": [8, 0], "speed": 0, "max_health": 50, "detection": 0, "attack": {"damage": 0, "reach": 0, "cooldown_ticks": 0}}
+	],
+	"commands": [
+		{"tick": 1, "actor": 1, "blow": true},
+		{"tick": 2, "actor": 1, "move": [0, 3]}
+	],
+	"expect": [
+		{"tick": 19, "events": [{"kind": "blow", "actor": 1}]},
+		{"tick": 19, "actor": 1, "position": [0, 0]},
+		{"tick": 20, "actor": 1, "position": [0, 0.0666667]},
+		{"tick": 40, "actor": 2, "health": 50}
+	]
+}

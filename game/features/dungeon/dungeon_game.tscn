@@ -25,6 +25,7 @@
 [ext_resource type="PackedScene" path="res://features/menu/game_menu.tscn" id="26_menu"]
 [ext_resource type="PackedScene" path="res://features/chest/chest_view.tscn" id="24_chests"]
 [ext_resource type="PackedScene" path="res://features/dash/dash.tscn" id="30_dash"]
+[ext_resource type="PackedScene" path="res://features/blow/blow.tscn" id="31_blow"]
 
 [ext_resource type="PackedScene" path="res://features/potion/potion_button.tscn" id="26_potion"]
 
@@ -56,7 +57,7 @@ script = ExtResource("11_bodies")
 [node name="ExitMarker" parent="." node_paths=PackedStringArray("camera", "avoid") instance=ExtResource("12_exit")]
 process_mode = 3
 camera = NodePath("../IsoCamera")
-avoid = [NodePath("../Minimap/Box"), NodePath("../Dash/Layer/Button"), NodePath("../PotionButton/Drink")]
+avoid = [NodePath("../Minimap/Box"), NodePath("../Dash/Layer/Button"), NodePath("../PotionButton/Drink"), NodePath("../Blow/Layer/Button")]
 
 [node name="HeroOrders" type="Node" parent="."]
 script = ExtResource("8_orders")
@@ -134,5 +135,8 @@ camera = NodePath("../IsoCamera")
 orders = NodePath("../HeroOrders")
 action = NodePath("../ActionMove")
 hero = NodePath("../Hero")
+
+[node name="Blow" parent="." node_paths=PackedStringArray("orders") instance=ExtResource("31_blow")]
+orders = NodePath("../HeroOrders")
 
 [node name="Menu" parent="." instance=ExtResource("26_menu")]

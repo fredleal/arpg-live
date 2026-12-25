@@ -16,6 +16,7 @@ var _swapped: Dictionary[int, bool] = {}
 ## many ticks.
 var _due: Dictionary[int, Vector3i] = {}
 var _attacks: FightAttacks
+var _blows := BlowCheck.new()
 var _charges: ChargeCheck
 
 
@@ -75,6 +76,10 @@ func _check_events() -> Dictionary:
 
 
 func _broken_by_act(event: SimEvent) -> String:
+	if _blows.takes(_simulation, event):
+		var gone := _dead.has(event.actor) or _dead.has(event.target)
+		var rule := _blows.broken_by(_simulation, event, _positions)
+		return "the dead do not hit or get hit" if gone else rule
 	if event.kind == SimEvent.Kind.HIT:
 		return _broken_by_hit(event)
 	return _broken_by_heal(event) if event.kind == SimEvent.Kind.HEAL else ""

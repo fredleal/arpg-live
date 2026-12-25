@@ -14,11 +14,15 @@ const KINDS: Array[String] = [
 	"kill",
 	"teleport",
 	"add",
-	"drink"
+	"drink",
+	"blow"
 ]
 ## The commands that are written as `true`.
 const FLAGS: Dictionary[SimCommand.Kind, String] = {
-	SimCommand.Kind.HEAL: "heal", SimCommand.Kind.KILL: "kill", SimCommand.Kind.DRINK: "drink"
+	SimCommand.Kind.HEAL: "heal",
+	SimCommand.Kind.KILL: "kill",
+	SimCommand.Kind.DRINK: "drink",
+	SimCommand.Kind.BLOW: "blow",
 }
 
 
@@ -43,7 +47,7 @@ static func write(command: SimCommand) -> Dictionary:
 	var data := {"actor": command.actor}
 	var point := [command.point.x, command.point.y]
 	match command.kind:
-		SimCommand.Kind.HEAL, SimCommand.Kind.KILL, SimCommand.Kind.DRINK:
+		SimCommand.Kind.HEAL, SimCommand.Kind.KILL, SimCommand.Kind.DRINK, SimCommand.Kind.BLOW:
 			data[FLAGS[command.kind]] = true
 		SimCommand.Kind.DASH:
 			data["dash"] = point
@@ -80,7 +84,12 @@ static func _read_order(
 			return SimCommand.invincible(actor, check.boolean(data, kind, where))
 	if not (data[kind] is bool and data[kind]):
 		check.fail(where, "'%s' must be true" % kind)
-	var plain := {"heal": SimCommand.heal, "kill": SimCommand.kill, "drink": SimCommand.drink}
+	var plain := {
+		"heal": SimCommand.heal,
+		"kill": SimCommand.kill,
+		"drink": SimCommand.drink,
+		"blow": SimCommand.blow,
+	}
 	return plain[kind].call(actor)
 
 

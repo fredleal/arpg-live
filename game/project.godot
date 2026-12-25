@@ -60,6 +60,10 @@ dash={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,"device":-1,"keycode":4194325), Object(InputEventJoypadButton,"device":-1,"button_index":10)]
 }
+blow={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"device":-1,"keycode":82), Object(InputEventJoypadButton,"device":-1,"button_index":9)]
+}
 pause={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,"device":-1,"keycode":4194305), Object(InputEventJoypadButton,"device":-1,"button_index":6)]

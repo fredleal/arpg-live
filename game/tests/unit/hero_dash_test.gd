@@ -19,7 +19,7 @@ func after_test() -> void:
 
 
 func test_the_button_dashes_the_way_the_hero_looks_and_shows_the_cooldown() -> void:
-	var button: DashButton = _runner.scene().get_node("Dash/Layer/Button")
+	var button: SkillButton = _runner.scene().get_node("Dash/Layer/Button")
 	var from := _hero().position
 
 	PointerInput.click(_runner.scene().get_viewport(), button.get_global_rect().get_center())
@@ -32,7 +32,7 @@ func test_the_button_dashes_the_way_the_hero_looks_and_shows_the_cooldown() -> v
 
 
 func test_a_second_finger_on_the_button_dashes_once() -> void:
-	var button: DashButton = _runner.scene().get_node("Dash/Layer/Button")
+	var button: SkillButton = _runner.scene().get_node("Dash/Layer/Button")
 	var touch := InputEventScreenTouch.new()
 	touch.index = 1
 	touch.pressed = true
@@ -46,7 +46,7 @@ func test_a_second_finger_on_the_button_dashes_once() -> void:
 
 
 func test_a_touch_on_what_covers_the_button_does_not_dash() -> void:
-	var button: DashButton = _runner.scene().get_node("Dash/Layer/Button")
+	var button: SkillButton = _runner.scene().get_node("Dash/Layer/Button")
 	var cover: ColorRect = auto_free(ColorRect.new())
 	cover.position = button.position
 	cover.size = button.size

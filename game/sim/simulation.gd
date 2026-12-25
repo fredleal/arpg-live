@@ -150,19 +150,16 @@ func _obey(command: SimCommand) -> void:
 		return
 	if Potions.obeys(self, command):
 		return
-	if command.kind == SimCommand.Kind.DASH:
-		DashRules.begin(self, actor(command.actor), command.point)
-		return
-	if command.kind != SimCommand.Kind.ORDER:
-		DeveloperCommands.apply(self, command)
-		return
-	OrderRules.give(self, command)
+	OrderRules.obey(self, command)
 
 
 ## What one living actor does in one tick.
 func _act(each: SimActor) -> void:
 	if each.is_dashing(tick_count):
 		DashRules.step(self, each)
+		return
+	if each.blow_strike != 0:
+		BlowRules.finish(self, each)
 		return
 	var left := BossRules.is_left(self, each)
 	if left:

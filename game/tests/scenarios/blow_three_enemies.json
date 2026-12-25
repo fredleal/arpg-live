@@ -1,0 +1,21 @@
+{
+	"name": "A blow hits each of three enemies around the hero once, in the order of the actors, after its preparation",
+	"seed": 1,
+	"bounds": [-10, -10, 20, 20],
+	"ticks": 40,
+	"actors": [
+		{"position": [0, 0], "speed": 4, "max_health": 100, "detection": 0, "attack": {"damage": 10, "reach": 1.5, "cooldown_ticks": 30}, "blow": {"damage": 12, "reach": 2.0, "cooldown_ticks": 240, "prepare_ticks": 18}},
+		{"position": [1.5, 0], "speed": 0, "max_health": 50, "detection": 0, "attack": {"damage": 0, "reach": 0, "cooldown_ticks": 0}},
+		{"position": [-1.5, 0], "speed": 0, "max_health": 50, "detection": 0, "attack": {"damage": 0, "reach": 0, "cooldown_ticks": 0}},
+		{"position": [0, 2], "speed": 0, "max_health": 50, "detection": 0, "attack": {"damage": 0, "reach": 0, "cooldown_ticks": 0}}
+	],
+	"commands": [
+		{"tick": 1, "actor": 1, "blow": true}
+	],
+	"expect": [
+		{"tick": 18, "events": []},
+		{"tick": 19, "events": [{"kind": "blow", "actor": 1}, {"kind": "hit", "actor": 1, "target": 2, "damage": 12}, {"kind": "hit", "actor": 1, "target": 3, "damage": 12}, {"kind": "hit", "actor": 1, "target": 4, "damage": 12}]},
+		{"tick": 20, "events": []},
+		{"tick": 40, "actor": 2, "health": 38}
+	]
+}

@@ -15,6 +15,7 @@ const OPTIONAL_KEYS: Array[String] = [
 	"room",
 	"wears",
 	"dash",
+	"blow",
 ]
 ## A longer dash or one that lasts more is a mistake in the data.
 const MAX_DASH_METERS := 100.0
@@ -36,6 +37,8 @@ static func read_stats(data: Dictionary, where: String, check: DataCheck) -> Act
 	if data.has("heal"):
 		stats.heal = _read_attack(data["heal"], where, "heal", check)
 	stats.haste = check.number(data, "haste", where)
+	if data.has("blow"):
+		stats.blow = _read_blow(data["blow"], where, check)
 	if data.has("dash"):
 		stats.dash = _read_dash(data["dash"], where + " dash", check)
 	for key: String in ["speed", "detection", "body_radius", "keep_distance", "haste"]:
@@ -82,6 +85,14 @@ static func _read_attack(
 	if name == "heal" and (attack.damage > 0 or attack.arrow_speed > 0.0):
 		check.fail(where, "'heal' has no 'damage' and no 'arrow_speed'")
 	return attack
+
+
+## A blow is an attack that only hits: it has no target to aim an arrow or a heal at.
+static func _read_blow(value: Variant, where: String, check: DataCheck) -> AttackStats:
+	var blow := _read_attack(value, where, "blow", check)
+	if blow.arrow_speed > 0.0 or blow.directions > 0:
+		check.fail(where, "'blow' has no 'arrow_speed' and no 'directions'")
+	return blow
 
 
 static func _check_directions(attack: AttackStats, where: String, check: DataCheck) -> void:
@@ -159,6 +170,8 @@ static func _write_extras(stats: ActorStats, data: Dictionary) -> void:
 		data["drops"] = LootData.write_drops(stats.drops)
 	if stats.dash != null:
 		data["dash"] = _dash_data(stats.dash)
+	if stats.blow != null:
+		data["blow"] = _attack_data(stats.blow)
 
 
 ## An actor without an attack, such as a training target, is written with all zeros.

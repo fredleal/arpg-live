@@ -17,6 +17,13 @@ damage = 10
 reach = 1.5
 cooldown_ticks = 30
 
+[sub_resource type="Resource" id="blow"]
+script = ExtResource("2_attack")
+damage = 12
+reach = 2.0
+cooldown_ticks = 240
+prepare_ticks = 18
+
 [resource]
 script = ExtResource("1_stats")
 speed = 4.0
@@ -24,4 +31,5 @@ max_health = 100
 body_radius = 0.4
 picks_up = true
 attack = SubResource("attack")
+blow = SubResource("blow")
 dash = SubResource("dash")

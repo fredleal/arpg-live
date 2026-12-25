@@ -45,6 +45,10 @@ var added := false
 var last_attack_tick: int
 ## Its last dash, or null before the first one.
 var dash: Dash
+## The tick the blow being prepared lands, or 0 when none is.
+var blow_strike: int
+## The first tick on which the next blow is allowed.
+var blow_ready: int
 ## The attack it uses now. Only a boss and a healer change it.
 var attack: AttackStats
 ## The last attack it prepared, or null.
@@ -94,6 +98,7 @@ func halt() -> void:
 	order = Order.NONE
 	memory = Memory.NONE
 	preparing = 0
+	blow_strike = 0
 	charge = null
 	route.clear()
 	turn = 0
@@ -126,8 +131,13 @@ func haste() -> float:
 
 ## Ticks from the last attack until `attack` is allowed.
 func cooldown() -> int:
+	return cooldown_of(attack)
+
+
+## Ticks from one use of `used` to the next, with haste and what is worn.
+func cooldown_of(used: AttackStats) -> int:
 	var faster := 1.0 + worn_total(Item.Stat.ATTACK_SPEED) / 100.0
-	return roundi(attack.cooldown_ticks / (haste() * faster))
+	return roundi(used.cooldown_ticks / (haste() * faster))
 
 
 ## Meters that `used` hits from, with what is worn.

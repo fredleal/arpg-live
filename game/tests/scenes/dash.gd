@@ -5,5 +5,5 @@ extends "res://tests/scenes/brute.gd"
 
 func _ready() -> void:
 	super()
-	var button: DashButton = $Dash/Layer/Button
+	var button: SkillButton = $Dash/Layer/Button
 	button.pressed.connect(func() -> void: _world.paused = false)

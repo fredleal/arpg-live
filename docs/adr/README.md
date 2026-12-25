@@ -45,3 +45,4 @@ New ADRs copy the structure of an existing one: Status, Date, Context, Decision,
 | [0037](0037-dash.md) | A dash is a command, and it misses instead of being blocked | Accepted |
 | [0038](0038-potions.md) | Potions are items that are carried, and drinking is a command | Accepted |
 | [0040](0040-guarded-exit.md) | The exit can have a guard | Accepted |
+| [0041](0041-blow.md) | A blow all around is a command with its own preparation and cooldown | Accepted |
