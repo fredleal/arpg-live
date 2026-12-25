@@ -44,7 +44,10 @@ func test_the_music_and_the_sounds_of_a_fight_stay_under_full_volume() -> void:
 	var loudest := 0.0
 	for layer: MusicMaker.Layer in MusicMaker.Layer.values():
 		loudest += MusicMaker.PEAKS[layer]
-	for kind in [SoundMaker.Kind.HIT, SoundMaker.Kind.PREPARE, SoundMaker.Kind.DEATH]:
+	for kind: SoundMaker.Kind in SoundMaker.Kind.values():
+		if kind == SoundMaker.Kind.WIN or kind == SoundMaker.Kind.LOSE:
+			# Then the run is over and only the calm layer is left.
+			continue
 		loudest += SoundMaker.PEAKS[kind]
 
 	assert_float(loudest).is_less_equal(1.0 + 0.0001)
