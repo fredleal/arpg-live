@@ -15,13 +15,12 @@ a second agent. CI merges what passes into the branch `night`, and only Fred mer
 
 ## What you can play today
 
-- **The game:** find the exit of a dungeon made from a number, the seed. Click or tap the floor to walk, and an enemy to
-  attack it; a keyboard or a gamepad works too. Enemies drop items. Tap to play again: a win opens the next dungeon, a
-  loss the same one. Add `?seed=7` to the address to choose a dungeon.
+- **The game:** fight through a dungeon made from a number, the seed. A boss guards the exit. Click or tap the floor to
+  walk, and an enemy to attack it; a keyboard or a gamepad works too. The hero can dash, strike all around, drink
+  potions, open chests and wear what enemies drop. A win opens the next dungeon, a loss the same one. Choose a seed on
+  the title, or add `?seed=7` to the address.
 - **Where:** the **Next version** address above has the dungeon first. The **Play** address has the last release, which
   may still be the first prototype: one room and one enemy.
-- **Not yet part of the game:** the [boss](https://arpg-live-staging.vercel.app/?scene=boss) and the
-  [light](https://arpg-live-staging.vercel.app/?scene=light) of a dungeon, each in its own test scene.
 - **Other test scenes:** [`?scene=start`](https://arpg-live-staging.vercel.app/?scene=start) lists them all.
 
 ## Open it in Godot
@@ -55,4 +54,4 @@ license.
 
 ## Status
 
-Playable dungeon (December 2026), the end of milestone M2 in [`docs/roadmap.md`](docs/roadmap.md).
+Dungeon with a boss, items and a title (December 2026), in milestone M3 of [`docs/roadmap.md`](docs/roadmap.md).
