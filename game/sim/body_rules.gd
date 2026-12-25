@@ -133,7 +133,7 @@ static func _may_trade(
 	simulation: Simulation, walker: SimActor, blocker: SimActor, goal: Vector2
 ) -> bool:
 	# A goal inside the blocker is not past it: trading back and forth would never end.
-	if blocker.preparing != 0 or ChargerRules.runs(blocker):
+	if blocker.preparing != 0 or blocker.blow_strike != 0 or ChargerRules.runs(blocker):
 		return false
 	if blocker.position.distance_to(goal) < apart(walker, blocker):
 		return false
