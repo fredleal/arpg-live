@@ -23,6 +23,27 @@ func test_a_key_held_against_a_thin_wall_does_not_walk_around_it() -> void:
 	assert_vector(hero.position).is_equal_approx(Vector2(8, 5), Vector2.ONE * 0.02)
 
 
+func test_a_held_key_walks_on_once_the_body_in_the_way_leaves() -> void:
+	_open(FLOOR)
+	var hero := _world.simulation.actor(1)
+	var other := _world.simulation.actor(2)
+	hero.position = Vector2(6, 8)
+	# Right on the screen, straight ahead.
+	other.position = Vector2(6, 8) + Vector2(1, -1).normalized()
+	other.prey = 0
+	DeviceInput.key(KEY_D, true)
+	_run(60)
+	var given := (_scene.find_child("HeroOrders") as HeroOrders).given
+	_run(60)
+	var stopped := hero.position
+	assert_int((_scene.find_child("HeroOrders") as HeroOrders).given).is_equal(given)
+
+	other.position = Vector2(2, 2)
+	_run(30)
+
+	assert_float(hero.position.distance_to(stopped)).is_greater(1.0)
+
+
 func test_a_key_starts_a_scene_that_opens_paused_and_walks() -> void:
 	_open(PAUSED)
 	var start := _world.simulation.actor(1).position

@@ -58,5 +58,6 @@ offset_left = 16.0
 offset_top = -80.0
 offset_right = 220.0
 offset_bottom = -16.0
+focus_mode = 0
 theme_override_font_sizes/font_size = 28
 text = "Lights: on"

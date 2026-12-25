@@ -87,7 +87,8 @@ func _walk(direction: Vector2) -> void:
 	var near := orders.given == _given and ends
 	var point := _ahead(from, direction)
 	# Against the edge of the floor the hero can stay put: the same order is not sent every frame.
-	if turned or (near and point.distance_to(_sent) > MIN_CHANGE):
+	var moved := point.distance_to(_sent) > MIN_CHANGE
+	if turned or (near and (moved or _can_walk_on(walker, direction))):
 		_direction = direction
 		_sent = point
 		orders.move_to(point)
@@ -97,9 +98,19 @@ func _walk(direction: Vector2) -> void:
 ## The point ahead, or how far a step can go towards it. Past a thin wall, the closest floor would
 ## be on its other side.
 func _ahead(from: Vector2, direction: Vector2) -> Vector2:
-	var point := from + direction * AHEAD
-	var map := orders.world.simulation.floor_map
-	return map.slide(from, point) if map else point
+	return Walking.slid(orders.world.simulation, from, from + direction * AHEAD)
+
+
+## Whether a hero without an order has room for a step: the body that ended the walk has left.
+func _can_walk_on(walker: SimActor, direction: Vector2) -> bool:
+	if walker.order != SimActor.Order.NONE:
+		return false
+	var simulation := orders.world.simulation
+	var length := walker.speed() / Simulation.TICKS_PER_SECOND
+	var next := Walking.slid(simulation, walker.position, walker.position + direction * length)
+	if next.is_equal_approx(walker.position):
+		return false
+	return BodyRules.in_the_way(simulation, walker, next) == null
 
 
 func _stop() -> void:
