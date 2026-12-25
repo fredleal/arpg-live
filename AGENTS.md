@@ -15,9 +15,10 @@ Read `docs/architecture.md` before larger changes. `docs/HANDOFF.md` has the his
 - Commit and PR titles: `<type>: <description>`, one logical change per commit. Put `Closes #<number>` in the PR body and
   in a commit body: GitHub closes the issue when the commit reaches `main`.
 - No AI attribution in commits, PRs or issues: no `Co-Authored-By` trailer, no "Generated with" footer.
-- Branch from `develop` and open PRs into `develop`. A release is a PR from `develop` into `main`. Only a
+- Agents branch from `night` and open PRs into `night`, where CI merges what passes (ADR 0026). A person branches
+  from `develop` and opens PRs into `develop`. A release is a PR from `develop` into `main`. Only a
   `hotfix/` branch starts from `main`; it is merged into `main` and then back into `develop`.
-- Never push to `main` or `develop`. Never merge a PR. Only Fred merges.
+- Never push to `main`, `develop` or `night`. Never merge a PR. Only Fred merges into `develop` and `main`.
 - Respect the WIP limit: if 14 PRs are labeled `waiting-for-fred` (3 again after 2027-01-03), do not start new work.
 - Confirm scope before implementing: state what you will build, the blockers and the options. In an
   unattended run, use `needs-info` instead of guessing.
