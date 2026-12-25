@@ -49,16 +49,40 @@ static func apart(body: SimActor, other: SimActor) -> float:
 	return body.stats.body_radius + other.stats.body_radius - OVERLAP
 
 
-## Whether the body would be clear of every living one there, apart from `partner`.
-static func _fits(
-	simulation: Simulation, body: SimActor, at: Vector2, partner: SimActor = null
-) -> bool:
-	for other: SimActor in simulation.actors():
-		if other == body or other == partner or other.health.is_dead():
-			continue
+## The living bodies that could overlap `body` within `reach` meters around a point.
+static func obstacles(
+	simulation: Simulation, body: SimActor, at: Vector2, reach: float
+) -> Array[SimActor]:
+	return simulation.actors().filter(
+		func(other: SimActor) -> bool:
+			if other == body or other.health.is_dead():
+				return false
+			return at.distance_to(other.position) <= reach + apart(body, other)
+	)
+
+
+## Whether the body would be clear of the others there. The one in the way goes first in the list:
+## it is likely in the way of the next spots too, and a crowd takes thousands of them.
+static func is_free(body: SimActor, at: Vector2, others: Array[SimActor]) -> bool:
+	for index in others.size():
+		var other := others[index]
 		if at.distance_to(other.position) < apart(body, other):
+			others[index] = others[0]
+			others[0] = other
 			return false
 	return true
+
+
+## Whether two actors would both be clear of all the others after they trade places.
+static func _can_swap(simulation: Simulation, walker: SimActor, blocker: SimActor) -> bool:
+	var around_blocker := obstacles(simulation, walker, blocker.position, 0.0)
+	var around_walker := obstacles(simulation, blocker, walker.position, 0.0)
+	around_blocker.erase(blocker)
+	around_walker.erase(walker)
+	return (
+		is_free(walker, blocker.position, around_blocker)
+		and is_free(blocker, walker.position, around_walker)
+	)
 
 
 ## The nearest living body that a step to `at` would overlap too much. A step that does not come
@@ -114,10 +138,7 @@ static func _may_trade(
 			return false
 	if _way(simulation, blocker.position, goal) >= _way(simulation, walker.position, goal):
 		return false
-	return (
-		_fits(simulation, walker, blocker.position, blocker)
-		and _fits(simulation, blocker, walker.position, walker)
-	)
+	return _can_swap(simulation, walker, blocker)
 
 
 ## Meters to walk from one floor point to another, around the walls.

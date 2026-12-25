@@ -10,7 +10,8 @@ rules, so replays and other languages must get the same result.
 
 ## Decision
 
-- A step, a teleport or a new actor never makes two living bodies overlap by more than 0.05 m (`BodyRules`).
+- A step, a teleport or a new actor never makes two living bodies overlap by more than 0.05 m (`BodyRules`,
+  and `PlaceRules` for where a new or teleported one fits).
   Actors are handled one at a time, in the order they were added.
 - A blocked walker steps along the side of the body in the way, and turns back at most once until it walks straight.
 - Where it cannot get around, it may trade places with that body. This is how a one-tile corridor resolves.
