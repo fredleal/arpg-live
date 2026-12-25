@@ -54,7 +54,8 @@ The README starts with one chart per number, of the last 50 merges into `develop
 without a number leaves a gap. To draw them from a folder of saved files:
 `node tools/measure/report.mjs charts <folder> <out folder>`.
 
-On a pull request, CI measures the base and the head in one job, and the preview comment lists what changed. A time per
+On a pull request, CI measures the base and the head in one job, and adds what changed to the preview comment, a few
+minutes after the link. A time per
 tick changed when `task bench` would not call the difference "no measurable change" (below), and the start time when it
 is above 10%. If the base cannot
 be measured (it is older than `task measure`, for example), the comment says that there are no numbers.

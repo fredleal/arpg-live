@@ -41,7 +41,7 @@ function preview(context, { changed = true, base = "develop", state = "open", co
   };
   const deploys = () => box.calls().filter((call) => call.tool === "vercel" && call.method === "deploy").length;
   const removed = () => box.calls().filter((call) => call.method === "remove").map((call) => call.path);
-  return { ...box, run, publish, written, deploys, removed };
+  return { ...box, runScript: box.run, run, publish, written, deploys, removed };
 }
 
 test("a changed game gets a new preview and loses the old one", async (context) => {
@@ -111,6 +111,18 @@ test("nothing is published for a closed pull request", async (context) => {
   const box = preview(context, { state: "closed" });
   assert.equal(await box.publish(), "");
   assert.equal(box.deploys(), 0);
+});
+
+test("the numbers replace the line that promised them, only in the comment of the same commit", async (context) => {
+  const comment = await preview(context).publish();
+  assert.match(comment, /\*\*Numbers:\*\* still being measured/);
+  for (const [sha, written] of [["1234567aaaa", true], ["7654321aaaa", false]]) {
+    const box = preview(context, { comment });
+    box.write("build/metrics-out/comment.md", "| nodes | 1 & 2 |\n");
+    const result = await box.runScript("preview.sh", ["numbers", "5"], { extra: { HEAD_SHA: sha } });
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(box.written(), written ? comment.replace(/\*\*Numbers:.*/, "| nodes | 1 & 2 |").trim() : undefined);
+  }
 });
 
 test("closing a pull request deletes its previews and keeps the screenshots", async (context) => {

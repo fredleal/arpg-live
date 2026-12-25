@@ -4,7 +4,8 @@
 // Fails if a scene does not show or if anything prints an error to the browser console.
 // Without <browsers> it opens every scene in Chromium. With them, such as `firefox,webkit`, it opens only the
 // game, the start scene and one fight in each, and saves the screenshots in <screenshot-dir>/<browser>.
-// Usage: node smoke.mjs <build-dir> <scenes-dir> <screenshot-dir> [browsers]
+// With <part>, such as `1/2`, it opens the first half of the scenes in Chromium, so that CI can share them out.
+// Usage: node smoke.mjs <build-dir> <scenes-dir> <screenshot-dir> [browsers | part]
 import { mkdirSync, rmSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { openBuild, sceneQuery, SHAPES, testScenes } from "./build.mjs";
@@ -15,14 +16,17 @@ const PORTUGUESE = ["main", "prototype_end"];
 const FIGHT = "melee";
 
 const [buildDir, scenesDir, screenshotDir] = process.argv.slice(2, 5).map((path) => resolve(path));
-const browsers = process.argv[5]?.split(",");
+const [part, parts] = process.argv[5]?.match(/^(\d+)\/(\d+)$/)?.slice(1).map(Number) ?? [1, 1];
+const browsers = process.argv[5]?.includes("/") ? undefined : process.argv[5]?.split(",");
+if (part < 1 || part > parts) throw new Error(`There is no part ${part} of ${parts}`);
+const ofThisPart = (_, index) => index % parts === part - 1;
 
-// The start scene goes right after the game: the others are compared with it.
+// The start scene goes first in every part: the others are compared with it.
 const others = browsers ? [FIGHT] : testScenes(scenesDir);
 const portuguese = PORTUGUESE.map((scene) => ({ name: `${scene}-pt`, query: `${sceneQuery(scene) || "?"}&lang=pt` }));
 const scenes = [
-  ...["main", "start", ...others].map((name) => ({ name, query: sceneQuery(name) })),
-  ...(browsers ? [] : portuguese),
+  { name: "start", query: sceneQuery("start") },
+  ...[...["main", ...others].map((name) => ({ name, query: sceneQuery(name) })), ...(browsers ? [] : portuguese)].filter(ofThisPart),
 ];
 const names = scenes.map(({ name }) => name).join(", ");
 
