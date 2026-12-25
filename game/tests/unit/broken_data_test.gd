@@ -5,7 +5,8 @@ extends GdUnitTestSuite
 
 const FOLDERS: Array[String] = ["res://tests/recordings/", "res://tests/scenarios/"]
 const CASES := 5000
-const MAX_USEC := 1_000_000
+## A freeze takes much longer. A machine of CI is about three times slower than a computer at home.
+const MAX_USEC := 3_000_000
 const MAX_PROBLEMS := 10
 
 
