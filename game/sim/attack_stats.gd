@@ -7,3 +7,5 @@ extends Resource
 @export var reach: float
 ## Ticks from one attack until the next one is allowed.
 @export var cooldown_ticks: int
+## Ticks the attacker stands still before the hit lands. 0 hits at once.
+@export var prepare_ticks: int

@@ -21,6 +21,10 @@ var invincible := false
 ## A developer command added it: no scene set it up, so no scene draws it.
 var added := false
 var last_attack_tick: int
+## Actor id of the attack being prepared, or 0 when none is.
+var preparing: int
+## The tick the prepared attack lands, or misses.
+var strike_tick: int
 
 
 func _init(actor_id: int, actor_stats: ActorStats, start: Vector2) -> void:

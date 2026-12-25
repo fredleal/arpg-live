@@ -26,3 +26,4 @@
 | [0022](0022-floor-with-walls.md) | A floor of 1 m tiles with walls | Accepted |
 
 New ADRs copy the structure of an existing one: Status, Date, Context, Decision, Alternatives considered, Rationale.
+| [0024](0024-prepared-attacks.md) | Attacks with a preparation time | Accepted |
