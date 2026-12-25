@@ -8,14 +8,14 @@ system at two points only: the issues he prepares and the merges he approves.
 ```
  Fred ──writes issues──▶ GitHub Issues/Project ──label agent:ready──▶ Claude Code cloud task
   ▲                                                                   (issue worker)
-  │                                                                        │ opens PR
-  │ daily package ("Agent diary" issue + Discord #agent-diary)                 ▼
-  │                                                   GitHub Actions: lanes ─▶ evidence ─▶ reviewer agent
-  │                                                                        │
-  └──────────────────────── Fred reviews and merges ◀──────────────────────┘
+  │                                                                        │ opens PR into `night`
+  │ daily package ("Agent diary" issue)                                    ▼
+  │                                              GitHub Actions: lanes ─▶ evidence ─▶ reviewer agent
+  │                                                                        │ CI merges into `night`
+  └──── Fred reviews `night` and merges into `develop`, then `main` ◀──────┘
                                          │
                                          ▼
-                              GitHub Pages (playable web build)
+                 staging on Vercel (`develop`) and GitHub Pages (`main`)
 
  Local PC (lab): Claude Code in WSL2 · Godot editor + MCP (godot-ai) · Ollama (gpt-oss-20b)
                  · Discord channel into a running local session · GPU checks
@@ -27,26 +27,26 @@ system at two points only: the issues he prepares and the merges he approves.
 | --- | --- | --- |
 | GitHub Issues + Project | Work queue and state (labels) | GitHub |
 | Issue worker | Implements one `agent:ready` issue, runs `task check`, opens a PR | Claude Code cloud scheduled task (GitHub trigger) |
-| Daily package | Summarizes PRs, blockers, questions and usage; posts to the "Agent diary" issue; a workflow forwards it to Discord | Claude Code cloud scheduled task (weekdays 18:00) |
+| Daily package | Summarizes PRs, blockers, questions and usage; posts to the "Agent diary" issue | Claude Code cloud scheduled task (weekdays 18:00) |
 | CI lanes | Lint, tests, exports, screenshots, replays, performance | GitHub Actions |
 | Reviewer | Fresh-context review against the checklist; adds `pre-approved` or requests changes. A release has its own (ADR 0021) | `anthropics/claude-code-action` in GitHub Actions |
 | Local lab | Interactive work, Godot editor via MCP, GPU-only checks, local model scripts | Fred's PC, WSL2 |
 | Discord channel | Talk to a running local Claude Code session from the phone (bot DMs) | Official Claude Code channel plugin |
-| Discord notifications | Daily package and CI alerts in the `ARPG Live` server (`#agent-diary`, `#ci-alerts`) | Discord webhooks called from GitHub Actions |
-| Local model | Commit-message drafts, log summaries in git hooks and scripts (zero Claude tokens) | Ollama on Windows, `gpt-oss:20b` |
+| Discord notifications | Not built yet: daily package and CI alerts in the `ARPG Live` server (`#agent-diary`, `#ci-alerts`) | Discord webhooks called from GitHub Actions |
+| Local model | Commit-message drafts and log summaries (zero Claude tokens); no hook or script of the repository calls it | Ollama on Windows, `gpt-oss:20b` |
 
 ## Game client (Godot 4.8)
 
 The game is data-driven, runs on a fixed tick and is deterministic. That lets an agent verify its own
-work: the same seed and the same recorded input produce the same state hash, with a video for Fred.
+work: the same seed and the same recorded input produce the same state hash, with a GIF for Fred.
 
 | Layer | Responsibility | Implementation |
 | --- | --- | --- |
 | Data | Items, monsters, skills, loot, balance | `Resource` files (`.tres`), text |
 | Simulation | Rules and state: actors, damage, enemy decisions, loot rolls; advances by a 60 Hz tick | `game/sim/`: plain typed classes, no engine (ADR 0015) |
 | Bridge | Sends commands in, passes state and events out | The `World` node: one step per physics frame, fewer or more when paused or at another speed (ADR 0018) |
-| Presentation | Orthographic isometric camera, animation, VFX, UI | Scenes, `AnimationTree`, shaders |
-| Services | Saving files, sound, `Telemetry` | `game/core/`, autoloads only when needed |
+| Presentation | Orthographic isometric camera, animation, VFX, sound, UI | Scenes; bodies move in code (`BodyPose`); no shaders of its own yet |
+| Services | The player's save, recordings, the log of a run | `game/core/`, autoloads only when needed |
 
 Presentation can be replaced without touching a rule, and the simulation can be rewritten in another language
 and checked against the same recordings.
@@ -55,25 +55,24 @@ and checked against the same recordings.
 
 - Orthographic isometric camera, click-to-move, melee attack.
 - One enemy that chases and attacks; health, death and restart.
-- Fixed seed, `InputRecorder`, one recorded replay.
-- Playable in the browser, published automatically on every merge.
+- Fixed seed, `Recording`, one recorded replay.
+- Playable in the browser, published automatically.
 
-v0 is small on purpose: it proves the whole flow (issue → agent → PR → CI → package → merge → deploy).
+v0 was small on purpose: it proved the whole flow (issue → agent → PR → CI → package → merge → deploy). The game
+now starts in a dungeon (`README.md`).
 
 ## CI lanes
 
 | Lane | Milestone | Tools | Blocks merge when |
 | --- | --- | --- | --- |
-| Godot quality | M0 | gdtoolkit (`gdlint`, `gdformat --check`); gdUnit4 headless via `godot-gdunit-labs/gdUnit4-action` (ADR 0010) | Lint, format or tests fail |
-| Godot build + web deploy | M0 | `godot --headless --export-release` (Linux, Windows, Web) in a **build** job; a separate **deploy** job publishes to Pages on `main`; a **staging** job publishes `develop` (ADR 0013) (ADR 0011) | An export fails |
-| Evidence: screenshot | M1 | Capture `tests/scenes/` with xvfb + Mesa (Compatibility renderer); post in PR comment | A scene fails to render or prints an error |
-| Reviewer | M1 | claude-code-action, fresh context, receives only the diff and `evidence.json` | Asks for changes, or did not run (ADR 0007) |
-| Evidence: replay | M2 | Recorded input + seed, Movie Maker mode → GIF, final state hash | Hash differs from expected |
-| Golden image | M3 | Perceptual diff against baseline | Diff above tolerance without an approved baseline |
-| Performance | M3 | Mean and p95 frame time of the replay vs `main` | p95 regresses beyond the limit |
-
-Reusable lanes live in `ci-workflows`. `template-saas-ecommerce` is the pilot for the web lane
-(Playwright, Storybook snapshots) and receives the same improvements.
+| Godot quality | M0 | `task quality:*`: gdtoolkit (`gdlint`, `gdformat --check`), gdUnit4 headless (ADR 0010), simulations | Lint, format, tests or simulations fail |
+| Godot build + web deploy | M0 | `task export` (Linux, Windows, Web) in a **build** job; **deploy** publishes `main` to Pages, **staging** publishes `develop` (ADR 0011, 0013) | An export fails |
+| Evidence: screenshot | M1 | `task test:web` opens `game/tests/scenes/` of the web build in Chromium; pictures and changed scenes in a PR comment | A scene fails to show or prints an error (changed pictures do not block) |
+| Reviewer | M1 | claude-code-action, fresh context: the PR description, the diff and `task map` | Asks for changes, or did not run (ADR 0007) |
+| Evidence: replay | M2 | `task replay:gif` plays recordings in the web build → GIF, final state hash | Hash differs from expected |
+| Metrics | M3 | `task metrics:compare`: size, drawing, code, start time and time per tick of a PR and its base | Never |
+| Golden image | M3, not built (#225) | Perceptual diff against baseline | Diff above tolerance without an approved baseline |
+| Performance | M3, not built (#226) | A limit on the time per tick (the numbers are already in the Metrics lane) and a check of the frame time | It regresses beyond the limit |
 
 Two invariants keep the lanes portable, and both also make them simpler:
 
@@ -88,13 +87,13 @@ Two invariants keep the lanes portable, and both also make them simpler:
 
 | Contract | Direction | Format |
 | --- | --- | --- |
-| CI evidence | CI → PR and reviewer | `evidence.json` (JSON Schema in `contracts/`) |
-| Daily package | Agent → Fred | Markdown generated from JSON |
+| CI evidence | CI → PR | The preview comment: link, screenshots, changed scenes, numbers |
+| Daily package | Agent → Fred | Markdown (`docs/agent-prompts/daily-package.md`) |
 | Agent task | Fred → agent | Issue form `.github/ISSUE_TEMPLATE/agent-task.yml` |
 
 ## Security
 
-- The cloud issue worker never pushes to `main` or `develop`, only to `<type>/<slug>` or `claude/` branches; rulesets on both require a PR and green checks.
-- PRs created in the cloud carry Fred's GitHub identity, so required approvals cannot be used (an author cannot approve their own PR). The rule is: required checks + Fred merges. Agents never merge.
+- The cloud issue worker never pushes to `main`, `develop` or `night`, only to `<type>/<slug>` or `claude/` branches; rulesets on `main` and `develop` require a PR and green checks.
+- PRs created in the cloud carry Fred's GitHub identity, so required approvals cannot be used (an author cannot approve their own PR). The rule is: required checks + Fred merges. Agents never merge; into `night`, CI does (ADR 0026).
 - Local sessions run in WSL2 under a dedicated user, with `.claude/settings.json` allow/deny rules. No `--dangerously-skip-permissions`.
 - Secrets live in GitHub environments and the local password manager, never in the repository.

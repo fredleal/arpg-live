@@ -7,7 +7,7 @@ estimates, reviewed at each weekly retro.
 | --- | --- | --- | --- |
 | M0 Foundation | Done, Dec 22 – Dec 24 | Environment, repos, docs and ADRs, Godot skeleton, quality and web build lanes, cloud tasks | The Phase 7 smoke test passes without touching the PC |
 | M1 Prototype v0 | Done, Dec 24 | "One room, one hero, one enemy"; screenshot lane; reviewer; daily package | v0 playable on GitHub Pages, built by agent PRs; subscription decision taken |
-| M2 Replay and dungeon | Done, Dec 24 – Dec 25 | `InputRecorder`, replay lane with GIF, procedural dungeon, 3 enemies | Every gameplay PR arrives with a GIF and a state hash |
+| M2 Replay and dungeon | Done, Dec 24 – Dec 25 | `Recording`, replay lane with GIF, procedural dungeon, 3 enemies | Every gameplay PR arrives with a GIF and a state hash |
 | M3 MVP | Started early, Dec 25 (planned Feb 9 – Mar 8) | Boss, loot, versioned save, golden image, performance lane | A full run is playable; the whole pipeline is live |
 | M4 Portfolio | Mar 9 – Mar 29 | Site with devlog, README case study, agent metrics, demo video | The project can be shown in a 10-minute interview |
 
