@@ -12,11 +12,13 @@ static func begin(simulation: Simulation, attacker: SimActor, target: SimActor) 
 
 
 ## The attacker stands until the strike tick. A target out of reach or behind a wall is missed,
-## except by arrows all around, which leave anyway.
+## except by arrows all around, which leave anyway. A heal needs its target all the time: it ends at
+## once when the healer cannot get to it.
 static func finish(simulation: Simulation, attacker: SimActor) -> void:
-	if simulation.tick_count < attacker.strike_tick:
-		return
 	var target := simulation.actor(attacker.preparing)
+	var cut := attacker.attack.healing > 0 and not AttackRules.can_hit(simulation, attacker, target)
+	if simulation.tick_count < attacker.strike_tick and not cut:
+		return
 	attacker.preparing = 0
 	# The cooldown counts from here, hit or miss.
 	attacker.last_attack_tick = simulation.tick_count

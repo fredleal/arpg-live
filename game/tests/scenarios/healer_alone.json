@@ -1,0 +1,18 @@
+{
+	"name": "A healer with nobody to heal uses its weak attack from afar",
+	"seed": 1,
+	"bounds": [-10, -10, 20, 20],
+	"ticks": 60,
+	"actors": [
+		{"position": [0, 0], "speed": 0, "max_health": 100, "detection": 0, "attack": {"damage": 10, "reach": 2, "cooldown_ticks": 600}},
+		{"position": [4, 0], "speed": 6, "max_health": 20, "detection": 10, "keep_distance": 3, "attack": {"damage": 2, "reach": 6, "cooldown_ticks": 600, "arrow_speed": 6}, "heal": {"damage": 0, "healing": 8, "reach": 5, "cooldown_ticks": 100, "prepare_ticks": 30}, "hunts": 1},
+		{"position": [-8, 8], "speed": 0, "max_health": 30, "detection": 0, "attack": {"damage": 0, "reach": 0, "cooldown_ticks": 0}, "hunts": 1}
+	],
+	"commands": [],
+	"expect": [
+		{"tick": 1, "events": []},
+		{"tick": 60, "actor": 1, "health": 98},
+		{"tick": 60, "actor": 2, "position": [4, 0]},
+		{"tick": 60, "actor": 3, "health": 30}
+	]
+}

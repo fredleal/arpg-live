@@ -28,6 +28,9 @@ extends Resource
 @export var enemy: ActorStats
 ## The other kinds, which the rooms take in turn after `enemy`.
 @export var more_enemies: Array[ActorStats] = []
+## Takes the last place of each group of at least `healer_group`, or null for none in any room.
+@export var healer: ActorStats
+@export var healer_group: int
 
 
 func cell_side() -> int:
@@ -40,6 +43,18 @@ func kind_of(room: int) -> ActorStats:
 	var kinds: Array[ActorStats] = [enemy]
 	kinds.append_array(more_enemies)
 	return kinds[(room - 1) % kinds.size()]
+
+
+## The kind of the enemy at `place` of a group of `count` in a room: the healer, or the kind of the
+## room. So a room has at most one healer, always with others.
+func kind_at(room: int, place: int, count: int) -> ActorStats:
+	var heals := healer != null and count >= healer_group and place == count - 1
+	return healer if heals else kind_of(room)
+
+
+## How far any enemy of a room may notice the hero.
+func sight_in(room: int) -> float:
+	return maxf(kind_of(room).detection, healer.detection if healer else 0.0)
 
 
 ## What is wrong with the numbers, or "" when a dungeon can be made of them.
@@ -55,6 +70,8 @@ func problem() -> String:
 		return "corridor_width must be from 1 to half of room_side_min"
 	if enemies_min < 1 or enemies_min > enemies_max or enemy == null:
 		return "enemies_min and enemies_max must be at least 1 and in order, of a given enemy"
+	if healer != null and healer_group < 2:
+		return "healer_group must be at least 2, so that no healer is alone"
 	var shapes := _shape_problem()
 	return shapes if not shapes.is_empty() else _hiding_problem()
 
@@ -85,6 +102,8 @@ func _hiding_problem() -> String:
 	@warning_ignore("integer_division")
 	var hidden := room_side_min + (room_side_min + 1) / 2 + 1
 	var kinds := more_enemies + ([enemy] as Array[ActorStats])
+	if healer != null:
+		kinds.append(healer)
 	if kinds.any(func(kind: ActorStats) -> bool: return kind.detection >= hidden):
 		return "the detection of the enemy must be under %d with this room_side_min" % hidden
 	return ""

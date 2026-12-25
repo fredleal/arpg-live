@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://features/healer/healed_mark.gd" id="1_mark"]
+
+[node name="HealedMark" type="Label3D"]
+billboard = 1
+no_depth_test = true
+pixel_size = 0.014
+modulate = Color(0.3, 1, 0.55, 1)
+outline_size = 24
+font_size = 96
+script = ExtResource("1_mark")

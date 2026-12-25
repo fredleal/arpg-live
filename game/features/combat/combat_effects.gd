@@ -1,9 +1,10 @@
 class_name CombatEffects
 extends Node3D
-## Shows a fight: the arrows in the air, a flash on each hit, and a body without movements of its
-## own disappears when its actor dies. It only draws.
+## Shows a fight: the arrows in the air, a flash on each hit, what each heal gave, and a body without
+## movements of its own disappears when its actor dies. It only draws.
 
 const FLASH: PackedScene = preload("res://features/combat/hit_flash.tscn")
+const HEALED: PackedScene = preload("res://features/healer/healed_mark.tscn")
 ## Meters above the floor.
 const HIT_HEIGHT := 0.8
 
@@ -29,6 +30,10 @@ func _show_events(events: Array[SimEvent]) -> void:
 	for event: SimEvent in events:
 		if event.kind == SimEvent.Kind.HIT:
 			_flash(_world.simulation.actor(event.target).position)
+		elif event.kind == SimEvent.Kind.HEAL:
+			var mark: HealedMark = HEALED.instantiate()
+			add_child(mark)
+			mark.show_heal(_world.simulation.actor(event.target).position, event.healing)
 		elif event.kind == SimEvent.Kind.DEATH and _bodies.has(event.actor):
 			_bodies[event.actor].hide()
 
