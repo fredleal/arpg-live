@@ -1,15 +1,17 @@
 class_name BenchReport
 extends RefCounted
 ## Turns the rounds of `task bench` into one result per size, and results into the lines to print.
-## A result is `{size: {hash, average, p95}}`, where the last two are `BenchStats.summary`.
+## A result is `{size: {hash, average, p95, slowest}}`; all but `hash` are `BenchStats.summary`.
+
+const MEASURES: Array[String] = ["average", "p95", "slowest"]
 
 
-## A round is `{size: {hash, average, p95}}` with plain numbers, one repetition of each size.
+## A round is `{size: {hash, average, p95, slowest}}` with plain numbers, one repetition each.
 static func combine(rounds: Array[Dictionary]) -> Dictionary:
 	var result := {}
 	for size: String in rounds[0]:
 		var entry := {"hash": rounds[0][size]["hash"]}
-		for measure: String in ["average", "p95"]:
+		for measure: String in MEASURES:
 			var values := PackedFloat64Array()
 			for each in rounds:
 				values.append(each[size][measure])
@@ -22,11 +24,13 @@ static func combine(rounds: Array[Dictionary]) -> Dictionary:
 
 
 static func single(result: Dictionary) -> PackedStringArray:
-	var lines := PackedStringArray(["   actors  average µs (spread)  p95 µs (spread)  state hash"])
+	var head := "   actors  average µs (spread)  p95 µs (spread)  slowest µs (spread)  state hash"
+	var lines := PackedStringArray([head])
 	for size: String in result:
 		var entry: Dictionary = result[size]
-		var values := [size, _time(entry["average"]), _time(entry["p95"]), entry["hash"]]
-		lines.append("%9s  %-19s  %-15s  %s" % values)
+		var times := MEASURES.map(func(each: String) -> String: return _time(entry[each]))
+		var values: Array = [size] + times + [entry["hash"]]
+		lines.append("%9s  %-19s  %-15s  %-19s  %s" % values)
 	return lines
 
 
@@ -34,7 +38,7 @@ static func comparison(base: Dictionary, current: Dictionary) -> PackedStringArr
 	var lines := PackedStringArray()
 	for size: String in current:
 		lines.append("%s actors" % size)
-		for measure: String in ["average", "p95"]:
+		for measure: String in MEASURES:
 			var before: Dictionary = base[size][measure]
 			var after: Dictionary = current[size][measure]
 			var values := [measure, _time(before), _time(after)]

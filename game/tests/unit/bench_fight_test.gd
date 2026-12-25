@@ -15,13 +15,26 @@ func test_every_actor_hunts_another_and_none_dies() -> void:
 
 ## A hunter does not notice prey behind a wall, so these need orders that do not depend on sight.
 func test_every_walled_actor_has_an_attack_order_from_start_to_end() -> void:
-	var fight := BenchFight.create(50, true)
+	var fight := BenchFight.create(50, BenchFight.Floor.WALLED)
 
 	for tick in 600:
 		fight.step()
 
 	for each: SimActor in fight.actors():
 		assert_int(each.order).is_equal(SimActor.Order.ATTACK)
+
+
+func test_in_the_shut_case_the_prey_of_all_is_in_a_closed_part() -> void:
+	var fight := BenchFight.create(50, BenchFight.Floor.SHUT)
+	var prey := fight.actor(50).position
+
+	for tick in 600:
+		fight.step()
+
+	assert_vector(fight.actor(50).position).is_equal(prey)
+	for id in range(1, 50):
+		assert_int(fight.actor(id).order_target).is_equal(50)
+		assert_vector(fight.routes().reachable(fight.actor(id).position, prey)).is_not_equal(prey)
 
 
 func test_the_same_size_ends_in_the_same_state() -> void:
@@ -49,4 +62,4 @@ func test_the_report_shows_both_versions_and_the_verdict() -> void:
 
 func _version(state_hash: String, time: float) -> Dictionary:
 	var summary := {"value": time, "spread": 0.0}
-	return {"2": {"hash": state_hash, "average": summary, "p95": summary}}
+	return {"2": {"hash": state_hash, "average": summary, "p95": summary, "slowest": summary}}

@@ -24,8 +24,11 @@ func _round(path: String) -> bool:
 	var result := {}
 	for size in SIZES:
 		result[str(size)] = _entry(BenchFight.measure(size, TICKS))
-	var walled := BenchFight.measure(BenchFight.WALLED_SIZE, TICKS, true)
-	result["%d walled" % BenchFight.WALLED_SIZE] = _entry(walled)
+	var size := BenchFight.WALLED_SIZE
+	var walled := BenchFight.measure(size, TICKS, BenchFight.Floor.WALLED)
+	result["%d walled" % size] = _entry(walled)
+	var shut := BenchFight.measure(size, TICKS, BenchFight.Floor.SHUT)
+	result["%d shut" % size] = _entry(shut)
 	return _save(path, result)
 
 
@@ -35,6 +38,7 @@ func _entry(repetition: Dictionary) -> Dictionary:
 		"hash": repetition["hash"],
 		"average": Stats.average(times),
 		"p95": Stats.percentile_95(times),
+		"slowest": Array(times).max(),
 	}
 
 
