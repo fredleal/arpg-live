@@ -15,12 +15,13 @@ a second agent. CI merges what passes into the branch `night`, and only Fred mer
 
 ## What you can play today
 
-- **The game:** one room, one hero and one enemy. Click or tap the floor to walk, and the enemy to attack it. Win or
-  lose, then tap to play again. Open the **Play** address above, or run it from Godot (below).
-- **The dungeon, not yet part of the game:** walk and fight in a generated dungeon. It is the test scene
-  `dungeon_walk`: on the next version, open
-  [`?scene=dungeon_walk&seed=7`](https://arpg-live-staging.vercel.app/?scene=dungeon_walk&seed=7) and change the number
-  for another dungeon.
+- **The game:** find the exit of a dungeon made from a number, the seed. Click or tap the floor to walk, and an enemy to
+  attack it; a keyboard or a gamepad works too. Enemies drop items. Tap to play again: a win opens the next dungeon, a
+  loss the same one. Add `?seed=7` to the address to choose a dungeon.
+- **Where:** the **Next version** address above has the dungeon first. The **Play** address has the last release, which
+  may still be the first prototype: one room and one enemy.
+- **Not yet part of the game:** the [boss](https://arpg-live-staging.vercel.app/?scene=boss) and the
+  [light](https://arpg-live-staging.vercel.app/?scene=light) of a dungeon, each in its own test scene.
 - **Other test scenes:** [`?scene=start`](https://arpg-live-staging.vercel.app/?scene=start) lists them all.
 
 ## Open it in Godot
@@ -54,4 +55,4 @@ license.
 
 ## Status
 
-Playable prototype (December 2026). The dungeon is being built (milestone M2 in [`docs/roadmap.md`](docs/roadmap.md)).
+Playable dungeon (December 2026), the end of milestone M2 in [`docs/roadmap.md`](docs/roadmap.md).
