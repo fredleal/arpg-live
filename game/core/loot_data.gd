@@ -1,6 +1,6 @@
 class_name LootData
 extends RefCounted
-## A drop table as plain data, in both directions. The format is in `docs/scenarios.md`.
+## Items and drop tables as plain data, in both directions. The format is in `docs/scenarios.md`.
 
 const KINDS: Array[String] = ["weapon", "armor", "charm"]
 const NUMBERS: Array[String] = ["damage", "max_health", "speed"]
@@ -20,29 +20,57 @@ static func write_drops(table: DropTable) -> Dictionary:
 	return {"nothing": table.nothing, "items": table.entries.map(_entry_data)}
 
 
+## A list of worn items, at most one of each kind.
+static func read_worn(values: Array, where: String, check: DataCheck) -> Array[Item]:
+	var items: Array[Item] = []
+	var kinds: Array[Item.Kind] = []
+	for value: Variant in values:
+		var data := check.object(value, where, ["name", "kind"], NUMBERS)
+		var item := _read_item(data, where, check)
+		if kinds.has(item.kind):
+			check.fail(where, "at most one item of each kind")
+		kinds.append(item.kind)
+		items.append(item)
+	return items
+
+
+static func write_worn(items: Array[Item]) -> Array:
+	return items.map(_item_data)
+
+
 static func _read_entry(value: Variant, where: String, check: DataCheck) -> DropEntry:
 	var data := check.object(value, where, ["weight", "name", "kind"], NUMBERS)
 	var entry := DropEntry.new()
 	entry.weight = check.integer(data, "weight", where)
 	check.at_least(data, "weight", 0, where)
-	entry.item = Item.new()
+	entry.item = _read_item(data, where, check)
+	return entry
+
+
+static func _read_item(data: Dictionary, where: String, check: DataCheck) -> Item:
+	var item := Item.new()
 	if not data.get("name", "") is String:
 		check.fail(where, "'name' must be a text")
-	entry.item.title = str(data.get("name", ""))
+	item.title = str(data.get("name", ""))
 	var kind := KINDS.find(str(data.get("kind")))
 	if kind < 0:
 		check.fail(where, "'kind' must be one of %s" % ", ".join(KINDS))
-	entry.item.kind = maxi(kind, 0) as Item.Kind
-	entry.item.damage = check.integer(data, "damage", where)
-	entry.item.max_health = check.integer(data, "max_health", where)
-	entry.item.speed = check.number(data, "speed", where)
-	return entry
+	item.kind = maxi(kind, 0) as Item.Kind
+	item.damage = check.integer(data, "damage", where)
+	item.max_health = check.integer(data, "max_health", where)
+	item.speed = check.number(data, "speed", where)
+	return item
 
 
 ## Numbers at 0 are left out.
 static func _entry_data(entry: DropEntry) -> Dictionary:
-	var item := entry.item
-	var data := {"weight": entry.weight, "name": item.title, "kind": KINDS[item.kind]}
+	var data := {"weight": entry.weight}
+	data.merge(_item_data(entry.item))
+	return data
+
+
+static func _item_data(item: Item) -> Dictionary:
+	var data := {"name": item.title, "kind": KINDS[item.kind]}
 	var added := [item.damage, item.max_health, item.speed]
 	for index in NUMBERS.size():
 		if added[index] != 0:

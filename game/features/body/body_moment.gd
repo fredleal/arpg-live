@@ -15,3 +15,5 @@ var death_age := -1
 var toward := Vector3.FORWARD
 ## Away from whoever hit last.
 var away := Vector3.BACK
+## Which way the body looks, as an angle around the vertical. At 0 the front is -Z.
+var facing := 0.0

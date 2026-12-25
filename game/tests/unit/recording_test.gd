@@ -80,3 +80,19 @@ func _replay(data: Dictionary) -> Simulation:
 	var simulation := Recording.replay(data, check)
 	assert_array(check.errors).is_empty()
 	return simulation
+
+
+func test_a_refused_run_does_not_look_for_free_places_for_its_bodies() -> void:
+	var data := Recording.load_file(WALK)
+	var actor: Dictionary = data["actors"][0]
+	actor["body_radius"] = 0.4
+	data["actors"] = [actor, actor.duplicate()]
+	# Refused for this, while its bounds are still good.
+	data["developer"] = "yes"
+	var check := DataCheck.new()
+
+	var run := Recording.read(data, check)
+
+	assert_array(check.errors).is_not_empty()
+	var actors := run.simulation.actors()
+	assert_vector(actors[1].position).is_equal(actors[0].position)

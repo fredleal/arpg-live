@@ -5,12 +5,15 @@ extends RefCounted
 
 const PATH := "user://player.json"
 ## One key for each part. A missing one starts empty.
-const PARTS: Array[String] = ["options", "last_seed", "dungeons_won"]
+const PARTS: Array[String] = ["options", "last_seed", "dungeons_won", "worn"]
 
 ## The name of each option and its value: true or false, a number or a text.
 var options := {}
+## Seed of the dungeon to play next.
 var last_seed := 0
 var dungeons_won := 0
+## What the hero wears when it starts that dungeon.
+var worn: Array[Item] = []
 ## Where `load_file` moved a file that it could not read, or "".
 var set_aside := ""
 
@@ -38,6 +41,7 @@ func save_file(path: String = PATH) -> Error:
 		"options": options,
 		"last_seed": last_seed,
 		"dungeons_won": dungeons_won,
+		"worn": LootData.write_worn(worn),
 	}
 	file.store_string(JSON.stringify(data, "  ", false, true) + "\n")
 	return file.get_error()
@@ -46,7 +50,12 @@ func save_file(path: String = PATH) -> Error:
 ## One function for each change of the format: the first one turns version 1 into version 2.
 ## A step gets data that nothing checked yet, and does not set `version`.
 static func steps() -> Array[Callable]:
-	return []
+	return [_add_worn]
+
+
+## Version 1 had no items.
+static func _add_worn(data: Dictionary) -> Dictionary:
+	return data.merged({"worn": []}, true)
 
 
 static func newest(all_steps: Array[Callable]) -> int:
@@ -83,6 +92,8 @@ static func _read(data: Dictionary, check: DataCheck) -> PlayerSave:
 	save.last_seed = check.integer(data, "last_seed", "save")
 	check.at_least(data, "dungeons_won", 0, "save")
 	save.dungeons_won = check.integer(data, "dungeons_won", "save")
+	if data.has("worn"):
+		save.worn = LootData.read_worn(check.list(data, "worn", "save"), "worn", check)
 	return save
 
 

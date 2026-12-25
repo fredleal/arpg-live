@@ -69,4 +69,6 @@ static func _actor_data(actor: SimActor) -> Dictionary:
 	var room := actor.room
 	if room.has_area():
 		data["room"] = [room.position.x, room.position.y, room.size.x, room.size.y]
+	if not actor.worn.is_empty():
+		data["wears"] = LootData.write_worn(actor.worn_items())
 	return data
