@@ -61,8 +61,7 @@ func _on_ticked(events: Array[SimEvent]) -> void:
 	_walking = step > 0.0
 	_walked += step
 	_last = _actor.position
-	if _actor.preparing != 0:
-		_aim_at(_actor.preparing)
+	_aim()
 	for event: SimEvent in events:
 		_note(event)
 
@@ -75,6 +74,14 @@ func _note(event: SimEvent) -> void:
 		_away = _world.simulation.actor(event.actor).position.direction_to(_actor.position)
 	if event.kind == SimEvent.Kind.DEATH and event.actor == _actor_id:
 		_died_at = _world.clock()
+
+
+## Toward whom an attack goes, also before anything is hit, such as an arrow that just left.
+func _aim() -> void:
+	if _actor.preparing != 0:
+		_aim_at(_actor.preparing)
+	elif _actor.order == SimActor.Order.ATTACK:
+		_aim_at(_actor.order_target)
 
 
 func _aim_at(target_id: int) -> void:

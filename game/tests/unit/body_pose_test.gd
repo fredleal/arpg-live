@@ -84,6 +84,20 @@ func test_a_new_run_starts_at_rest() -> void:
 	assert_bool(_hero.visible).is_true()
 
 
+func test_a_shot_is_seen_on_the_tick_the_arrow_leaves() -> void:
+	var stats: ActorStats = load("res://features/archer/archer.tres")
+	var id := _world.simulation.add_actor(stats, Vector2(5, 0))
+	var archer: Enemy = Enemy.add_to(self, _world, id)
+	auto_free(archer)
+	_world.send(SimCommand.attack(id, _id))
+
+	_world.step()
+	archer.refresh()
+
+	# The hero is toward -X, and a bow kicks back.
+	assert_float((archer.get_node("Pose") as Node3D).position.x).is_greater(0.05)
+
+
 ## A body of an added enemy stays until the next frame, and a tick can come first.
 func test_a_tick_of_a_run_without_its_actor_is_no_error() -> void:
 	_world.start(Rect2(-8, -8, 16, 16))

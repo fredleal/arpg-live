@@ -47,3 +47,16 @@ func _hunt_on_an_open_floor() -> Simulation:
 	simulation.add_actor(stats, Vector2(2.5, 0.5))
 	simulation.hunt(1, 2)
 	return simulation
+
+
+func test_arrows_in_the_air_are_part_of_the_text() -> void:
+	var simulation := _hunt_on_an_open_floor()
+	var shot := simulation.actor(1).stats.attack
+	shot.reach = 5.0
+	shot.arrow_speed = 6.0
+	shot.cooldown_ticks = 60
+	simulation.actor(1).last_attack_tick = -shot.cooldown_ticks
+	simulation.step()
+	simulation.step()
+
+	assert_str(StateHash.text(simulation)).ends_with("arrow 1 600 500 5500 500\n")

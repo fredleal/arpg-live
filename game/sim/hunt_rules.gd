@@ -1,7 +1,7 @@
 class_name HuntRules
 extends RefCounted
-## What a hunter does with its prey: attacks it while it notices it, and walks to where it last
-## saw it when a wall gets in the way.
+## When a hunter notices its prey, and the walk to where it last saw it when a wall gets in the way.
+## What it does while it notices it is in the class of its kind.
 
 
 static func decide(simulation: Simulation, hunter: SimActor) -> void:
@@ -18,8 +18,10 @@ static func decide(simulation: Simulation, hunter: SimActor) -> void:
 
 
 static func _chase(simulation: Simulation, hunter: SimActor, prey: SimActor) -> void:
-	hunter.order = SimActor.Order.ATTACK
-	hunter.order_target = prey.id
+	if hunter.stats.keep_distance > 0.0:
+		ArcherRules.decide(simulation, hunter, prey)
+	else:
+		ChaserRules.decide(hunter, prey)
 	# Without walls sight is never lost, so there is nothing to remember.
 	if simulation.floor_map != null:
 		hunter.memory = SimActor.Memory.SEES

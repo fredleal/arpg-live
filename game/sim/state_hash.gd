@@ -16,7 +16,7 @@ static func text(simulation: Simulation) -> String:
 	for each: SimActor in simulation.actors():
 		if each.memory != SimActor.Memory.NONE:
 			lines += _memory_line(each)
-	return lines + _items(simulation)
+	return lines + _items(simulation) + _arrows(simulation)
 
 
 ## SHA-256 of `text`, as 64 lowercase hexadecimal digits.
@@ -46,6 +46,15 @@ static func _items(simulation: Simulation) -> String:
 static func _item(item: Item) -> String:
 	var kind: String = Item.Kind.find_key(item.kind)
 	return "%s %s" % [kind.to_lower(), item.title]
+
+
+static func _arrows(simulation: Simulation) -> String:
+	var lines := ""
+	for arrow: Arrow in simulation.arrows:
+		var at := [_millimeters(arrow.position.x), _millimeters(arrow.position.y)]
+		var to := [_millimeters(arrow.end.x), _millimeters(arrow.end.y)]
+		lines += "arrow %d %d %d %d %d\n" % ([arrow.shooter] + at + to)
+	return lines
 
 
 static func _millimeters(meters: float) -> int:
