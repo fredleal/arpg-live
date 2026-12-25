@@ -29,7 +29,4 @@ static func path_for(scene_name: String) -> String:
 
 ## The value of `scene` in an address query such as `?scene=example`, or "" if there is none.
 static func requested_name(query: String) -> String:
-	for pair in query.trim_prefix("?").split("&", false):
-		if pair.begins_with("scene="):
-			return pair.trim_prefix("scene=").uri_decode()
-	return ""
+	return BrowserAddress.parameter(query, "scene")
