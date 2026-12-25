@@ -18,6 +18,7 @@ var _died_at := -1
 ## On the floor, in the world: toward whom it attacks and away from who hit it.
 var _toward: Vector2
 var _away: Vector2
+var _flash := BodyFlash.new()
 
 
 ## Call it every frame: it takes the pose of the actor at the current tick.
@@ -28,7 +29,9 @@ func show_actor(world: World, actor_id: int) -> void:
 		_world.ticked.connect(_on_ticked)
 	_actor_id = actor_id
 	_keep_actor()
-	transform = moves.pose(_moment())
+	var moment := _moment()
+	transform = moves.pose(moment)
+	_flash.show_on(self, moment.hit_age)
 
 
 ## Whether the body is on the screen: it lives, or it is still falling.
