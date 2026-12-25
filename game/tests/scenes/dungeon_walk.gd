@@ -19,6 +19,7 @@ var _shown: Simulation
 @onready var _pointer: PointerMove = $PointerMove
 @onready var _effects: CombatEffects = $CombatEffects
 @onready var _status: Label = $Hud/Status
+@onready var _loot: LootView = $LootView
 
 
 func _ready() -> void:
@@ -50,6 +51,7 @@ func _show_run() -> void:
 	_bodies.show_run(_world, _hero_id)
 	_show_exit()
 	_minimap.follow(_world, _hero_id)
+	_loot.follow(_world, _hero_id)
 
 
 ## The exit is not part of a run yet, so it comes from the seed. A run on another floor, such as
