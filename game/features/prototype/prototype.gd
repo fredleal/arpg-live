@@ -16,6 +16,7 @@ var _fight: Fight
 @onready var _effects: CombatEffects = $CombatEffects
 @onready var _hud: FightHud = $Hud
 @onready var _sounds: FightSounds = $FightSounds
+@onready var _loot: LootView = $LootView
 
 
 func _ready() -> void:
@@ -41,6 +42,7 @@ func _start_fight() -> void:
 	_enemy.actor_id = _fight.enemy_id
 	_enemy.refresh()
 	_sounds.follow(_world, _fight.hero_id)
+	_loot.follow(_world, _fight.hero_id)
 	_hero.show()
 	_enemy.show()
 	_show_state()

@@ -1,0 +1,108 @@
+{
+  "seed": 1,
+  "bounds": [
+    -7,
+    -7,
+    14,
+    14
+  ],
+  "ticks": 420,
+  "actors": [
+    {
+      "position": [
+        -2,
+        2
+      ],
+      "speed": 4,
+      "max_health": 100,
+      "detection": 0,
+      "body_radius": 0.4,
+      "picks_up": true,
+      "attack": {
+        "damage": 10,
+        "reach": 1.5,
+        "cooldown_ticks": 30
+      }
+    },
+    {
+      "position": [
+        1,
+        1
+      ],
+      "speed": 0,
+      "max_health": 1,
+      "detection": 0,
+      "body_radius": 0.4,
+      "attack": {
+        "damage": 0,
+        "reach": 0,
+        "cooldown_ticks": 0
+      },
+      "drops": {
+        "nothing": 0,
+        "items": [
+          {
+            "weight": 1,
+            "name": "Rusty sword",
+            "kind": "weapon",
+            "damage": 4
+          }
+        ]
+      }
+    },
+    {
+      "position": [
+        1,
+        -2.5
+      ],
+      "speed": 0,
+      "max_health": 1,
+      "detection": 0,
+      "body_radius": 0.4,
+      "attack": {
+        "damage": 0,
+        "reach": 0,
+        "cooldown_ticks": 0
+      },
+      "drops": {
+        "nothing": 0,
+        "items": [
+          {
+            "weight": 1,
+            "name": "Sharp blade",
+            "kind": "weapon",
+            "damage": 7
+          }
+        ]
+      }
+    }
+  ],
+  "commands": [
+    {
+      "tick": 30,
+      "actor": 1,
+      "attack": 2
+    },
+    {
+      "tick": 120,
+      "actor": 1,
+      "move": [
+        1,
+        1
+      ]
+    },
+    {
+      "tick": 210,
+      "actor": 1,
+      "attack": 3
+    },
+    {
+      "tick": 300,
+      "actor": 1,
+      "move": [
+        1,
+        -2.5
+      ]
+    }
+  ]
+}
