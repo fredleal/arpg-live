@@ -1,0 +1,57 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/scenes/hits.gd" id="1_scene"]
+[ext_resource type="PackedScene" path="res://features/room/room.tscn" id="2_room"]
+[ext_resource type="Script" path="res://core/world.gd" id="3_world"]
+[ext_resource type="PackedScene" path="res://features/hero/hero.tscn" id="4_hero"]
+[ext_resource type="PackedScene" path="res://features/hero/destination_marker.tscn" id="5_marker"]
+[ext_resource type="Script" path="res://features/hero/hero_orders.gd" id="6_orders"]
+[ext_resource type="Script" path="res://features/hero/pointer_move.gd" id="7_pointer"]
+[ext_resource type="PackedScene" path="res://features/room/iso_camera.tscn" id="8_camera"]
+[ext_resource type="PackedScene" path="res://features/combat/combat_effects.tscn" id="9_effects"]
+[ext_resource type="Script" path="res://features/hero/action_move.gd" id="20_action"]
+[ext_resource type="Script" path="res://features/combat/shake_toggle.gd" id="21_toggle"]
+
+[node name="HitsTest" type="Node3D"]
+script = ExtResource("1_scene")
+
+[node name="Room" parent="." instance=ExtResource("2_room")]
+
+[node name="World" type="Node" parent="."]
+script = ExtResource("3_world")
+
+[node name="Hero" parent="." instance=ExtResource("4_hero")]
+
+[node name="DestinationMarker" parent="." instance=ExtResource("5_marker")]
+
+[node name="HeroOrders" type="Node" parent="."]
+script = ExtResource("6_orders")
+
+[node name="PointerMove" type="Node" parent="." node_paths=PackedStringArray("camera", "orders")]
+script = ExtResource("7_pointer")
+camera = NodePath("../IsoCamera")
+orders = NodePath("../HeroOrders")
+
+[node name="ActionMove" type="Node" parent="." node_paths=PackedStringArray("camera", "orders", "hero")]
+script = ExtResource("20_action")
+camera = NodePath("../IsoCamera")
+orders = NodePath("../HeroOrders")
+hero = NodePath("../Hero")
+
+[node name="IsoCamera" parent="." instance=ExtResource("8_camera")]
+
+[node name="CombatEffects" parent="." instance=ExtResource("9_effects")]
+
+[node name="Buttons" type="CanvasLayer" parent="."]
+
+[node name="Shake" type="CheckButton" parent="Buttons"]
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -180.0
+offset_top = 16.0
+offset_right = 180.0
+offset_bottom = 104.0
+grow_horizontal = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 36
+script = ExtResource("21_toggle")

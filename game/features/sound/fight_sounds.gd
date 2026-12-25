@@ -9,6 +9,7 @@ const KIND_OF: Dictionary[SimEvent.Kind, SoundMaker.Kind] = {
 	SimEvent.Kind.HIT: SoundMaker.Kind.HIT,
 	SimEvent.Kind.PREPARE: SoundMaker.Kind.PREPARE,
 	SimEvent.Kind.DEATH: SoundMaker.Kind.DEATH,
+	SimEvent.Kind.HEAL: SoundMaker.Kind.HEAL,
 }
 
 ## Tests use another file, so that they keep the choice of the player.

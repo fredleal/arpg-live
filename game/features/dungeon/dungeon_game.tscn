@@ -18,6 +18,7 @@
 
 [ext_resource type="PackedScene" path="res://features/prototype/fight_hud.tscn" id="22_hud"]
 [ext_resource type="PackedScene" path="res://features/sound/fight_sounds.tscn" id="23_sounds"]
+[ext_resource type="Script" path="res://features/combat/shake_toggle.gd" id="25_shake"]
 [ext_resource type="PackedScene" path="res://features/looks/dungeon_look_view.tscn" id="24_looks"]
 
 [node name="DungeonGame" type="Node3D"]
@@ -84,5 +85,19 @@ mouse_filter = 2
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 8
 theme_override_font_sizes/font_size = 28
+
+[node name="Shake" type="CheckButton" parent="Hud"]
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -336.0
+offset_top = 112.0
+offset_right = -16.0
+offset_bottom = 200.0
+focus_mode = 0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 28
+alignment = 2
+script = ExtResource("25_shake")
 
 [node name="FightSounds" parent="." instance=ExtResource("23_sounds")]

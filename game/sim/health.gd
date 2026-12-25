@@ -26,6 +26,13 @@ func apply_damage(amount: int) -> void:
 	_current = maxi(_current - amount, 0)
 
 
+## Returns how much of `amount` it took: never more than what was lost. The dead stay dead.
+func heal(amount: int) -> int:
+	var given := 0 if is_dead() else clampi(amount, 0, _maximum - _current)
+	_current += given
+	return given
+
+
 func restore() -> void:
 	_current = _maximum
 	_owed = 0
