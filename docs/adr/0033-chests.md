@@ -1,4 +1,4 @@
-# ADR 0032: Chests are not bodies, and their guards are a list of actors
+# ADR 0033: Chests are not bodies, and their guards are a list of actors
 
 - Status: Accepted
 - Date: 2026-12-25

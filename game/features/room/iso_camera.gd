@@ -13,11 +13,19 @@ const DISTANCE := 30.0
 ## Smallest visible width and height in meters. The room with its walls is about 24.1 wide.
 @export var min_view := Vector2(25, 16.5)
 
+## Meters across and up the screen that the picture is moved by, such as while it shakes. Only what
+## is drawn moves: this node stays, so a click lands where it would without it.
+var picture_offset := Vector2.ZERO
+
+var _picture_moved := false
+
 
 func _ready() -> void:
 	rotation_degrees = ANGLE
 	update_position()
 	update_size()
+	# The last moment: the engine sends the place of this node to the renderer before it.
+	RenderingServer.frame_pre_draw.connect(_move_picture)
 
 
 func _process(_delta: float) -> void:
@@ -34,3 +42,16 @@ func update_position() -> void:
 func update_size() -> void:
 	var screen := get_viewport().get_visible_rect().size
 	size = maxf(min_view.y, min_view.x * screen.y / screen.x)
+
+
+## Where the picture is taken from.
+func picture_transform() -> Transform3D:
+	return get_camera_transform().translated_local(Vector3(picture_offset.x, picture_offset.y, 0))
+
+
+## Not `h_offset` and `v_offset`: `project_ray_origin` adds them, and with it every click.
+func _move_picture() -> void:
+	var moved := picture_offset != Vector2.ZERO
+	if is_inside_tree() and (moved or _picture_moved):
+		RenderingServer.camera_set_transform(get_camera_rid(), picture_transform())
+		_picture_moved = moved

@@ -37,6 +37,11 @@ func hero() -> SimActor:
 	return world.simulation.actor(actor_id)
 
 
+## Whether the run is over for the hero: it died or it won.
+func is_over() -> bool:
+	return hero().health.is_dead() or world.simulation.winner == actor_id
+
+
 ## The actors the hero can attack now.
 func targets() -> Array[SimActor]:
 	return world.simulation.targets_of(actor_id)

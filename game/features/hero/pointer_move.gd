@@ -42,6 +42,9 @@ func handle(event: InputEvent) -> void:
 	var button := event as InputEventMouseButton
 	var motion := event as InputEventMouseMotion
 	if button and button.button_index == MOUSE_BUTTON_LEFT:
+		if orders.is_over():
+			release()
+			return
 		# A press that attacks, takes or opens is not held: following would cancel that order.
 		var at := button.position
 		_held = button.pressed and not (_attack(at) or _take(at) or _open(at))
@@ -58,6 +61,8 @@ func release() -> void:
 
 
 func advance(delta: float) -> void:
+	if _held and orders.is_over():
+		release()
 	if not _held:
 		return
 	_held_seconds += delta

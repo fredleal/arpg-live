@@ -73,6 +73,7 @@ func test_a_dead_body_falls_and_then_leaves_the_screen() -> void:
 
 
 func test_a_new_run_starts_at_rest() -> void:
+	var rest := _pose.transform
 	_world.send(SimCommand.kill(_id))
 	_step()
 	_world.start(Rect2(-8, -8, 16, 16))
@@ -80,8 +81,46 @@ func test_a_new_run_starts_at_rest() -> void:
 
 	_hero.refresh()
 
-	assert_that(_pose.transform).is_equal(Transform3D.IDENTITY)
+	assert_that(_pose.transform).is_equal(rest)
 	assert_bool(_hero.visible).is_true()
+
+
+func test_it_looks_at_whom_it_strikes_and_keeps_looking_there() -> void:
+	_world.send(SimCommand.attack(_id, _foe))
+	_step()
+	assert_float(_front().x).is_greater(0.9)
+
+	_world.send(SimCommand.kill(_foe))
+	for tick in 40:
+		_step()
+
+	assert_vector(_front()).is_equal_approx(Vector3.RIGHT, Vector3.ONE * 0.001)
+
+
+func test_it_turns_a_little_each_tick_to_where_it_walks() -> void:
+	_world.send(SimCommand.move(_id, Vector2(-3, 0)))
+	_step()
+	assert_float(_front().x).is_between(-0.9, -0.01)
+
+	for tick in 12:
+		_step()
+
+	assert_vector(_front()).is_equal_approx(Vector3.LEFT, Vector3.ONE * 0.2)
+
+
+func test_the_limbs_move_and_come_back_to_how_they_hang() -> void:
+	var limbs := BodyPose.LIMBS.keys().map(_pose.get_node)
+	var rest := limbs.map(_basis_of)
+	_world.send(SimCommand.move(_id, Vector2(-0.5, 0)))
+	for tick in 3:
+		_step()
+	for index in limbs.size():
+		assert_that(_basis_of(limbs[index])).is_not_equal(rest[index])
+
+	for tick in 20:
+		_step()
+
+	assert_array(limbs.map(_basis_of)).is_equal(rest)
 
 
 func test_a_shot_is_seen_on_the_tick_the_arrow_leaves() -> void:
@@ -108,3 +147,12 @@ func test_a_tick_of_a_run_without_its_actor_is_no_error() -> void:
 func _step() -> void:
 	_world.step()
 	_hero.refresh()
+
+
+func _basis_of(limb: Node3D) -> Basis:
+	return limb.basis
+
+
+## Where the front of the body is, in the world.
+func _front() -> Vector3:
+	return -(_hero.basis * _pose.basis).z

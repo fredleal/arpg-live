@@ -1,0 +1,54 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://features/looks/dungeon_look_view.gd" id="1_view"]
+
+[sub_resource type="CylinderMesh" id="column"]
+top_radius = 0.26
+bottom_radius = 0.32
+height = 1.7
+radial_segments = 8
+rings = 1
+
+[sub_resource type="BoxMesh" id="banner"]
+size = Vector3(0.5, 0.7, 0.04)
+
+[sub_resource type="BoxMesh" id="stone"]
+size = Vector3(0.22, 0.02, 0.17)
+
+[sub_resource type="BoxMesh" id="bone"]
+size = Vector3(0.36, 0.02, 0.07)
+
+[sub_resource type="MultiMesh" id="columns"]
+resource_local_to_scene = true
+transform_format = 1
+mesh = SubResource("column")
+
+[sub_resource type="MultiMesh" id="banners"]
+resource_local_to_scene = true
+transform_format = 1
+mesh = SubResource("banner")
+
+[sub_resource type="MultiMesh" id="rubble"]
+resource_local_to_scene = true
+transform_format = 1
+mesh = SubResource("stone")
+
+[sub_resource type="MultiMesh" id="bones"]
+resource_local_to_scene = true
+transform_format = 1
+mesh = SubResource("bone")
+
+[node name="DungeonLookView" type="Node3D"]
+script = ExtResource("1_view")
+
+[node name="Columns" type="MultiMeshInstance3D" parent="."]
+multimesh = SubResource("columns")
+
+[node name="Banners" type="MultiMeshInstance3D" parent="."]
+multimesh = SubResource("banners")
+
+[node name="Rubble" type="MultiMeshInstance3D" parent="."]
+multimesh = SubResource("rubble")
+
+[node name="Bones" type="MultiMeshInstance3D" parent="."]
+multimesh = SubResource("bones")

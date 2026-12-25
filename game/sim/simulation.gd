@@ -17,6 +17,7 @@ var exit_point: Vector2  # The hero's goal (`Outcome`).
 var exit_radius: float  # 0 means there is no exit.
 ## Whether developer commands are obeyed. Without it they are ignored.
 var allows_developer: bool
+var winner: int  # Actor id of who has won for good, or 0 (`Outcome.settle`).
 var rng: Rng
 ## What happened in the last tick.
 var events: Array[SimEvent] = []
@@ -97,6 +98,7 @@ func step(commands: Array[SimCommand] = []) -> void:
 		if not each.health.is_dead():
 			_act(each)
 	Loot.pick_up(self)
+	Outcome.settle(self)
 
 
 ## The actors this one can attack: the others that are alive, in the order they were added.
