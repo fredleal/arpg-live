@@ -61,7 +61,9 @@ static func _read_order(
 
 
 static func _read_add(value: Variant, where: String, check: DataCheck) -> SimCommand:
-	var data := check.object(value, where + " add", ActorData.KEYS, ActorData.OPTIONAL_KEYS)
+	# No `room`: an added actor goes anywhere.
+	var optional := ActorData.OPTIONAL_KEYS.filter(func(key: String) -> bool: return key != "room")
+	var data := check.object(value, where + " add", ActorData.KEYS, optional)
 	var prey := check.integer(data, "hunts", where) if data.has("hunts") else 0
 	var stats := ActorData.read_stats(data, where, check)
 	return SimCommand.add_actor(stats, check.point(data, "position", where), prey)

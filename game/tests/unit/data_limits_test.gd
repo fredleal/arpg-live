@@ -30,6 +30,28 @@ func test_an_actor_without_health_is_refused() -> void:
 	assert_array(_errors(data)).contains_exactly(["actor 1: 'max_health' must be at least 1"])
 
 
+func test_arrows_all_around_need_a_speed_and_a_preparation() -> void:
+	for missing: String in ["arrow_speed", "prepare_ticks"]:
+		var data := _recording()
+		var attack := {"damage": 1, "reach": 5, "cooldown_ticks": 0, "directions": 4}
+		attack.merge({"arrow_speed": 5, "prepare_ticks": 5})
+		attack.erase(missing)
+		data["actors"][0]["attack"] = attack
+
+		assert_array(_errors(data)).contains_exactly(
+			["actor 1: 'directions' above 1 needs 'arrow_speed' and 'prepare_ticks'"]
+		)
+
+
+func test_an_added_actor_takes_no_room() -> void:
+	var data := _recording()
+	var actor: Dictionary = data["actors"][0].duplicate(true)
+	actor["room"] = [0, 0, 5, 5]
+	data["commands"] = [{"tick": 1, "add": actor}]
+
+	assert_array(_errors(data)).contains_exactly(["command 1 add: unknown key 'room'"])
+
+
 func test_an_added_actor_is_checked_too() -> void:
 	var data := _recording()
 	var actor: Dictionary = data["actors"][0].duplicate(true)

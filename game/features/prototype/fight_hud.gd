@@ -16,6 +16,7 @@ var _press_counts := false
 @onready var _hero: Label = $HeroHealth
 @onready var _enemy: Label = $EnemyHealth
 @onready var _end: Button = $End
+@onready var _shade: ColorRect = $Shade
 
 
 func _ready() -> void:
@@ -40,6 +41,7 @@ func show_result(result: Outcome.Result) -> void:
 		_deaf_left = DEAF_SECONDS
 		_press_counts = false
 	_end.visible = ended
+	_shade.visible = ended
 	var message := tr("YOU_WON") if result == Outcome.Result.WON else tr("YOU_LOST")
 	_end.text = message + "\n" + tr("TAP_TO_PLAY_AGAIN")
 	if appears:
