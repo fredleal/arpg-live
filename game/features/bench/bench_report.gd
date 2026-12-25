@@ -28,8 +28,11 @@ static func noise(base: Dictionary, current: Dictionary) -> Dictionary:
 	var result := {}
 	for size: String in current:
 		if base.has(size):
-			result[size] = ["average", "p95"].filter(
+			result[size] = MEASURES.filter(
 				func(measure: String) -> bool:
+					# A version from before `slowest` has no such number to compare.
+					if not (base[size].has(measure) and current[size].has(measure)):
+						return false
 					return BenchStats.is_noise(base[size][measure], current[size][measure])
 			)
 	return result

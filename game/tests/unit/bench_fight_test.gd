@@ -63,3 +63,9 @@ func test_the_report_shows_both_versions_and_the_verdict() -> void:
 func _version(state_hash: String, time: float) -> Dictionary:
 	var summary := {"value": time, "spread": 0.0}
 	return {"2": {"hash": state_hash, "average": summary, "p95": summary, "slowest": summary}}
+
+
+func test_the_slowest_tick_can_be_noise_too() -> void:
+	var noise := BenchReport.noise(_version("aaa", 10.0), _version("aaa", 10.0))
+
+	assert_array(noise["2"]).contains(["slowest"])
