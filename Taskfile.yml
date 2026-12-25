@@ -101,8 +101,11 @@ tasks:
       - rm -f {{.OUT}}/*.json && mkdir -p {{.OUT}}
       - task: simulate:both
         vars: {RUNS: '{{.RUNS}}', DUNGEONS: '{{.DUNGEONS}}', SEED: '{{.SEED}}', OUT: '{{.OUT}}'}
+      # After them: a third process at the same time would slow `task dungeon` past its limit in CI.
+      - task: simulate:part
+        vars: {SCRIPT: simulate_dungeons, ROBOT: careful, RUNS: '{{.DUNGEONS}}', SEED: '{{.SEED}}', OUT: '{{.OUT}}'}
 
-  # The parts run at the same time, so that all fit in the time of CI.
+  # The two parts run at the same time, so that both fit in the time of CI.
   simulate:both:
     internal: true
     deps:
@@ -110,8 +113,6 @@ tasks:
         vars: {SCRIPT: simulate, RUNS: '{{.RUNS}}', SEED: '{{.SEED}}', OUT: '{{.OUT}}'}
       - task: simulate:part
         vars: {SCRIPT: simulate_dungeons, RUNS: '{{.DUNGEONS}}', SEED: '{{.SEED}}', OUT: '{{.OUT}}'}
-      - task: simulate:part
-        vars: {SCRIPT: simulate_dungeons, ROBOT: careful, RUNS: '{{.DUNGEONS}}', SEED: '{{.SEED}}', OUT: '{{.OUT}}'}
 
   simulate:part:
     internal: true
