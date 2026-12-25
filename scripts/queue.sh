@@ -3,6 +3,7 @@
 # Usage: scripts/queue.sh claim            prints `issue=<number>`, or `none: <reason>`
 #        scripts/queue.sh release <number> frees the issue when its PR is open or the work stopped; without an
 #                                          open PR the issue gets `agent:ready` back
+#        scripts/queue.sh expire           releases what an agent has had for too long: it stopped without a word
 #
 # Reservations are empty commits on the branch `agent-queue`: "claim issue N" or "release issue N". Two agents
 # that write at the same time build on the same commit, so git accepts the first push and refuses the second,
@@ -25,6 +26,8 @@ dependencies() {
 is_merged() {
   [ -n "$(git log "origin/$base" --extended-regexp --regexp-ignore-case --grep="(close[sd]?|fix(e[sd])?|resolve[sd]?) #$1([^0-9]|\$)" --format=%h -n 1)" ]
 }
+# An agent opens its PR within two hours. One that stops at a usage limit before that often never comes back.
+stale_seconds=$((4 * 3600))
 
 # True if one of the open pull requests in $1 closes the issue $2.
 has_open_pr() {
@@ -35,10 +38,11 @@ fetch_queue() {
   git fetch --quiet origin "+refs/heads/$queue:refs/remotes/origin/$queue"
 }
 
-# Numbers of the issues that agents have right now.
+# Numbers of the issues that agents have right now, or only of those claimed before the time $1.
 reserved() {
-  git log --reverse --format=%s "origin/$queue" |
-    awk '$2 == "claim" { held[$4] = 1 } $2 == "release" { delete held[$4] } END { for (issue in held) print issue }'
+  git log --reverse --format='%ct %s' "origin/$queue" |
+    awk -v before="${1:-0}" '$3 == "claim" { held[$5] = $1 } $3 == "release" { delete held[$5] }
+      END { for (issue in held) if (!before || held[issue] < before) print issue }'
 }
 
 # Appends one entry. Returns 1 if another agent wrote first; stops the script on any other failure.
@@ -138,8 +142,17 @@ release() {
   echo "released #$1"
 }
 
+expire() {
+  local number
+  fetch_queue
+  for number in $(reserved $(($(date +%s) - stale_seconds))); do
+    release "$number"
+  done
+}
+
 case "${1:-}" in
   claim) claim ;;
   release) release "${2:?issue number}" ;;
-  *) echo "Usage: $0 claim | release <number>" >&2; exit 2 ;;
+  expire) expire ;;
+  *) echo "Usage: $0 claim | release <number> | expire" >&2; exit 2 ;;
 esac
