@@ -71,6 +71,10 @@ actor <id> <x> <y> <health>
 - `x` and `y` are the position on the ground plane in **whole millimeters**: meters times 1000, rounded to the nearest
   integer, halves away from zero. Zero has no minus sign.
 - `health` is the current health.
+- A run with items has more lines after the actors: `worn <id> <kind> <name>` for each worn item, in order of actor,
+  then weapon, armor and charm; then `item <x> <y> <waits> <kind> <name>` for each item on the floor, in the order they
+  got there. `waits` is the id of the actor that must walk away before it takes the item back, or 0. `kind` is as in
+  `docs/scenarios.md`, and `name` is the rest of the line. A run without items has no such lines.
 - All numbers are decimal integers, fields are separated by one space, and every line, the last one too, ends with `\n`.
 
 For example, the committed walk ends as `tick 120\nactor 1 3000 2000 100\n`.

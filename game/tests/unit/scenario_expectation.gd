@@ -5,6 +5,8 @@ extends RefCounted
 ## Meters.
 const TOLERANCE := 0.001
 const ORDERS: Array[String] = ["none", "move", "attack"]
+## What an actor expectation can check.
+const CHECKS: Array[String] = ["position", "health", "order", "max_health", "wears"]
 
 var tick: int
 
@@ -13,11 +15,14 @@ var _actor: int
 var _position: Vector2
 var _health: int
 var _events: Array[Dictionary] = []
+var _max_health: int
 
 
 static func read(value: Variant, where: String, check: DataCheck) -> ScenarioExpectation:
 	var expectation := ScenarioExpectation.new()
-	var optional := ["actor", "position", "health", "order", "events"]
+	var optional := [
+		"actor", "position", "health", "order", "events", "max_health", "wears", "floor"
+	]
 	var data := check.object(value, where, ["tick"], optional)
 	expectation._data = data
 	expectation.tick = check.integer(data, "tick", where)
@@ -26,6 +31,10 @@ static func read(value: Variant, where: String, check: DataCheck) -> ScenarioExp
 			check.fail(where, "has 'events' or an actor, not both")
 		for event: Variant in check.list(data, "events", where):
 			expectation._events.append(_read_event(event, where, check))
+	elif data.has("floor"):
+		if data.keys().size() > 2:
+			check.fail(where, "has 'floor' or an actor, not both")
+		ScenarioFloor.check_list(data, where, check)
 	else:
 		expectation._read_actor(where, check)
 	return expectation
@@ -35,6 +44,8 @@ static func read(value: Variant, where: String, check: DataCheck) -> ScenarioExp
 func differences(simulation: Simulation) -> PackedStringArray:
 	if _data.has("events"):
 		return _event_differences(simulation)
+	if _data.has("floor"):
+		return ScenarioFloor.differences(_data["floor"], simulation)
 	var actor := simulation.actor(_actor)
 	if actor == null:
 		return ["there is no actor %d" % _actor]
@@ -46,17 +57,24 @@ func differences(simulation: Simulation) -> PackedStringArray:
 		found.append(message % [_actor, "health", _health, actor.health.current])
 	if _data.has("order") and ORDERS[actor.order] != _data["order"]:
 		found.append(message % [_actor, "order", _data["order"], ORDERS[actor.order]])
+	if _data.has("max_health") and actor.health.maximum != _max_health:
+		found.append(message % [_actor, "max_health", _max_health, actor.health.maximum])
+	var titles := actor.worn_items().map(func(item: Item) -> String: return item.title)
+	if _data.has("wears") and str(titles) != str(Array(_data["wears"])):
+		found.append(message % [_actor, "wears", _data["wears"], titles])
 	return found
 
 
 func _read_actor(where: String, check: DataCheck) -> void:
 	if not _data.has("actor"):
 		check.fail(where, "missing 'actor' or 'events'")
-	elif not (_data.has("position") or _data.has("health") or _data.has("order")):
+	elif not _data.keys().any(func(key: String) -> bool: return key in CHECKS):
 		check.fail(where, "checks nothing")
 	_actor = check.integer(_data, "actor", where)
 	_position = check.point(_data, "position", where)
 	_health = check.integer(_data, "health", where)
+	_max_health = check.integer(_data, "max_health", where)
+	check.list(_data, "wears", where)
 	if _data.has("order") and not _data["order"] in ORDERS:
 		check.fail(where, "'order' must be one of %s" % ", ".join(ORDERS))
 

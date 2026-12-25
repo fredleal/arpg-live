@@ -9,12 +9,30 @@ static func text(simulation: Simulation) -> String:
 	for each: SimActor in simulation.actors():
 		var values := [each.id, _millimeters(each.position.x), _millimeters(each.position.y)]
 		lines += "actor %d %d %d %d\n" % (values + [each.health.current])
-	return lines
+	return lines + _items(simulation)
 
 
 ## SHA-256 of `text`, as 64 lowercase hexadecimal digits.
 static func of(simulation: Simulation) -> String:
 	return text(simulation).sha256_text()
+
+
+## Nothing in a run without items, so that its hash is the one it had before there were any.
+static func _items(simulation: Simulation) -> String:
+	var lines := ""
+	for each: SimActor in simulation.actors():
+		for item: Item in each.worn_items():
+			lines += "worn %d %s\n" % [each.id, _item(item)]
+	for found: FloorItem in simulation.floor_items:
+		var values := [_millimeters(found.position.x), _millimeters(found.position.y)]
+		lines += "item %d %d %d %s\n" % (values + [found.waits_for, _item(found.item)])
+	return lines
+
+
+## The kind and then the name, which may have spaces.
+static func _item(item: Item) -> String:
+	var kind: String = Item.Kind.find_key(item.kind)
+	return "%s %s" % [kind.to_lower(), item.title]
 
 
 static func _millimeters(meters: float) -> int:
