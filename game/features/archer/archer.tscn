@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://features/enemy/enemy.gd" id="1_enemy"]
+[ext_resource type="Script" path="res://features/body/body_pose.gd" id="8_pose"]
+[ext_resource type="Resource" path="res://features/archer/archer_moves.tres" id="9_moves"]
+[ext_resource type="PackedScene" path="res://features/enemy/health_bar.tscn" id="7_health"]
+
+[sub_resource type="StandardMaterial3D" id="skin"]
+albedo_color = Color(0.9, 0.55, 0.1, 1)
+
+[sub_resource type="CapsuleMesh" id="torso"]
+material = SubResource("skin")
+radius = 0.3
+height = 1.6
+
+[sub_resource type="StandardMaterial3D" id="wood"]
+albedo_color = Color(0.3, 0.18, 0.08, 1)
+
+[sub_resource type="TorusMesh" id="bow"]
+material = SubResource("wood")
+inner_radius = 0.55
+outer_radius = 0.65
+
+[node name="Archer" type="Node3D"]
+script = ExtResource("1_enemy")
+
+[node name="Pose" type="Node3D" parent="."]
+script = ExtResource("8_pose")
+moves = ExtResource("9_moves")
+
+[node name="Body" type="MeshInstance3D" parent="Pose"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+mesh = SubResource("torso")
+
+[node name="Bow" type="MeshInstance3D" parent="Pose"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0.4, 0.9, 0)
+mesh = SubResource("bow")
+
+[node name="HealthBar" parent="." instance=ExtResource("7_health")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.0, 0)

@@ -18,11 +18,13 @@ static func apply(simulation: Simulation, command: SimCommand) -> void:
 			subject.health.apply_damage(subject.health.current)
 			simulation.die(subject)
 		SimCommand.Kind.TELEPORT:
-			subject.position = simulation.inside_bounds(command.point)
+			var spot := simulation.inside_bounds(command.point)
+			subject.position = BodyRules.place(simulation, subject, spot)
 			subject.order = SimActor.Order.NONE
 			subject.memory = SimActor.Memory.NONE
 			subject.preparing = 0
 			subject.route.clear()
+			subject.turn = 0
 
 
 static func _add_actor(simulation: Simulation, command: SimCommand) -> void:

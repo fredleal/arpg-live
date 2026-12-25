@@ -73,3 +73,10 @@ tested. The script checks for a new worker on load and activates it, which reloa
 The Context section is also wrong on one point: in Godot 4.8 a new web preset has threads **off** by
 default. This project turns them on explicitly. A build without threads booted on 5 of 5 first visits with
 no service worker, so it remains the simplest fallback: it needs neither workaround.
+
+## Amendment: installing on a phone (#134)
+
+The web build has its own page (`game/features/phone_app/shell.html`), manifest and icons. Godot's export
+offers only part of what a phone asks for, so `scripts/export-web.sh` copies them over the export. It also
+changes two things in Godot's service worker, and fails if it cannot: a failed answer is no longer kept, and
+without the network every page address opens the cached game. `task test:web` checks both.

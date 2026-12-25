@@ -1,0 +1,16 @@
+{
+	"name": "A target that moves away from where it was is missed by the arrow",
+	"seed": 1,
+	"bounds": [-10, -10, 20, 20],
+	"ticks": 90,
+	"actors": [
+		{"position": [0, 0], "speed": 6, "max_health": 10, "detection": 20, "keep_distance": 3, "attack": {"damage": 4, "reach": 8, "cooldown_ticks": 600, "arrow_speed": 6}, "hunts": 2},
+		{"position": [5, 0], "speed": 6, "max_health": 10, "detection": 0, "attack": {"damage": 0, "reach": 0, "cooldown_ticks": 0}}
+	],
+	"commands": [
+		{"tick": 2, "actor": 2, "move": [5, 5]}
+	],
+	"expect": [
+		{"tick": 90, "actor": 2, "health": 10}
+	]
+}

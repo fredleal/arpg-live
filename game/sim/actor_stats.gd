@@ -8,6 +8,11 @@ extends Resource
 ## Longest distance at which an actor that hunts notices its prey, in meters.
 @export var detection: float
 @export var attack: AttackStats
+## Meters around the position that other bodies keep out of (`BodyRules`). 0 is no body. A reach
+## shorter than two radii never gets to its target.
+@export var body_radius: float
+## A hunter steps back from a prey that is closer than this, in meters. 0 never does.
+@export var keep_distance: float
 ## Picks items up by walking over them.
 @export var picks_up: bool
 ## What it drops when it dies, or null for nothing.
