@@ -81,6 +81,7 @@ func _empty_path() -> String:
 func _open_game(path: String) -> GdUnitSceneRunner:
 	var game: Node = auto_free((load(GAME) as PackedScene).instantiate())
 	game.save_path = path
+	game.shows_title = false
 	return scene_runner(game)
 
 
