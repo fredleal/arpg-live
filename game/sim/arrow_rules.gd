@@ -26,7 +26,7 @@ static func launch(simulation: Simulation, archer: SimActor, target: SimActor) -
 	var aimed := count <= 1
 	var aim := toward(archer.position, target.position) if aimed else archer.aim
 	for way: Vector2 in ways(aim, count):
-		var end := archer.position + way * archer.attack.reach
+		var end := archer.position + way * archer.reach(archer.attack)
 		simulation.arrows.append(Arrow.new(archer.id, archer.attack, archer.position, end))
 
 

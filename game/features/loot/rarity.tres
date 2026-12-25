@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RarityRules" format=3]
+
+[ext_resource type="Script" path="res://sim/rarity_rules.gd" id="1_rules"]
+
+[resource]
+script = ExtResource("1_rules")
+weights = PackedInt32Array(60, 30, 10)
+ranges = Dictionary[int, Vector2i]({
+0: Vector2i(1, 4),
+1: Vector2i(5, 20),
+2: Vector2i(10, 50),
+3: Vector2i(5, 20),
+4: Vector2i(10, 40),
+5: Vector2i(1, 3)
+})

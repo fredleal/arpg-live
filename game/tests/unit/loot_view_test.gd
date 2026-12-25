@@ -28,7 +28,8 @@ func _texts(label: String) -> Array:
 
 
 func _worn() -> String:
-	return _scene.get_node("LootView/Hud/Worn").text
+	var lines := _scene.get_node("LootView/Hud/Panel/Worn").get_children()
+	return "\n".join(lines.map(func(line: Label) -> String: return line.text))
 
 
 func _items(simulation: Simulation) -> Array:
@@ -38,7 +39,8 @@ func _items(simulation: Simulation) -> Array:
 
 
 func test_each_kind_lies_on_the_floor_with_its_name_and_shape() -> void:
-	assert_array(_texts("Title")).contains_exactly(["Rusty sword", "Padded coat", "Swift charm"])
+	var names := ["Rusty sword · Common", "Padded coat · Magic", "Swift charm · Rare"]
+	assert_array(_texts("Title")).contains_exactly(names)
 	var shapes := ["Weapon", "Armor", "Charm"]
 	for index in shapes.size():
 		var marker := _markers()[index]
@@ -48,12 +50,18 @@ func test_each_kind_lies_on_the_floor_with_its_name_and_shape() -> void:
 
 func test_each_says_how_it_compares_before_a_swap() -> void:
 	assert_array(_texts("Comparison")).contains_exactly(
-		["Worse: -3 damage", "Better: +20 health", "Better: +0.5 speed"]
+		[
+			"Worse: -3 damage",
+			"Better: +20 health, +2 armor",
+			"Better: +0.5 speed, +10% attack speed, +0.2 reach"
+		]
 	)
 
 
 func test_the_three_worn_items_are_listed() -> void:
-	assert_str(_worn()).is_equal("Weapon: Sharp blade (+7 damage)\nArmor: none\nCharm: none")
+	assert_str(_worn()).is_equal(
+		"Weapon: Sharp blade · Common (+7 damage)\nArmor: none\nCharm: none"
+	)
 
 
 func test_a_swap_changes_what_is_shown() -> void:
@@ -63,8 +71,8 @@ func test_a_swap_changes_what_is_shown() -> void:
 	var view: LootView = _scene.get_node("LootView")
 	view.refresh()
 
-	assert_str(_worn()).starts_with("Weapon: Rusty sword (+4 damage)")
-	assert_array(_texts("Title")).contains(["Sharp blade"])
+	assert_str(_worn()).starts_with("Weapon: Rusty sword · Common (+4 damage)")
+	assert_array(_texts("Title")).contains(["Sharp blade · Common"])
 	assert_array(_texts("Comparison")).contains(["Better: +3 damage"])
 
 
@@ -90,7 +98,29 @@ func test_the_loot_is_in_portuguese() -> void:
 	var view: LootView = _scene.get_node("LootView")
 	view.refresh()
 
-	assert_str(_worn()).starts_with("Arma: Sharp blade (+7 de dano)\nArmadura: nada")
-	assert_array(_texts("Title")).contains(["Casaco acolchoado"])
+	assert_str(_worn()).starts_with("Arma: Sharp blade · Comum (+7 de dano)\nArmadura: nada")
+	assert_array(_texts("Title")).contains(["Casaco acolchoado · Mágico"])
 	assert_array(_texts("Comparison")).contains(["Pior: -3 de dano"])
 	TranslationServer.set_locale(locale)
+
+
+func test_a_rare_item_shows_its_bonuses_and_color_on_the_floor_and_when_worn() -> void:
+	var found := _world.simulation.floor_items[0]
+	found.item = found.item.duplicate()
+	found.item.bonuses = {Item.Stat.DAMAGE: 4, Item.Stat.REACH: 20}
+	var view: LootView = _scene.get_node("LootView")
+	view.refresh()
+
+	assert_array(_texts("Adds")).contains(["+8 damage, +0.2 reach"])
+	assert_array(_texts("Comparison")).contains(["Better: +1 damage, +0.2 reach"])
+	var title: Label = _markers()[0].get_node("Text/Lines/Title")
+	assert_that(title.self_modulate).is_equal(ItemText.color(found.item))
+
+	_world.send(SimCommand.take(HERO_ID, found.id))
+	for tick in 120:
+		_world.step()
+	view.refresh()
+
+	assert_str(_worn()).starts_with("Weapon: Rusty sword · Rare (+8 damage, +0.2 reach)")
+	var line: Label = view.get_node("Hud/Panel/Worn").get_child(0)
+	assert_that(line.self_modulate).is_equal(ItemText.color(found.item))

@@ -4,6 +4,8 @@ extends Resource
 
 @export var nothing: int
 @export var entries: Array[DropEntry]
+## Without them every item comes out as it is, and nothing more is drawn from `rng`.
+@export var rarity: RarityRules
 
 
 func total_weight() -> int:
@@ -21,4 +23,7 @@ func draw(rng: Rng) -> Item:
 	for entry: DropEntry in entries:
 		weights.append(entry.weight)
 	var index := rng.pick_weighted(weights)
-	return null if index == 0 else entries[index - 1].item
+	if index == 0:
+		return null
+	var item := entries[index - 1].item
+	return item if rarity == null else rarity.roll(item, rng)

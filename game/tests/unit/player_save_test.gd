@@ -1,6 +1,7 @@
 extends GdUnitTestSuite
 
 ## Files that must give empty data and be kept: not JSON, not an object, wrong values.
+const SWORD := "res://features/loot/rusty_sword.tres"
 const BROKEN := [
 	"",
 	'{"version": 1, "dungeons_won":',
@@ -99,7 +100,7 @@ func test_a_second_broken_file_does_not_replace_the_first_one() -> void:
 
 func test_the_worn_items_are_there_on_the_next_load() -> void:
 	var save := PlayerSave.new()
-	save.worn = [load("res://features/loot/rusty_sword.tres")]
+	save.worn = [load(SWORD)]
 
 	save.save_file(_path)
 	var loaded := PlayerSave.load_file(_path)
@@ -151,3 +152,26 @@ func _assert_kept(save: PlayerSave, text: String) -> void:
 	assert_bool(FileAccess.file_exists(_path)).is_false()
 	assert_str(save.set_aside.get_base_dir()).is_equal(_path.get_base_dir())
 	assert_str(FileAccess.get_file_as_string(save.set_aside)).is_equal(text)
+
+
+func test_the_bonuses_of_a_worn_item_are_kept() -> void:
+	var path := "user://bonus_save_test.json"
+	var item: Item = load(SWORD).duplicate()
+	item.bonuses = {Item.Stat.ARMOR: 2}
+	var save := PlayerSave.new()
+	save.worn = [item]
+
+	save.save_file(path)
+	var loaded := PlayerSave.load_file(path)
+	DirAccess.remove_absolute(path)
+
+	assert_dict(loaded.worn[0].bonuses).is_equal(item.bonuses)
+
+
+func test_a_save_of_version_2_still_loads() -> void:
+	var worn := [{"name": "Rusty sword", "kind": "weapon", "damage": 4}]
+
+	var data := PlayerSave.upgrade({"version": 2, "worn": worn}, PlayerSave.steps())
+
+	assert_int(int(data["version"])).is_equal(3)
+	assert_array(data["worn"]).is_equal(worn)

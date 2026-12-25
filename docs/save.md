@@ -7,7 +7,7 @@ dungeon is won, so that a loss or a reload starts the next dungeon again with wh
 The option of the shake is read and written everywhere.
 
 ```json
-{ "version": 2, "options": {}, "last_seed": 0, "dungeons_won": 0, "worn": [] }
+{ "version": 3, "options": {}, "last_seed": 0, "dungeons_won": 0, "worn": [] }
 ```
 
 | Key | Value |
@@ -18,7 +18,7 @@ The option of the shake is read and written everywhere.
 | `dungeons_won` | How many dungeons were won, 0 or more |
 | `worn` | The items of the hero, as in `drops` (`docs/scenarios.md`) without `weight`, at most one of each kind |
 
-Version 1 had no `worn`; its step adds an empty list.
+Version 1 had no `worn`; its step adds an empty list. Version 2 had no `bonuses` on items; its step changes nothing.
 
 ```gdscript
 var save := PlayerSave.load_file()
