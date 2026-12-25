@@ -22,7 +22,7 @@ anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 16.0
 offset_top = -176.0
-offset_right = 476.0
+offset_right = 356.0
 offset_bottom = -72.0
 grow_vertical = 0
 mouse_filter = 2
@@ -34,19 +34,19 @@ mouse_filter = 2
 theme_override_constants/separation = 2
 
 [node name="Weapon" type="Label" parent="Hud/Panel/Worn"]
-custom_minimum_size = Vector2(440, 0)
+custom_minimum_size = Vector2(320, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 autowrap_mode = 3
 
 [node name="Armor" type="Label" parent="Hud/Panel/Worn"]
-custom_minimum_size = Vector2(440, 0)
+custom_minimum_size = Vector2(320, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 autowrap_mode = 3
 
 [node name="Charm" type="Label" parent="Hud/Panel/Worn"]
-custom_minimum_size = Vector2(440, 0)
+custom_minimum_size = Vector2(320, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 autowrap_mode = 3

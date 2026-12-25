@@ -9,8 +9,7 @@ const MARGIN := Vector2(16, 96)
 @export var shut_material: Material
 
 @export var camera: Camera3D
-## Parts of the screen that the sign keeps off as one area, such as a small map in a corner and a
-## button above it.
+## Parts of the screen that the sign keeps off, such as the small map and the buttons.
 @export var avoid: Array[Control] = []
 
 @onready var _layer: CanvasLayer = $Layer
@@ -40,18 +39,25 @@ func show_shut(shut: bool) -> void:
 	_sign.modulate = Color(1, 0.45, 0.4) if shut else Color.WHITE
 
 
-## Where the sign goes instead of `corner`: above or left of the area of `avoid`, whichever is
-## nearer.
+## Where the sign goes instead of `corner`: above or left of each control of `avoid` that it would
+## cover, whichever is nearer. It only moves up and left, so it never goes back onto one.
 func _clear_of(corner: Vector2) -> Vector2:
-	if avoid.is_empty():
-		return corner
-	var area := avoid[0].get_global_rect()
+	var covered := _covered_by(corner)
+	while covered.has_area():
+		var above := covered.position.y - _sign.size.y
+		var left := covered.position.x - _sign.size.x
+		if corner.y - above < corner.x - left:
+			corner.y = above
+		else:
+			corner.x = left
+		covered = _covered_by(corner)
+	return corner
+
+
+## The first control of `avoid` that a sign at `corner` would cover, or no area.
+func _covered_by(corner: Vector2) -> Rect2:
 	for each: Control in avoid:
-		area = area.merge(each.get_global_rect())
-	if not area.intersects(Rect2(corner, _sign.size)):
-		return corner
-	var above := area.position.y - _sign.size.y
-	var left := area.position.x - _sign.size.x
-	if corner.y - above < corner.x - left:
-		return Vector2(corner.x, above)
-	return Vector2(left, corner.y)
+		var taken := each.get_global_rect()
+		if taken.intersects(Rect2(corner, _sign.size)):
+			return taken
+	return Rect2()
