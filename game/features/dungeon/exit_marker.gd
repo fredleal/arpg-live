@@ -5,6 +5,8 @@ extends Node3D
 
 ## Screen units between the sign and the edge of the screen.
 const MARGIN := Vector2(16, 96)
+## Screen units above the sign at least: the buttons at the top end above this.
+const TOP := 112.0
 
 @export var shut_material: Material
 
@@ -22,7 +24,8 @@ func _process(_delta: float) -> void:
 	var screen := get_viewport().get_visible_rect().size
 	var half := _sign.size / 2
 	var at := camera.unproject_position(global_position)
-	_sign.position = _clear_of(at.clamp(half + MARGIN, screen - half - MARGIN) - half)
+	var highest := Vector2(MARGIN.x, TOP) + half
+	_sign.position = _clear_of(at.clamp(highest, screen - half - MARGIN) - half)
 
 
 ## `at` is a point of the floor, in meters.
@@ -40,13 +43,14 @@ func show_shut(shut: bool) -> void:
 
 
 ## Where the sign goes instead of `corner`: above or left of each control of `avoid` that it would
-## cover, whichever is nearer. It only moves up and left, so it never goes back onto one.
+## cover, whichever is nearer, but never up into the top buttons. It only moves up and left, so it
+## never goes back onto one.
 func _clear_of(corner: Vector2) -> Vector2:
 	var covered := _covered_by(corner)
 	while covered.has_area():
 		var above := covered.position.y - _sign.size.y
 		var left := covered.position.x - _sign.size.x
-		if corner.y - above < corner.x - left:
+		if above >= TOP and corner.y - above < corner.x - left:
 			corner.y = above
 		else:
 			corner.x = left

@@ -88,25 +88,34 @@ func test_the_most_used_buttons_are_within_reach_of_the_right_thumb() -> void:
 			)
 
 
-func test_the_exit_sign_stays_off_the_controls_in_the_right_corners() -> void:
+func test_the_exit_sign_stays_off_the_controls_wherever_the_exit_is() -> void:
 	for points: Vector2 in SCREENS:
 		var scene := await _game_on(points)
-		var screen := _units(points)
 		var camera: IsoCamera = scene.find_child("IsoCamera")
 		var exit: ExitMarker = scene.find_child("ExitMarker")
 		var sign_label: Label = exit.get_node("Layer/Sign")
 		var rects := _rects_of(scene)
-		# Out of view to the right, at every height of the screen.
-		for height in range(0, int(screen.y), 40):
-			var point := Vector2(screen.x + 3000, height)
+		# The sign never comes near that corner from the side.
+		rects.erase("LootView/Hud/Panel")
+		for point: Vector2 in _around(_units(points)):
 			exit.show_at(FloorPoint.under(camera, point))
 			await get_tree().process_frame
-			for each: String in ["Shake", "Box"] + Array(MOST_USED):
+			for each: String in rects:
 				(
 					assert_bool(sign_label.get_global_rect().intersects(rects[each]))
-					. override_failure_message("sign on %s at %s, %d" % [each, points, height])
+					. override_failure_message("sign on %s at %s, %s" % [each, points, point])
 					. is_false()
 				)
+
+
+## Points of the screen far out of view, in every direction.
+func _around(screen: Vector2) -> Array[Vector2]:
+	var points: Array[Vector2] = []
+	for x in range(-200, int(screen.x) + 200, 40):
+		points.append_array([Vector2(x, -3000), Vector2(x, screen.y + 3000)])
+	for y in range(-200, int(screen.y) + 200, 40):
+		points.append_array([Vector2(-3000, y), Vector2(screen.x + 3000, y)])
+	return points
 
 
 ## The size of the screen as the game sees it: `canvas_items` stretch with `expand`.
