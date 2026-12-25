@@ -57,6 +57,9 @@ var preparing: int
 var strike_tick: int
 ## At most one item of each kind.
 var worn: Dictionary[Item.Kind, Item] = {}
+## How many potions it carries, and of which one (`Potions`).
+var potions: int
+var potion: Item
 
 
 ## The name of an order as text shows it, such as "move".

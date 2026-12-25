@@ -11,7 +11,8 @@ func _draw(seed_value: int, count: int) -> Array[Item]:
 	var items: Array[Item] = []
 	while items.size() < count:
 		var item := table.draw(rng)
-		if item != null:
+		# Gear only: a potion has no rarity.
+		if item != null and item.kind != Item.Kind.POTION:
 			items.append(item)
 	return items
 

@@ -2,7 +2,8 @@ class_name Item
 extends Resource
 ## One thing an actor can wear, so that a new item is a `.tres` file.
 
-enum Kind { WEAPON, ARMOR, CHARM }
+## A potion is never worn: it is carried and drunk (`Potions`).
+enum Kind { WEAPON, ARMOR, CHARM, POTION }
 ## What a bonus can add to, and all that a worn item can change.
 enum Stat { DAMAGE, HEALTH, SPEED, ATTACK_SPEED, REACH, ARMOR }
 
@@ -18,6 +19,10 @@ const MAX_BONUSES := 2
 @export var max_health: int
 ## Meters per second.
 @export var speed: float
+## Only for a potion: the health that drinking it gives back.
+@export var heals: int
+## Only for a potion: the most that can be carried.
+@export var carry: int
 ## What the draw added on top (`RarityRules`). Their number is the rarity.
 @export var bonuses: Dictionary[Stat, int] = {}
 

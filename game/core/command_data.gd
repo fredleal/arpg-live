@@ -4,8 +4,22 @@ extends RefCounted
 ## `docs/scenarios.md`.
 
 const KINDS: Array[String] = [
-	"move", "attack", "take", "open", "dash", "invincible", "heal", "kill", "teleport", "add"
+	"move",
+	"attack",
+	"take",
+	"open",
+	"dash",
+	"invincible",
+	"heal",
+	"kill",
+	"teleport",
+	"add",
+	"drink"
 ]
+## The commands that are written as `true`.
+const FLAGS: Dictionary[SimCommand.Kind, String] = {
+	SimCommand.Kind.HEAL: "heal", SimCommand.Kind.KILL: "kill", SimCommand.Kind.DRINK: "drink"
+}
 
 
 ## Returns null when `data` does not say which command it is.
@@ -29,14 +43,12 @@ static func write(command: SimCommand) -> Dictionary:
 	var data := {"actor": command.actor}
 	var point := [command.point.x, command.point.y]
 	match command.kind:
+		SimCommand.Kind.HEAL, SimCommand.Kind.KILL, SimCommand.Kind.DRINK:
+			data[FLAGS[command.kind]] = true
 		SimCommand.Kind.DASH:
 			data["dash"] = point
 		SimCommand.Kind.INVINCIBLE:
 			data["invincible"] = command.on
-		SimCommand.Kind.HEAL:
-			data["heal"] = true
-		SimCommand.Kind.KILL:
-			data["kill"] = true
 		SimCommand.Kind.TELEPORT:
 			data["teleport"] = point
 		SimCommand.Kind.ORDER when command.order == SimActor.Order.ATTACK:
@@ -68,7 +80,8 @@ static func _read_order(
 			return SimCommand.invincible(actor, check.boolean(data, kind, where))
 	if not (data[kind] is bool and data[kind]):
 		check.fail(where, "'%s' must be true" % kind)
-	return SimCommand.heal(actor) if kind == "heal" else SimCommand.kill(actor)
+	var plain := {"heal": SimCommand.heal, "kill": SimCommand.kill, "drink": SimCommand.drink}
+	return plain[kind].call(actor)
 
 
 ## The commands that carry a point: a place to teleport to, or the direction of a dash.
