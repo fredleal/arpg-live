@@ -103,7 +103,7 @@ static func _document(situation: Dictionary, recording: Dictionary, commands: St
 	var parts := PackedStringArray()
 	parts.append('"situation": ' + JSON.stringify(situation, "  ", false))
 	parts.append('"name": "A copied situation"')
-	for key: String in ["seed", "bounds", "floor", "exit", "developer", "ticks"]:
+	for key: String in ["seed", "bounds", "floor", "exit", "chests", "developer", "ticks"]:
 		if recording.has(key):
 			parts.append('"%s": %s' % [key, JSON.stringify(recording[key], "", false, true)])
 	var actor_line := func(actor: Dictionary) -> String: return _exact(actor)

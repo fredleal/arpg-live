@@ -11,6 +11,8 @@ const NO_ATTACK := "no attack"
 const DEVELOPER_OFF := "developer commands off"
 const NO_PICKUP := "no pickup"
 const UNKNOWN_ITEM := "unknown item"
+const UNKNOWN_CHEST := "unknown chest"
+const OPEN_CHEST := "open chest"
 const REASONS: Array[String] = [
 	UNKNOWN_ACTOR,
 	DEAD_ACTOR,
@@ -21,6 +23,8 @@ const REASONS: Array[String] = [
 	DEVELOPER_OFF,
 	NO_PICKUP,
 	UNKNOWN_ITEM,
+	UNKNOWN_CHEST,
+	OPEN_CHEST,
 ]
 
 
@@ -46,7 +50,19 @@ static func _why_no_order(simulation: Simulation, subject: SimActor, command: Si
 		return _why_no_attack(simulation, subject, command.target)
 	if command.order == SimActor.Order.TAKE:
 		return _why_no_take(simulation, subject, command.target)
+	if command.order == SimActor.Order.OPEN:
+		return _why_no_open(simulation, subject, command.target)
 	return ""
+
+
+## A guarded chest is no reason: the actor walks there and finds it shut.
+static func _why_no_open(simulation: Simulation, opener: SimActor, chest_id: int) -> String:
+	if not opener.stats.picks_up:
+		return NO_PICKUP
+	var chest := ChestRules.find(simulation, chest_id)
+	if chest == null:
+		return UNKNOWN_CHEST
+	return OPEN_CHEST if chest.opened else ""
 
 
 static func _why_no_take(simulation: Simulation, taker: SimActor, item_id: int) -> String:
