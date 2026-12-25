@@ -115,28 +115,40 @@ func advance() -> void:
 
 
 ## Actor ids are the positions in the list, from 1, so a hunter can name an actor that comes later.
+## All are read before any is added: a refused run is never played, and finding free places in a
+## crowd is slow, so then they are added without bodies.
 func _read_actors(actors: Array, check: DataCheck) -> void:
-	var hunts: Dictionary[int, int] = {}
+	var read: Array[Dictionary] = []
+	var kinds: Array[ActorStats] = []
+	var places: Array[Vector2] = []
 	for index in actors.size():
 		var where := "actor %d" % (index + 1)
 		var data := check.object(actors[index], where, ActorData.KEYS, ActorData.OPTIONAL_KEYS)
-		var stats := ActorData.read_stats(data, where, check)
-		var at := check.point(data, "position", where)
-		# A refused run is never played, and finding free places in a crowd is slow.
+		read.append(data)
+		kinds.append(ActorData.read_stats(data, where, check))
+		places.append(check.point(data, "position", where))
+	var hunts: Dictionary[int, int] = {}
+	for index in read.size():
 		if not check.errors.is_empty():
-			stats.body_radius = 0.0
-		var id := simulation.add_actor(stats, at)
-		for item: Item in ActorData.read_worn(data, where, check):
-			simulation.actor(id).wear(item)
-		if data.has("room"):
-			_read_room(id, data, where, check)
-		if data.has("hunts"):
-			hunts[id] = check.integer(data, "hunts", where)
+			kinds[index].body_radius = 0.0
+		var id := simulation.add_actor(kinds[index], places[index])
+		_read_extras(id, read[index], check, hunts)
 	for id: int in hunts:
 		if hunts[id] == id or simulation.actor(hunts[id]) == null:
 			check.fail("actor %d" % id, "'hunts' must be the id of another actor")
 		else:
 			simulation.hunt(id, hunts[id])
+
+
+## What an actor that was added has besides its stats and place.
+func _read_extras(id: int, data: Dictionary, check: DataCheck, hunts: Dictionary[int, int]) -> void:
+	var where := "actor %d" % id
+	for item: Item in ActorData.read_worn(data, where, check):
+		simulation.actor(id).wear(item)
+	if data.has("room"):
+		_read_room(id, data, where, check)
+	if data.has("hunts"):
+		hunts[id] = check.integer(data, "hunts", where)
 
 
 func _read_room(id: int, data: Dictionary, where: String, check: DataCheck) -> void:
