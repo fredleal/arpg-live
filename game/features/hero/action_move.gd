@@ -4,8 +4,7 @@ extends Node
 ## walk the way they point on the screen, or attack. The last order wins: after another one, such
 ## as a click, a direction held since before says nothing until it changes.
 
-## In meters. How far ahead of the hero a destination is put. Short, so that pushing against a wall
-## does not send the hero the long way around it.
+## In meters. How far ahead of the hero a destination is put, unless a wall is closer.
 const AHEAD := 1.0
 ## In meters. With less than this left to walk, the destination moves ahead again.
 const REFILL := 0.5
@@ -86,13 +85,21 @@ func _walk(direction: Vector2) -> void:
 	# A wall can end the way before `_sent`, so what counts is where the order of the hero ends.
 	var ends := walker.order == SimActor.Order.NONE or from.distance_to(walker.order_point) < REFILL
 	var near := orders.given == _given and ends
-	var point := from + direction * AHEAD
+	var point := _ahead(from, direction)
 	# Against the edge of the floor the hero can stay put: the same order is not sent every frame.
 	if turned or (near and point.distance_to(_sent) > MIN_CHANGE):
 		_direction = direction
 		_sent = point
 		orders.move_to(point)
 		_given = orders.given
+
+
+## The point ahead, or how far a step can go towards it. Past a thin wall, the closest floor would be
+## on its other side.
+func _ahead(from: Vector2, direction: Vector2) -> Vector2:
+	var point := from + direction * AHEAD
+	var map := orders.world.simulation.floor_map
+	return map.slide(from, point) if map else point
 
 
 func _stop() -> void:
