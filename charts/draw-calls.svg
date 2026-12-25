@@ -4,17 +4,18 @@
 <text x="12" y="160" fill="#767e87">9</text>
 <text x="348" y="46" fill="#767e87" text-anchor="end">now 70</text>
 <text x="12" y="176" fill="#767e87">#110 12-24</text>
-<text x="348" y="176" fill="#767e87" text-anchor="end">#255 12-25</text>
-<polyline points="12,144 54,144 96,144 138,144 180,144 222,144 264,144 306,122.4 348,56" fill="none" stroke="#2f81f7" stroke-width="2"/>
+<text x="348" y="176" fill="#767e87" text-anchor="end">#270 12-25</text>
+<polyline points="12,144 49.3,144 86.7,144 124,144 161.3,144 198.7,144 236,144 273.3,122.4 310.7,56 348,56" fill="none" stroke="#2f81f7" stroke-width="2"/>
 <circle class="value" cx="12" cy="144" r="2.5" fill="#2f81f7"/>
-<circle class="value" cx="54" cy="144" r="2.5" fill="#2f81f7"/>
-<circle class="value" cx="96" cy="144" r="2.5" fill="#2f81f7"/>
-<circle class="value" cx="138" cy="144" r="2.5" fill="#2f81f7"/>
-<circle class="value" cx="180" cy="144" r="2.5" fill="#2f81f7"/>
-<circle class="value" cx="222" cy="144" r="2.5" fill="#2f81f7"/>
-<circle class="value" cx="264" cy="144" r="2.5" fill="#2f81f7"/>
-<circle class="value" cx="306" cy="122.4" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="49.3" cy="144" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="86.7" cy="144" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="124" cy="144" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="161.3" cy="144" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="198.7" cy="144" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="236" cy="144" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="273.3" cy="122.4" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="310.7" cy="56" r="2.5" fill="#2f81f7"/>
 <circle class="value" cx="348" cy="56" r="2.5" fill="#2f81f7"/>
-<circle cx="348" cy="56" r="6" fill="none" stroke="#d1731a" stroke-width="2"/>
+<circle cx="310.7" cy="56" r="6" fill="none" stroke="#d1731a" stroke-width="2"/>
 <text class="biggest" x="348" y="22" text-anchor="end" fill="#d1731a">#255: +46 (+191.7%)</text>
 </svg>
