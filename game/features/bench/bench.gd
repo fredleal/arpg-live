@@ -2,6 +2,7 @@ extends SceneTree
 ## The `task bench` command (docs/metrics.md). Arguments after `--`:
 ## `round <file>` measures each size once and saves it.
 ## `report <folder>` combines the saved rounds, prints them and saves `result.json`.
+## `compare <base> <head> <out>` saves which times of two files of `task measure` are only noise.
 
 const SIZES: Array[int] = [2, 50, 200]
 const TICKS := 1200
@@ -16,6 +17,8 @@ func _initialize() -> void:
 	if args.size() == 2 and args[0] == "round" and _round(args[1]):
 		quit(0)
 	elif args.size() == 2 and args[0] == "report" and _report(args[1]):
+		quit(0)
+	elif args.size() == 4 and args[0] == "compare" and _compare(args[1], args[2], args[3]):
 		quit(0)
 
 
@@ -48,8 +51,15 @@ func _report(folder: String) -> bool:
 	if not base.is_empty():
 		lines = BenchReport.comparison(base, current)
 		saved["base"] = base
+		saved["noise"] = BenchReport.noise(base, current)
 	print("\n".join(lines))
 	return _save(folder.path_join("result.json"), saved)
+
+
+func _compare(base_path: String, head_path: String, out: String) -> bool:
+	var base: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(base_path))
+	var head: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(head_path))
+	return _save(out, {"noise": BenchReport.noise(base["rules"], head["rules"])})
 
 
 ## Empty when the folder has no round of this version.

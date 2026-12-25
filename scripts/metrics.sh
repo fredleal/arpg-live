@@ -23,7 +23,9 @@ versions() { # <base ref> <folder of the head>
   # Both versions in turns, which is fairer for the times than one after the other.
   if ! task --dir "$2" bench BASE="$1"; then
     echo "::warning::The times per tick were not measured in turns; they are from the two separate runs."
-    rm -f "$2/build/bench/result.json"
+    # Which of the two separate times differ by noise only, which only the benchmark decides.
+    godot --headless --path "$2/game" -s res://features/bench/bench.gd -- compare \
+      "$PWD/build/base/build/metrics.json" "$(realpath "$2")/build/metrics.json" "$(realpath "$2")/build/bench/result.json"
   fi
 }
 
