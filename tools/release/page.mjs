@@ -14,7 +14,7 @@ const TYPES = {
 };
 const NAMED = 3;
 // Each merge runs on another machine, so only one job that measures both versions can compare these.
-const TIMES = /^(rules\.[^.]+\.(average|p95)\.value|start_time\.median_ms)$/;
+const TIMES = /^(rules\.[^.]+\.(average|p95|slowest)\.value|start_time\.median_ms)$/;
 
 // `log` is one record per commit: \x1e, the subject, \x1f and the body.
 export function pulls(log) {

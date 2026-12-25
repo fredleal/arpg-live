@@ -57,6 +57,9 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
   - An actor with a wall between it and where it goes (a `move` or a target) walks the shortest way there,
     turning at the corners of walls (ADR 0023). With a clear straight line it walks as without walls.
     With a wall between them, nothing is noticed or hit (below).
+  - At most **8** ways around walls are searched in one tick, for all actors together, in the order they act. An actor
+    whose turn does not come follows the way it has while its next corner is in sight, or else waits where it is.
+    A new `move` to the same tile keeps the way and needs no search.
   - A `move` to a point that cannot be walked to becomes a move to the closest point that can.
   - A point in a wall (a starting position, a `move`, a `teleport`, an added actor) becomes the nearest point of
     the floor. Of several, the one in the lowest row, then the lowest column.
