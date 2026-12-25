@@ -30,7 +30,9 @@ func show_look(simulation: Simulation) -> void:
 	look = fixed if fixed else DungeonLooks.of(simulation.seed_value)
 	_paint()
 	var map := floor_view.map()
-	_placed = DecorationPlan.of(map, look, simulation.seed_value) if map else []
+	_placed.clear()
+	if map:
+		_placed = DecorationPlan.of(map, look, simulation.seed_value)
 	_down.clear()
 	_instances.clear()
 	for kind in _meshes.size():
