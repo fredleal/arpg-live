@@ -31,6 +31,8 @@ var _shown: Simulation
 @onready var _sounds: FightSounds = $FightSounds
 @onready var _loot: LootView = $LootView
 @onready var _chests: ChestView = $ChestView
+@onready var _light: DungeonLight = $DungeonLight
+@onready var _torches: TorchView = $Torches
 
 
 func _ready() -> void:
@@ -43,6 +45,9 @@ func _ready() -> void:
 	var published: bool = (
 		scene_file_path == ProjectSettings.get_setting("application/run/main_scene")
 	)
+	_light.hero = _hero
+	_light.set_shadows(LightSetting.has_shadows(query))
+	_torches.hero = _hero
 	_progress = DungeonProgress.open(query, save_path if published else "")
 	start(_progress.seed_value)
 
@@ -102,6 +107,19 @@ func _show_run() -> void:
 	_sounds.follow(_world, _hero_id)
 	_loot.follow(_world, _hero_id)
 	_chests.follow(_world, _hero_id)
+	_show_light()
+
+
+## The bodies glow, so that they stand out also far from a torch. A run of another scene has no
+## rooms here, and so it may get few torches or none.
+func _show_light() -> void:
+	var rooms := DungeonGenerator.generate(RULES, _shown.seed_value).rooms
+	var torches: Array[Vector3] = []
+	if _view.map():
+		torches = TorchPlan.of(_view.map(), rooms, _shown.seed_value)
+	_torches.show_torches(torches)
+	for bodies: Node in [_hero, _bodies, _chests]:
+		Glow.on(bodies)
 
 
 ## A run without an exit, such as one of another scene, gets no marker.

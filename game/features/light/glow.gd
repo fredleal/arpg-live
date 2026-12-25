@@ -21,4 +21,5 @@ static func on(body: Node) -> void:
 		if shared.albedo_texture:
 			own.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
 		own.emission_energy_multiplier = ENERGY
-		mesh.material_override = own
+		# Not the override of the whole mesh: a look such as `EnrageLook` uses that one.
+		mesh.set_surface_override_material(0, own)

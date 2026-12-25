@@ -4,8 +4,8 @@ extends Node3D
 ## decorations, each kind as one object. It only draws.
 
 @export var floor_view: FloorView
-## A `daylight.tscn`.
-@export var daylight: Node3D
+## A `daylight.tscn` or a `dungeon_light.tscn`.
+@export var lighting: Node3D
 
 ## A look to wear instead of the one of the seed, for a test scene.
 var fixed: DungeonLook
@@ -60,8 +60,11 @@ func placed() -> Array[Decoration]:
 
 func _paint() -> void:
 	floor_view.paint(look.floor_color, look.wall_color)
-	(daylight.get_node("Light") as DirectionalLight3D).light_color = look.sun_color
-	var world: WorldEnvironment = daylight.get_node("Environment")
+	# A dark dungeon has no sun.
+	var sun := lighting.get_node_or_null("Light") as DirectionalLight3D
+	if sun:
+		sun.light_color = look.sun_color
+	var world: WorldEnvironment = lighting.get_node("Environment")
 	# The scene file shares one environment between all its instances.
 	var environment: Environment = world.environment.duplicate()
 	environment.background_color = look.background
