@@ -28,3 +28,20 @@ func test_a_dead_hero_loses_even_with_no_one_left() -> void:
 	_kill(simulation, 2)
 
 	assert_int(Outcome.of(simulation, 1)).is_equal(Outcome.Result.LOST)
+
+
+func test_a_hero_who_won_by_the_last_death_stays_the_winner() -> void:
+	var simulation := _fighters(2)
+	_kill(simulation, 2)
+	simulation.step()
+	_kill(simulation, 1)
+
+	assert_int(Outcome.of(simulation, 1)).is_equal(Outcome.Result.WON)
+
+
+func test_a_hero_alone_in_a_run_has_not_won_for_good() -> void:
+	var simulation := _fighters(1)
+
+	simulation.step()
+
+	assert_int(simulation.winner).is_equal(0)

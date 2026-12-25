@@ -73,6 +73,8 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
 - `exit` (optional): `{"position": [x, y], "radius": meters}`, with a radius above 0. The hero then wins by being
   alive within the radius (the edge included) of that point, also with enemies alive, and killing every enemy does
   not win. Without an exit the hero wins when it is the last one alive. A dead hero loses in both cases.
+  A win is final: it is taken at the end of a tick, and from then on the winner takes hits with `damage` 0 and
+  stays the winner. Without an exit, a hero who is the only actor of the run has had nothing to win yet.
   Like other points, an exit in a wall or outside the bounds becomes the nearest point of the floor.
 - `actors`: in the order they act. An actor's id is its place in the list, from 1. A starting position outside the
   floor is moved to the nearest point of it.

@@ -60,6 +60,24 @@ func test_a_glowing_body_keeps_its_color_without_light() -> void:
 	assert_bool(shared.emission_enabled).is_false()
 
 
+## Without a palette there is nothing to multiply by: Godot reads a missing texture as black.
+func test_a_body_without_a_palette_glows_with_its_color() -> void:
+	var body: Node3D = auto_free(Node3D.new())
+	var part := MeshInstance3D.new()
+	part.mesh = BoxMesh.new()
+	var shared := StandardMaterial3D.new()
+	shared.albedo_color = Color.RED
+	part.mesh.surface_set_material(0, shared)
+	body.add_child(part)
+	part.owner = body
+
+	Glow.on(body)
+
+	var own: StandardMaterial3D = part.material_override
+	assert_that(own.emission).is_equal(Color.RED)
+	assert_int(own.emission_operator).is_equal(BaseMaterial3D.EMISSION_OP_ADD)
+
+
 func test_the_warning_of_the_brute_needs_no_light() -> void:
 	var body: Node3D = auto_free(BRUTE.instantiate())
 

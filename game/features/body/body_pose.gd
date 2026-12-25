@@ -30,6 +30,7 @@ var _died_at := -1
 ## On the floor, in the world: toward whom it attacks and away from who hit it.
 var _toward: Vector2
 var _away: Vector2
+var _flash := BodyFlash.new()
 ## Which way it looks and which way it is turning to, as angles in the world.
 var _facing: float
 var _look: float
@@ -47,6 +48,7 @@ func show_actor(world: World, actor_id: int) -> void:
 	_keep_actor()
 	var moment := _moment()
 	transform = moves.pose(moment)
+	_flash.show_on(self, moment.hit_age)
 	_move_limbs(moment)
 
 
@@ -55,6 +57,11 @@ func shows_body() -> bool:
 	if not _actor.health.is_dead():
 		return true
 	return _died_at >= 0 and _world.clock() - _died_at < moves.die_ticks
+
+
+## Which way it looks now, on the floor of the world.
+func looks() -> Vector2:
+	return Vector2.UP.rotated(-_facing)
 
 
 func _keep_actor() -> void:
@@ -92,9 +99,10 @@ func _on_ticked(events: Array[SimEvent]) -> void:
 	_walked += step.length()
 	_last = _actor.position
 	_aim()
-	_turn(step)
+	# Before turning: a blow that kills leaves no order, only its hit says where it went.
 	for event: SimEvent in events:
 		_note(event)
+	_turn(step)
 
 
 func _note(event: SimEvent) -> void:

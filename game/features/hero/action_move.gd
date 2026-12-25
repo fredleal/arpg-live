@@ -14,11 +14,12 @@ const TURN := PI / 36
 const MIN_CHANGE := 0.05
 ## In screen units. Any length gives the same direction: the camera is orthographic.
 const PROBE := 100.0
+const CHOICE: AttackChoice = preload("res://features/hero/attack_choice.tres")
 
 @export var camera: Camera3D
 @export var orders: HeroOrders
-## Where the hero's front is -Z: an attack looks for an enemy there.
-@export var hero: Node3D
+## An attack looks for an enemy where this body looks.
+@export var hero: Hero
 
 ## On the floor, of the last walking order. Zero while nothing is pushed.
 var _direction := Vector2.ZERO
@@ -136,11 +137,20 @@ func _stop() -> void:
 func _attack() -> void:
 	if orders.hero().health.is_dead():
 		return
-	var front := -hero.global_basis.z
-	var facing := Vector2(front.x, front.z)
-	var target := pick(orders.targets(), orders.hero().position, facing)
+	var target := pick(orders.targets().filter(_can_choose), orders.hero().position, hero.looks())
 	if target:
 		orders.attack(target.id)
+
+
+## Whether the hero sees it, and it is on the screen or close.
+func _can_choose(target: SimActor) -> bool:
+	var from := orders.hero().position
+	if not orders.world.simulation.sees(from, target.position):
+		return false
+	if from.distance_to(target.position) <= CHOICE.close:
+		return true
+	var body := Vector3(target.position.x, PointerMove.BODY_HEIGHT, target.position.y)
+	return camera.get_viewport().get_visible_rect().has_point(camera.unproject_position(body))
 
 
 ## Swaps with the closest item in reach. One further away takes a tap.
