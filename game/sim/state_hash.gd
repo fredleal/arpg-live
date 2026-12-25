@@ -16,7 +16,7 @@ static func text(simulation: Simulation) -> String:
 	for each: SimActor in simulation.actors():
 		if each.memory != SimActor.Memory.NONE:
 			lines += _memory_line(each)
-	lines += _potions(simulation) + _dashes(simulation)
+	lines += _charges(simulation) + _potions(simulation) + _dashes(simulation)
 	var items := _items(simulation) + _chests(simulation)
 	return lines + items + _arrows(simulation)
 
@@ -24,6 +24,18 @@ static func text(simulation: Simulation) -> String:
 ## SHA-256 of `text`, as 64 lowercase hexadecimal digits.
 static func of(simulation: Simulation) -> String:
 	return text(simulation).sha256_text()
+
+
+## Nothing in a run in which nobody runs or is stunned, for the same reason as `_items`.
+static func _charges(simulation: Simulation) -> String:
+	var lines := ""
+	for each: SimActor in simulation.actors():
+		if ChargerRules.runs(each):
+			var to := [_millimeters(each.charge.end.x), _millimeters(each.charge.end.y)]
+			lines += "runs %d %d %d\n" % ([each.id] + to)
+		elif ChargerRules.busy(each):
+			lines += "stunned %d %d\n" % [each.id, each.charge.stun_until]
+	return lines
 
 
 static func _memory_line(hunter: SimActor) -> String:

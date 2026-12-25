@@ -2,14 +2,14 @@ class_name SimEvent
 extends RefCounted
 ## Plain data about something that happened in one tick.
 
-enum Kind { HIT, DEATH, PREPARE, SWAP, HEAL, FIND }
+enum Kind { HIT, DEATH, PREPARE, SWAP, HEAL, FIND, STUN }
 
 var kind: Kind
-## Who hit, who died, who began to prepare an attack or a heal, traded places, healed or found an
-## item.
+## Who hit or died, began to prepare an attack or a heal, traded places, healed, found an item or
+## is stunned.
 var actor: int
 ## Who was hit or healed, or is about to be, or gave up its place, or the id of the item. Not for
-## a death.
+## a death or a stun.
 var target: int
 ## Only for a hit.
 var damage: int

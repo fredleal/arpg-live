@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="BodyMoves" format=3]
+
+[ext_resource type="Script" path="res://features/body/body_moves.gd" id="1_moves"]
+
+[resource]
+script = ExtResource("1_moves")
+stride_meters = 0.6
+bob_meters = 0.08
+sway_degrees = 3.0
+attack_ticks = 18
+lunge_meters = 0.45
+lunge_degrees = 14.0
+windup_meters = 0.6
+hit_ticks = 12
+knock_meters = 0.2
+squash = 0.1
+die_ticks = 40
+lie_meters = 0.5
+step_degrees = 38.0
+raised_degrees = Vector2(-45, 55)
+struck_degrees = Vector2(35, -30)
+flail_degrees = 35.0

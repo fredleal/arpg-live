@@ -38,6 +38,7 @@ static func _is_in_room(hunter: SimActor, at: Vector2) -> bool:
 static func go_home(boss: SimActor) -> void:
 	boss.health.restore()
 	boss.preparing = 0
+	boss.charge = null
 	boss.prepared = null
 	boss.attack = boss.stats.attack
 	boss.memory = SimActor.Memory.NONE

@@ -132,9 +132,7 @@ func routes() -> FloorRoutes:
 
 ## Ends every order about an actor that has no health left. `step` calls it, and developer commands.
 func die(dead: SimActor) -> void:
-	dead.order = SimActor.Order.NONE
-	dead.memory = SimActor.Memory.NONE
-	dead.preparing = 0
+	dead.halt()
 	dead.dash = null
 	for each: SimActor in _actors.values():
 		if each.preparing == dead.id:
@@ -169,7 +167,7 @@ func _act(each: SimActor) -> void:
 	var left := BossRules.is_left(self, each)
 	if left:
 		BossRules.go_home(each)
-	if each.preparing != 0:
+	if each.preparing != 0 or ChargerRules.busy(each):
 		PrepareRules.finish(self, each)
 		return
 	if each.prey != 0 and not left:
