@@ -13,6 +13,8 @@ extends Resource
 ## How it heals its friends, which makes it a healer (`HealerRules`). It is prepared like an attack.
 ## Null for the others.
 @export var heal: AttackStats
+## A quick way out on command (`DashRules`). Null for the actors that cannot dash.
+@export var dash: DashStats
 ## Below half of its health it walks this many times as fast, and waits this much less from one
 ## attack to the next. 0 changes nothing.
 @export var haste: float

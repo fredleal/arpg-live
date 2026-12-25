@@ -1,4 +1,4 @@
-# ADR 0037: Potions are items that are carried, and drinking is a command
+# ADR 0038: Potions are items that are carried, and drinking is a command
 
 - Status: Accepted
 - Date: 2026-12-25

@@ -83,11 +83,13 @@ func test_the_robot_drinks_below_a_third_of_its_health() -> void:
 	assert_array(_drinks(simulation)).has_size(1)
 
 
-func test_the_button_does_not_cover_the_minimap() -> void:
+func test_the_button_covers_neither_the_minimap_nor_the_dash_button() -> void:
 	var button: Control = _scene("potion/potion_button").get_node("Drink")
 	var map: Control = _scene("minimap/minimap").get_node("Box")
 	# Both hang from the bottom right corner.
 	assert_float(button.offset_bottom).is_less(map.offset_top)
+	var dash: Control = _scene("dash/dash").get_node("Layer/Button")
+	assert_float(button.offset_bottom).is_less(dash.offset_top)
 
 
 func _scene(named: String) -> Node:

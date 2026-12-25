@@ -56,6 +56,10 @@ attack={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,"device":-1,"keycode":32), Object(InputEventJoypadButton,"device":-1,"button_index":0)]
 }
+dash={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"device":-1,"keycode":4194325), Object(InputEventJoypadButton,"device":-1,"button_index":10)]
+}
 pause={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,"device":-1,"keycode":4194305), Object(InputEventJoypadButton,"device":-1,"button_index":6)]

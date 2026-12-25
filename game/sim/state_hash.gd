@@ -16,8 +16,9 @@ static func text(simulation: Simulation) -> String:
 	for each: SimActor in simulation.actors():
 		if each.memory != SimActor.Memory.NONE:
 			lines += _memory_line(each)
-	lines += _potions(simulation) + _items(simulation)
-	return lines + _chests(simulation) + _arrows(simulation)
+	lines += _potions(simulation) + _dashes(simulation)
+	var items := _items(simulation) + _chests(simulation)
+	return lines + items + _arrows(simulation)
 
 
 ## SHA-256 of `text`, as 64 lowercase hexadecimal digits.
@@ -37,6 +38,16 @@ static func _potions(simulation: Simulation) -> String:
 	for each: SimActor in simulation.actors():
 		if each.potions > 0:
 			lines += "potions %d %d\n" % [each.id, each.potions]
+	return lines
+
+
+## Only for a dash that is under way or cooling down, so that other runs keep their hash.
+static func _dashes(simulation: Simulation) -> String:
+	var lines := ""
+	for each: SimActor in simulation.actors():
+		var tick := simulation.tick_count
+		if each.dash != null and (each.is_dashing(tick) or tick < each.dash.ready):
+			lines += "dash %d %d %d\n" % [each.id, each.dash.end, each.dash.ready]
 	return lines
 
 

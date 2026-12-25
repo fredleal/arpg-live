@@ -55,10 +55,18 @@ func advance() -> void:
 	# The rules ignore the orders of the dead, but the recording and the log would keep them.
 	if orders.hero().health.is_dead():
 		release()
+	elif orders.is_dashing():
+		return
 	elif not pushed.is_zero_approx():
 		_walk(_on_floor(pushed))
 	else:
 		_stop()
+
+
+## The direction on the floor that the keys or the stick point, or zero.
+func heading() -> Vector2:
+	var pushed := _pushed()
+	return Vector2.ZERO if pushed.is_zero_approx() else _on_floor(pushed)
 
 
 ## The closest target in the half of the floor that `facing` points to, else the closest one.

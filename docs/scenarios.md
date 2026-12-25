@@ -95,6 +95,16 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
     - Closer to its prey than `keep_distance`, it steps away before anything else.
     - It uses `attack` only while it sees no friend within `detection`. With all three numbers of `attack` at 0 it then
       only keeps away.
+  - `dash` (optional): `{"distance": meters, "ticks", "cooldown_ticks"}`, what a `dash` command does (ADR 0037).
+    Without it the actor cannot dash. `distance` is from 0 to 100, `ticks` from 1 to 600 and `cooldown_ticks` never
+    negative.
+    - For `ticks` ticks, from the tick of the command, the actor covers `distance` in equal steps in the direction of
+      the command. Walls stop it or let it slide, as a walk, and bodies do not.
+    - Blows and arrows miss it on all of those ticks. An arrow flies on. A heal still reaches it.
+    - It drops its order and what it was preparing. Orders that arrive meanwhile are obeyed afterwards.
+    - On the last tick, if it would stand on a body, it ends at the first free spot back along the way it came,
+      trying five per step, or else at a free spot nearby.
+    - The next dash is allowed `cooldown_ticks` after the command of this one, and never while it lasts.
   - `haste` (optional, never negative, 0 without it): below half of its maximum health the actor walks this many times
     as fast, and each `cooldown_ticks` is divided by it. Preparations stay as long.
   - `room` (optional, `[x, y, width, height]` in meters): the actor starts inside it and never leaves it. A hunter whose
@@ -137,6 +147,7 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
   of an actor. A position in a wall becomes the nearest point of the floor.
 - `developer` (optional, `true` or `false`, `false` without it): whether the simulation obeys developer commands.
 - `commands` (may be empty, or one packed string, see `docs/recordings.md`): `tick` (from 1), `actor`, and exactly one of `move` (`[x, y]`), `attack` (actor id),
+  `dash` (`[x, y]`, a direction of any length; `[0, 0]` is taken as `[1, 0]`),
   `take` (item id, see "Items"), `open` (chest id, see "Chests"), `drink` (`true`, see "Potions") or a developer command. Ids of actors that do not exist are allowed. Commands of the same tick apply in the order listed.
 
 ### Developer commands

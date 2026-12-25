@@ -10,6 +10,9 @@ var actor_id: int
 ## How many orders were given, so that a device can tell whether another one spoke after it.
 var given := 0
 
+## The tick of the run when the last dash was asked for.
+var _dash_tick := -1
+
 
 func move_to(point: Vector2) -> void:
 	given += 1
@@ -36,6 +39,18 @@ func drink() -> void:
 func open(chest_id: int) -> void:
 	given += 1
 	world.send(SimCommand.open(actor_id, chest_id))
+
+
+## Not counted in `given`: a direction still held goes on after the dash.
+func dash(way: Vector2) -> void:
+	_dash_tick = world.simulation.tick_count
+	world.send(SimCommand.dash(actor_id, way.snapped(PRECISION)))
+
+
+## Whether a dash is asked for or under way. A walk sent now would lead back where it began.
+func is_dashing() -> bool:
+	var tick := world.simulation.tick_count
+	return _dash_tick == tick or hero().is_dashing(tick + 1)
 
 
 func hero() -> SimActor:
