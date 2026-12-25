@@ -48,14 +48,16 @@ static func _get_past(
 ## The point itself when the body fits there, or else the nearest free spot tried around it.
 ## The point too when none has room.
 static func place(simulation: Simulation, body: SimActor, at: Vector2) -> Vector2:
-	if _fits(simulation, body, at):
+	# Listed once: a crowd on one spot tries thousands of spots for each body.
+	var others := simulation.actors()
+	if _fits(others, body, at):
 		return at
 	for ring in range(1, RINGS + 1):
 		var best := at
 		for offset: Vector2i in _ring(ring):
 			var spot := at + Vector2(offset) * SPACING
 			var closer := best == at or at.distance_squared_to(spot) < at.distance_squared_to(best)
-			if closer and _is_reachable(simulation, at, spot) and _fits(simulation, body, spot):
+			if closer and _is_reachable(simulation, at, spot) and _fits(others, body, spot):
 				best = spot
 		if best != at:
 			return best
@@ -90,9 +92,13 @@ static func _apart(body: SimActor, other: SimActor) -> float:
 
 ## Whether the body would be clear of every living one there, apart from `partner`.
 static func _fits(
-	simulation: Simulation, body: SimActor, at: Vector2, partner: SimActor = null
+	others: Array[SimActor], body: SimActor, at: Vector2, partner: SimActor = null
 ) -> bool:
-	for other: SimActor in simulation.actors():
+	var radius := body.stats.body_radius
+	for other: SimActor in others:
+		# Most are far: they are left before anything that costs a call.
+		if at.distance_to(other.position) >= radius + other.stats.body_radius:
+			continue
 		if other == body or other == partner or other.health.is_dead():
 			continue
 		if at.distance_to(other.position) < _apart(body, other):
@@ -154,8 +160,8 @@ static func _may_trade(
 	if _way(simulation, blocker.position, goal) >= _way(simulation, walker.position, goal):
 		return false
 	return (
-		_fits(simulation, walker, blocker.position, blocker)
-		and _fits(simulation, blocker, walker.position, walker)
+		_fits(simulation.actors(), walker, blocker.position, blocker)
+		and _fits(simulation.actors(), blocker, walker.position, walker)
 	)
 
 
