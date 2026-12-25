@@ -21,11 +21,17 @@ func _ready() -> void:
 	_hero = _add_fighter(Vector2.ZERO)
 	_enemy = _add_fighter(Vector2(1, 0))
 	_sounds.follow(_world, _hero)
+	_world.ticked.connect(_stop_enemy)
 	_show_waves()
 	_list.add_child(_buttons)
 	_add_button("Hit", func() -> void: _world.send(SimCommand.attack(_enemy, _hero)))
 	_add_button("Heal", func() -> void: _world.simulation.actor(_hero).health.restore())
 	_add_button("Pause", func() -> void: _world.paused = not _world.paused)
+
+
+## One tap is one hit: an attack order would repeat until the hero dies.
+func _stop_enemy(_events: Array[SimEvent]) -> void:
+	_world.simulation.actor(_enemy).order = SimActor.Order.NONE
 
 
 func _show_waves() -> void:

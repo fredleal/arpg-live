@@ -13,6 +13,9 @@ const FADE_SECONDS := 1.2
 var _world: World
 var _hero_id: int
 var _fight_ticks := 0
+## Both are found once per tick, so that a frame only compares.
+var _fighting := false
+var _low := false
 var _on := true
 ## A browser plays nothing before the first press.
 var _pressed := false
@@ -59,6 +62,8 @@ func follow(world: World, hero_id: int) -> void:
 	_world = world
 	_hero_id = hero_id
 	_fight_ticks = 0
+	_fighting = false
+	_low = false
 	if not _world.ticked.is_connected(_hear):
 		_world.ticked.connect(_hear)
 
@@ -87,12 +92,9 @@ func level(layer: MusicMaker.Layer) -> float:
 func update(seconds: float = FADE_SECONDS) -> void:
 	var paused := _world != null and _world.paused
 	var full := LOWERED if paused or _hidden else 1.0
-	var running := _world != null and _is_running()
-	var fighting := running and _fight_ticks > 0
-	var low := running and _is_low()
 	_fade(MusicMaker.Layer.CALM, full, seconds)
-	_fade(MusicMaker.Layer.FIGHT, full if fighting else 0.0, seconds)
-	_fade(MusicMaker.Layer.LOW, full if low else 0.0, seconds)
+	_fade(MusicMaker.Layer.FIGHT, full if _fighting else 0.0, seconds)
+	_fade(MusicMaker.Layer.LOW, full if _low else 0.0, seconds)
 
 
 func _is_running() -> bool:
@@ -109,6 +111,9 @@ func _hear(events: Array[SimEvent]) -> void:
 	for event: SimEvent in events:
 		if event.kind == SimEvent.Kind.HIT or event.kind == SimEvent.Kind.PREPARE:
 			_fight_ticks = FIGHT_TICKS
+	var running := _is_running()
+	_fighting = running and _fight_ticks > 0
+	_low = running and _is_low()
 
 
 func _fade(layer: MusicMaker.Layer, to: float, seconds: float) -> void:

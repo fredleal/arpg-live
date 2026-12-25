@@ -43,16 +43,22 @@ func test_the_fight_layer_comes_with_a_hit_and_goes_after_a_quiet_while() -> voi
 
 	_assert_levels(1.0, 1.0, 0.0)
 
-	for tick in FightMusic.FIGHT_TICKS:
+	for tick in FightMusic.FIGHT_TICKS - 1:
 		_world.step()
+	_music.update()
+	_assert_levels(1.0, 1.0, 0.0)
+
+	_world.step()
 	_music.update()
 
 	_assert_levels(1.0, 0.0, 0.0)
+	assert_bool(_world.simulation.actor(_hero).health.is_dead()).is_false()
 
 
 func test_the_low_layer_comes_with_a_third_of_the_health() -> void:
 	_press()
 	_world.simulation.actor(_hero).health.apply_damage(7)
+	_world.step()
 	_music.update()
 
 	_assert_levels(1.0, 0.0, 1.0)
@@ -103,6 +109,8 @@ func _press() -> void:
 func _hit_hero() -> void:
 	_world.send(SimCommand.attack(_enemy, _hero))
 	_world.step()
+	# One hit: an attack order would repeat until the hero dies.
+	_world.simulation.actor(_enemy).order = SimActor.Order.NONE
 	_music.update()
 
 
