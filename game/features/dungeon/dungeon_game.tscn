@@ -3,7 +3,8 @@
 [ext_resource type="Script" path="res://features/dungeon/dungeon_game.gd" id="1_test"]
 [ext_resource type="Script" path="res://core/world.gd" id="2_world"]
 [ext_resource type="PackedScene" path="res://features/room/floor_view.tscn" id="3_view"]
-[ext_resource type="PackedScene" path="res://features/room/daylight.tscn" id="4_daylight"]
+[ext_resource type="PackedScene" path="res://features/light/dungeon_light.tscn" id="4_light"]
+[ext_resource type="PackedScene" path="res://features/light/torch_view.tscn" id="26_torches"]
 [ext_resource type="PackedScene" path="res://features/room/iso_camera.tscn" id="5_camera"]
 [ext_resource type="PackedScene" path="res://features/hero/hero.tscn" id="6_hero"]
 [ext_resource type="PackedScene" path="res://features/hero/destination_marker.tscn" id="7_marker"]
@@ -33,11 +34,13 @@ script = ExtResource("2_world")
 
 [node name="FloorView" parent="." instance=ExtResource("3_view")]
 
-[node name="Daylight" parent="." instance=ExtResource("4_daylight")]
+[node name="DungeonLight" parent="." instance=ExtResource("4_light")]
 
-[node name="Looks" parent="." node_paths=PackedStringArray("floor_view", "daylight") instance=ExtResource("24_looks")]
+[node name="Torches" parent="." instance=ExtResource("26_torches")]
+
+[node name="Looks" parent="." node_paths=PackedStringArray("floor_view", "lighting") instance=ExtResource("24_looks")]
 floor_view = NodePath("../FloorView")
-daylight = NodePath("../Daylight")
+lighting = NodePath("../DungeonLight")
 
 [node name="Hero" parent="." instance=ExtResource("6_hero")]
 
