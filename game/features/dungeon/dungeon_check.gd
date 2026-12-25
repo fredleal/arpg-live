@@ -4,7 +4,8 @@ extends SceneTree
 
 const RULES: DungeonRules = preload("res://features/dungeon/dungeon.tres")
 const PRINTED := 3
-const LIMIT_SECONDS := 60.0
+## 10,000 seeds take about 45 s on a slow machine of CI.
+const LIMIT_SECONDS := 120.0
 ## The most that making one dungeon may take, on average.
 const LIMIT_MS_PER_DUNGEON := 20.0
 
