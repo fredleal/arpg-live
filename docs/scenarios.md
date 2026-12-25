@@ -119,8 +119,8 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
     `name`, `kind` (`"weapon"`, `"armor"` or `"charm"`) and, optional, what it adds: `damage`, `max_health` (whole
     numbers) and `speed` (meters per second). `nothing` and the weights are whole numbers, never negative.
 - `developer` (optional, `true` or `false`, `false` without it): whether the simulation obeys developer commands.
-- `commands` (may be empty, or one packed string, see `docs/recordings.md`): `tick` (from 1), `actor`, and exactly one of `move` (`[x, y]`), `attack` (actor id) or a
-  developer command. Ids of actors that do not exist are allowed. Commands of the same tick apply in the order listed.
+- `commands` (may be empty, or one packed string, see `docs/recordings.md`): `tick` (from 1), `actor`, and exactly one of `move` (`[x, y]`), `attack` (actor id),
+  `take` (item id, see "Items") or a developer command. Ids of actors that do not exist are allowed. Commands of the same tick apply in the order listed.
 
 ### Developer commands
 
@@ -139,8 +139,12 @@ Ignored unless `developer` is `true`. Those about a dead actor, or one that does
   each item is its weight over the sum of `nothing` and all the weights. The item lies where the actor died.
 - After all actors have acted, each living actor with `picks_up` takes the items at most **0.5 meters** from it, in the
   order they got to the floor.
-- It wears one item of each kind. Another of the same kind, better or worse, is swapped with it: the old one lies where
-  the new one was, and is not taken back until the actor has been farther than 0.5 meters from it.
+- It wears one item of each kind, and takes by walking over it only one of a kind it does not wear. Others stay on the
+  floor.
+- Items have ids from 1, in the order they get to the floor. A `take` order walks the actor to the item and, within
+  0.5 meters, swaps it with the worn one of its kind: the old one lies where the new one was, with a new id. The order
+  ends there, or when the item is no longer on the floor. An actor without `picks_up`, or an item that is not on the
+  floor, makes the command ignored.
 - Worn items add to the numbers of the actor. `damage` and `speed` never go below 0, nor `max_health` below 1.
 - A change of maximum health keeps the damage taken, so swapping back and forth does not heal. It never kills: health
   stays at least 1, and the rest of the damage counts again when the maximum grows.
@@ -151,7 +155,7 @@ Ignored unless `developer` is `true`. Those about a dead actor, or one that does
 - `ticks`: how many ticks to run, at 60 per second, from 0 to 216000.
 - `expect` (not empty): each entry has a `tick` from 0 to `ticks` and is checked after that tick ran; tick 0 is the
   start. It has one of:
-  - `actor` and at least one of `position`, `health`, `max_health`, `order` (`"none"`, `"move"` or `"attack"`) or
+  - `actor` and at least one of `position`, `health`, `max_health`, `order` (`"none"`, `"move"`, `"attack"` or `"take"`) or
     `wears` (the names of its items, weapon first, then armor and charm);
   - `floor`: all the items on the floor, as `{"item": <name>, "position": [x, y]}`, in the order they got there;
   - `events`: everything that happened in that tick, in order; `[]` means nothing. An event is
