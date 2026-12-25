@@ -116,6 +116,13 @@ Follow `docs/setup.md` Phase 7. Record the Claude usage consumed by the run in t
 
 Append dated entries here (newest first): what was done, versions installed, problems found.
 
+- 2026-12-25 — Fred chose a direction for the game: a dungeon with hordes and a companion that fights by itself
+  (`docs/game-design.md`). #256 to #265 replace the batch of Saturday: first the rules lose what locks them to one hero
+  against everyone, then a prototype in a test scene. #233 to #238 wait until Fred has played it.
+  Problems found: #214 and #247 passed alone and failed together, so `night` was red until #268: a test had the number
+  of kinds of enemies written in it. The review of the second package (#255) stopped at its limit of 40 steps, which is
+  100 now, and then found that a second finger could not drink a potion (#269).
+
 - 2026-12-25 (evening) — **Second package: `night` into `develop`.**
 
   32 pull requests since the first package, frozen at `cd8da5d8`. Checked together: lint, 734 tests, the simulations,
