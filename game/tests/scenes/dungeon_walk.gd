@@ -30,7 +30,6 @@ func _ready() -> void:
 	_orders.world = _world
 	_orders.actor_id = _hero_id
 	_effects.follow(_world)
-	_effects.track(_hero_id, _hero)
 	_show_run()
 
 
@@ -46,7 +45,6 @@ func _show_run() -> void:
 	_shown = _world.simulation
 	_pointer.release()
 	_hero.follow(_world, _hero_id)
-	_hero.visible = not _shown.actor(_hero_id).health.is_dead()
 	_marker.follow(_world, _hero_id)
 	_view.follow(_world, _hero_id)
 	_bodies.show_run(_world, _hero_id)

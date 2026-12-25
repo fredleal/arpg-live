@@ -80,7 +80,9 @@ func test_a_dead_or_forgotten_enemy_is_not_drawn() -> void:
 	await _tap(Vector2(-2, -1))
 	var bodies: Node = _panel.get_node("Bodies")
 	_world.send(SimCommand.kill(3))
-	_world.step()
+	# Long enough to fall.
+	for i in 60:
+		_world.step()
 	await get_tree().process_frame
 	assert_bool(bodies.get_child(0).visible).is_false()
 

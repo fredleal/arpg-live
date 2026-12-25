@@ -9,17 +9,11 @@ static func decide(simulation: Simulation, archer: SimActor, prey: SimActor) -> 
 	if distance < archer.stats.keep_distance:
 		var step := archer.speed() / Simulation.TICKS_PER_SECOND
 		var away := prey.position.direction_to(archer.position)
-		var back := _walked(simulation, archer.position, archer.position + away * step)
-		# Cornered, or nearly: it would hardly get farther, so it shoots.
-		if back.distance_to(prey.position) - distance > step * 0.5:
+		var back := Walking.slid(simulation, archer.position, archer.position + away * step)
+		# Cornered by walls or a body, or nearly: it would hardly get farther, so it shoots.
+		var gains := back.distance_to(prey.position) - distance > step * 0.5
+		if gains and BodyRules.in_the_way(simulation, archer, back) == null:
 			archer.order = SimActor.Order.MOVE
 			archer.order_point = back
 			return
 	ChaserRules.decide(archer, prey)
-
-
-## Where a step ends: walls and the bounds stop it.
-static func _walked(simulation: Simulation, from: Vector2, to: Vector2) -> Vector2:
-	if simulation.floor_map == null:
-		return simulation.inside_bounds(to)
-	return simulation.floor_map.slide(from, to)

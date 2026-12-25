@@ -13,4 +13,5 @@ cooldown_ticks = 30
 script = ExtResource("1_stats")
 speed = 4.0
 max_health = 100
+body_radius = 0.4
 attack = SubResource("attack")

@@ -15,4 +15,5 @@ script = ExtResource("1_actor")
 speed = 2.0
 max_health = 80
 detection = 9.0
+body_radius = 0.6
 attack = SubResource("attack")

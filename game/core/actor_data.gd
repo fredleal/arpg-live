@@ -3,7 +3,7 @@ extends RefCounted
 ## One actor as plain data, in both directions. The format is in `docs/scenarios.md`.
 
 const KEYS: Array[String] = ["position", "speed", "max_health", "detection", "attack"]
-const OPTIONAL_KEYS: Array[String] = ["hunts", "keep_distance", "picks_up", "drops"]
+const OPTIONAL_KEYS: Array[String] = ["hunts", "body_radius", "keep_distance", "picks_up", "drops"]
 
 
 static func read_stats(data: Dictionary, where: String, check: DataCheck) -> ActorStats:
@@ -11,6 +11,8 @@ static func read_stats(data: Dictionary, where: String, check: DataCheck) -> Act
 	stats.speed = check.number(data, "speed", where)
 	stats.max_health = check.integer(data, "max_health", where)
 	stats.detection = check.number(data, "detection", where)
+	# Optional: without it the actor has no body.
+	stats.body_radius = check.number(data, "body_radius", where)
 	# Optional: without it the actor never steps back.
 	stats.keep_distance = check.number(data, "keep_distance", where)
 	var attack := check.object(
@@ -20,7 +22,7 @@ static func read_stats(data: Dictionary, where: String, check: DataCheck) -> Act
 		["prepare_ticks", "arrow_speed"]
 	)
 	stats.attack = _read_attack(attack, where, check)
-	for key: String in ["speed", "detection", "keep_distance"]:
+	for key: String in ["speed", "detection", "body_radius", "keep_distance"]:
 		check.at_least(data, key, 0, where)
 	check.at_least(data, "max_health", 1, where)
 	stats.picks_up = check.boolean(data, "picks_up", where)
@@ -52,6 +54,8 @@ static func write(stats: ActorStats, position: Vector2, prey: int) -> Dictionary
 		"attack": _attack_data(stats.attack),
 	}
 	# Left out at 0, so that older recordings are written as before.
+	if stats.body_radius > 0:
+		data["body_radius"] = stats.body_radius
 	if stats.keep_distance > 0.0:
 		data["keep_distance"] = stats.keep_distance
 	if prey != 0:
