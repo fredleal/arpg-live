@@ -8,6 +8,7 @@ EXIT,EXIT,SAÍDA
 SEED,Seed %d,Semente %d
 SOUND_ON,Sound on,Som ligado
 SOUND_OFF,Sound off,Som desligado
+CAMERA_SHAKE,Camera shake,Tremor da câmera
 LOADING,Loading…,Carregando…
 NOT_LOADED,The game could not load. Check your internet connection and try again.,O jogo não carregou. Verifique sua conexão com a internet e tente de novo.
 CANNOT_RUN,This browser cannot run the game.,Este navegador não consegue rodar o jogo.
