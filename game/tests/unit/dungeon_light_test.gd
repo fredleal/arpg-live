@@ -91,6 +91,23 @@ func test_the_warning_of_the_brute_needs_no_light() -> void:
 	assert_bool((body.get_node("PrepareWarning/Mark") as Label3D).shaded).is_false()
 
 
+## A material that is freed with its body, while the renderer still draws it, prints errors in a
+## browser. So one glow is made for each material, and kept.
+func test_bodies_of_one_kind_share_their_glow() -> void:
+	var one: Node = auto_free(BRUTE.instantiate())
+	var other: Node = auto_free(BRUTE.instantiate())
+
+	Glow.on(one)
+	Glow.on(other)
+
+	var glows := func(body: Node) -> Array:
+		var parts := body.find_children("*", "MeshInstance3D", true, false)
+		return parts.map(
+			func(part: MeshInstance3D) -> Material: return part.get_surface_override_material(0)
+		)
+	assert_bool(glows.call(one) == glows.call(other)).is_true()
+
+
 func _light() -> DungeonLight:
 	var light: DungeonLight = auto_free(LIGHT.instantiate())
 	add_child(light)
