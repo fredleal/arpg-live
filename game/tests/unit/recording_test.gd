@@ -58,6 +58,23 @@ func test_a_command_after_the_end_is_refused() -> void:
 	assert_array(check.errors).contains(["recording: a command comes after the last tick"])
 
 
+func test_a_copied_fight_keeps_its_exit() -> void:
+	var simulation := Simulation.new(0, Rect2(-8, -8, 16, 16))
+	simulation.exit_point = Vector2(3, -2)
+	simulation.exit_radius = 1.5
+	var recording := Recording.of_start(simulation)
+	recording["ticks"] = 0
+
+	var text := Situation.write(recording, simulation, {})
+	var check := DataCheck.new()
+	var opened := Recording.replay(Situation.read(text, check)["recording"], check)
+
+	assert_array(check.errors).is_empty()
+	assert_vector(opened.exit_point).is_equal(Vector2(3, -2))
+	assert_float(opened.exit_radius).is_equal(1.5)
+	assert_str(StateHash.of(opened)).is_equal(StateHash.of(simulation))
+
+
 func _replay(data: Dictionary) -> Simulation:
 	var check := DataCheck.new()
 	var simulation := Recording.replay(data, check)
