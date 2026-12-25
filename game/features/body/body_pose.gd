@@ -2,7 +2,19 @@ class_name BodyPose
 extends Node3D
 ## Moves the shapes of one body as its actor walks, attacks, is hit and dies. It reads the state
 ## and the events of the simulation and counts in ticks, so it keeps the speed of the world and
-## stands still with it. The shapes are its children.
+## stands still with it. The shapes are its children; those of `LIMBS` also turn on their own.
+
+## Any of them can be missing. Each hangs from its joint, which is the origin of its shapes.
+const LIMBS: Dictionary[String, BodyMoves.Limb] = {
+	"ArmLeft": BodyMoves.Limb.ARM_LEFT,
+	"ArmRight": BodyMoves.Limb.ARM_RIGHT,
+	"LegLeft": BodyMoves.Limb.LEG_LEFT,
+	"LegRight": BodyMoves.Limb.LEG_RIGHT,
+}
+## Down the screen and to the left, so that a new body shows its face and its side.
+const FIRST_LOOK := Vector2.DOWN
+## How far a body can turn in one tick.
+const TURN := PI / 12
 
 @export var moves: BodyMoves
 
@@ -18,6 +30,11 @@ var _died_at := -1
 ## On the floor, in the world: toward whom it attacks and away from who hit it.
 var _toward: Vector2
 var _away: Vector2
+## Which way it looks and which way it is turning to, as angles in the world.
+var _facing: float
+var _look: float
+## How each limb hangs in the scene.
+var _rest: Dictionary[Node3D, Basis] = {}
 
 
 ## Call it every frame: it takes the pose of the actor at the current tick.
@@ -28,7 +45,9 @@ func show_actor(world: World, actor_id: int) -> void:
 		_world.ticked.connect(_on_ticked)
 	_actor_id = actor_id
 	_keep_actor()
-	transform = moves.pose(_moment())
+	var moment := _moment()
+	transform = moves.pose(moment)
+	_move_limbs(moment)
 
 
 ## Whether the body is on the screen: it lives, or it is still falling.
@@ -50,6 +69,17 @@ func _keep_actor() -> void:
 	_died_at = -1
 	_toward = Vector2.ZERO
 	_away = Vector2.ZERO
+	_look = _angle(FIRST_LOOK)
+	_facing = _look
+
+
+func _move_limbs(moment: BodyMoment) -> void:
+	for part: String in LIMBS:
+		var limb: Node3D = get_node_or_null(part)
+		if limb == null:
+			continue
+		var rest: Basis = _rest.get_or_add(limb, limb.basis)
+		limb.basis = moves.limb(LIMBS[part], moment) * rest
 
 
 func _on_ticked(events: Array[SimEvent]) -> void:
@@ -57,11 +87,12 @@ func _on_ticked(events: Array[SimEvent]) -> void:
 	if _world.simulation.actor(_actor_id) == null:
 		return
 	_keep_actor()
-	var step := _actor.position.distance_to(_last)
-	_walking = step > 0.0
-	_walked += step
+	var step := _actor.position - _last
+	_walking = step != Vector2.ZERO
+	_walked += step.length()
 	_last = _actor.position
 	_aim()
+	_turn(step)
 	for event: SimEvent in events:
 		_note(event)
 
@@ -84,6 +115,21 @@ func _aim() -> void:
 		_aim_at(_actor.order_target)
 
 
+## It looks where it walks. Standing, it looks at whom it attacks, and at once when it strikes.
+func _turn(step: Vector2) -> void:
+	var struck := _actor.last_attack_tick == _world.simulation.tick_count
+	var attacks := struck or _actor.preparing != 0 or _actor.order == SimActor.Order.ATTACK
+	var look := _toward if struck or (attacks and not _walking) else step
+	if not look.is_zero_approx():
+		_look = _angle(look)
+	_facing = rotate_toward(_facing, _look, PI if struck else TURN)
+
+
+## Around the vertical. At 0 the front is -Z.
+func _angle(on_floor: Vector2) -> float:
+	return Vector2.UP.angle_to(on_floor) * -1
+
+
 func _aim_at(target_id: int) -> void:
 	_toward = _actor.position.direction_to(_world.simulation.actor(target_id).position)
 
@@ -103,6 +149,9 @@ func _moment() -> BodyMoment:
 	moment.death_age = now - _died_at if _died_at >= 0 else -1
 	moment.toward = _seen_by_parent(_toward, moment.toward)
 	moment.away = _seen_by_parent(_away, moment.away)
+	var turned := (get_parent() as Node3D).basis.get_euler().y
+	# Without the last decimals, a body that looks straight ahead is not turned at all.
+	moment.facing = snappedf(angle_difference(turned, _facing), 0.0001)
 	return moment
 
 
