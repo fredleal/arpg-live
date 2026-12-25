@@ -82,7 +82,7 @@ minutes. With five pushes in five minutes, jobs waited up to 1:36 for a machine 
   probe.
 - **`task dungeon` next to the tests and simulations:** it has a limit of 60 seconds and went over it. #199 was merged with
   this mistake, and `godot-quality` was red in several pull requests until #202. It now runs only next to light checks, and
-  its limit is 120 seconds, because a slow machine took 47 on its own.
+  its limits are counted in yardsticks, a fixed piece of work timed in the same run (`game/core/yardstick.gd`, #218).
 
 ## What to do next
 
