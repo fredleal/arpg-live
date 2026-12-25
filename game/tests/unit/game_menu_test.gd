@@ -116,3 +116,10 @@ func _button(button_name: String) -> Button:
 func _focused() -> String:
 	var owner := _menu.get_viewport().gui_get_focus_owner()
 	return owner.name if owner else ""
+
+
+func test_a_seed_or_a_scene_in_the_address_skips_the_title() -> void:
+	assert_bool(GameMenu.skips_title("?seed=3")).is_true()
+	assert_bool(GameMenu.skips_title("?lang=pt&scene=dungeon_game")).is_true()
+	assert_bool(GameMenu.skips_title("?lang=pt")).is_false()
+	assert_bool(GameMenu.skips_title("")).is_false()

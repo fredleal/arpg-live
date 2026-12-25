@@ -21,7 +21,7 @@ var _options := GameOptions.new()
 var _options_from := Screen.TITLE
 ## What had the focus in the game, such as the end message.
 var _focus_before: Control
-var _tab_listener: JavaScriptObject
+var _tab := TabWatch.new()
 
 @onready var _pause: Button = $Pause
 @onready var _shade: Control = $Shade
@@ -30,16 +30,13 @@ var _tab_listener: JavaScriptObject
 
 func _ready() -> void:
 	_pause.pressed.connect(open_pause)
-	if OS.has_feature("web"):
-		_tab_listener = JavaScriptBridge.create_callback(func(_a: Array) -> void: open_pause())
-		_document().addEventListener("visibilitychange", _tab_listener)
+	_tab.start(open_pause)
 
 
 func _exit_tree() -> void:
 	if screen != Screen.NONE:
 		get_tree().paused = false
-	if _tab_listener:
-		_document().removeEventListener("visibilitychange", _tab_listener)
+	_tab.stop()
 
 
 func _notification(what: int) -> void:
@@ -57,6 +54,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		open_pause()
 	else:
 		back()
+
+
+## `?seed=` and `?scene=` go straight to the run.
+static func skips_title(address_query: String) -> bool:
+	return ["seed", "scene"].any(
+		func(key: String) -> bool:
+			return not BrowserAddress.parameter(address_query, key).is_empty()
+	)
 
 
 ## Reads the kept options and applies them.
@@ -180,7 +185,6 @@ func _change_language() -> void:
 	var now := TranslationServer.get_locale().left(2)
 	var choices := Language.CHOICES
 	_options.language = choices[(choices.find(now) + 1) % choices.size()]
-	# The player asks now, so `?lang=` has no say anymore.
 	_keep()
 
 
@@ -194,7 +198,3 @@ func _keep() -> void:
 	_options.keep(options_path)
 	_options.apply("")
 	show_screen(screen)
-
-
-func _document() -> JavaScriptObject:
-	return JavaScriptBridge.get_interface("document")

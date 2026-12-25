@@ -73,7 +73,6 @@ func start(seed_value: int) -> void:
 	_show_state()
 
 
-## `?seed=` and `?scene=` go straight to the run.
 func _set_up_menu(query: String) -> void:
 	_menu.options_path = save_path
 	_menu.apply_options(query)
@@ -82,10 +81,7 @@ func _set_up_menu(query: String) -> void:
 	# A press held since before the pause is over.
 	_menu.closed.connect(_pointer.release)
 	_menu.closed.connect(_action.release)
-	var direct := ["seed", "scene"].any(
-		func(key: String) -> bool: return not BrowserAddress.parameter(query, key).is_empty()
-	)
-	if shows_title and not direct:
+	if shows_title and not GameMenu.skips_title(query):
 		_menu.show_screen(GameMenu.Screen.TITLE)
 
 
