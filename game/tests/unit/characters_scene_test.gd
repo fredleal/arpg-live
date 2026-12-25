@@ -33,5 +33,20 @@ func test_the_scene_stops_in_the_middle_of_every_move() -> void:
 		assert_bool((pose.get_parent() as Node3D).visible).is_true()
 
 
+func test_the_gray_scene_leaves_the_light_of_other_scenes_alone() -> void:
+	var scene: Node3D = auto_free(load(SCENE.replace(".tscn", "_gray.tscn")).instantiate())
+	add_child(scene)
+	var daylight: Node = auto_free(load("res://features/room/daylight.tscn").instantiate())
+
+	var view: WorldEnvironment = scene.get_node("Daylight/Environment")
+	assert_float(view.environment.adjustment_saturation).is_equal(0.0)
+	(
+		assert_bool(
+			(daylight.get_node("Environment") as WorldEnvironment).environment.adjustment_enabled
+		)
+		. is_false()
+	)
+
+
 func _name_of(part: Node) -> String:
 	return part.name

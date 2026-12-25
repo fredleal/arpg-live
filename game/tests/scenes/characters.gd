@@ -27,6 +27,9 @@ const ROW := 7.8
 ## Meters to the other one in a fight, which is not drawn.
 const APART := 1.3
 
+## Shows no colors, to compare the shapes alone.
+@export var gray := false
+
 ## What to send at each tick.
 var _orders: Dictionary[int, Array] = {}
 
@@ -45,6 +48,8 @@ func _ready() -> void:
 		_world.step()
 	_world.paused = true
 	_name_the_rows()
+	if gray:
+		_take_the_colors()
 
 
 func _add_column(stats: ActorStats, across: float) -> void:
@@ -100,3 +105,11 @@ func _name_the_rows() -> void:
 		var at := _place(-2.6 * COLUMN, row)
 		label.position = Vector3(at.x, 0.8, at.y)
 		add_child(label)
+
+
+func _take_the_colors() -> void:
+	var view: WorldEnvironment = $Daylight/Environment
+	# Other scenes use the same resource.
+	view.environment = view.environment.duplicate()
+	view.environment.adjustment_enabled = true
+	view.environment.adjustment_saturation = 0.0

@@ -109,7 +109,7 @@ func test_it_turns_a_little_each_tick_to_where_it_walks() -> void:
 
 
 func test_the_limbs_move_and_come_back_to_how_they_hang() -> void:
-	var limbs: Array[Node] = BodyPose.LIMBS.keys().map(_pose.get_node)
+	var limbs := BodyPose.LIMBS.keys().map(_pose.get_node)
 	var rest := limbs.map(_basis_of)
 	_world.send(SimCommand.move(_id, Vector2(-0.5, 0)))
 	for tick in 3:
