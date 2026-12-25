@@ -6,15 +6,15 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const MARK_ABOVE = 0.05;
+export const MARK_ABOVE = 0.05;
 // The start time of the same game already differed by 7% between two runs.
 const START_NOISE = 0.1;
 const SHOWN = 20;
 // Not numbers of the version.
-const SKIPPED = /^(format|commit|date|modified|pull_request|branch|start_time\.(visits|comparable))$|\.spread$/;
+export const SKIPPED = /^(format|commit|date|modified|pull_request|branch|start_time\.(visits|comparable))$|\.spread$/;
 
 // { "drawing.main.nodes": 28, ... }
-function flatten(value, prefix = "", into = {}) {
+export function flatten(value, prefix = "", into = {}) {
   for (const [key, child] of Object.entries(value)) {
     const name = prefix + key;
     if (typeof child === "object" && child !== null) flatten(child, `${name}.`, into);
@@ -23,10 +23,10 @@ function flatten(value, prefix = "", into = {}) {
   return into;
 }
 
-const ratio = (before, after) => (typeof before === "number" && before !== 0 ? after / before - 1 : null);
+export const ratio = (before, after) => (typeof before === "number" && before !== 0 ? after / before - 1 : null);
 
 // A time differs a little on every run: it must be beyond the spread, or for the start time beyond START_NOISE.
-function changed(name, before, after) {
+export function changed(name, before, after) {
   if (before[name] === after[name]) return false;
   if (before[name] === undefined || after[name] === undefined) return true;
   if (name === "start_time.median_ms") return Math.abs(ratio(before[name], after[name])) > START_NOISE;
@@ -36,7 +36,7 @@ function changed(name, before, after) {
   return Math.abs(after[name] - before[name]) > Math.max(before[spread], after[spread], 1);
 }
 
-function difference(before, after) {
+export function difference(before, after) {
   if (before === undefined) return "new";
   if (after === undefined) return "gone";
   const change = ratio(before, after);
@@ -45,25 +45,30 @@ function difference(before, after) {
   return Math.abs(change) > MARK_ABOVE ? `⚠️ ${text}` : text;
 }
 
-const shown = (value) => {
+export const shown = (value) => {
   if (value === undefined) return "-";
   if (typeof value !== "number") return value.slice(0, 12);
   return String(Number(value.toFixed(1)));
 };
 
+export const label = (name) => `\`${name.replace(/\.value$/, "")}\``;
+
 // `bench` is the result of `task bench BASE=...`, which measures both versions in turns.
+export function inTurns(base, head, bench) {
+  if (!bench?.base) return [base, head];
+  return [{ ...base, rules: bench.base }, { ...head, rules: bench.current }];
+}
+
 export function comment(base, head, bench) {
   if (base.format !== head.format) {
     return `**Numbers:** not compared, because the base has format ${base.format} and this pull request ${head.format}.`;
   }
-  const before = flatten(bench?.base ? { ...base, rules: bench.base } : base);
-  const after = flatten(bench?.base ? { ...head, rules: bench.current } : head);
+  const [before, after] = inTurns(base, head, bench).map((version) => flatten(version));
   const names = [...new Set([...Object.keys(after), ...Object.keys(before)])];
   const rows = names
     .filter((name) => !SKIPPED.test(name) && changed(name, before, after))
     .map((name) => {
-      const label = name.replace(/\.value$/, "");
-      return `| \`${label}\` | ${shown(before[name])} | ${shown(after[name])} | ${difference(before[name], after[name])} |`;
+      return `| ${label(name)} | ${shown(before[name])} | ${shown(after[name])} | ${difference(before[name], after[name])} |`;
     });
   if (rows.length === 0) return "**Numbers:** no change from the base.";
   return ["**Numbers** that changed from the base (`docs/metrics.md`; ⚠️ is a change above 5%):", "",
@@ -100,7 +105,7 @@ export function readme(entries) {
     `| Merge | ${Object.keys(COLUMNS).join(" | ")} |`, `| --- |${" ---: |".repeat(4)}`, ...rows, ""].join("\n");
 }
 
-const json = (path) => JSON.parse(readFileSync(path, "utf8"));
+export const json = (path) => JSON.parse(readFileSync(path, "utf8"));
 
 const ACTIONS = {
   comment: (base, head, bench) => comment(json(base), json(head), bench && existsSync(bench) ? json(bench) : undefined),
