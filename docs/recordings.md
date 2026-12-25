@@ -82,7 +82,8 @@ arrow <id> <x> <y> <end x> <end y>
 - A run with items has more lines after all of those: `worn <id> <kind> <name>` for each worn item, in order of actor,
   then weapon, armor and charm; then `item <x> <y> <kind> <name>` for each item on the floor, in the order they
   got there. `kind` is as in
-  `docs/scenarios.md`, and `name` is the rest of the line. A run without items has no such lines.
+  `docs/scenarios.md`, and `name` is the rest of the line. A run without items has no such lines. An item with bonuses is followed by one `bonus <kind> <amount>` line each, in the
+  order `damage`, `health`, `speed`, `attack_speed`, `reach`, `armor`.
 - A run with chests has one line `chest <id> <x> <y> <opened>` for each, in order of id, after the item lines:
   its position in millimeters, and 1 once it is open, else 0. A run without chests has no such lines.
 - Last of all, one line for each arrow in the air, in the order they were shot: the id of its archer, where it is and where

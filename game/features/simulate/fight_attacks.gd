@@ -43,3 +43,22 @@ func used(attacker: SimActor) -> AttackStats:
 		if second != null and attacker.attack == second:
 			return second
 	return attacker.stats.attack
+
+
+## Meters that the attack hits from. The bonuses are added up here and not by the rules, as for
+## `cooldown`.
+static func reach(actor: SimActor, attack: AttackStats) -> float:
+	return attack.reach + _bonus(actor, Item.Stat.REACH) / 100.0
+
+
+## Ticks between two of these attacks, which haste and an attack speed bonus shorten.
+static func cooldown(actor: SimActor, attack: AttackStats) -> int:
+	var faster := 1.0 + _bonus(actor, Item.Stat.ATTACK_SPEED) / 100.0
+	return roundi(attack.cooldown_ticks / (maxf(actor.stats.haste, 1.0) * faster))
+
+
+static func _bonus(actor: SimActor, stat: Item.Stat) -> float:
+	var total := 0.0
+	for item: Item in actor.worn.values():
+		total += item.bonuses.get(stat, 0)
+	return total

@@ -1,6 +1,6 @@
 extends Node3D
-## One item of each kind on the floor, a worn weapon to compare with, an enemy and a destination
-## mark. It starts paused: tap an item to walk to it and take it.
+## One item of each kind on the floor, a common, a magic and a rare one, a worn weapon to compare
+## with, an enemy and a destination mark. It starts paused: tap an item to walk to it and take it.
 
 const HERO_STATS: ActorStats = preload("res://features/hero/hero.tres")
 const ENEMY_STATS: ActorStats = preload("res://features/enemy/enemy.tres")
@@ -10,9 +10,11 @@ const CHARM: Item = preload("res://features/loot/swift_charm.tres")
 ## Far enough that the hero drops all the items without moving.
 const REACH := 6.0
 const BLADE_PLACE := Vector2(1, -1)
-## Each is [item, place]: at the top of the screen, at the left and at the right.
+## Each is [item, place, bonuses]: at the top of the screen, at the left and at the right.
 const ON_FLOOR: Array = [
-	[SWORD, Vector2(-2.8, -2.8)], [COAT, Vector2(-3, 3)], [CHARM, Vector2(3, -3)]
+	[SWORD, Vector2(-3.8, -3.8), {}],
+	[COAT, Vector2(-0.5, 5.5), {Item.Stat.ARMOR: 2}],
+	[CHARM, Vector2(4.2, -1.8), {Item.Stat.ATTACK_SPEED: 10, Item.Stat.REACH: 20}],
 ]
 const ENEMY_PLACE := Vector2(2.5, 2.5)
 const WALK_TO := Vector2(0.5, -4)
@@ -37,7 +39,9 @@ func _ready() -> void:
 	_hero_id = simulation.add_actor(hero_stats, Vector2.ZERO)
 	var blade := simulation.add_actor(_carrier(_blade()), BLADE_PLACE)
 	var carriers: Array = ON_FLOOR.map(
-		func(each: Array) -> int: return simulation.add_actor(_carrier(each[0]), each[1])
+		func(each: Array) -> int:
+			var item := _with_bonuses(each[0], each[2])
+			return simulation.add_actor(_carrier(item), each[1])
 	)
 	Enemy.add_to(self, _world, simulation.add_actor(_bystander(), ENEMY_PLACE))
 	_orders.world = _world
@@ -57,6 +61,15 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if AnyPress.is_new(event):
 		_world.paused = false
+
+
+func _with_bonuses(base: Item, bonuses: Dictionary) -> Item:
+	var item: Item = base.duplicate()
+	# A new dictionary: the copy shares the one of the resource.
+	var own: Dictionary[Item.Stat, int] = {}
+	own.assign(bonuses)
+	item.bonuses = own
+	return item
 
 
 ## A better weapon than the one on the floor. Only this scene has it.

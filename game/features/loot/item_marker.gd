@@ -12,6 +12,7 @@ var _words := ItemText.new()
 @onready var _shapes: Array[Node3D] = [$Weapon, $Armor, $Charm]
 @onready var _text: Control = $Text
 @onready var _title: Label = $Text/Lines/Title
+@onready var _adds: Label = $Text/Lines/Adds
 @onready var _comparison: Label = $Text/Lines/Comparison
 
 
@@ -29,7 +30,11 @@ func show_item(found: FloorItem, worn: Item) -> void:
 	position = Vector3(found.position.x, 0, found.position.y)
 	for kind in _shapes.size():
 		_shapes[kind].visible = kind == found.item.kind
-	_title.text = tr(found.item.title)
+	_title.text = _words.title(found.item)
+	_title.self_modulate = ItemText.color(found.item)
+	_adds.text = _words.adds(found.item)
+	# With nothing worn, the comparison already lists all that the item adds.
+	_adds.visible = worn != null
 	_comparison.text = _words.comparison(found.item, worn)
 	var color := COLORS[ItemText.verdict(found.item, worn)]
 	_comparison.self_modulate = color

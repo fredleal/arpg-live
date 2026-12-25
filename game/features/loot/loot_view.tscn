@@ -16,7 +16,7 @@ script = ExtResource("1_view")
 
 [node name="Hud" type="CanvasLayer" parent="."]
 
-[node name="Worn" type="Label" parent="Hud"]
+[node name="Panel" type="PanelContainer" parent="Hud"]
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
@@ -25,5 +25,28 @@ offset_top = -176.0
 offset_right = 476.0
 offset_bottom = -72.0
 grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("shade")
+
+[node name="Worn" type="VBoxContainer" parent="Hud/Panel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Weapon" type="Label" parent="Hud/Panel/Worn"]
+custom_minimum_size = Vector2(440, 0)
+layout_mode = 2
 theme_override_font_sizes/font_size = 22
-theme_override_styles/normal = SubResource("shade")
+autowrap_mode = 3
+
+[node name="Armor" type="Label" parent="Hud/Panel/Worn"]
+custom_minimum_size = Vector2(440, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+autowrap_mode = 3
+
+[node name="Charm" type="Label" parent="Hud/Panel/Worn"]
+custom_minimum_size = Vector2(440, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+autowrap_mode = 3
