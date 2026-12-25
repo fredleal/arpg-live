@@ -4,7 +4,9 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { MARK_ABOVE, SKIPPED, changed, difference, flatten, ratio, shown } from "../measure/report.mjs";
+import {
+  MARK_ABOVE, SKIPPED, changed, difference, flatten, inTurns, json, label, ratio, shown,
+} from "../measure/report.mjs";
 
 const TYPES = {
   feat: "Features", fix: "Fixes", hotfix: "Hotfixes", perf: "Performance", refactor: "Refactoring", style: "Style",
@@ -40,7 +42,6 @@ function changes(log) {
 }
 
 const names = (numbers) => Object.keys(numbers).filter((name) => !SKIPPED.test(name));
-const label = (name) => `\`${name.replace(/\.value$/, "")}\``;
 
 function change(name, before, after) {
   if (before[name] === after[name]) return "=";
@@ -96,9 +97,7 @@ function attribution(base, head, entries) {
 function numbers({ version, previous, base, head, bench, entries }) {
   if (!head) return [`No numbers: v${version} is older than \`task measure\`.`];
   const comparable = base && base.format === head.format;
-  const rules = comparable && bench?.base;
-  const before = comparable ? { ...base, rules: rules ? bench.base : base.rules } : undefined;
-  const after = rules ? { ...head, rules: bench.current } : head;
+  const [before, after] = comparable ? inTurns(base, head, bench) : [undefined, head];
   const lines = [];
   if (previous && !base) lines.push(`v${previous} has no numbers: it is older than \`task measure\`.`, "");
   if (base && !comparable) lines.push(`Not compared: v${previous} has format ${base.format}, this one ${head.format}.`, "");
@@ -114,14 +113,11 @@ export function page(data) {
 }
 
 function read(folder, version, previous) {
-  const json = (name) => {
-    const path = join(folder, name);
-    return existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : undefined;
-  };
+  const optional = (name) => (existsSync(join(folder, name)) ? json(join(folder, name)) : undefined);
   const merges = join(folder, "merges");
-  const entries = existsSync(merges) ? readdirSync(merges).map((file) => json(join("merges", file))) : [];
+  const entries = existsSync(merges) ? readdirSync(merges).map((file) => json(join(merges, file))) : [];
   const log = readFileSync(join(folder, "log.txt"), "utf8");
-  return { version, previous, log, entries, head: json("head.json"), base: json("base.json"), bench: json("bench.json") };
+  return { version, previous, log, entries, head: optional("head.json"), base: optional("base.json"), bench: optional("bench.json") };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

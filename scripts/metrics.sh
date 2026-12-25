@@ -16,6 +16,8 @@ versions() { # <base ref> <folder of the head>
   rm -rf build/base
   git worktree prune
   git worktree add --quiet --detach build/base "$1"
+  # The base may pin another version of the browser.
+  task --dir build/base setup:browser
   task --dir build/base measure
   task --dir "$2" measure
   # Both versions in turns, which is fairer for the times than one after the other.

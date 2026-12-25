@@ -51,19 +51,24 @@ export const shown = (value) => {
   return String(Number(value.toFixed(1)));
 };
 
+export const label = (name) => `\`${name.replace(/\.value$/, "")}\``;
+
 // `bench` is the result of `task bench BASE=...`, which measures both versions in turns.
+export function inTurns(base, head, bench) {
+  if (!bench?.base) return [base, head];
+  return [{ ...base, rules: bench.base }, { ...head, rules: bench.current }];
+}
+
 export function comment(base, head, bench) {
   if (base.format !== head.format) {
     return `**Numbers:** not compared, because the base has format ${base.format} and this pull request ${head.format}.`;
   }
-  const before = flatten(bench?.base ? { ...base, rules: bench.base } : base);
-  const after = flatten(bench?.base ? { ...head, rules: bench.current } : head);
+  const [before, after] = inTurns(base, head, bench).map((version) => flatten(version));
   const names = [...new Set([...Object.keys(after), ...Object.keys(before)])];
   const rows = names
     .filter((name) => !SKIPPED.test(name) && changed(name, before, after))
     .map((name) => {
-      const label = name.replace(/\.value$/, "");
-      return `| \`${label}\` | ${shown(before[name])} | ${shown(after[name])} | ${difference(before[name], after[name])} |`;
+      return `| ${label(name)} | ${shown(before[name])} | ${shown(after[name])} | ${difference(before[name], after[name])} |`;
     });
   if (rows.length === 0) return "**Numbers:** no change from the base.";
   return ["**Numbers** that changed from the base (`docs/metrics.md`; ⚠️ is a change above 5%):", "",
@@ -100,7 +105,7 @@ export function readme(entries) {
     `| Merge | ${Object.keys(COLUMNS).join(" | ")} |`, `| --- |${" ---: |".repeat(4)}`, ...rows, ""].join("\n");
 }
 
-const json = (path) => JSON.parse(readFileSync(path, "utf8"));
+export const json = (path) => JSON.parse(readFileSync(path, "utf8"));
 
 const ACTIONS = {
   comment: (base, head, bench) => comment(json(base), json(head), bench && existsSync(bench) ? json(bench) : undefined),
