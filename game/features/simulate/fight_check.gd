@@ -10,6 +10,8 @@ var _dead: Dictionary[int, bool] = {}
 ## Who killed whom in this tick.
 var _killers: Dictionary[int, int] = {}
 var _last_hits: Dictionary[int, int] = {}
+## Actors that traded places in this tick.
+var _swapped: Dictionary[int, bool] = {}
 ## For each actor that prepared an attack: the tick it is due, and at whom.
 var _due: Dictionary[int, Vector2i] = {}
 
@@ -27,6 +29,8 @@ func after_tick() -> Dictionary:
 	for each: SimActor in _simulation.actors():
 		if failure.is_empty():
 			failure = _check_actor(each, dead_before.has(each.id))
+	if failure.is_empty():
+		failure = _check_bodies()
 	_remember()
 	return failure
 
@@ -38,6 +42,7 @@ func _remember() -> void:
 
 func _check_events() -> Dictionary:
 	_killers = {}
+	_swapped = {}
 	var killer := 0
 	for event: SimEvent in _simulation.events:
 		if event.kind == SimEvent.Kind.DEATH:
@@ -49,6 +54,9 @@ func _check_events() -> Dictionary:
 		if event.kind == SimEvent.Kind.PREPARE:
 			var wait := _simulation.actor(event.actor).stats.attack.prepare_ticks
 			_due[event.actor] = Vector2i(_simulation.tick_count + wait, event.target)
+			continue
+		if event.kind == SimEvent.Kind.SWAP:
+			_trade(event.actor, event.target)
 			continue
 		killer = event.actor
 		var rule := _broken_by_hit(event)
@@ -66,7 +74,9 @@ func _broken_by_hit(hit: SimEvent) -> String:
 	if hit.target < hit.actor:
 		aimed_at = _simulation.actor(hit.target).position
 	var reach := attacker.stats.attack.reach + Simulation.ARRIVAL_TOLERANCE
-	if attacker.position.distance_to(aimed_at) > reach:
+	# A trade later in the tick moves them away from where the hit was.
+	var moved: bool = _swapped.has(hit.actor) or _swapped.has(hit.target)
+	if not moved and attacker.position.distance_to(aimed_at) > reach:
 		return "hit within reach"
 	var prepare := attacker.stats.attack.prepare_ticks
 	if prepare > 0 and _due.get(hit.actor, Vector2i.ZERO).x != _simulation.tick_count:
@@ -77,6 +87,32 @@ func _broken_by_hit(hit: SimEvent) -> String:
 		return "hit after cooldown"
 	_last_hits[hit.actor] = _simulation.tick_count
 	return ""
+
+
+## From here on, each one counts as having started where the other was.
+func _trade(first: int, second: int) -> void:
+	var from := _positions[first]
+	_positions[first] = _positions[second]
+	_positions[second] = from
+	_swapped[first] = true
+	_swapped[second] = true
+
+
+## Bodies may stay too close where they could not be placed apart, but never get closer.
+func _check_bodies() -> Dictionary:
+	var actors := _simulation.actors()
+	for first in actors:
+		for second in actors:
+			if first.id >= second.id or first.health.is_dead() or second.health.is_dead():
+				continue
+			if first.stats.body_radius <= 0.0 or second.stats.body_radius <= 0.0:
+				continue
+			var apart := first.stats.body_radius + second.stats.body_radius - BodyRules.OVERLAP
+			var now := first.position.distance_to(second.position)
+			var before := _positions[first.id].distance_to(_positions[second.id])
+			if now < minf(apart, before) - Simulation.ARRIVAL_TOLERANCE:
+				return _broken(first.id, "bodies do not overlap")
+	return {}
 
 
 func _check_actor(each: SimActor, was_dead: bool) -> Dictionary:

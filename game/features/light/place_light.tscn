@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[node name="PlaceLight" type="OmniLight3D"]
+light_color = Color(1, 0.6, 0.25, 1)
+light_energy = 1.8
+omni_range = 5.0
