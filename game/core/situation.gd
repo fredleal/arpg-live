@@ -45,13 +45,13 @@ static func _shortened(situation: Dictionary, recording: Dictionary, commands: S
 
 ## Returns `recording`, `hash` and `version`. With problems in `check`, do not use them.
 static func read(text: String, check: DataCheck) -> Dictionary:
-	var json := JSON.new()
 	if text.length() > MAX_LENGTH:
 		check.fail("situation", "the text is too long")
-	elif json.parse(text) != OK or not json.data is Dictionary:
-		check.fail("situation", "not a JSON object: was the whole text copied?")
-	else:
-		return _read_parts(json.data, check)
+		return {}
+	var parsed: Variant = DataCheck.parse_json(text)
+	if parsed is Dictionary:
+		return _read_parts(parsed, check)
+	check.fail("situation", "not a JSON object: was the whole text copied?")
 	return {}
 
 
@@ -92,8 +92,8 @@ static func _summary(simulation: Simulation) -> Array[String]:
 	var summary: Array[String] = ["tick %d" % simulation.tick_count]
 	for each: SimActor in simulation.actors():
 		var values := [each.id, each.position.x, each.position.y]
-		var order: String = SimActor.Order.find_key(each.order)
-		values += [each.health.current, each.health.maximum, order.to_lower()]
+		var order := SimActor.order_name(each.order)
+		values += [each.health.current, each.health.maximum, order]
 		summary.append("actor %d: position (%.2f, %.2f), health %d/%d, order %s" % values)
 	return summary
 
@@ -103,7 +103,7 @@ static func _document(situation: Dictionary, recording: Dictionary, commands: St
 	var parts := PackedStringArray()
 	parts.append('"situation": ' + JSON.stringify(situation, "  ", false))
 	parts.append('"name": "A copied situation"')
-	for key: String in ["seed", "bounds", "floor", "developer", "ticks"]:
+	for key: String in ["seed", "bounds", "floor", "exit", "developer", "ticks"]:
 		if recording.has(key):
 			parts.append('"%s": %s' % [key, JSON.stringify(recording[key], "", false, true)])
 	var actor_line := func(actor: Dictionary) -> String: return _exact(actor)

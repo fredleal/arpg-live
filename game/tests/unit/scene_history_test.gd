@@ -3,7 +3,7 @@ extends GdUnitTestSuite
 
 const NAVIGATOR := "res://features/scene_browser/scene_navigator.tscn"
 const EXAMPLE := "res://tests/scenes/example.tscn"
-const GAME := "res://features/prototype/prototype.tscn"
+const GAME := "res://features/dungeon/dungeon_game.tscn"
 
 
 ## Stands for the address bar and the history of a browser.

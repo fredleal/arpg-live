@@ -84,6 +84,8 @@ static func _event_text(event: SimEvent) -> String:
 		return "actor %d died" % event.actor
 	if event.kind == SimEvent.Kind.PREPARE:
 		return "actor %d prepares to hit actor %d" % [event.actor, event.target]
+	if event.kind == SimEvent.Kind.SWAP:
+		return "actor %d traded places with actor %d" % [event.actor, event.target]
 	return "actor %d hit actor %d for %d" % [event.actor, event.target, event.damage]
 
 

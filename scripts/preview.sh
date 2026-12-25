@@ -39,9 +39,12 @@ ensure_project() {
 # It covers the files that the export reads, the tasks and the script that export, and the version of Godot.
 # Only those tasks: the rest of Taskfile.yml changes often and never changes the build.
 game_id() {
-  local files tasks godot
+  local files tasks godot name
   files=$(git ls-tree -r "$1" -- game scripts/export-web.sh | grep -vE '\sgame/tests/unit/|\.md$')
   tasks=$(git show "$1:Taskfile.yml" | awk '/^  [a-z]/ { on = /^  export:(web|panel):/ } on' | grep .)
+  for name in panel web; do
+    grep -qx "  export:$name:" <<<"$tasks" || { echo "Taskfile.yml of $1 has no task export:$name" >&2; return 1; }
+  done
   godot=$(git show "$1:.github/workflows/godot-build-web.yml" | grep -A 3 'setup-godot@' | grep 'version:')
   sha256sum <<<"$files$tasks$godot" | cut -c1-16
 }
@@ -95,31 +98,64 @@ comment() {
   fi
 }
 
-# Screenshots live on the orphan branch `evidence`, so they outlive the preview.
-# Prints the Markdown that shows them, per scene: the wide one and the upright one side by side.
+# Puts one picture on the orphan branch `evidence`, so that it outlives the preview, and prints its `img` tag.
+save_picture() { # <sha> <path under the commit> <file> <width> <alt text>
+  local path="pr-$pr/$1/$2"
+  # A re-run of the same commit keeps the first picture.
+  if ! gh api "repos/$repo/contents/$path?ref=evidence" --silent 2>/dev/null; then
+    # `set -e` is off inside $(...), so a failed upload needs its own exit.
+    save_file evidence "$path" "test: screenshot of $5 in PR $pr at ${1:0:7}" "$3" || exit 1
+  fi
+  echo "<img width=\"$4\" alt=\"$5\" src=\"https://raw.githubusercontent.com/$repo/evidence/$path\">"
+}
+
+# The wide and the upright screenshot of one scene, side by side.
+save_scene() { # <sha> <scene> <heading>
+  local url_name wide upright
+  url_name=$(jq -rn --arg name "$2" '$name | @uri')
+  # Widths that fit next to each other in a comment; at full size the upright one drops below.
+  wide=$(save_picture "$1" "$url_name.png" "build/evidence/$2.png" 600 "$2") || exit 1
+  upright=$(save_picture "$1" "upright/$url_name.png" "build/evidence/upright/$2.png" 190 "$2 upright") || exit 1
+  printf '\n#### %s\n\n%s %s\n' "$3" "$wide" "$upright"
+}
+
+# What `task screens:compare` found: the changed scenes with their picture first, then the new ones, and only
+# the names of the others.
+save_changes() { # <sha> <result.json>
+  local scene shares url_name picture names
+  [ "$(jq '.changed | length' "$2")" != 0 ] || printf '\n#### No scene looks different from the base\n'
+  while IFS=$'\t' read -r scene shares; do
+    url_name=$(jq -rn --arg name "$scene" '$name | @uri')
+    picture=$(save_picture "$1" "changes/$url_name.png" "$(dirname "$2")/$scene.png" 900 "$scene: before, after, difference") || exit 1
+    printf '\n#### Changed: %s (%s of the pixels)\n\n%s\n' "$scene" "$shares" "$picture"
+  done < <(jq -r '.changed[] | [.scene, .text] | @tsv' "$2")
+  while IFS= read -r scene; do
+    save_scene "$1" "$scene" "New: $scene"
+  done < <(jq -r '.new[]' "$2")
+  names=$(jq -r '.gone | join(", ")' "$2")
+  [ -z "$names" ] || printf '\n#### Gone: %s\n' "$names"
+  names=$(jq -r '.same | join(", ")' "$2")
+  [ -z "$names" ] || printf '\n#### Unchanged: %s\n' "$names"
+  # Screens of the web build that the comparison does not open: the loading page and the ones in Portuguese.
+  while IFS= read -r scene; do
+    save_scene "$1" "$scene" "Not compared: $scene"
+  done < <(comm -13 <(jq -r '(.changed[].scene), .new[], .same[]' "$2" | sort) \
+    <(find build/evidence -maxdepth 1 -name '*.png' -exec basename {} .png \; | sort))
+}
+
+# Prints the Markdown of the screenshots: what changed, or all of them when there is no comparison.
 save_screenshots() {
-  local sha="$1" file scene url_name shot path images width
+  local sha="$1" file result=build/screens/changes/result.json
   ensure_branch evidence "Screenshots posted by CI on pull requests." "chore: start evidence branch"
+  if [ -f "$result" ]; then
+    save_changes "$sha" "$result"
+    return
+  fi
+  printf '\n**Not compared with the base:** see the `screens` job of this run.\n'
   # The start scene first, then the others by name.
   # Read line by line, so a name with a space stays whole.
   while IFS= read -r file; do
-    scene=$(basename "$file" .png)
-    url_name=$(jq -rn --arg name "$scene" '$name | @uri')
-    images=""
-    for shot in "" upright/; do
-      path="pr-$pr/$sha/$shot$url_name.png"
-      # A re-run of the same commit keeps the first screenshot.
-      if ! gh api "repos/$repo/contents/$path?ref=evidence" --silent 2>/dev/null; then
-        # `set -e` is off inside $(...), so a failed upload needs its own exit.
-        save_file evidence "$path" "test: screenshot of $scene in PR $pr at ${sha:0:7}" \
-          "build/evidence/$shot$scene.png" || exit 1
-      fi
-      # Widths that fit next to each other in a comment; at full size the upright one drops below.
-      width=600
-      [ -z "$shot" ] || width=190
-      images+="<img width=\"$width\" alt=\"$scene${shot:+ upright}\" src=\"https://raw.githubusercontent.com/$repo/evidence/$path\"> "
-    done
-    printf '\n#### %s\n\n%s\n' "$scene" "${images% }"
+    save_scene "$sha" "$(basename "$file" .png)" "$(basename "$file" .png)"
   done < <(
     echo build/evidence/start.png
     find build/evidence -maxdepth 1 -name '*.png' ! -name start.png | sort
@@ -157,6 +193,9 @@ play_link() {
   elif [ "$game" = "$base_game" ] && [ "$game" = "$served" ]; then
     remove_previews_except ""
     echo "**This pull request does not change the game.** Play it on [staging]($staging_url), which has the same game."
+  elif [ "$game" = "$base_game" ] && [ -z "$served" ]; then
+    remove_previews_except ""
+    echo "**This pull request does not change the game.** This comment could not check whether [staging]($staging_url) has the same game: staging did not answer."
   elif [ "$game" = "$base_game" ]; then
     remove_previews_except ""
     echo "**This pull request does not change the game.** [Staging]($staging_url) had another version when this was written, probably an older one: it is still updating, or Vercel refused its last update."

@@ -25,7 +25,7 @@ same commit twice gives the same values, except for the times.
 | `drawing.<scene>.nodes` | count | Nodes in the scene tree, autoloads included | any machine |
 | `code.lines.<area>` | lines | All lines, blank ones included (areas below) | any machine |
 | `code.unit_tests` | count | `test_` functions in `game/tests/unit/` | any machine |
-| `rules.<actors>.average`, `.p95` | µs | Time per tick, with its spread: the result of `task bench` | same machine |
+| `rules.<actors>.average`, `.p95`, `.slowest` | µs | Time per tick, with its spread: the result of `task bench` | same machine |
 | `rules.<actors>.hash` | text | The final state of that fight. It changes when the rules do | any machine |
 | `start_time.median_ms` | ms | From opening the page to the game on the screen, median of 5 first visits | same machine |
 
@@ -49,8 +49,14 @@ only data: `merges/<date>-<commit>.json`, with `pull_request` and `branch` added
 branch: the last 20 merges with their download size, draw calls, nodes and code lines, and the change from the merge
 before. It shows no times, because each merge runs on another machine.
 
+The README starts with one chart per number, of the last 50 merges into `develop`: `charts/*.svg`, drawn by
+`tools/measure/chart.mjs`. The biggest change from one merge to the next is marked with its pull request, and a merge
+without a number leaves a gap. To draw them from a folder of saved files:
+`node tools/measure/report.mjs charts <folder> <out folder>`.
+
 On a pull request, CI measures the base and the head in one job, and the preview comment lists what changed. A time per
-tick changed when the difference is larger than the spread, and the start time when it is above 10%. If the base cannot
+tick changed when `task bench` would not call the difference "no measurable change" (below), and the start time when it
+is above 10%. If the base cannot
 be measured (it is older than `task measure`, for example), the comment says that there are no numbers.
 
 The `metrics` jobs are not required checks and no deploy waits for them: a failure is red in the run and blocks nothing.
@@ -67,10 +73,13 @@ task bench BASE=origin/develop    # that version and the current one, in turns
 Sizes of 2, 50 and 200 actors run 1200 ticks each, 7 times, always from the same seed. The actors are invincible and
 hunt each other in a ring. **50 walled** is 50 such actors on a floor of 60 by 60 tiles
 with blocks of walls, where they have to find ways around them (ADR 0023). They have attack orders instead of
-hunting, since a hunter does not notice its prey through a wall (ADR 0025). The results are printed and saved as `build/bench/result.json`.
+hunting, since a hunter does not notice its prey through a wall (ADR 0025). **50 shut** is the same floor with a
+closed part: all go for one actor that stands in it, so none can get there. The results are printed and saved as `build/bench/result.json`.
 
 - **average** and **p95** (95 % of the ticks took at most this) are in microseconds: 1000 µs are 1 ms, and a tick has
   16 667 µs at 60 per second.
+- **slowest** is the longest tick of a repetition, the first one included. What is done when the floor is set up,
+  such as joining the corners of the walls, is not part of a tick.
 - **spread**, in parentheses, is the highest minus the lowest of the repetitions.
 - **no measurable change** means that the difference is within the larger spread, or within the 1 µs step of the clock.
 - **state hash** is the final state. If two versions have different hashes, they did not do the same work, and their

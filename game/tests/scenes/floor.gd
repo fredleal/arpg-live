@@ -43,7 +43,6 @@ func _ready() -> void:
 	_view.follow(_world, hero_id)
 	_enemy.refresh()
 	($CombatEffects as CombatEffects).follow(_world)
-	($CombatEffects as CombatEffects).track(_enemy.actor_id, _enemy)
 
 
 func _process(_delta: float) -> void:

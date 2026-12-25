@@ -1,0 +1,17 @@
+{
+	"name": "An archer steps back from a prey that is too close, and shoots from a good distance",
+	"seed": 1,
+	"bounds": [-10, -10, 20, 20],
+	"ticks": 60,
+	"actors": [
+		{"position": [0, 0], "speed": 6, "max_health": 10, "detection": 20, "keep_distance": 2.95, "attack": {"damage": 4, "reach": 8, "cooldown_ticks": 600, "arrow_speed": 6}, "hunts": 2},
+		{"position": [1, 0], "speed": 6, "max_health": 10, "detection": 0, "attack": {"damage": 0, "reach": 0, "cooldown_ticks": 0}}
+	],
+	"commands": [],
+	"expect": [
+		{"tick": 10, "actor": 1, "position": [-1, 0]},
+		{"tick": 20, "actor": 1, "position": [-2, 0]},
+		{"tick": 60, "actor": 1, "position": [-2, 0]},
+		{"tick": 60, "actor": 2, "health": 6}
+	]
+}

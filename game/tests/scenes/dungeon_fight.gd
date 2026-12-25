@@ -1,4 +1,4 @@
-extends "res://tests/scenes/dungeon_walk.gd"
+extends "res://features/dungeon/dungeon_game.gd"
 ## A fight in the dungeon: the hero walks to the nearest enemy, and the scene pauses soon after the
 ## first hit on the hero. Tap to go on.
 
@@ -22,7 +22,7 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.is_pressed():
+	if AnyPress.is_new(event):
 		_world.paused = false
 
 

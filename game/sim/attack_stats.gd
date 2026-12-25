@@ -9,3 +9,8 @@ extends Resource
 @export var cooldown_ticks: int
 ## Ticks the attacker stands still before the hit lands. 0 hits at once.
 @export var prepare_ticks: int
+## Meters per second of the arrow it shoots, which flies as far as `reach`. 0 hits without one.
+@export var arrow_speed: float
+## Arrows shot at once, spread evenly all around, one of them at the target as it was when the
+## preparation began. 0 or 1 is one arrow at the target.
+@export var directions: int

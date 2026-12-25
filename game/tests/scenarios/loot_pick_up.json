@@ -1,0 +1,25 @@
+{
+  "name": "The hero picks an item up by walking over it and gets better",
+  "seed": 1,
+  "bounds": [-10, -10, 20, 20],
+  "developer": true,
+  "ticks": 60,
+  "actors": [
+    {"position": [0, 0], "speed": 6, "max_health": 100, "detection": 0, "attack": {"damage": 10, "reach": 1.5, "cooldown_ticks": 600}, "picks_up": true},
+    {"position": [3, 0], "speed": 4, "max_health": 100, "detection": 0, "attack": {"damage": 5, "reach": 1.5, "cooldown_ticks": 60}, "drops": {"nothing": 0, "items": [{"weight": 1, "name": "Rusty sword", "kind": "weapon", "damage": 2}]}},
+    {"position": [3, 0], "speed": 4, "max_health": 100, "detection": 0, "attack": {"damage": 5, "reach": 1.5, "cooldown_ticks": 60}, "drops": {"nothing": 0, "items": [{"weight": 1, "name": "Padded coat", "kind": "armor", "max_health": 20}]}},
+    {"position": [5, 0], "speed": 4, "max_health": 100, "detection": 0, "attack": {"damage": 5, "reach": 1.5, "cooldown_ticks": 60}}
+  ],
+  "commands": [
+    {"tick": 1, "actor": 2, "kill": true},
+    {"tick": 1, "actor": 3, "kill": true},
+    {"tick": 2, "actor": 1, "move": [4, 0]},
+    {"tick": 50, "actor": 1, "attack": 4}
+  ],
+  "expect": [
+    {"tick": 10, "actor": 1, "wears": [], "max_health": 100},
+    {"tick": 41, "actor": 1, "position": [4, 0], "wears": ["Rusty sword", "Padded coat"], "max_health": 120, "health": 120},
+    {"tick": 41, "floor": []},
+    {"tick": 50, "events": [{"kind": "hit", "actor": 1, "target": 4, "damage": 12}]}
+  ]
+}

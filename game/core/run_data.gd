@@ -4,11 +4,13 @@ extends RefCounted
 ## recordings can. The format is in `docs/scenarios.md`. It reads no file.
 
 const KEYS: Array[String] = ["seed", "bounds", "actors", "commands"]
-const OPTIONAL_KEYS: Array[String] = ["developer", "floor"]
+const OPTIONAL_KEYS: Array[String] = ["developer", "floor", "exit"]
 ## One hour at 60 ticks per second. A longer run would freeze the game while it is replayed.
 const MAX_TICKS := 216000
 ## Tiles. A larger floor would be slow to search.
 const MAX_FLOOR_SIDE := 256
+## With the added ones. More would make each tick too slow.
+const MAX_ACTORS := 1000
 
 var simulation: Simulation
 ## The highest tick that has a command.
@@ -26,11 +28,22 @@ static func read(data: Dictionary, check: DataCheck) -> RunData:
 	run.simulation = Simulation.new(check.integer(data, "seed", "run"), bounds, developer)
 	if data.has("floor"):
 		run.simulation.floor_map = _read_floor(data, bounds, check)
-	run._read_actors(check.list(data, "actors", "run"), check)
+	if data.has("exit"):
+		_read_exit(run.simulation, data["exit"], check)
+	var actors := check.list(data, "actors", "run")
 	var commands := command_list(data, check)
-	for index in commands.size():
-		run._read_command(commands[index], "command %d" % (index + 1), check)
+	if commands.size() > MAX_TICKS:
+		check.fail("run", "at most %d commands" % MAX_TICKS)
+	elif actors.size() + commands.reduce(_count_added, 0) > MAX_ACTORS:
+		check.fail("run", "at most %d actors" % MAX_ACTORS)
+	else:
+		run._read_actors(actors, check)
+		run._read_commands(commands, check)
 	return run
+
+
+static func _count_added(count: int, command: Variant) -> int:
+	return count + int(command is Dictionary and command.has("add"))
 
 
 ## A list, or the text that `CommandPack` makes of a long one.
@@ -55,6 +68,15 @@ static func _read_bounds(data: Dictionary, check: DataCheck) -> Rect2:
 	if data.has("bounds") and (area[2] <= 0 or area[3] <= 0):
 		check.fail("run", "'bounds' must have a width and a height above 0")
 	return Rect2(area[0], area[1], area[2], area[3])
+
+
+## After the floor: an exit in a wall moves to the floor, like any other point.
+static func _read_exit(into: Simulation, value: Variant, check: DataCheck) -> void:
+	var data := check.object(value, "exit", ["position", "radius"])
+	into.exit_point = into.inside_bounds(check.point(data, "position", "exit"))
+	into.exit_radius = check.number(data, "radius", "exit")
+	if data.has("radius") and into.exit_radius <= 0:
+		check.fail("exit", "'radius' must be above 0")
 
 
 ## The rows of `floor`, which cover `bounds` exactly. Returns null when they do not.
@@ -101,6 +123,8 @@ func _read_actors(actors: Array, check: DataCheck) -> void:
 		var id := simulation.add_actor(
 			ActorData.read_stats(data, where, check), check.point(data, "position", where)
 		)
+		if data.has("room"):
+			_read_room(id, data, where, check)
 		if data.has("hunts"):
 			hunts[id] = check.integer(data, "hunts", where)
 	for id: int in hunts:
@@ -108,6 +132,19 @@ func _read_actors(actors: Array, check: DataCheck) -> void:
 			check.fail("actor %d" % id, "'hunts' must be the id of another actor")
 		else:
 			simulation.hunt(id, hunts[id])
+
+
+func _read_room(id: int, data: Dictionary, where: String, check: DataCheck) -> void:
+	var area := check.numbers(data, "room", where, 4)
+	if area[2] <= 0 or area[3] <= 0:
+		check.fail(where, "'room' must have a width and a height above 0")
+	else:
+		simulation.keep_in(id, Rect2(area[0], area[1], area[2], area[3]))
+
+
+func _read_commands(commands: Array, check: DataCheck) -> void:
+	for index in commands.size():
+		_read_command(commands[index], "command %d" % (index + 1), check)
 
 
 func _read_command(value: Variant, where: String, check: DataCheck) -> void:

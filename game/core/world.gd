@@ -27,6 +27,8 @@ var _record: Dictionary = {}
 ## The recording being played, or null in a live game.
 var _playback: RunData
 var _playback_ticks := 0
+## Steps asked of a playback after its recording ended.
+var _ticks_past_end := 0
 ## The part of a tick that the frames so far have not reached.
 var _due := 0.0
 
@@ -46,6 +48,7 @@ func start(bounds: Rect2, seed_value: int = 0) -> void:
 	_commands = []
 	_record = {}
 	_playback = null
+	_ticks_past_end = 0
 	_due = 0.0
 	history.clear()
 
@@ -113,9 +116,16 @@ func open(data: Dictionary) -> PackedStringArray:
 	return check.errors
 
 
+## The ticks of the run, plus those that went by after a recording ended: what is only drawn,
+## such as a body that falls, goes on by it.
+func clock() -> int:
+	return simulation.tick_count + _ticks_past_end
+
+
 ## Advances the simulation by one tick. Tests call it directly to run without waiting.
 func step() -> void:
 	if _playback != null and simulation.tick_count >= _playback_ticks:
+		_ticks_past_end += 1
 		return
 	history.tick = simulation.tick_count + 1
 	var timed := tick_timed.has_connections()

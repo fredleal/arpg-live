@@ -3,7 +3,7 @@
 An isometric action RPG in Godot 4.8, designed and directed by Fred Leal and built with coding agents.
 
 Most pull requests are implemented by an agent. All of them are checked by CI with visual evidence, reviewed by
-a second agent and merged only by Fred.
+a second agent. CI merges what passes into the branch `night`, and only Fred merges into `develop` and `main`.
 
 - **Play:** [fredleal.github.io/arpg-live](https://fredleal.github.io/arpg-live/), updated on every release.
 - **Next version:** [arpg-live-staging.vercel.app](https://arpg-live-staging.vercel.app), updated on every change.
@@ -12,6 +12,17 @@ a second agent and merged only by Fred.
 - **How the agent operates:** [`docs/operations.md`](docs/operations.md)
 - **Setting up the environment:** [`docs/setup.md`](docs/setup.md)
 - **Roadmap:** [`docs/roadmap.md`](docs/roadmap.md)
+
+## What you can play today
+
+- **The game:** find the exit of a dungeon made from a number, the seed. Click or tap the floor to walk, and an enemy to
+  attack it; a keyboard or a gamepad works too. Enemies drop items. Tap to play again: a win opens the next dungeon, a
+  loss the same one. Add `?seed=7` to the address to choose a dungeon.
+- **Where:** the **Next version** address above has the dungeon first. The **Play** address has the last release, which
+  may still be the first prototype: one room and one enemy.
+- **Not yet part of the game:** the [boss](https://arpg-live-staging.vercel.app/?scene=boss) and the
+  [light](https://arpg-live-staging.vercel.app/?scene=light) of a dungeon, each in its own test scene.
+- **Other test scenes:** [`?scene=start`](https://arpg-live-staging.vercel.app/?scene=start) lists them all.
 
 ## Open it in Godot
 
@@ -44,4 +55,4 @@ license.
 
 ## Status
 
-Playable prototype (December 2026): one room, one hero and one enemy. Next: tools that reveal bugs, then a dungeon.
+Playable dungeon (December 2026), the end of milestone M2 in [`docs/roadmap.md`](docs/roadmap.md).

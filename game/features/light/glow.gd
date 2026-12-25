@@ -1,0 +1,19 @@
+class_name Glow
+## Lets a body give off some of its own color, so that it stands out from a dark floor also where
+## no light reaches it. It only changes how this one body is drawn.
+
+const ENERGY := 0.75
+
+
+## Unshaded parts, such as the warning of the brute, already look the same without light.
+static func on(body: Node) -> void:
+	for part: Node in body.find_children("*", "MeshInstance3D", true, false):
+		var mesh := part as MeshInstance3D
+		var shared := mesh.mesh.surface_get_material(0) as StandardMaterial3D
+		if shared == null or shared.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED:
+			continue
+		var own: StandardMaterial3D = shared.duplicate()
+		own.emission_enabled = true
+		own.emission = shared.albedo_color
+		own.emission_energy_multiplier = ENERGY
+		mesh.material_override = own

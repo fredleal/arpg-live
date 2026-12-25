@@ -2,6 +2,10 @@
 
 [ext_resource type="Script" path="res://sim/dungeon_rules.gd" id="1_rules"]
 [ext_resource type="Resource" path="res://features/enemy/enemy.tres" id="2_enemy"]
+[ext_resource type="Script" path="res://sim/actor_stats.gd" id="5_stats"]
+
+[ext_resource type="Resource" path="res://features/brute/brute.tres" id="3_brute"]
+[ext_resource type="Resource" path="res://features/archer/archer.tres" id="4_archer"]
 
 [resource]
 script = ExtResource("1_rules")
@@ -12,6 +16,12 @@ rooms_max = 10
 room_side_min = 7
 room_side_max = 11
 corridor_width = 2
+plain_weight = 3
+pillars_weight = 2
+cut_corners_weight = 2
+inner_wall_weight = 2
+l_shape_weight = 2
 enemies_min = 1
 enemies_max = 4
 enemy = ExtResource("2_enemy")
+more_enemies = Array[ExtResource("5_stats")]([ExtResource("3_brute"), ExtResource("4_archer")])

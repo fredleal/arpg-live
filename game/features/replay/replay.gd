@@ -1,11 +1,17 @@
 class_name Replay
 extends Node3D
-## Draws a recording: every actor in it, the hits, and the health of a fight of two. In the web
-## build, `task replay:gif` drives it from the page, a few ticks per picture.
+## Draws a recording: the floor of a dungeon, every actor, the hits, and the health of a fight of
+## two. In the web build, `task replay:gif` drives it from the page, a few ticks per picture.
 
 const HERO: PackedScene = preload("res://features/hero/hero.tscn")
 ## The first actor of a fight is its hero.
 const HERO_ID := 1
+## Characters. A saved recording is indented, about 100 for each command; a longer one is refused.
+const MAX_LENGTH := 32_000_000
+## Ticks shown after a recording ends, so that the last to die is seen falling.
+const TAIL_TICKS := 60
+## The smallest view in meters while the camera follows the hero through a floor.
+const FLOOR_VIEW := Vector2(18, 13)
 const DEFAULT_RECORDING := "res://tests/recordings/prototype_win.json"
 
 var _bodies: Dictionary[int, Node3D] = {}
@@ -18,10 +24,15 @@ var _page_calls: Array[JavaScriptObject] = []
 @onready var _world: World = $World
 @onready var _effects: CombatEffects = $CombatEffects
 @onready var _hud: FightHud = $Hud
+@onready var _loot: LootView = $LootView
+@onready var _floor: FloorView = $FloorView
+@onready var _camera: IsoCamera = $IsoCamera
+@onready var _room_view := _camera.min_view
 
 
 func _ready() -> void:
 	_effects.follow(_world)
+	_loot.follow(_world, HERO_ID)
 	_hud.restart_requested.connect(func() -> void: open(_text))
 	open(FileAccess.get_file_as_string(DEFAULT_RECORDING))
 	if OS.has_feature("web"):
@@ -30,7 +41,10 @@ func _ready() -> void:
 
 ## The recording in `text`, which is one or a copied situation. Problems go to `check`.
 static func recording_in(text: String, check: DataCheck) -> Dictionary:
-	var data: Variant = JSON.parse_string(text)
+	if text.length() > MAX_LENGTH:
+		check.fail("recording", "the text is too long")
+		return {}
+	var data: Variant = DataCheck.parse_json(text)
 	if data is Dictionary and data.has("situation"):
 		return Situation.read(text, check).get("recording", {})
 	return data if data is Dictionary else {}
@@ -46,6 +60,7 @@ func open(text: String) -> PackedStringArray:
 		_text = text
 		_clear_bodies()
 		_show_state()
+		_show_ground()
 	return errors
 
 
@@ -56,7 +71,7 @@ func advance(ticks: int) -> void:
 
 
 func ticks_left() -> int:
-	return _ticks - _world.simulation.tick_count
+	return _ticks + TAIL_TICKS - _world.clock()
 
 
 func state_hash() -> String:
@@ -85,6 +100,19 @@ func _show_state() -> void:
 			_add_body(each.id)
 		_refresh_body(each.id)
 	_show_fight(actors)
+	_loot.refresh()
+
+
+## A run with a floor has its own walls, and the camera follows the hero through them. Any other
+## run is drawn in the room.
+func _show_ground() -> void:
+	var walled := _world.simulation.floor_map != null
+	for part: Node in $Room.get_children():
+		if part is MeshInstance3D:
+			part.visible = not walled
+	_floor.follow(_world, HERO_ID)
+	_camera.target = _bodies[HERO_ID] if walled else null
+	_camera.min_view = FLOOR_VIEW if walled else _room_view
 
 
 func _add_body(actor_id: int) -> void:

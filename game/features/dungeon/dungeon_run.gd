@@ -6,6 +6,8 @@ const HERO_STATS: ActorStats = preload("res://features/hero/hero.tres")
 const DEFAULT_SEED := 1
 ## A larger seed would lose digits in a recording, which is JSON.
 const MAX_SEED := 2147483647
+## Meters around the exit of the generator in which the hero has arrived.
+const EXIT_RADIUS := 1.0
 
 
 ## The `seed` of an address query, or `DEFAULT_SEED` when it is not a whole number in range.
@@ -17,13 +19,31 @@ static func seed_in(query: String) -> int:
 	return text.to_int()
 
 
+## A win leads to the dungeon of the next seed, and a loss to the same one.
+static func seed_after(seed_value: int, result: Outcome.Result) -> int:
+	if result != Outcome.Result.WON:
+		return seed_value
+	return seed_value + 1 if seed_value < MAX_SEED else -MAX_SEED
+
+
 ## Begins a run of `world` in `dungeon`, whose enemies hunt the hero. Returns the id of the hero.
-static func start(world: World, dungeon: Dungeon, enemy: ActorStats, seed_value: int) -> int:
-	var map := dungeon.floor_map()
-	world.start(Rect2(0, 0, map.rows[0].length(), map.rows.size()), seed_value)
-	world.simulation.floor_map = map
-	var hero_id := world.simulation.add_actor(HERO_STATS, dungeon.start)
-	for group: PackedVector2Array in dungeon.enemies:
-		for place: Vector2 in group:
-			world.simulation.hunt(world.simulation.add_actor(enemy, place), hero_id)
+static func start(world: World, dungeon: Dungeon, rules: DungeonRules, seed_value: int) -> int:
+	world.start(bounds_of(dungeon), seed_value)
+	return fill(world.simulation, dungeon, rules)
+
+
+static func bounds_of(dungeon: Dungeon) -> Rect2:
+	return Rect2(0, 0, dungeon.rows[0].length(), dungeon.rows.size())
+
+
+## Puts the floor, the exit, the hero and the enemies of `dungeon` in a new simulation, whose
+## bounds are `bounds_of` it. Returns the id of the hero.
+static func fill(simulation: Simulation, dungeon: Dungeon, rules: DungeonRules) -> int:
+	simulation.floor_map = dungeon.floor_map()
+	simulation.exit_point = dungeon.exit
+	simulation.exit_radius = EXIT_RADIUS
+	var hero_id := simulation.add_actor(HERO_STATS, dungeon.start)
+	for room in range(1, dungeon.enemies.size()):
+		for place: Vector2 in dungeon.enemies[room]:
+			simulation.hunt(simulation.add_actor(rules.kind_of(room), place), hero_id)
 	return hero_id

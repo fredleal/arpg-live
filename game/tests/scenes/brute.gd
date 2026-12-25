@@ -18,20 +18,40 @@ var _brute_id: int
 func _ready() -> void:
 	super()
 	_hero_id = _world.simulation.actors()[0].id
-	var start := _room.bounds.get_center() + BRUTE_AWAY
-	_brute_id = _world.simulation.add_actor(BRUTE_STATS, start)
+	var start := _room.bounds.get_center() + _away()
+	_brute_id = _world.simulation.add_actor(_stats(), start)
 	_world.simulation.hunt(_brute_id, _hero_id)
+	($FightSounds as FightSounds).follow(_world, _hero_id)
 	_effects.follow(_world)
-	_effects.track(_hero_id, _hero)
-	_effects.track(_brute_id, Enemy.add_to(self, _world, _brute_id))
+	_set_up(_brute_id)
+	Enemy.add_to(self, _world, _brute_id)
 	_hud.restart_requested.connect(func() -> void: get_tree().reload_current_scene())
-	for tick in OPENING_TICKS:
+	for tick in _opening_ticks():
 		_world.step()
 	_world.paused = true
 
 
+## What a scene with another enemy changes: its kind, where it starts and how long it runs before
+## the pause.
+func _stats() -> ActorStats:
+	return BRUTE_STATS
+
+
+func _away() -> Vector2:
+	return BRUTE_AWAY
+
+
+func _opening_ticks() -> int:
+	return OPENING_TICKS
+
+
+## Before the first tick.
+func _set_up(_enemy_id: int) -> void:
+	pass
+
+
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.is_pressed():
+	if AnyPress.is_new(event):
 		_world.paused = false
 
 

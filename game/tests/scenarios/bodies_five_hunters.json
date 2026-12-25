@@ -1,0 +1,16 @@
+{
+  "name": "Five hunters from the same side all reach the hero",
+  "seed": 1,
+  "bounds": [-10, -10, 20, 20],
+  "ticks": 600,
+  "actors": [
+    {"position": [0, 0], "speed": 0, "max_health": 100, "detection": 0, "body_radius": 0.4, "attack": {"damage": 1, "reach": 1.5, "cooldown_ticks": 600}},
+    {"position": [4, 0], "speed": 4, "max_health": 100, "detection": 20, "body_radius": 0.4, "attack": {"damage": 1, "reach": 1.5, "cooldown_ticks": 600}, "hunts": 1},
+    {"position": [5, 0], "speed": 4, "max_health": 100, "detection": 20, "body_radius": 0.4, "attack": {"damage": 1, "reach": 1.5, "cooldown_ticks": 600}, "hunts": 1},
+    {"position": [6, 0], "speed": 4, "max_health": 100, "detection": 20, "body_radius": 0.4, "attack": {"damage": 1, "reach": 1.5, "cooldown_ticks": 600}, "hunts": 1},
+    {"position": [7, 0], "speed": 4, "max_health": 100, "detection": 20, "body_radius": 0.4, "attack": {"damage": 1, "reach": 1.5, "cooldown_ticks": 600}, "hunts": 1},
+    {"position": [8, 0], "speed": 4, "max_health": 100, "detection": 20, "body_radius": 0.4, "attack": {"damage": 1, "reach": 1.5, "cooldown_ticks": 600}, "hunts": 1}
+  ],
+  "commands": [],
+  "expect": [{"tick": 600, "actor": 1, "health": 95}]
+}

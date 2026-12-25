@@ -1,0 +1,15 @@
+{
+	"name": "Below half of its health a boss walks faster",
+	"seed": 1,
+	"bounds": [-10, -10, 20, 20],
+	"ticks": 10,
+	"actors": [
+		{"position": [6, 0], "speed": 6, "max_health": 100, "detection": 0, "attack": {"damage": 11, "reach": 10, "cooldown_ticks": 600}},
+		{"position": [0, 0], "speed": 6, "max_health": 20, "detection": 30, "attack": {"damage": 30, "reach": 2, "cooldown_ticks": 100, "prepare_ticks": 30}, "volley": {"damage": 5, "reach": 1, "cooldown_ticks": 100, "prepare_ticks": 30, "arrow_speed": 6, "directions": 4}, "haste": 2, "hunts": 1}
+	],
+	"commands": [{"tick": 1, "actor": 1, "attack": 2}],
+	"expect": [
+		{"tick": 1, "actor": 2, "health": 9},
+		{"tick": 10, "actor": 2, "position": [2, 0]}
+	]
+}

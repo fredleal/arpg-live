@@ -4,7 +4,7 @@ on:
   push:
     branches: [main, develop]
   pull_request:
-    branches: [main, develop]
+    branches: [main, develop, night]
 
 permissions:
   contents: read
@@ -33,6 +33,8 @@ jobs:
       - run: task setup:lint
       - run: task lint
       - run: task test
+      - run: task test:scripts
+        timeout-minutes: 2
       - run: task simulate RUNS=1000 SEED=1
         timeout-minutes: 2
       - run: task dungeon

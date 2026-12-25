@@ -18,7 +18,7 @@ func test_puts_the_hero_at_the_start_and_the_enemies_in_their_places() -> void:
 	var world: World = auto_free(World.new())
 	var dungeon := DungeonGenerator.generate(RULES, 7)
 
-	var hero_id := DungeonRun.start(world, dungeon, RULES.enemy, 7)
+	var hero_id := DungeonRun.start(world, dungeon, RULES, 7)
 
 	var places: Array[Vector2] = [dungeon.start]
 	for group: PackedVector2Array in dungeon.enemies:
@@ -33,9 +33,47 @@ func test_puts_the_hero_at_the_start_and_the_enemies_in_their_places() -> void:
 
 func test_no_enemy_hunts_the_hero_at_the_start() -> void:
 	var world: World = auto_free(World.new())
-	DungeonRun.start(world, DungeonGenerator.generate(RULES, 7), RULES.enemy, 7)
+	DungeonRun.start(world, DungeonGenerator.generate(RULES, 7), RULES, 7)
 
 	world.step()
 
 	for each: SimActor in world.simulation.actors():
 		assert_int(each.order).is_equal(SimActor.Order.NONE)
+
+
+func test_the_rooms_take_the_three_kinds_of_enemies_in_turn() -> void:
+	var world: World = auto_free(World.new())
+	var dungeon := DungeonGenerator.generate(RULES, 7)
+
+	DungeonRun.start(world, dungeon, RULES, 7)
+
+	var expected: Array[ActorStats] = []
+	for room in range(1, dungeon.rooms.size()):
+		for place: Vector2 in dungeon.enemies[room]:
+			expected.append(RULES.kind_of(room))
+	var enemies := world.simulation.actors().slice(1)
+	(
+		assert_array(enemies.map(func(each: SimActor) -> ActorStats: return each.stats))
+		. is_equal(expected)
+	)
+	assert_array(expected).contains([RULES.kind_of(1), RULES.kind_of(2), RULES.kind_of(3)])
+	assert_object(RULES.kind_of(1)).is_not_same(RULES.kind_of(2))
+	assert_object(RULES.kind_of(3)).is_not_same(RULES.kind_of(2))
+
+
+func test_reaching_the_exit_of_a_run_wins_it() -> void:
+	var world: World = auto_free(World.new())
+	var dungeon := DungeonGenerator.generate(RULES, 7)
+	var hero_id := DungeonRun.start(world, dungeon, RULES, 7)
+
+	world.send(SimCommand.teleport(hero_id, dungeon.exit))
+
+	assert_vector(world.simulation.exit_point).is_equal(dungeon.exit)
+	assert_float(world.simulation.exit_radius).is_equal(DungeonRun.EXIT_RADIUS)
+
+
+func test_the_next_dungeon_follows_a_win_and_the_same_one_a_loss() -> void:
+	assert_int(DungeonRun.seed_after(7, Outcome.Result.WON)).is_equal(8)
+	assert_int(DungeonRun.seed_after(7, Outcome.Result.LOST)).is_equal(7)
+	var last := DungeonRun.MAX_SEED
+	assert_int(DungeonRun.seed_after(last, Outcome.Result.WON)).is_equal(-last)

@@ -1,0 +1,18 @@
+{
+  "name": "With an exit, killing every enemy away from it does not win",
+  "seed": 1,
+  "bounds": [-10, -10, 20, 20],
+  "exit": {"position": [3, 0], "radius": 1},
+  "ticks": 2,
+  "actors": [
+    {"position": [0, 0], "speed": 6, "max_health": 10, "detection": 0,
+     "attack": {"damage": 10, "reach": 1, "cooldown_ticks": 30}},
+    {"position": [-1, 0], "speed": 0, "max_health": 10, "detection": 0,
+     "attack": {"damage": 1, "reach": 1, "cooldown_ticks": 30}}
+  ],
+  "commands": [{"tick": 1, "actor": 1, "attack": 2}],
+  "expect": [
+    {"tick": 2, "actor": 2, "health": 0},
+    {"tick": 2, "outcome": "ongoing"}
+  ]
+}

@@ -17,6 +17,9 @@ static func of_start(simulation: Simulation) -> Dictionary:
 	}
 	if simulation.floor_map != null:
 		data["floor"] = Array(simulation.floor_map.rows)
+	if simulation.exit_radius > 0:
+		var at := simulation.exit_point
+		data["exit"] = {"position": [at.x, at.y], "radius": simulation.exit_radius}
 	if simulation.allows_developer:
 		data["developer"] = true
 	return data
@@ -62,4 +65,8 @@ static func save_file(path: String, data: Dictionary) -> Error:
 
 
 static func _actor_data(actor: SimActor) -> Dictionary:
-	return ActorData.write(actor.stats, actor.position, actor.prey)
+	var data := ActorData.write(actor.stats, actor.position, actor.prey)
+	var room := actor.room
+	if room.has_area():
+		data["room"] = [room.position.x, room.position.y, room.size.x, room.size.y]
+	return data

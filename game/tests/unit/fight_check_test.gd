@@ -111,5 +111,31 @@ func test_a_prepared_attack_that_hits_early_is_caught() -> void:
 	assert_dict(_check.after_tick()).is_equal({"actor": 1, "rule": "hit after preparing"})
 
 
+func test_a_step_into_a_body_is_caught() -> void:
+	_simulation.step()
+	_simulation.actor(2).position = Vector2(0.2, 0)
+
+	assert_dict(_check.after_tick()).is_equal({"actor": 1, "rule": "bodies do not overlap"})
+
+
+## An arrow hits when it arrives: from afar, soon after another one, even once its archer is dead.
+func test_an_arrow_hit_is_not_checked_like_a_blow() -> void:
+	_simulation.actor(1).stats = Fight.HERO_STATS.duplicate(true)
+	_simulation.actor(1).stats.attack.arrow_speed = 10.0
+	for tick in 2:
+		_simulation.step()
+		_simulation.events = [_hit(1, 2)]
+
+		assert_dict(_check.after_tick()).is_empty()
+
+	_simulation.actor(1).health.apply_damage(1000)
+	_simulation.step()
+	_simulation.events = [SimEvent.new(SimEvent.Kind.DEATH, 1)]
+	assert_dict(_check.after_tick()).is_empty()
+	_simulation.step()
+	_simulation.events = [_hit(1, 2)]
+	assert_dict(_check.after_tick()).is_empty()
+
+
 func _hit(actor: int, target: int) -> SimEvent:
 	return SimEvent.new(SimEvent.Kind.HIT, actor, target, 1)

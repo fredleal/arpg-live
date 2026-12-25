@@ -1,7 +1,7 @@
 // Tests of report.mjs: `task test:tools`.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { comment, readme } from "./report.mjs";
+import { charts, comment, readme } from "./report.mjs";
 
 const metrics = (changes = {}) => ({
   format: 1,
@@ -27,18 +27,27 @@ test("the comment lists only what changed, and marks changes above 5%", () => {
   assert.doesNotMatch(text, /nodes/);
 });
 
-test("a time within the spread, or a start within 10%, is not a change", () => {
+test("a time that the benchmark calls noise, or a start within 10%, is not a change", () => {
   const head = metrics({
     rules: { 2: { hash: "abc", average: { value: 11, spread: 2 }, p95: { value: 12, spread: 2 } } },
     start_time: { median_ms: 1090, visits: 5 },
   });
-  assert.equal(comment(metrics(), head), "**Numbers:** no change from the base.");
+  const bench = { noise: { 2: ["average"] } };
+  assert.equal(comment(metrics(), head, bench), "**Numbers:** no change from the base.");
+});
+
+test("a time that the benchmark does not call noise is a change, however small", () => {
+  const head = metrics({
+    rules: { 2: { hash: "abc", average: { value: 11, spread: 2 }, p95: { value: 12, spread: 2 } } },
+  });
+  assert.match(comment(metrics(), head, { noise: { 2: [] } }), /`rules\.2\.average` \| 10 \| 11 \|/);
 });
 
 test("times measured in turns replace the times of each measurement", () => {
   const bench = {
     base: { 2: { hash: "abc", average: { value: 10, spread: 1 }, p95: { value: 12, spread: 1 } } },
     current: { 2: { hash: "def", average: { value: 20, spread: 1 }, p95: { value: 12, spread: 1 } } },
+    noise: { 2: ["p95"] },
   };
   const text = comment(metrics(), metrics(), bench);
   assert.match(text, /`rules\.2\.average` \| 10 \| 20 \| ⚠️ \+100\.0%/);
@@ -76,4 +85,25 @@ test("the README stops at 20 merges", () => {
   const rows = text.split("\n").filter((line) => line.startsWith("| #"));
   assert.equal(rows.length, 20);
   assert.ok(rows[19].includes("="), "the 20th is compared with the 21st");
+});
+
+test("the README starts with a chart of each number", () => {
+  const lines = readme([entry(1)]).split("\n");
+  assert.equal(lines[2], '<img src="charts/download.svg" width="360" alt="Download kB of every merge into develop">');
+  assert.equal(lines.filter((line) => line.startsWith("<img ")).length, 4);
+});
+
+test("the charts have the last 50 merges into develop, oldest first", () => {
+  const entries = Array.from({ length: 60 }, (_, i) => entry(i + 1, { date: new Date(Date.UTC(2026, 0, i + 1)).toISOString() }));
+  const svg = charts([...entries.reverse(), entry(99, { branch: "main" })])["nodes.svg"];
+  assert.equal(svg.match(/<circle class="value"/g).length, 50);
+  assert.match(svg, />#11 01-11</);
+  assert.match(svg, />#60 03-01</);
+  assert.doesNotMatch(svg, /#99/);
+});
+
+test("a missing number is a dash in the table and a gap in the chart", () => {
+  const without = entry(2, { drawing: {}, size: undefined });
+  assert.match(readme([entry(1), without]), /\| #2<br>12-02 develop \| - \| - \| - \| 600<br>= \|/);
+  assert.equal(charts([entry(1), without])["nodes.svg"].match(/<circle class="value"/g).length, 1);
 });

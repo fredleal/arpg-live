@@ -1,0 +1,19 @@
+{
+  "name": "A hero that dies on the tick it reaches the exit loses",
+  "seed": 1,
+  "bounds": [-10, -10, 20, 20],
+  "exit": {"position": [3, 0], "radius": 1},
+  "ticks": 25,
+  "actors": [
+    {"position": [0, 0], "speed": 6, "max_health": 10, "detection": 0,
+     "attack": {"damage": 1, "reach": 1, "cooldown_ticks": 30}},
+    {"position": [2, 1], "speed": 0, "max_health": 10, "detection": 5, "hunts": 1,
+     "attack": {"damage": 10, "reach": 1, "cooldown_ticks": 30}}
+  ],
+  "commands": [{"tick": 1, "actor": 1, "move": [3, 0]}],
+  "expect": [
+    {"tick": 19, "outcome": "ongoing"},
+    {"tick": 20, "actor": 1, "position": [2, 0], "health": 0},
+    {"tick": 20, "outcome": "lost"}
+  ]
+}
