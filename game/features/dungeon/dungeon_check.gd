@@ -4,10 +4,9 @@ extends SceneTree
 
 const RULES: DungeonRules = preload("res://features/dungeon/dungeon.tres")
 const PRINTED := 3
-## 10,000 seeds take about 45 s on a slow machine of CI.
-const LIMIT_SECONDS := 120.0
-## The most that making one dungeon may take, on average.
-const LIMIT_MS_PER_DUNGEON := 20.0
+## The most that making one dungeon may take on average, in yardsticks: about four times what it
+## takes, so a ten times slower one fails. It also bounds the time of the whole check.
+const LIMIT_PER_DUNGEON := 0.25
 
 
 func _init() -> void:
@@ -25,6 +24,7 @@ func _check(count: int) -> bool:
 	var started := Time.get_ticks_msec()
 	var making := 0
 	var failed := 0
+	var yardstick := Yardstick.usec()
 	for seed_value in range(1, count + 1):
 		var before := Time.get_ticks_usec()
 		var dungeon := DungeonGenerator.generate(RULES, seed_value)
@@ -35,6 +35,7 @@ func _check(count: int) -> bool:
 			printerr("Seed %d: %s" % [seed_value, ", ".join(faults)])
 	var seconds := (Time.get_ticks_msec() - started) / 1000.0
 	var milliseconds := making / 1000.0 / count
+	var yardsticks := Yardstick.count(float(making) / count, yardstick)
 	print("Checked %d seeds in %.1f s: %d with faults" % [count, seconds, failed])
-	print("Making a dungeon took %.2f ms on average" % milliseconds)
-	return failed == 0 and seconds < LIMIT_SECONDS and milliseconds < LIMIT_MS_PER_DUNGEON
+	print("Making a dungeon took %.2f ms on average, %.3f yardsticks" % [milliseconds, yardsticks])
+	return failed == 0 and yardsticks < LIMIT_PER_DUNGEON
