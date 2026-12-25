@@ -54,7 +54,7 @@ test("compares with the last version and names who changed a number the most", (
 });
 
 test("uses the times measured in turns and ignores their noise", () => {
-  const bench = { base: metrics(0, 10).rules, current: metrics(0, 14).rules };
+  const bench = { base: metrics(0, 10).rules, current: metrics(0, 14).rules, noise: { 2: ["p95"] } };
 
   const text = page({ version: "0.2.0", previous: "0.1.0", log: "", base: metrics(20), head: metrics(20), bench, entries: [] });
 

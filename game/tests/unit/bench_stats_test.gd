@@ -30,3 +30,16 @@ func test_a_difference_beyond_the_spread_says_slower_or_faster() -> void:
 
 	assert_str(slower).is_equal("+25.0%, slower")
 	assert_str(faster).is_equal("-50.0%, faster")
+
+
+func test_the_report_lists_the_times_of_each_size_that_are_noise() -> void:
+	var still := {"value": 100.0, "spread": 4.0}
+	var base := {"2": {"average": still, "p95": still}}
+	var current := {
+		"2": {"average": {"value": 103.0, "spread": 1.0}, "p95": {"value": 125.0, "spread": 1.0}},
+		"50 walled": {"average": still, "p95": still},
+	}
+
+	var noise := BenchReport.noise(base, current)
+
+	assert_dict(noise).is_equal({"2": ["average"]})

@@ -14,11 +14,17 @@ static func summary(repetitions: PackedFloat64Array) -> Dictionary:
 	return {"value": Stats.average(sorted), "spread": sorted[-1] - sorted[0]}
 
 
-## Compares two summaries. A difference within the spread of either one is noise.
+## A difference between two summaries within the spread of either one is noise. This is the only
+## place with that rule: reports read its answers.
+static func is_noise(base: Dictionary, current: Dictionary) -> bool:
+	var spread := maxf(base["spread"], current["spread"])
+	return absf(current["value"] - base["value"]) <= maxf(CLOCK_STEP, spread)
+
+
+## Compares two summaries in words.
 static func verdict(base: Dictionary, current: Dictionary) -> String:
-	var difference: float = current["value"] - base["value"]
-	var noise := maxf(CLOCK_STEP, maxf(base["spread"], current["spread"]))
-	if absf(difference) <= noise:
+	if is_noise(base, current):
 		return "no measurable change"
+	var difference: float = current["value"] - base["value"]
 	var percent: float = 100.0 * difference / base["value"]
 	return "%+.1f%%, %s" % [percent, "slower" if difference > 0 else "faster"]

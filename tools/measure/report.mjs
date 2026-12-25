@@ -25,15 +25,15 @@ export function flatten(value, prefix = "", into = {}) {
 
 export const ratio = (before, after) => (typeof before === "number" && before !== 0 ? after / before - 1 : null);
 
-// A time differs a little on every run: it must be beyond the spread, or for the start time beyond START_NOISE.
-export function changed(name, before, after) {
+// A time differs a little on every run. Whether a time per tick is only noise is decided by `BenchStats`, and listed
+// in the bench result as `noise`. The start time must differ by more than START_NOISE.
+export function changed(name, before, after, noise = {}) {
   if (before[name] === after[name]) return false;
   if (before[name] === undefined || after[name] === undefined) return true;
   if (name === "start_time.median_ms") return Math.abs(ratio(before[name], after[name])) > START_NOISE;
   if (!name.startsWith("rules.") || !name.endsWith(".value")) return true;
-  const spread = name.replace(/value$/, "spread");
-  // The clock counts whole microseconds.
-  return Math.abs(after[name] - before[name]) > Math.max(before[spread], after[spread], 1);
+  const [, size, measure] = name.split(".");
+  return !noise[size]?.includes(measure);
 }
 
 export function difference(before, after) {
@@ -53,7 +53,8 @@ export const shown = (value) => {
 
 export const label = (name) => `\`${name.replace(/\.value$/, "")}\``;
 
-// `bench` is the result of `task bench BASE=...`, which measures both versions in turns.
+// `bench` is the result of `task bench BASE=...`, which measures both versions in turns. When that failed, it has
+// only the `noise` of the two separate runs.
 export function inTurns(base, head, bench) {
   if (!bench?.base) return [base, head];
   return [{ ...base, rules: bench.base }, { ...head, rules: bench.current }];
@@ -66,7 +67,7 @@ export function comment(base, head, bench) {
   const [before, after] = inTurns(base, head, bench).map((version) => flatten(version));
   const names = [...new Set([...Object.keys(after), ...Object.keys(before)])];
   const rows = names
-    .filter((name) => !SKIPPED.test(name) && changed(name, before, after))
+    .filter((name) => !SKIPPED.test(name) && changed(name, before, after, bench?.noise))
     .map((name) => {
       return `| ${label(name)} | ${shown(before[name])} | ${shown(after[name])} | ${difference(before[name], after[name])} |`;
     });

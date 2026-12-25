@@ -50,7 +50,8 @@ branch: the last 20 merges with their download size, draw calls, nodes and code 
 before. It shows no times, because each merge runs on another machine.
 
 On a pull request, CI measures the base and the head in one job, and the preview comment lists what changed. A time per
-tick changed when the difference is larger than the spread, and the start time when it is above 10%. If the base cannot
+tick changed when `task bench` would not call the difference "no measurable change" (below), and the start time when it
+is above 10%. If the base cannot
 be measured (it is older than `task measure`, for example), the comment says that there are no numbers.
 
 The `metrics` jobs are not required checks and no deploy waits for them: a failure is red in the run and blocks nothing.

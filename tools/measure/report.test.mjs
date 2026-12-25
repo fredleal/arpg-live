@@ -27,18 +27,27 @@ test("the comment lists only what changed, and marks changes above 5%", () => {
   assert.doesNotMatch(text, /nodes/);
 });
 
-test("a time within the spread, or a start within 10%, is not a change", () => {
+test("a time that the benchmark calls noise, or a start within 10%, is not a change", () => {
   const head = metrics({
     rules: { 2: { hash: "abc", average: { value: 11, spread: 2 }, p95: { value: 12, spread: 2 } } },
     start_time: { median_ms: 1090, visits: 5 },
   });
-  assert.equal(comment(metrics(), head), "**Numbers:** no change from the base.");
+  const bench = { noise: { 2: ["average"] } };
+  assert.equal(comment(metrics(), head, bench), "**Numbers:** no change from the base.");
+});
+
+test("a time that the benchmark does not call noise is a change, however small", () => {
+  const head = metrics({
+    rules: { 2: { hash: "abc", average: { value: 11, spread: 2 }, p95: { value: 12, spread: 2 } } },
+  });
+  assert.match(comment(metrics(), head, { noise: { 2: [] } }), /`rules\.2\.average` \| 10 \| 11 \|/);
 });
 
 test("times measured in turns replace the times of each measurement", () => {
   const bench = {
     base: { 2: { hash: "abc", average: { value: 10, spread: 1 }, p95: { value: 12, spread: 1 } } },
     current: { 2: { hash: "def", average: { value: 20, spread: 1 }, p95: { value: 12, spread: 1 } } },
+    noise: { 2: ["p95"] },
   };
   const text = comment(metrics(), metrics(), bench);
   assert.match(text, /`rules\.2\.average` \| 10 \| 20 \| ⚠️ \+100\.0%/);

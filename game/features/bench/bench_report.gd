@@ -21,6 +21,18 @@ static func combine(rounds: Array[Dictionary]) -> Dictionary:
 	return result
 
 
+## `{size: [measure]}`: the times that did not change beyond their noise, for `report.mjs`.
+static func noise(base: Dictionary, current: Dictionary) -> Dictionary:
+	var result := {}
+	for size: String in current:
+		if base.has(size):
+			result[size] = ["average", "p95"].filter(
+				func(measure: String) -> bool:
+					return BenchStats.is_noise(base[size][measure], current[size][measure])
+			)
+	return result
+
+
 static func single(result: Dictionary) -> PackedStringArray:
 	var lines := PackedStringArray(["   actors  average µs (spread)  p95 µs (spread)  state hash"])
 	for size: String in result:
