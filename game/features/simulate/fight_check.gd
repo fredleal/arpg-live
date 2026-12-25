@@ -63,8 +63,7 @@ func _check_events() -> Dictionary:
 		if event.kind == SimEvent.Kind.SWAP:
 			_trade(event.actor, event.target)
 			continue
-		if event.kind == SimEvent.Kind.HIT:
-			killer = event.actor
+		killer = event.actor if event.kind == SimEvent.Kind.HIT else killer
 		var rule := _broken_by_act(event)
 		if not rule.is_empty():
 			return _broken(event.actor, rule)
@@ -72,7 +71,9 @@ func _check_events() -> Dictionary:
 
 
 func _broken_by_act(event: SimEvent) -> String:
-	return _broken_by_hit(event) if event.kind == SimEvent.Kind.HIT else _broken_by_heal(event)
+	if event.kind == SimEvent.Kind.HIT:
+		return _broken_by_hit(event)
+	return _broken_by_heal(event) if event.kind == SimEvent.Kind.HEAL else ""
 
 
 ## A heal also keeps the rules of a blow: its reach, its preparation and its cooldown.
@@ -97,7 +98,7 @@ func _broken_by_blow(hit: SimEvent, attacker: SimActor) -> String:
 	if hit.target < hit.actor:
 		aimed_at = _simulation.actor(hit.target).position
 	var used := _attacks.used(attacker)
-	var reach := used.reach + Simulation.ARRIVAL_TOLERANCE
+	var reach := FightAttacks.reach(attacker, used) + Simulation.ARRIVAL_TOLERANCE
 	# A trade later in the tick moves them away from where the hit was.
 	var moved: bool = _swapped.has(hit.actor) or _swapped.has(hit.target)
 	if not moved and attacker.position.distance_to(aimed_at) > reach:
@@ -106,7 +107,7 @@ func _broken_by_blow(hit: SimEvent, attacker: SimActor) -> String:
 	if prepare > 0 and _due.get(hit.actor, Vector3i.ZERO).x != _simulation.tick_count:
 		return "hit after preparing"
 	# A prepared attack also waits its preparation after the cooldown, which haste shortens.
-	var cooldown := roundi(used.cooldown_ticks / maxf(attacker.stats.haste, 1.0))
+	var cooldown := FightAttacks.cooldown(attacker, used)
 	var wait := maxi(cooldown, 1) + prepare
 	if _simulation.tick_count - _last_hits.get(hit.actor, -wait) < wait:
 		return "hit after cooldown"

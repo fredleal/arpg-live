@@ -1,0 +1,17 @@
+{
+  "name": "A reach bonus, in centimeters, hits from farther away",
+  "seed": 1,
+  "bounds": [-10, -10, 20, 20],
+  "ticks": 1,
+  "actors": [
+    {"position": [0, 0], "speed": 4, "max_health": 100, "detection": 0, "attack": {"damage": 10, "reach": 1.5, "cooldown_ticks": 600}, "wears": [{"name": "Long sword", "kind": "weapon", "bonuses": {"reach": 100}}]},
+    {"position": [2, 0], "speed": 4, "max_health": 100, "detection": 0, "attack": {"damage": 10, "reach": 1.5, "cooldown_ticks": 600}}
+  ],
+  "commands": [
+    {"tick": 1, "actor": 1, "attack": 2}
+  ],
+  "expect": [
+    {"tick": 1, "events": [{"kind": "hit", "actor": 1, "target": 2, "damage": 10}]},
+    {"tick": 1, "actor": 1, "position": [0, 0]}
+  ]
+}

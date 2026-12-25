@@ -10,7 +10,7 @@ var _hero_id := 0
 var _words := ItemText.new()
 
 @onready var _floor: Node3D = $Floor
-@onready var _worn: Label = $Hud/Worn
+@onready var _worn: Array[Node] = $Hud/Panel/Worn.get_children()
 
 
 ## Call it again when the world has a new run.
@@ -46,13 +46,14 @@ func _show_floor(hero: SimActor) -> void:
 			marker.show_item(items[index], hero.worn.get(items[index].item.kind))
 
 
+## One line for each kind, in the color of the rarity of what is worn.
 func _show_worn(hero: SimActor) -> void:
 	var kinds: Array[String] = [tr("KIND_WEAPON"), tr("KIND_ARMOR"), tr("KIND_CHARM")]
-	var lines := PackedStringArray()
 	for kind: Item.Kind in Item.Kind.values():
 		var item: Item = hero.worn.get(kind)
+		var line: Label = _worn[kind]
 		var worn := tr("NOTHING_WORN")
 		if item != null:
-			worn = "%s (%s)" % [tr(item.title), _words.adds(item)]
-		lines.append("%s: %s" % [kinds[kind], worn])
-	_worn.text = "\n".join(lines)
+			worn = "%s (%s)" % [_words.title(item), _words.adds(item)]
+		line.text = "%s: %s" % [kinds[kind], worn]
+		line.self_modulate = Color.WHITE if item == null else ItemText.color(item)
