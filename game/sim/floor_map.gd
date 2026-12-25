@@ -24,6 +24,13 @@ func is_floor(point: Vector2) -> bool:
 ## A floor tile that contains the point, as column and row from the origin, or (-1, -1). A point on
 ## the line between tiles is in both.
 func floor_tile_at(point: Vector2) -> Vector2i:
+	var column := point.x - origin.x
+	var row := point.y - origin.y
+	var across := floori(column)
+	var down := floori(row)
+	# Nearly every point is inside one tile, and then no list of tiles is needed.
+	if column != across and row != down:
+		return Vector2i(across, down) if is_floor_tile(across, down) else Vector2i(-1, -1)
 	# One number at a time, as `_reach` does: a Vector2 would round to 32 bits and could move a
 	# point out of a wall.
 	for y: int in _tiles_at(point.y - origin.y):
@@ -38,20 +45,33 @@ func floor_tile_at(point: Vector2) -> Vector2i:
 func nearest(point: Vector2) -> Vector2:
 	if is_floor(point):
 		return point
+	return nearest_among(point, floor_tiles())
+
+
+## The closest point to `point` on these floor tiles, the first one winning a tie. The point itself
+## when there are none.
+func nearest_among(point: Vector2, tiles: Array[Vector2i]) -> Vector2:
 	var best := point
 	var best_distance := INF
+	for tile in tiles:
+		var corner := Vector2(origin + tile)
+		var candidate := point.clamp(corner, corner + Vector2.ONE)
+		var distance := point.distance_squared_to(candidate)
+		# `best == point`: the first tile counts even at an infinite distance.
+		if best == point or distance < best_distance:
+			best = candidate
+			best_distance = distance
+	return best
+
+
+## By row, then by column, as columns and rows from the origin.
+func floor_tiles() -> Array[Vector2i]:
+	var tiles: Array[Vector2i] = []
 	for y in rows.size():
 		for x in rows[y].length():
-			if not is_floor_tile(x, y):
-				continue
-			var corner := Vector2(origin + Vector2i(x, y))
-			var candidate := point.clamp(corner, corner + Vector2.ONE)
-			var distance := point.distance_squared_to(candidate)
-			# `best == point`: the first tile counts even at an infinite distance.
-			if best == point or distance < best_distance:
-				best = candidate
-				best_distance = distance
-	return best
+			if is_floor_tile(x, y):
+				tiles.append(Vector2i(x, y))
+	return tiles
 
 
 ## The first place where two floor tiles touch only at a corner, as the column and row of the
@@ -122,4 +142,6 @@ func _tiles_at(coordinate: float) -> Array[int]:
 
 ## Whether the tile at this column and row, counted from the origin, is floor. Outside them is wall.
 func is_floor_tile(x: int, y: int) -> bool:
-	return y >= 0 and y < rows.size() and x >= 0 and x < rows[y].length() and rows[y][x] == FLOOR
+	if y < 0 or y >= rows.size() or x < 0 or x >= rows[y].length():
+		return false
+	return rows[y].unicode_at(x) == FLOOR.unicode_at(0)

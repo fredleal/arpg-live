@@ -42,6 +42,8 @@ func _init(run_seed: int, walkable: Rect2, developer: bool = false) -> void:
 func add_actor(stats: ActorStats, position: Vector2) -> int:
 	var id := _actors.size() + 1
 	_actors[id] = SimActor.new(id, stats, inside_bounds(position))
+	if floor_map != null:
+		routes().prepare(_actors[id].position)
 	return id
 
 
@@ -65,6 +67,8 @@ func step(commands: Array[SimCommand] = []) -> void:
 	tick_count += 1
 	events = []
 	ignored = []
+	if _routes != null:
+		_routes.new_tick()
 	for command: SimCommand in commands:
 		_obey(command)
 	ArrowRules.fly(self)
@@ -140,7 +144,6 @@ func _obey(command: SimCommand) -> void:
 		subject.order_target = command.target
 	else:
 		subject.order_point = Walking.destination(self, subject, command.point)
-		subject.route.clear()
 	subject.order = command.order
 
 

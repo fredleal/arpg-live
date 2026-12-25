@@ -14,8 +14,8 @@ var _map: FloorMap
 var _corners: Array[Vector2] = []
 ## For each corner, the diagonal direction of its wall.
 var _walls: Array[Vector2] = []
-## For each corner asked about so far, the corners a way can go to from it.
-var _links: Dictionary[int, PackedInt32Array] = {}
+## For each corner, the corners a way can go to from it, in order.
+var _links: Array[PackedInt32Array] = []
 
 
 func _init(map: FloorMap) -> void:
@@ -23,54 +23,55 @@ func _init(map: FloorMap) -> void:
 	for y in range(1, map.rows.size()):
 		for x in range(1, map.rows[y].length()):
 			_add_corner(x, y)
+	_link_corners()
 
 
 ## The corners to pass, in order, on the way between two floor points that see no straight line.
 ## Empty when there is no way. The same points always give the same way.
 func find(from: Vector2, to: Vector2) -> Array[Vector2]:
 	searches += 1
-	# Each entry is [estimate, corner, length so far, previous corner], the best one last.
+	# See `_offer`.
 	var open: Array[Array] = []
 	for index in _corners.size():
 		if _corners[index] != from and _bends(index, from):
-			_offer(open, [0.0, index, from.distance_to(_corners[index]), _START], to)
+			_offer(open, index, from.distance_to(_corners[index]), _START, to)
 	var previous: Dictionary[int, int] = {}
 	while not open.is_empty():
 		var entry: Array = open.pop_back()
-		var index: int = entry[1]
+		var index: int = -entry[1]
+		var before: int = -entry[2]
 		if index == _GOAL:
-			return _way(previous, entry[3])
+			# What sees the goal is only checked when it matters, as at the start.
+			if FloorSight.is_clear(_map, _corners[before], to):
+				return _way(previous, before)
+			continue
 		if previous.has(index):
 			continue
 		# What the start sees is only checked when it matters.
-		if entry[3] == _START and not FloorSight.is_clear(_map, from, _corners[index]):
+		if before == _START and not FloorSight.is_clear(_map, from, _corners[index]):
 			continue
-		previous[index] = entry[3]
-		_expand(open, index, entry[2], to)
+		previous[index] = before
+		_expand(open, previous, index, entry[3], to)
 	return []
 
 
-func _expand(open: Array[Array], index: int, length: float, to: Vector2) -> void:
+func _expand(
+	open: Array[Array], previous: Dictionary[int, int], index: int, length: float, to: Vector2
+) -> void:
 	var here := _corners[index]
-	if FloorSight.is_clear(_map, here, to):
-		_offer(open, [0.0, _GOAL, length + here.distance_to(to), index], to)
-	for next: int in _linked(index):
-		_offer(open, [0.0, next, length + here.distance_to(_corners[next]), index], to)
+	_offer(open, _GOAL, length + here.distance_to(to), index, to)
+	for next: int in _links[index]:
+		if not previous.has(next):
+			_offer(open, next, length + here.distance_to(_corners[next]), index, to)
 
 
-func _offer(open: Array[Array], entry: Array, to: Vector2) -> void:
-	var index: int = entry[1]
-	entry[0] = entry[2] + (0.0 if index == _GOAL else _corners[index].distance_to(to))
-	open.insert(open.bsearch_custom(entry, _is_worse), entry)
-
-
-## Ties go to the first corner, then to the first previous one.
-static func _is_worse(one: Array, other: Array) -> bool:
-	if one[0] != other[0]:
-		return one[0] > other[0]
-	if one[1] != other[1]:
-		return one[1] > other[1]
-	return one[3] > other[3]
+## Keeps `open` sorted with the best entry last: the shortest estimate, then the first corner, then
+## the first previous one. An entry is [-estimate, -corner, -previous corner, length so far], so
+## that the engine can compare them itself, without calls into a script.
+func _offer(open: Array[Array], index: int, length: float, before: int, to: Vector2) -> void:
+	var estimate := length + (0.0 if index == _GOAL else _corners[index].distance_to(to))
+	var entry := [-estimate, -index, -before, length]
+	open.insert(open.bsearch(entry), entry)
 
 
 func _way(previous: Dictionary[int, int], last: int) -> Array[Vector2]:
@@ -81,17 +82,19 @@ func _way(previous: Dictionary[int, int], last: int) -> Array[Vector2]:
 	return way
 
 
-func _linked(index: int) -> PackedInt32Array:
-	if not _links.has(index):
-		var linked := PackedInt32Array()
-		var here := _corners[index]
-		for next in _corners.size():
-			if next == index or not _bends(index, _corners[next]) or not _bends(next, here):
+## All at once, when the floor is set up, so that no tick of a run has to do it. A link goes both
+## ways, so each pair is looked at once.
+func _link_corners() -> void:
+	_links.resize(_corners.size())
+	for index in _corners.size():
+		for next in range(index + 1, _corners.size()):
+			var here := _corners[index]
+			var there := _corners[next]
+			if not _bends(index, there) or not _bends(next, here):
 				continue
-			if FloorSight.is_clear(_map, here, _corners[next]):
-				linked.append(next)
-		_links[index] = linked
-	return _links[index]
+			if FloorSight.is_clear(_map, here, there):
+				_links[index].append(next)
+				_links[next].append(index)
 
 
 ## Whether a shortest way can turn at the corner on its way to or from the point. It cannot when the
