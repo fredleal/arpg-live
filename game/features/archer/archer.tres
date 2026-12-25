@@ -14,6 +14,7 @@ arrow_speed = 10.0
 script = ExtResource("1_actor")
 speed = 2.5
 max_health = 20
+body_radius = 0.4
 detection = 10.0
 attack = SubResource("attack")
 keep_distance = 4.0

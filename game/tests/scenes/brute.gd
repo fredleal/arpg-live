@@ -23,8 +23,7 @@ func _ready() -> void:
 	_world.simulation.hunt(_brute_id, _hero_id)
 	($FightSounds as FightSounds).follow(_world, _hero_id)
 	_effects.follow(_world)
-	_effects.track(_hero_id, _hero)
-	_effects.track(_brute_id, Enemy.add_to(self, _world, _brute_id))
+	Enemy.add_to(self, _world, _brute_id)
 	_hud.restart_requested.connect(func() -> void: get_tree().reload_current_scene())
 	for tick in OPENING_TICKS:
 		_world.step()

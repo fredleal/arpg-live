@@ -41,7 +41,9 @@ func _init(run_seed: int, walkable: Rect2, developer: bool = false) -> void:
 ## Returns the id of the new actor. Ids start at 1.
 func add_actor(stats: ActorStats, position: Vector2) -> int:
 	var id := _actors.size() + 1
-	_actors[id] = SimActor.new(id, stats, inside_bounds(position))
+	var added := SimActor.new(id, stats, inside_bounds(position))
+	added.position = BodyRules.place(self, added, added.position)
+	_actors[id] = added
 	return id
 
 
@@ -141,6 +143,7 @@ func _obey(command: SimCommand) -> void:
 	else:
 		subject.order_point = Walking.destination(self, subject, command.point)
 		subject.route.clear()
+		subject.turn = 0
 	subject.order = command.order
 
 
