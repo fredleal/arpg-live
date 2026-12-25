@@ -14,6 +14,7 @@
 [ext_resource type="PackedScene" path="res://features/prototype/fight_hud.tscn" id="11_hud"]
 [ext_resource type="PackedScene" path="res://features/sound/fight_sounds.tscn" id="12_sounds"]
 [ext_resource type="PackedScene" path="res://features/loot/loot_view.tscn" id="20_loot"]
+[ext_resource type="PackedScene" path="res://features/dash/dash.tscn" id="30_dash"]
 
 [node name="Prototype" type="Node3D"]
 script = ExtResource("1_scene")
@@ -53,3 +54,9 @@ hero = NodePath("../Hero")
 [node name="Hud" parent="." instance=ExtResource("11_hud")]
 
 [node name="FightSounds" parent="." instance=ExtResource("12_sounds")]
+
+[node name="Dash" parent="." node_paths=PackedStringArray("camera", "orders", "action", "hero") instance=ExtResource("30_dash")]
+camera = NodePath("../IsoCamera")
+orders = NodePath("../HeroOrders")
+action = NodePath("../ActionMove")
+hero = NodePath("../Hero")

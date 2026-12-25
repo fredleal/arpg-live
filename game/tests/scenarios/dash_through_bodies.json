@@ -1,0 +1,20 @@
+{
+	"name": "A dash passes through a group of bodies and never ends on one",
+	"seed": 1,
+	"bounds": [-10, -10, 20, 20],
+	"ticks": 120,
+	"actors": [
+		{"position": [0, 0], "speed": 4, "max_health": 100, "detection": 0, "body_radius": 0.4, "attack": {"damage": 10, "reach": 1.5, "cooldown_ticks": 30}, "dash": {"distance": 3, "ticks": 12, "cooldown_ticks": 90}},
+		{"position": [1, 0], "body_radius": 0.4, "speed": 0, "max_health": 10, "detection": 0, "attack": {"damage": 0, "reach": 0, "cooldown_ticks": 0}},
+		{"position": [2, 0], "body_radius": 0.4, "speed": 0, "max_health": 10, "detection": 0, "attack": {"damage": 0, "reach": 0, "cooldown_ticks": 0}},
+		{"position": [6, 0], "body_radius": 0.52, "speed": 0, "max_health": 10, "detection": 0, "attack": {"damage": 0, "reach": 0, "cooldown_ticks": 0}}
+	],
+	"commands": [{"tick": 1, "actor": 1, "dash": [1, 0]}, {"tick": 100, "actor": 1, "dash": [1, 0]}],
+	"expect": [
+		{"tick": 4, "actor": 1, "position": [1, 0]},
+		{"tick": 12, "actor": 1, "position": [3, 0]},
+		{"tick": 111, "actor": 1, "position": [5.1, 0]},
+		{"tick": 120, "actor": 1, "position": [5.1, 0]},
+		{"tick": 120, "actor": 4, "position": [6, 0]}
+	]
+}

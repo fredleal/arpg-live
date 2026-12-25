@@ -10,7 +10,7 @@ static func strike(simulation: Simulation, attacker: SimActor, target: SimActor)
 		HealerRules.heal(simulation, attacker, target)
 	elif attacker.attack.arrow_speed > 0.0:
 		ArrowRules.launch(simulation, attacker, target)
-	else:
+	elif not target.is_dashing(simulation.tick_count):
 		damage(simulation, attacker.id, target, attacker.attack)
 
 

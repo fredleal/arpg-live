@@ -43,6 +43,8 @@ var invincible := false
 ## A developer command added it: no scene set it up, so no scene draws it.
 var added := false
 var last_attack_tick: int
+## Its last dash, or null before the first one.
+var dash: Dash
 ## The attack it uses now. Only a boss and a healer change it.
 var attack: AttackStats
 ## The last attack it prepared, or null.
@@ -74,6 +76,11 @@ func _init(actor_id: int, actor_stats: ActorStats, start: Vector2) -> void:
 	for each: AttackStats in [stats.attack, stats.heal]:
 		if each != null:
 			last_attack_tick = mini(last_attack_tick, -each.cooldown_ticks)
+
+
+## Whether a dash is under way on that tick.
+func is_dashing(tick: int) -> bool:
+	return dash != null and tick <= dash.end
 
 
 ## Meters per second, with what is worn.

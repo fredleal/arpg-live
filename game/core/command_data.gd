@@ -4,7 +4,7 @@ extends RefCounted
 ## `docs/scenarios.md`.
 
 const KINDS: Array[String] = [
-	"move", "attack", "take", "invincible", "heal", "kill", "teleport", "add"
+	"move", "attack", "take", "dash", "invincible", "heal", "kill", "teleport", "add"
 ]
 
 
@@ -29,6 +29,8 @@ static func write(command: SimCommand) -> Dictionary:
 	var data := {"actor": command.actor}
 	var point := [command.point.x, command.point.y]
 	match command.kind:
+		SimCommand.Kind.DASH:
+			data["dash"] = point
 		SimCommand.Kind.INVINCIBLE:
 			data["invincible"] = command.on
 		SimCommand.Kind.HEAL:
@@ -57,13 +59,21 @@ static func _read_order(
 			return SimCommand.attack(actor, check.integer(data, kind, where))
 		"take":
 			return SimCommand.take(actor, check.integer(data, kind, where))
-		"teleport":
-			return SimCommand.teleport(actor, check.point(data, kind, where))
+		"dash", "teleport":
+			return _read_pointed(kind, actor, data, where, check)
 		"invincible":
 			return SimCommand.invincible(actor, check.boolean(data, kind, where))
 	if not (data[kind] is bool and data[kind]):
 		check.fail(where, "'%s' must be true" % kind)
 	return SimCommand.heal(actor) if kind == "heal" else SimCommand.kill(actor)
+
+
+## The commands that carry a point: a place to teleport to, or the direction of a dash.
+static func _read_pointed(
+	kind: String, actor: int, data: Dictionary, where: String, check: DataCheck
+) -> SimCommand:
+	var point := check.point(data, kind, where)
+	return SimCommand.dash(actor, point) if kind == "dash" else SimCommand.teleport(actor, point)
 
 
 static func _read_add(value: Variant, where: String, check: DataCheck) -> SimCommand:
