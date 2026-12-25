@@ -16,7 +16,7 @@ static func same_side(one: SimActor, other: SimActor) -> bool:
 
 ## In reach, and with no wall between.
 static func can_hit(simulation: Simulation, attacker: SimActor, target: SimActor) -> bool:
-	var reach := attacker.attack.reach
+	var reach := attacker.reach(attacker.attack)
 	var near := is_in_reach(attacker.position, target.position, reach)
 	return near and simulation.sees(attacker.position, target.position)
 

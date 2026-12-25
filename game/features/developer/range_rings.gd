@@ -25,7 +25,7 @@ func refresh() -> void:
 			continue
 		for attack: AttackStats in [each.stats.attack, each.stats.volley]:
 			if attack and attack.reach > 0:
-				_show_ring(used, each.position, attack.reach, REACH_COLOR)
+				_show_ring(used, each.position, each.reach(attack), REACH_COLOR)
 				used += 1
 		if each.stats.detection > 0:
 			_show_ring(used, each.position, each.stats.detection, DETECTION_COLOR)

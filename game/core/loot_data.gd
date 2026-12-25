@@ -4,20 +4,26 @@ extends RefCounted
 
 const KINDS: Array[String] = ["weapon", "armor", "charm"]
 const NUMBERS: Array[String] = ["damage", "max_health", "speed"]
+const OPTIONAL: Array[String] = ["damage", "max_health", "speed", "bonuses"]
 
 
 static func read_drops(value: Variant, where: String, check: DataCheck) -> DropTable:
-	var data := check.object(value, where, ["nothing", "items"])
+	var data := check.object(value, where, ["nothing", "items"], ["rarity"])
 	var table := DropTable.new()
 	table.nothing = check.integer(data, "nothing", where)
 	check.at_least(data, "nothing", 0, where)
 	for entry: Variant in check.list(data, "items", where):
 		table.entries.append(_read_entry(entry, where + " item", check))
+	if data.has("rarity"):
+		table.rarity = RarityData.read(data["rarity"], where + " rarity", check)
 	return table
 
 
 static func write_drops(table: DropTable) -> Dictionary:
-	return {"nothing": table.nothing, "items": table.entries.map(_entry_data)}
+	var data := {"nothing": table.nothing, "items": table.entries.map(_entry_data)}
+	if table.rarity != null:
+		data["rarity"] = RarityData.write(table.rarity)
+	return data
 
 
 ## A list of worn items, at most one of each kind.
@@ -25,7 +31,7 @@ static func read_worn(values: Array, where: String, check: DataCheck) -> Array[I
 	var items: Array[Item] = []
 	var kinds: Array[Item.Kind] = []
 	for value: Variant in values:
-		var data := check.object(value, where, ["name", "kind"], NUMBERS)
+		var data := check.object(value, where, ["name", "kind"], OPTIONAL)
 		var item := _read_item(data, where, check)
 		if kinds.has(item.kind):
 			check.fail(where, "at most one item of each kind")
@@ -39,7 +45,7 @@ static func write_worn(items: Array[Item]) -> Array:
 
 
 static func _read_entry(value: Variant, where: String, check: DataCheck) -> DropEntry:
-	var data := check.object(value, where, ["weight", "name", "kind"], NUMBERS)
+	var data := check.object(value, where, ["weight", "name", "kind"], OPTIONAL)
 	var entry := DropEntry.new()
 	entry.weight = check.integer(data, "weight", where)
 	check.at_least(data, "weight", 0, where)
@@ -59,6 +65,8 @@ static func _read_item(data: Dictionary, where: String, check: DataCheck) -> Ite
 	item.damage = check.integer(data, "damage", where)
 	item.max_health = check.integer(data, "max_health", where)
 	item.speed = check.number(data, "speed", where)
+	if data.has("bonuses"):
+		item.bonuses = RarityData.read_bonuses(data["bonuses"], where + " bonuses", check)
 	return item
 
 
@@ -75,4 +83,6 @@ static func _item_data(item: Item) -> Dictionary:
 	for index in NUMBERS.size():
 		if added[index] != 0:
 			data[NUMBERS[index]] = added[index]
+	if not item.bonuses.is_empty():
+		data["bonuses"] = RarityData.write_bonuses(item.bonuses)
 	return data
