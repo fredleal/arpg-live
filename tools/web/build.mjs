@@ -15,8 +15,8 @@ const TYPES = { ".html": "text/html", ".js": "text/javascript", ".wasm": "applic
 
 // The screen shapes every scene is seen in (ADR 0016), and the folder of their screenshots.
 export const SHAPES = [
-  { folder: ".", viewport: { width: 1280, height: 720 } },
-  { folder: "upright", viewport: { width: 720, height: 1280 } },
+  { name: "wide", folder: ".", viewport: { width: 1280, height: 720 } },
+  { name: "upright", folder: "upright", viewport: { width: 720, height: 1280 } },
 ];
 
 // The test scenes without the start scene.

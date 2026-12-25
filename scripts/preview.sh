@@ -133,6 +133,11 @@ save_changes() { # <sha> <result.json>
   [ -z "$names" ] || printf '\n#### Gone: %s\n' "$names"
   names=$(jq -r '.same | join(", ")' "$2")
   [ -z "$names" ] || printf '\n#### Unchanged: %s\n' "$names"
+  # Screens of the web build that the comparison does not open: the loading page and the ones in Portuguese.
+  while IFS= read -r scene; do
+    save_scene "$1" "$scene" "Not compared: $scene"
+  done < <(comm -13 <(jq -r '(.changed[].scene), .new[], .same[]' "$2" | sort) \
+    <(find build/evidence -maxdepth 1 -name '*.png' -exec basename {} .png \; | sort))
 }
 
 # Prints the Markdown of the screenshots: what changed, or all of them when there is no comparison.

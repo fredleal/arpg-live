@@ -4,9 +4,8 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { PNG } from "pngjs";
+import { SHAPES } from "./build.mjs";
 import { compareScreens, comparisonPicture } from "./screen-diff.mjs";
-
-const FOLDERS = { wide: ".", upright: "upright" };
 
 const [beforeDir, afterDir, outputDir] = process.argv.slice(2);
 
@@ -15,7 +14,7 @@ const percent = (share) => `${share > 0 && share < 0.0001 ? "<0.01" : (share * 1
 // Each scene with its screenshots by shape. A folder without any is an error: every scene would look new or gone.
 function read(dir) {
   const scenes = new Map();
-  for (const [shape, folder] of Object.entries(FOLDERS)) {
+  for (const { name: shape, folder } of SHAPES) {
     for (const file of readdirSync(join(dir, folder)).filter((name) => name.endsWith(".png"))) {
       const scene = file.slice(0, -".png".length);
       scenes.set(scene, { ...scenes.get(scene), [shape]: PNG.sync.read(readFileSync(join(dir, folder, file))) });

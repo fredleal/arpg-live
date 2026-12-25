@@ -17,5 +17,6 @@ stands at the same place in both, and any different pixel counts. The times that
 replaced by a fixed text.
 
 On a pull request, the `screens` job compares the base with the head, and the preview comment shows the changed scenes
-first and only names the unchanged ones. The job never makes a check red: if it fails, the comment shows all
+first and only names the unchanged ones. The loading page and the screens in Portuguese are not compared, so it
+always shows them. The job never makes a check red: if it fails, the comment shows all
 screenshots and says that they were not compared.
