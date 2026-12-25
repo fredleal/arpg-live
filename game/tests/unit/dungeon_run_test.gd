@@ -41,7 +41,7 @@ func test_no_enemy_hunts_the_hero_at_the_start() -> void:
 		assert_int(each.order).is_equal(SimActor.Order.NONE)
 
 
-func test_the_rooms_take_the_three_kinds_of_enemies_in_turn() -> void:
+func test_the_rooms_take_the_kinds_of_enemies_in_turn_and_large_groups_a_healer() -> void:
 	var world: World = auto_free(World.new())
 	var dungeon := DungeonGenerator.generate(RULES, 7)
 
@@ -49,14 +49,17 @@ func test_the_rooms_take_the_three_kinds_of_enemies_in_turn() -> void:
 
 	var expected: Array[ActorStats] = []
 	for room in range(1, dungeon.rooms.size()):
-		for place: Vector2 in dungeon.enemies[room]:
+		var count := dungeon.enemies[room].size()
+		for place in count - 1:
 			expected.append(RULES.kind_of(room))
+		expected.append(RULES.healer if count >= RULES.healer_group else RULES.kind_of(room))
 	var enemies := world.simulation.actors().slice(1)
 	(
 		assert_array(enemies.map(func(each: SimActor) -> ActorStats: return each.stats))
 		. is_equal(expected)
 	)
 	assert_array(expected).contains([RULES.kind_of(1), RULES.kind_of(2), RULES.kind_of(3)])
+	assert_array(expected).contains([RULES.healer])
 	assert_object(RULES.kind_of(1)).is_not_same(RULES.kind_of(2))
 	assert_object(RULES.kind_of(3)).is_not_same(RULES.kind_of(2))
 

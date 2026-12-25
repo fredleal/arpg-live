@@ -31,6 +31,14 @@ func test_tells_hits_and_ignored_commands() -> void:
 	)
 
 
+func test_tells_a_heal() -> void:
+	var history := RunLog.new()
+
+	history.add_tick(3, [SimEvent.new(SimEvent.Kind.HEAL, 3, 2, 8)], [])
+
+	assert_array(history.events()).contains_exactly(["tick 3: actor 3 healed actor 2 by 8"])
+
+
 func test_keeps_the_last_20_errors() -> void:
 	var history := RunLog.new()
 	for number in 25:

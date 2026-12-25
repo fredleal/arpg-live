@@ -43,6 +43,23 @@ func test_arrows_all_around_need_a_speed_and_a_preparation() -> void:
 		)
 
 
+func test_only_a_heal_gives_health_and_it_does_nothing_else() -> void:
+	var blow := {"damage": 1, "reach": 5, "cooldown_ticks": 0}
+	var only_there := "actor 1: 'healing' must be above 0 in 'heal', and only there"
+	var nothing_else := "actor 1: 'heal' has no 'damage' and no 'arrow_speed'"
+	var cases := [
+		["attack", blow.merged({"healing": 1}), [only_there]],
+		["heal", blow.merged({"damage": 0}, true), [only_there]],
+		["heal", blow.merged({"healing": 1}), [nothing_else]],
+		["heal", {"damage": 0, "healing": 1, "reach": 5, "cooldown_ticks": 0}, []],
+	]
+	for each: Array in cases:
+		var data := _recording()
+		data["actors"][0][each[0]] = each[1]
+
+		assert_array(_errors(data)).contains_exactly(each[2])
+
+
 func test_an_added_actor_takes_no_room() -> void:
 	var data := _recording()
 	var actor: Dictionary = data["actors"][0].duplicate(true)

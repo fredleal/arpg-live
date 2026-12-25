@@ -83,11 +83,13 @@ static func _event_text(event: SimEvent) -> String:
 	if event.kind == SimEvent.Kind.DEATH:
 		return "actor %d died" % event.actor
 	if event.kind == SimEvent.Kind.PREPARE:
-		return "actor %d prepares to hit actor %d" % [event.actor, event.target]
+		return "actor %d prepares to hit or heal actor %d" % [event.actor, event.target]
 	if event.kind == SimEvent.Kind.SWAP:
 		return "actor %d traded places with actor %d" % [event.actor, event.target]
 	if event.kind == SimEvent.Kind.FIND:
 		return "actor %d found item %d" % [event.actor, event.target]
+	if event.kind == SimEvent.Kind.HEAL:
+		return "actor %d healed actor %d by %d" % [event.actor, event.target, event.healing]
 	return "actor %d hit actor %d for %d" % [event.actor, event.target, event.damage]
 
 

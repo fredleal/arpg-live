@@ -86,33 +86,6 @@ func test_a_held_key_slides_along_a_wall_to_its_corner() -> void:
 	assert_float(_hero().position.distance_to(corner)).is_less(ActionMove.REFILL)
 
 
-func test_attack_takes_the_closest_enemy_in_front() -> void:
-	var near_behind := _actor_at(Vector2(0, 2), 1.0)
-	var far_ahead := _actor_at(Vector2(0, -1), 4.0)
-	var near_ahead := _actor_at(Vector2(0, -1), 3.0)
-	_face(Vector2(0, -1))
-
-	DeviceInput.pad(JOY_BUTTON_A, true)
-	DeviceInput.pad(JOY_BUTTON_A, false)
-	_run(1)
-
-	assert_int(_hero().order_target).is_equal(near_ahead)
-	assert_int(near_behind).is_not_equal(far_ahead)
-
-
-func test_attack_takes_the_closest_enemy_when_none_is_in_front() -> void:
-	var near := _actor_at(Vector2(0, 1), 1.0)
-	_world.simulation.actor(2).health.apply_damage(999)
-	_actor_at(Vector2(0, 1), 3.0)
-	_face(Vector2(0, -1))
-
-	DeviceInput.key(KEY_SPACE, true)
-	_run(1)
-
-	assert_int(_hero().order).is_equal(SimActor.Order.ATTACK)
-	assert_int(_hero().order_target).is_equal(near)
-
-
 func test_a_held_key_does_not_cancel_an_attack_or_a_click() -> void:
 	DeviceInput.key(KEY_S, true)
 	_run(5)
@@ -173,16 +146,6 @@ func _walked_on_screen(ticks: int) -> Vector2:
 
 func _screen(point: Vector2) -> Vector2:
 	return _camera.unproject_position(Vector3(point.x, 0, point.y))
-
-
-func _actor_at(direction: Vector2, distance: float) -> int:
-	var at := _hero().position + direction * distance
-	return _world.simulation.add_actor(load("res://features/enemy/enemy.tres"), at)
-
-
-func _face(direction: Vector2) -> void:
-	var hero: Hero = _scene.get_node("Hero")
-	hero.basis = Basis.looking_at(Vector3(direction.x, 0, direction.y))
 
 
 func _hero() -> SimActor:

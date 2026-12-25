@@ -40,7 +40,7 @@ static func _check_enemies(rules: DungeonRules, dungeon: Dungeon, faults: Array[
 		if index > 0 and (count < rules.enemies_min or count > rules.enemies_max):
 			faults.append("a room has the wrong number of enemies")
 		for position: Vector2 in dungeon.enemies[index]:
-			if AttackRules.is_in_reach(position, dungeon.start, rules.kind_of(index).detection):
+			if AttackRules.is_in_reach(position, dungeon.start, rules.sight_in(index)):
 				faults.append("an enemy sees the start")
 			if not dungeon.floor_map().is_floor(position):
 				faults.append("an enemy stands in a wall")

@@ -19,6 +19,7 @@ FOE_ENEMY,Grunt,Capanga
 FOE_ARCHER,Archer,Arqueiro
 FOE_BRUTE,Brute,Brutamontes
 FOE_BOSS,Boss,Chefe
+FOE_HEALER,Healer,Curandeiro
 FOE_UNKNOWN,Enemy,Inimigo
 SOUND_ON,Sound on,Som ligado
 SOUND_OFF,Sound off,Som desligado
