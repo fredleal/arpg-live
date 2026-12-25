@@ -42,7 +42,7 @@ func _init(run_seed: int, walkable: Rect2, developer: bool = false) -> void:
 func add_actor(stats: ActorStats, position: Vector2) -> int:
 	var id := _actors.size() + 1
 	var added := SimActor.new(id, stats, inside_bounds(position))
-	added.position = BodyRules.place(self, added, added.position)
+	added.position = PlaceRules.place(self, added, added.position)
 	_actors[id] = added
 	if floor_map != null:
 		routes().prepare(added.position)

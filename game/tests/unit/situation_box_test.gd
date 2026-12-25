@@ -67,8 +67,11 @@ func test_a_run_with_too_many_actors_to_open_is_not_copied() -> void:
 	var box := await _open_box()
 	box.world.paused = true
 	var simulation := box.world.simulation
+	# Without bodies: finding room for a thousand of them would take minutes.
+	var stats: ActorStats = simulation.actor(1).stats.duplicate()
+	stats.body_radius = 0.0
 	for each in RunData.MAX_ACTORS:
-		simulation.add_actor(simulation.actor(1).stats, Vector2.ZERO)
+		simulation.add_actor(stats, Vector2.ZERO)
 
 	box.copy()
 
