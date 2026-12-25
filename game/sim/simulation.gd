@@ -13,9 +13,8 @@ var seed_value: int
 var bounds: Rect2
 ## The walls inside `bounds`, or null when all of it is floor. Set it before adding actors.
 var floor_map: FloorMap
-## The hero's goal, if the radius is above 0 (`Outcome`).
-var exit_point: Vector2
-var exit_radius: float
+var exit_point: Vector2  # The hero's goal (`Outcome`).
+var exit_radius: float  # 0 means there is no exit.
 ## Whether developer commands are obeyed. Without it they are ignored.
 var allows_developer: bool
 var rng: Rng
@@ -42,11 +41,12 @@ func add_actor(stats: ActorStats, position: Vector2) -> int:
 	return id
 
 
-## Null for an unknown id.
+## Returns null for an unknown id.
 func actor(id: int) -> SimActor:
 	return _actors.get(id)
 
 
+## In the order they were added.
 func actors() -> Array[SimActor]:
 	return _actors.values()
 
