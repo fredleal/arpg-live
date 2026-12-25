@@ -7,7 +7,7 @@ and plays a recording back, stopping after its last tick.
 ## Format
 
 One JSON object with the run part of a scenario (`seed`, `bounds`, `actors`, `commands`: see `docs/scenarios.md`)
-and `ticks`: how many ticks the run lasted, at 60 per second. All five keys are required, `floor` and `developer` are optional, and no
+and `ticks`: how many ticks the run lasted, at 60 per second. All five keys are required, `floor`, `exit` and `developer` are optional, and no
 command may come after the last tick. `ticks` is from 0 to **216000** (one hour), in scenarios too; a longer run is
 refused. The limits of the other numbers are in `docs/scenarios.md`. `game/tests/recordings/hero_walk.json` is an example.
 
@@ -65,10 +65,12 @@ compressed with gzip, in base64. Recordings and scenarios both read it.
 
 ```
 tick <tick count>
+exit <x> <y> <radius>
 actor <id> <x> <y> <health>
 sees <id> <x> <y>
 ```
 
+- The `exit` line is there only in a run with an exit: its point and radius, in millimeters as below.
 - One `actor` line per actor, dead ones too, in order of id.
 - `x` and `y` are the position on the ground plane in **whole millimeters**: meters times 1000, rounded to the nearest
   integer, halves away from zero. Zero has no minus sign.
@@ -76,6 +78,10 @@ sees <id> <x> <y>
 - After all the `actor` lines, one line for each hunter that remembers its prey (only on a floor with walls), in order
   of id: `sees` while it notices it, `seeks` while it walks to where it last saw it (`docs/scenarios.md`). `x` and
   `y` are that place, in millimeters.
+- A run with items has more lines after all of those: `worn <id> <kind> <name>` for each worn item, in order of actor,
+  then weapon, armor and charm; then `item <x> <y> <waits> <kind> <name>` for each item on the floor, in the order they
+  got there. `waits` is the id of the actor that must walk away before it takes the item back, or 0. `kind` is as in
+  `docs/scenarios.md`, and `name` is the rest of the line. A run without items has no such lines.
 - All numbers are decimal integers, fields are separated by one space, and every line, the last one too, ends with `\n`.
 
 For example, the committed walk ends as `tick 120\nactor 1 3000 2000 100\n`.

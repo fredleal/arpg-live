@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://features/sound/fight_sounds.gd" id="1_sounds"]
+
+[node name="FightSounds" type="Node"]
+script = ExtResource("1_sounds")
+
+[node name="Buttons" type="CanvasLayer" parent="."]
+
+[node name="Sound" type="Button" parent="Buttons"]
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -110.0
+offset_top = 16.0
+offset_right = 110.0
+offset_bottom = 104.0
+focus_mode = 0
+theme_override_font_sizes/font_size = 36
+text = "Sound on"
