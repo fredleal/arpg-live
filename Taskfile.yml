@@ -252,12 +252,25 @@ tasks:
         test -n "$browser" || exit 1
         if ldd "$browser" | grep -q 'not found'; then npx playwright install-deps chromium-headless-shell; fi
 
+  setup:browsers:
+    desc: Install the browsers used by test:browsers, and their system libraries (asks for sudo)
+    deps: [setup:web]
+    dir: tools/web
+    cmds:
+      - npx playwright install --with-deps firefox webkit
+
   test:web:
     desc: Open every test scene of the web build in a browser, fail if one does not show or prints an error, check that it works as an app on a phone, save wide and upright screenshots
     cmds:
       - node tools/web/smoke.mjs build/web {{.GAME}}/tests/scenes build/evidence
       - node tools/web/phone.mjs build/web build/evidence
       - task: replay:gif
+
+  test:browsers:
+    desc: Open the game, the start scene and one fight of the web build in Firefox and WebKit (export:web first, once before setup:browsers)
+    cmds:
+      # Firefox only finds the graphics driver on a screen, so it gets a virtual one.
+      - xvfb-run --auto-servernum node tools/web/smoke.mjs build/web {{.GAME}}/tests/scenes build/browsers firefox,webkit
 
   replay:gif:
     desc: Draw recordings to GIFs in build/evidence/replays with the web build (export:web first), RECORDING=<file> for one

@@ -9,6 +9,8 @@ const DEAD_TARGET := "dead target"
 const OWN_TARGET := "own target"
 const NO_ATTACK := "no attack"
 const DEVELOPER_OFF := "developer commands off"
+const NO_PICKUP := "no pickup"
+const UNKNOWN_ITEM := "unknown item"
 const REASONS: Array[String] = [
 	UNKNOWN_ACTOR,
 	DEAD_ACTOR,
@@ -17,6 +19,8 @@ const REASONS: Array[String] = [
 	OWN_TARGET,
 	NO_ATTACK,
 	DEVELOPER_OFF,
+	NO_PICKUP,
+	UNKNOWN_ITEM,
 ]
 
 
@@ -32,9 +36,23 @@ static func why_ignored(simulation: Simulation, command: SimCommand) -> String:
 		return UNKNOWN_ACTOR
 	if subject.health.is_dead():
 		return DEAD_ACTOR
-	if command.kind == SimCommand.Kind.ORDER and command.order == SimActor.Order.ATTACK:
+	return _why_no_order(simulation, subject, command)
+
+
+static func _why_no_order(simulation: Simulation, subject: SimActor, command: SimCommand) -> String:
+	if command.kind != SimCommand.Kind.ORDER:
+		return ""
+	if command.order == SimActor.Order.ATTACK:
 		return _why_no_attack(simulation, subject, command.target)
+	if command.order == SimActor.Order.TAKE:
+		return _why_no_take(simulation, subject, command.target)
 	return ""
+
+
+static func _why_no_take(simulation: Simulation, taker: SimActor, item_id: int) -> String:
+	if not taker.stats.picks_up:
+		return NO_PICKUP
+	return "" if Loot.find(simulation, item_id) != null else UNKNOWN_ITEM
 
 
 ## `targets_of` alone decides who can be attacked. The rest only names why it said no.

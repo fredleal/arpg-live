@@ -28,6 +28,8 @@ var ignored: Array[Dictionary] = []
 var floor_items: Array[FloorItem] = []
 ## Who is near a point. It holds every actor.
 var near := NearBodies.new()
+## How many items have got to the floor: the id of the last one (`Loot.lay`).
+var items_laid: int
 
 var _actors: Dictionary[int, SimActor] = {}
 var _routes: FloorRoutes
@@ -142,10 +144,11 @@ func _obey(command: SimCommand) -> void:
 		DeveloperCommands.apply(self, command)
 		return
 	var subject := actor(command.actor)
-	if command.order == SimActor.Order.ATTACK:
-		subject.order_target = command.target
-	else:
+	if command.order == SimActor.Order.MOVE:
 		subject.order_point = Walking.destination(self, subject, command.point)
+	else:
+		subject.order_target = command.target
+	if command.order != SimActor.Order.ATTACK:
 		subject.turn = 0
 	subject.order = command.order
 
@@ -166,6 +169,8 @@ func _act(each: SimActor) -> void:
 			each.order = SimActor.Order.NONE
 	elif each.order == SimActor.Order.ATTACK:
 		_fight(each, _actors[each.order_target])
+	elif each.order == SimActor.Order.TAKE:
+		Loot.take(self, each)
 	if each.room.has_area():
 		each.position = each.position.clamp(each.room.position, each.room.end)
 
