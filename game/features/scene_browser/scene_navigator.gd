@@ -45,8 +45,10 @@ func attach(address: BrowserAddress) -> void:
 		_address.show_menu()
 	# A direct link: put the menu behind the scene, so that back goes there first.
 	elif not _address.is_scene_entry():
+		# Read now: the menu's address has no other parameters.
+		var others := BrowserAddress.other_parameters(_address.query())
 		_address.show_menu()
-		_address.push_scene(scene)
+		_address.push_scene(scene, others)
 	change_scene.call(path)
 
 
