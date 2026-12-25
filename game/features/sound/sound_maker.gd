@@ -32,7 +32,7 @@ static func make(kind: Kind) -> AudioStreamWAV:
 	var noise := Rng.new(NOISE_SEED)
 	var data := PackedByteArray()
 	for note: Array in NOTES[kind]:
-		data.append_array(_note(note, PEAKS[kind], noise))
+		data.append_array(note_data(note, PEAKS[kind], noise, RATE))
 	var sound := AudioStreamWAV.new()
 	sound.format = AudioStreamWAV.FORMAT_16_BITS
 	sound.mix_rate = RATE
@@ -40,16 +40,16 @@ static func make(kind: Kind) -> AudioStreamWAV:
 	return sound
 
 
-## One note that fades out, as 16-bit samples.
-static func _note(note: Array, peak: float, noise: Rng) -> PackedByteArray:
-	var count := int(note[2] * RATE)
+## One note that fades out, as 16-bit samples, `rate` of them per second. `note` is as in `NOTES`.
+static func note_data(note: Array, peak: float, noise: Rng, rate: int) -> PackedByteArray:
+	var count := int(note[2] * rate)
 	var data := PackedByteArray()
 	data.resize(count * 2)
 	var turns := 0.0
 	for at in count:
 		var done := float(at) / count
-		turns += lerpf(note[0], note[1], done) / RATE
+		turns += lerpf(note[0], note[1], done) / rate
 		var wave := lerpf(sin(TAU * turns), noise.range_float(-1.0, 1.0), note[3])
-		var volume := minf(1.0, at / (ATTACK * RATE)) * (1.0 - done) * peak
+		var volume := minf(1.0, at / (ATTACK * rate)) * (1.0 - done) * peak
 		data.encode_s16(at * 2, int(wave * volume * 32767))
 	return data
