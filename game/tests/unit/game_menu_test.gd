@@ -132,3 +132,26 @@ func test_enter_after_a_typed_seed_starts_that_dungeon() -> void:
 
 	assert_int(_menu.screen).is_equal(GameMenu.Screen.NONE)
 	assert_int(_world.simulation.seed_value).is_equal(42)
+
+
+func test_the_volume_leaves_the_language_of_the_address() -> void:
+	var save := PlayerSave.new()
+	save.options = {"language": "pt"}
+	save.save_file(_path)
+	_menu.apply_options("?lang=en")
+	await _press([KEY_DOWN, KEY_DOWN, KEY_DOWN, KEY_ENTER])
+
+	_button("Quieter").grab_focus()
+	await _press([KEY_ENTER])
+
+	assert_str(TranslationServer.get_locale()).is_equal("en")
+
+
+func test_a_third_language_changes_at_the_first_press() -> void:
+	TranslationServer.set_locale("de")
+	await _press([KEY_DOWN, KEY_DOWN, KEY_DOWN, KEY_ENTER])
+
+	_button("Language").grab_focus()
+	await _press([KEY_ENTER])
+
+	assert_str(TranslationServer.get_locale()).is_equal("pt")
