@@ -1,5 +1,7 @@
 // Tests of scripts/queue.sh, with a local repository as the remote.
 import assert from "node:assert/strict";
+import { chmodSync } from "node:fs";
+import { join } from "node:path";
 import { test } from "node:test";
 import { repo, sandbox } from "./sandbox.mjs";
 
@@ -96,4 +98,48 @@ test("a release that GitHub interrupts can be run again", async (context) => {
   box.json("gh.json", { [`GET repos/${repo}/pulls`]: [] });
   await box.release(1);
   assert.ok(box.labeledReady());
+});
+
+const hoursAgo = (hours) => ({ GIT_COMMITTER_DATE: `${Math.floor(Date.now() / 1000) - hours * 3600} +0000` });
+
+test("an agent that stopped for good loses its issue, and one that still works keeps it", async (context) => {
+  const box = queue(context, { issues: [{ number: 1 }, { number: 2 }] });
+  await box.claim("one", hoursAgo(5));
+  await box.claim("two", hoursAgo(3));
+  const { status, stdout, stderr } = await box.run("queue.sh", ["expire"], { cwd: "one" });
+  assert.equal(status, 0, stderr);
+  assert.equal(stdout.trim(), "released #1");
+  assert.ok(box.labeledReady());
+});
+
+test("an issue that was claimed again counts from the last claim", async (context) => {
+  const box = queue(context, { issues: [{ number: 1 }] });
+  await box.claim("one", hoursAgo(9));
+  await box.release(1);
+  await box.claim("two", hoursAgo(1));
+  const { status, stdout, stderr } = await box.run("queue.sh", ["expire"], { cwd: "one" });
+  assert.equal(status, 0, stderr);
+  assert.equal(stdout.trim(), "");
+});
+
+test("an old issue that is claimed again while it is released stays with the new agent", async (context) => {
+  const box = queue(context, { issues: [{ number: 1 }] });
+  await box.claim("one", hoursAgo(5));
+  // The remote takes a release and a new claim of another agent first, so it refuses the push of this one.
+  box.write(
+    "remote.git/hooks/update",
+    `#!/usr/bin/env bash
+[ ! -e raced ] || exit 0
+touch raced
+for entry in "release issue 1" "claim issue 1"; do
+  git update-ref "$1" "$(git commit-tree "$1^{tree}" -p "$1" -m "chore: $entry")"
+done
+exit 1
+`,
+  );
+  chmodSync(join(box.dir, "remote.git/hooks/update"), 0o755);
+  const { status, stdout, stderr } = await box.run("queue.sh", ["expire"], { cwd: "one" });
+  assert.equal(status, 0, stderr);
+  assert.equal(stdout.trim(), "");
+  assert.match(box.git("remote.git", "log", "-1", "--format=%s", "agent-queue"), /claim issue 1/);
 });

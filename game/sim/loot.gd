@@ -39,7 +39,7 @@ static func pick_up(simulation: Simulation) -> void:
 		return
 	for each: SimActor in simulation.actors():
 		if each.stats.picks_up and not each.health.is_dead():
-			_wear_under(simulation.floor_items, each)
+			_wear_under(simulation, each)
 
 
 ## One tick of a take order: walks to the item and, in reach, swaps it with the worn one. The order
@@ -61,7 +61,8 @@ static func take(simulation: Simulation, actor: SimActor) -> void:
 
 ## Every item under the actor whose place is empty is worn, and every potion it has room for is
 ## carried.
-static func _wear_under(floor_items: Array[FloorItem], actor: SimActor) -> void:
+static func _wear_under(simulation: Simulation, actor: SimActor) -> void:
+	var floor_items := simulation.floor_items
 	# A copy: the loop takes items away.
 	for found: FloorItem in floor_items.duplicate():
 		if not in_reach(actor, found):
@@ -72,11 +73,20 @@ static func _wear_under(floor_items: Array[FloorItem], actor: SimActor) -> void:
 		elif not actor.worn.has(found.item.kind):
 			floor_items.erase(found)
 			actor.wear(found.item)
+			_note_find(simulation, actor, found)
 
 
 ## What the actor wore of that kind takes the place on the floor.
 static func _swap(simulation: Simulation, actor: SimActor, found: FloorItem) -> void:
 	simulation.floor_items.erase(found)
 	var old := actor.wear(found.item)
+	_note_find(simulation, actor, found)
 	if old != null:
 		lay(simulation, old, found.position)
+		simulation.floor_items[-1].left_behind = true
+
+
+## Taking back what was left behind finds nothing.
+static func _note_find(simulation: Simulation, actor: SimActor, found: FloorItem) -> void:
+	if not found.left_behind:
+		simulation.events.append(SimEvent.new(SimEvent.Kind.FIND, actor.id, found.id))
