@@ -18,6 +18,7 @@ merges it.
 - The checks of a pull request can be older than the last merge. So the job merges on its own machine, runs the linter
   and the tests on that result, and pushes exactly that.
 - A pull request that changes the rules of the pipeline is never merged by it: it would judge itself.
+  The job runs the script and the `Taskfile.yml` of `night`, not those of the pull request.
 - Each pull request is a merge commit, so that one can be undone alone.
 
 ## Alternatives considered
@@ -30,3 +31,7 @@ merges it.
 
 `develop` stays as safe as before, and waiting costs nothing. The price is a big pull request to read, and that a
 choice nobody liked can have others built on it by then.
+
+The job guards against mistakes and shortcuts, not against an agent that wants to break in: GitHub takes the workflow
+file from the pull request, and an agent that can push a branch can push to `night` too. What keeps the game safe is
+that only Fred merges into `develop` and `main`, which the rulesets enforce.
