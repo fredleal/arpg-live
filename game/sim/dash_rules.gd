@@ -16,19 +16,17 @@ static func begin(simulation: Simulation, dasher: SimActor, way: Vector2) -> voi
 	dash.ready = simulation.tick_count + stats.cooldown_ticks
 	dash.trail = [dasher.position]
 	dasher.dash = dash
-	dasher.order = SimActor.Order.NONE
-	dasher.memory = SimActor.Memory.NONE
-	dasher.preparing = 0
-	dasher.route.clear()
-	dasher.turn = 0
+	dasher.halt()
 
 
-## One tick of a dash under way. It slides along walls, as a walk does.
+## One tick of a dash under way. It slides along walls and stays in its room, as a walk does.
 static func step(simulation: Simulation, dasher: SimActor) -> void:
 	var stats := dasher.stats.dash
 	var length := stats.distance / stats.ticks
 	var to := dasher.position + dasher.dash.way * length
 	dasher.position = Walking.slid(simulation, dasher.position, to)
+	if dasher.room.has_area():
+		dasher.position = dasher.position.clamp(dasher.room.position, dasher.room.end)
 	dasher.dash.trail.append(dasher.position)
 	if simulation.tick_count == dasher.dash.end:
 		dasher.position = _landing(simulation, dasher)
@@ -46,6 +44,11 @@ static func _landing(simulation: Simulation, dasher: SimActor) -> Vector2:
 	for index in range(trail.size() - 1, 0, -1):
 		for part in range(1, PARTS + 1):
 			var spot := trail[index].lerp(trail[index - 1], float(part) / PARTS)
-			if BodyRules.is_free(dasher, spot, others):
+			# A step slides along x, then y: the straight line between its ends can cut a corner.
+			if _is_floor(simulation, spot) and BodyRules.is_free(dasher, spot, others):
 				return spot
 	return PlaceRules.place(simulation, dasher, here)
+
+
+static func _is_floor(simulation: Simulation, spot: Vector2) -> bool:
+	return simulation.floor_map == null or simulation.floor_map.is_floor(spot)

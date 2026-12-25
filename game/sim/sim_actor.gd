@@ -83,6 +83,15 @@ func is_dashing(tick: int) -> bool:
 	return dash != null and tick <= dash.end
 
 
+## Drops the order and what it was doing for it: the walk, the search and the preparation.
+func halt() -> void:
+	order = Order.NONE
+	memory = Memory.NONE
+	preparing = 0
+	route.clear()
+	turn = 0
+
+
 ## Meters per second, with what is worn.
 func speed() -> float:
 	if worn.is_empty():
