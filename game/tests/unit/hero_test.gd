@@ -55,6 +55,17 @@ func test_the_drawing_keeps_facing_when_it_stands() -> void:
 	assert_vector(-hero.basis.z).is_equal_approx(Vector3.RIGHT, Vector3.ONE * 0.001)
 
 
+func test_the_worn_weapon_is_in_the_hand() -> void:
+	var hero := _hero()
+	var arm: MeshInstance3D = hero.get_node("Pose/ArmRight")
+	assert_object(arm.mesh).is_same(hero.stick_arm)
+
+	_world.simulation.actor(_id).wear(load("res://features/loot/rusty_sword.tres"))
+	hero.refresh()
+
+	assert_object(arm.mesh).is_same(hero.sword_arm)
+
+
 func test_the_marker_shows_the_destination_only_while_walking() -> void:
 	var marker: DestinationMarker = auto_free(load(MARKER).instantiate())
 	marker.follow(_world, _id)

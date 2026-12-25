@@ -4,16 +4,138 @@
 [ext_resource type="PackedScene" path="res://features/enemy/health_bar.tscn" id="7_health"]
 [ext_resource type="Script" path="res://features/body/body_pose.gd" id="8_pose"]
 [ext_resource type="Resource" path="res://features/enemy/enemy_moves.tres" id="9_moves"]
+[ext_resource type="Script" path="res://features/body/body_shape.gd" id="10_shape"]
+[ext_resource type="Script" path="res://features/body/shape_mesh.gd" id="11_mesh"]
+
+[sub_resource type="Gradient" id="skin_colors"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875)
+colors = PackedColorArray(0.85, 0.14, 0.12, 1, 0.5, 0.07, 0.08, 1, 0.22, 0.14, 0.1, 1, 1, 0.9, 0.3, 1, 0.82, 0.84, 0.86, 1, 0.82, 0.84, 0.86, 1, 0.82, 0.84, 0.86, 1, 0.82, 0.84, 0.86, 1)
+
+[sub_resource type="GradientTexture1D" id="skin_palette"]
+gradient = SubResource("skin_colors")
+width = 8
 
 [sub_resource type="StandardMaterial3D" id="skin"]
-albedo_color = Color(0.85, 0.12, 0.12, 1)
+albedo_texture = SubResource("skin_palette")
+texture_filter = 0
 
-[sub_resource type="CylinderMesh" id="cone"]
+[sub_resource type="Resource" id="chest"]
+script = ExtResource("10_shape")
+bottom = Vector2(0.19, 0.16)
+top = Vector2(0.29, 0.2)
+height = 0.48
+at = Vector3(0, 0.44, 0.08)
+turn = Vector3(-14, 0, 0)
+color = 2
+
+[sub_resource type="Resource" id="skull"]
+script = ExtResource("10_shape")
+sides = 6
+bottom = Vector2(0.22, 0.21)
+top = Vector2(0.37, 0.33)
+height = 0.26
+at = Vector3(0, 0.92, -0.12)
+
+[sub_resource type="Resource" id="skull_top"]
+script = ExtResource("10_shape")
+sides = 6
+bottom = Vector2(0.37, 0.33)
+top = Vector2(0.16, 0.14)
+height = 0.2
+at = Vector3(0, 1.18, -0.12)
+
+[sub_resource type="Resource" id="ear"]
+script = ExtResource("10_shape")
+bottom = Vector2(0.06, 0.19)
+height = 0.7
+at = Vector3(0.26, 1.14, -0.08)
+turn = Vector3(0, 20, -62)
+pair = true
+
+[sub_resource type="Resource" id="nose"]
+script = ExtResource("10_shape")
+bottom = Vector2(0.07, 0.06)
+height = 0.32
+at = Vector3(0, 1.08, -0.38)
+turn = Vector3(-108, 0, 0)
+color = 1
+
+[sub_resource type="Resource" id="eye"]
+script = ExtResource("10_shape")
+bottom = Vector2(0.06, 0.03)
+top = Vector2(0.05, 0.03)
+height = 0.08
+at = Vector3(0.14, 1.17, -0.4)
+color = 3
+pair = true
+
+[sub_resource type="PrimitiveMesh" id="body"]
+script = ExtResource("11_mesh")
+shapes = Array[ExtResource("10_shape")]([SubResource("chest"), SubResource("skull"), SubResource("skull_top"), SubResource("ear"), SubResource("nose"), SubResource("eye")])
 material = SubResource("skin")
-top_radius = 0.0
-bottom_radius = 0.6
-height = 1.6
-radial_segments = 6
+
+[sub_resource type="Resource" id="arm"]
+script = ExtResource("10_shape")
+bottom = Vector2(0.07, 0.07)
+top = Vector2(0.08, 0.08)
+height = 0.5
+at = Vector3(0, -0.48, 0)
+
+[sub_resource type="Resource" id="claw"]
+script = ExtResource("10_shape")
+bottom = Vector2(0.13, 0.04)
+height = 0.22
+at = Vector3(0, -0.46, 0)
+turn = Vector3(180, 0, 0)
+color = 4
+
+[sub_resource type="PrimitiveMesh" id="arm_left"]
+script = ExtResource("11_mesh")
+shapes = Array[ExtResource("10_shape")]([SubResource("arm"), SubResource("claw")])
+material = SubResource("skin")
+
+[sub_resource type="Resource" id="dagger"]
+script = ExtResource("10_shape")
+bottom = Vector2(0.02, 0.1)
+height = 0.72
+at = Vector3(0, -0.45, -0.05)
+turn = Vector3(-70, 0, 0)
+color = 4
+
+[sub_resource type="Resource" id="handle"]
+script = ExtResource("10_shape")
+bottom = Vector2(0.045, 0.045)
+top = Vector2(0.045, 0.045)
+height = 0.24
+at = Vector3(0, -0.53, 0.17)
+turn = Vector3(-70, 0, 0)
+color = 1
+
+[sub_resource type="PrimitiveMesh" id="arm_right"]
+script = ExtResource("11_mesh")
+shapes = Array[ExtResource("10_shape")]([SubResource("arm"), SubResource("dagger"), SubResource("handle")])
+material = SubResource("skin")
+
+[sub_resource type="Resource" id="shin"]
+script = ExtResource("10_shape")
+bottom = Vector2(0.07, 0.07)
+top = Vector2(0.1, 0.1)
+height = 0.48
+at = Vector3(0, -0.48, 0)
+color = 1
+
+[sub_resource type="Resource" id="foot"]
+script = ExtResource("10_shape")
+bottom = Vector2(0.09, 0.18)
+top = Vector2(0.07, 0.1)
+height = 0.1
+at = Vector3(0, -0.48, -0.07)
+
+[sub_resource type="PrimitiveMesh" id="leg"]
+script = ExtResource("11_mesh")
+shapes = Array[ExtResource("10_shape")]([SubResource("shin"), SubResource("foot")])
+material = SubResource("skin")
 
 [node name="Enemy" type="Node3D"]
 script = ExtResource("1_enemy")
@@ -23,8 +145,23 @@ script = ExtResource("8_pose")
 moves = ExtResource("9_moves")
 
 [node name="Body" type="MeshInstance3D" parent="Pose"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
-mesh = SubResource("cone")
+mesh = SubResource("body")
+
+[node name="ArmLeft" type="MeshInstance3D" parent="Pose"]
+transform = Transform3D(0.966, 0.259, 0, -0.183, 0.683, -0.707, -0.183, 0.683, 0.707, -0.33, 0.9, 0)
+mesh = SubResource("arm_left")
+
+[node name="ArmRight" type="MeshInstance3D" parent="Pose"]
+transform = Transform3D(0.887, -0.442, -0.133, 0.262, 0.72, -0.643, 0.38, 0.535, 0.754, 0.33, 0.9, 0)
+mesh = SubResource("arm_right")
+
+[node name="LegLeft" type="MeshInstance3D" parent="Pose"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.14, 0.48, 0.04)
+mesh = SubResource("leg")
+
+[node name="LegRight" type="MeshInstance3D" parent="Pose"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.14, 0.48, 0.04)
+mesh = SubResource("leg")
 
 [node name="HealthBar" parent="." instance=ExtResource("7_health")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.0, 0)
