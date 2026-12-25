@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://sim/actor_stats.gd" id="1_actor"]
 [ext_resource type="Script" path="res://sim/attack_stats.gd" id="2_attack"]
+[ext_resource type="Resource" path="res://features/loot/enemy_drops.tres" id="3_drops"]
 
 [sub_resource type="Resource" id="attack"]
 script = ExtResource("2_attack")
@@ -17,3 +18,4 @@ max_health = 80
 detection = 9.0
 body_radius = 0.6
 attack = SubResource("attack")
+drops = ExtResource("3_drops")

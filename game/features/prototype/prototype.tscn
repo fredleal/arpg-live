@@ -7,11 +7,13 @@
 [ext_resource type="PackedScene" path="res://features/hero/destination_marker.tscn" id="5_marker"]
 [ext_resource type="Script" path="res://features/hero/hero_orders.gd" id="6_orders"]
 [ext_resource type="Script" path="res://features/hero/pointer_move.gd" id="7_pointer"]
+[ext_resource type="Script" path="res://features/hero/action_move.gd" id="12_action"]
 [ext_resource type="PackedScene" path="res://features/room/iso_camera.tscn" id="8_camera"]
 [ext_resource type="PackedScene" path="res://features/combat/combat_effects.tscn" id="9_effects"]
 [ext_resource type="PackedScene" path="res://features/enemy/enemy.tscn" id="10_enemy"]
 [ext_resource type="PackedScene" path="res://features/prototype/fight_hud.tscn" id="11_hud"]
 [ext_resource type="PackedScene" path="res://features/sound/fight_sounds.tscn" id="12_sounds"]
+[ext_resource type="PackedScene" path="res://features/loot/loot_view.tscn" id="20_loot"]
 
 [node name="Prototype" type="Node3D"]
 script = ExtResource("1_scene")
@@ -36,9 +38,17 @@ script = ExtResource("7_pointer")
 camera = NodePath("../IsoCamera")
 orders = NodePath("../HeroOrders")
 
+[node name="ActionMove" type="Node" parent="." node_paths=PackedStringArray("camera", "orders", "hero")]
+script = ExtResource("12_action")
+camera = NodePath("../IsoCamera")
+orders = NodePath("../HeroOrders")
+hero = NodePath("../Hero")
+
 [node name="IsoCamera" parent="." instance=ExtResource("8_camera")]
 
 [node name="CombatEffects" parent="." instance=ExtResource("9_effects")]
+
+[node name="LootView" parent="." instance=ExtResource("20_loot")]
 
 [node name="Hud" parent="." instance=ExtResource("11_hud")]
 
