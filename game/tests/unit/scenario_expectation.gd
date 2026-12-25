@@ -1,9 +1,14 @@
 class_name ScenarioExpectation
 extends RefCounted
-## What a scenario expects after one tick: the state of an actor, or the events of that tick.
+## What a scenario expects after one tick: the state of an actor, the events of that tick, or who
+## won.
 
 ## Meters.
 const TOLERANCE := 0.001
+## In the order of `Outcome.Result`.
+const OUTCOMES: Array[String] = ["ongoing", "won", "lost"]
+## The hero of an `outcome`.
+const HERO := 1
 
 var tick: int
 
@@ -16,7 +21,7 @@ var _events: Array[Dictionary] = []
 
 static func read(value: Variant, where: String, check: DataCheck) -> ScenarioExpectation:
 	var expectation := ScenarioExpectation.new()
-	var optional := ["actor", "position", "health", "order", "events"]
+	var optional := ["actor", "position", "health", "order", "events", "outcome"]
 	var data := check.object(value, where, ["tick"], optional)
 	expectation._data = data
 	expectation.tick = check.integer(data, "tick", where)
@@ -25,6 +30,8 @@ static func read(value: Variant, where: String, check: DataCheck) -> ScenarioExp
 			check.fail(where, "has 'events' or an actor, not both")
 		for event: Variant in check.list(data, "events", where):
 			expectation._events.append(_read_event(event, where, check))
+	elif data.has("outcome"):
+		expectation._read_outcome(where, check)
 	else:
 		expectation._read_actor(where, check)
 	return expectation
@@ -34,6 +41,8 @@ static func read(value: Variant, where: String, check: DataCheck) -> ScenarioExp
 func differences(simulation: Simulation) -> PackedStringArray:
 	if _data.has("events"):
 		return _event_differences(simulation)
+	if _data.has("outcome"):
+		return _outcome_differences(simulation)
 	var actor := simulation.actor(_actor)
 	if actor == null:
 		return ["there is no actor %d" % _actor]
@@ -60,6 +69,22 @@ func _read_actor(where: String, check: DataCheck) -> void:
 	var orders := SimActor.Order.keys().map(func(each: String) -> String: return each.to_lower())
 	if _data.has("order") and not _data["order"] in orders:
 		check.fail(where, "'order' must be one of %s" % ", ".join(orders))
+
+
+func _read_outcome(where: String, check: DataCheck) -> void:
+	if _data.keys().size() > 2:
+		check.fail(where, "has 'outcome' or an actor, not both")
+	if not _data["outcome"] in OUTCOMES:
+		check.fail(where, "'outcome' must be one of %s" % ", ".join(OUTCOMES))
+
+
+func _outcome_differences(simulation: Simulation) -> PackedStringArray:
+	if simulation.actor(HERO) == null:
+		return ["there is no actor %d" % HERO]
+	var got := OUTCOMES[Outcome.of(simulation, HERO)]
+	if got == _data["outcome"]:
+		return []
+	return ["outcome: expected %s, got %s" % [_data["outcome"], got]]
 
 
 ## This and `_event_differences` build the keys in the same order, so that the texts compare.

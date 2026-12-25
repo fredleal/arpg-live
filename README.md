@@ -3,7 +3,7 @@
 An isometric action RPG in Godot 4.8, designed and directed by Fred Leal and built with coding agents.
 
 Most pull requests are implemented by an agent. All of them are checked by CI with visual evidence, reviewed by
-a second agent and merged only by Fred.
+a second agent. CI merges what passes into the branch `night`, and only Fred merges into `develop` and `main`.
 
 - **Play:** [fredleal.github.io/arpg-live](https://fredleal.github.io/arpg-live/), updated on every release.
 - **Next version:** [arpg-live-staging.vercel.app](https://arpg-live-staging.vercel.app), updated on every change.

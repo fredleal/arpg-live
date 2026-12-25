@@ -8,7 +8,7 @@ mostly on the quality of the issues marked ready.
 | When | Who | What | Time |
 | --- | --- | --- | --- |
 | Evening before or morning | Fred | Mark 3 to 6 issues `agent:ready` after checking acceptance criteria and expected evidence | 10–20 min |
-| When an issue is labeled or a PR is merged into `develop`; fallback in work hours (Mon–Fri) | Issue worker | Implements one ready issue per run, unless the WIP limit or the usage window is reached | — |
+| When an issue is labeled or a PR is merged into `develop` or `night`; fallback in work hours (Mon–Fri) | Issue worker | Implements one ready issue per run, unless the WIP limit or the usage window is reached | — |
 | During the day (optional) | Fred, phone | Answer `needs-info` questions | Minutes |
 | 18:00 | Daily package task | Posts the package on "Agent diary"; a workflow forwards it to Discord `#agent-diary` | — |
 | Free time | Fred | Review the package: merge, request changes or close | 30–60 min |
@@ -48,7 +48,7 @@ in the scheduled-task settings, outside this repository; the prompt is the part 
 
 | Task | Prompt | Trigger |
 | --- | --- | --- |
-| Issue worker | [`agent-prompts/issue-worker.md`](agent-prompts/issue-worker.md) | GitHub issue `labeled`; PR merged into `develop`; fallback every 2 h on weekdays, 08:00–18:00 |
+| Issue worker | [`agent-prompts/issue-worker.md`](agent-prompts/issue-worker.md) | GitHub issue `labeled`; PR merged into `develop` or `night`; fallback every 2 h on weekdays, 08:00–18:00 |
 | Daily package | [`agent-prompts/daily-package.md`](agent-prompts/daily-package.md) | Weekdays 18:00 |
 
 When you change a prompt, change the file first and then paste it into the task, never the other way
