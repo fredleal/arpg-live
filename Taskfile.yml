@@ -323,11 +323,11 @@ tasks:
     cmds:
       - scripts/preview.sh publish {{.PR}}
 
-  preview:numbers:
-    desc: Add the numbers to the preview comment of a pull request (CI only), PR=<number>
+  preview:details:
+    desc: Add the pictures and the numbers to the preview comment of a pull request (CI only), PR=<number>
     requires: { vars: [PR] }
     cmds:
-      - scripts/preview.sh numbers {{.PR}}
+      - scripts/preview.sh details {{.PR}}
 
   preview:remove:
     desc: Delete the preview of a pull request (CI only), PR=<number>

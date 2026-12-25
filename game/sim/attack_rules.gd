@@ -9,6 +9,11 @@ static func is_in_reach(from: Vector2, to: Vector2, reach: float) -> bool:
 	return distance <= reach or is_equal_approx(distance, reach)
 
 
+## Whether two actors hunt the same prey: they are friends, who do not hurt each other.
+static func same_side(one: SimActor, other: SimActor) -> bool:
+	return one.prey != 0 and one.prey == other.prey
+
+
 ## In reach, and with no wall between.
 static func can_hit(simulation: Simulation, attacker: SimActor, target: SimActor) -> bool:
 	var reach := attacker.attack.reach

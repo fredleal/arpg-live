@@ -1,0 +1,27 @@
+{
+	"name": "A healer that loses sight of its friend stops healing at once, and waits its cooldown",
+	"seed": 1,
+	"bounds": [-5, -5, 10, 10],
+	"floor": ["..........", "..........", "..........", "########..", "..........", "..........", "..........", "..........", "..........", ".........."],
+	"developer": true,
+	"ticks": 60,
+	"actors": [
+		{"position": [-4, 1.5], "speed": 0, "max_health": 100, "detection": 0, "attack": {"damage": 10, "reach": 3, "cooldown_ticks": 600}},
+		{"position": [-2, 1.5], "speed": 0, "max_health": 30, "detection": 0, "attack": {"damage": 0, "reach": 0, "cooldown_ticks": 0}, "hunts": 1},
+		{"position": [2, 1.5], "speed": 6, "max_health": 20, "detection": 10, "keep_distance": 0.5, "attack": {"damage": 0, "reach": 0, "cooldown_ticks": 0}, "heal": {"damage": 0, "healing": 8, "reach": 5, "cooldown_ticks": 20, "prepare_ticks": 30}, "hunts": 1}
+	],
+	"commands": [
+		{"tick": 1, "actor": 1, "attack": 2},
+		{"tick": 10, "actor": 2, "teleport": [-2, -3]},
+		{"tick": 12, "actor": 2, "teleport": [-2, 1.5]}
+	],
+	"expect": [
+		{"tick": 1, "events": [{"kind": "hit", "actor": 1, "target": 2, "damage": 10}, {"kind": "prepare", "actor": 3, "target": 2}]},
+		{"tick": 10, "events": []},
+		{"tick": 29, "events": []},
+		{"tick": 30, "events": [{"kind": "prepare", "actor": 3, "target": 2}]},
+		{"tick": 31, "events": []},
+		{"tick": 59, "actor": 2, "health": 20},
+		{"tick": 60, "events": [{"kind": "heal", "actor": 3, "target": 2, "healing": 8}]}
+	]
+}

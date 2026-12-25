@@ -1,0 +1,20 @@
+{
+	"name": "A healer near friends that are not hurt keeps its attack back, and is ready to heal at once",
+	"seed": 1,
+	"bounds": [-10, -10, 20, 20],
+	"ticks": 40,
+	"actors": [
+		{"position": [0, 0], "speed": 0, "max_health": 100, "detection": 0, "attack": {"damage": 10, "reach": 2, "cooldown_ticks": 600}},
+		{"position": [1.5, 0], "speed": 0, "max_health": 30, "detection": 0, "attack": {"damage": 0, "reach": 0, "cooldown_ticks": 0}, "hunts": 1},
+		{"position": [5, 0], "speed": 6, "max_health": 20, "detection": 10, "keep_distance": 3, "attack": {"damage": 2, "reach": 6, "cooldown_ticks": 600, "arrow_speed": 6}, "heal": {"damage": 0, "healing": 8, "reach": 5, "cooldown_ticks": 100, "prepare_ticks": 30}, "hunts": 1}
+	],
+	"commands": [
+		{"tick": 20, "actor": 1, "attack": 2}
+	],
+	"expect": [
+		{"tick": 1, "events": []},
+		{"tick": 19, "actor": 3, "position": [5, 0], "order": "none"},
+		{"tick": 19, "actor": 1, "health": 100},
+		{"tick": 20, "events": [{"kind": "hit", "actor": 1, "target": 2, "damage": 10}, {"kind": "prepare", "actor": 3, "target": 2}]}
+	]
+}

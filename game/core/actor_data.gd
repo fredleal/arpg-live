@@ -4,7 +4,16 @@ extends RefCounted
 
 const KEYS: Array[String] = ["position", "speed", "max_health", "detection", "attack"]
 const OPTIONAL_KEYS: Array[String] = [
-	"hunts", "body_radius", "keep_distance", "picks_up", "drops", "volley", "haste", "room", "wears"
+	"hunts",
+	"body_radius",
+	"keep_distance",
+	"picks_up",
+	"drops",
+	"volley",
+	"heal",
+	"haste",
+	"room",
+	"wears",
 ]
 
 
@@ -20,6 +29,8 @@ static func read_stats(data: Dictionary, where: String, check: DataCheck) -> Act
 	stats.attack = _read_attack(data.get("attack", {}), where, "attack", check)
 	if data.has("volley"):
 		stats.volley = _read_attack(data["volley"], where, "volley", check)
+	if data.has("heal"):
+		stats.heal = _read_attack(data["heal"], where, "heal", check)
 	stats.haste = check.number(data, "haste", where)
 	for key: String in ["speed", "detection", "body_radius", "keep_distance", "haste"]:
 		check.at_least(data, key, 0, where)
@@ -44,7 +55,7 @@ static func _read_attack(
 		value,
 		where + " " + name,
 		["damage", "reach", "cooldown_ticks"],
-		["prepare_ticks", "arrow_speed", "directions"]
+		["prepare_ticks", "arrow_speed", "directions", "healing"]
 	)
 	var attack := AttackStats.new()
 	attack.damage = check.integer(data, "damage", where)
@@ -55,12 +66,18 @@ static func _read_attack(
 	attack.arrow_speed = check.number(data, "arrow_speed", where)
 	# Optional: without it an arrow flies at the target.
 	attack.directions = check.integer(data, "directions", where)
+	# Only a heal gives health, and it does nothing else.
+	attack.healing = check.integer(data, "healing", where)
 	for key: String in data:
 		check.at_least(data, key, 0, where)
 	if attack.directions > 0 and ArrowRules.AROUND.size() % attack.directions != 0:
 		check.fail(where, "'directions' must be 0, 1, 2, 4 or 8")
 	if attack.directions > 1 and (attack.arrow_speed <= 0.0 or attack.prepare_ticks <= 0):
 		check.fail(where, "'directions' above 1 needs 'arrow_speed' and 'prepare_ticks'")
+	if (name == "heal") != (attack.healing > 0):
+		check.fail(where, "'healing' must be above 0 in 'heal', and only there")
+	if name == "heal" and (attack.damage > 0 or attack.arrow_speed > 0.0):
+		check.fail(where, "'heal' has no 'damage' and no 'arrow_speed'")
 	return attack
 
 
@@ -80,6 +97,8 @@ static func write(stats: ActorStats, position: Vector2, prey: int) -> Dictionary
 		data["keep_distance"] = stats.keep_distance
 	if stats.volley != null:
 		data["volley"] = _attack_data(stats.volley)
+	if stats.heal != null:
+		data["heal"] = _attack_data(stats.heal)
 	if stats.haste > 0.0:
 		data["haste"] = stats.haste
 	if prey != 0:
@@ -105,4 +124,6 @@ static func _attack_data(attack: AttackStats) -> Dictionary:
 		data["arrow_speed"] = attack.arrow_speed
 	if attack.directions > 0:
 		data["directions"] = attack.directions
+	if attack.healing > 0:
+		data["healing"] = attack.healing
 	return data

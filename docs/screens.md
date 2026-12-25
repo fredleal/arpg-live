@@ -17,7 +17,7 @@ stands at the same place in both, and any different pixel counts. The times that
 replaced by a fixed text.
 
 On a pull request, two `screens` jobs take the pictures of the base and the head, one for each screen shape
-(`task screens BASE=HEAD^1 SHAPE=wide`), the `preview` job compares them, and its comment shows the changed scenes
-first and only names the unchanged ones. The loading page and the screens in Portuguese are not compared, so it
-always shows them. The job never makes a check red: if it fails, the comment shows all
-screenshots and says that they were not compared.
+(`task screens BASE=HEAD^1 SHAPE=wide`). The `preview-details` job compares them, and the preview comment shows the
+changed scenes first and only names the unchanged ones. The loading page and the screens in Portuguese are not
+compared, so it always shows them. The jobs never make a check red: if one fails, the comment shows all screenshots and
+says that they were not compared.

@@ -21,9 +21,10 @@ func show_actor(actor: SimActor, tick: int) -> void:
 	_grow(ways.size())
 	for index in _areas.size():
 		var shown := index < ways.size()
-		var way := ways[index] if shown else Vector2.RIGHT
-		_place(_areas[index], way, attack.reach, 0.05, shown)
-		_place(_fills[index], way, filled, 0.08, shown)
+		# The lanes of an earlier attack with more arrows lie nowhere.
+		var way := ways[index] if shown else Vector2.ZERO
+		FloorLane.lay(_areas[index], way * attack.reach, 0.05)
+		FloorLane.lay(_fills[index], way * filled, 0.08)
 
 
 ## How many lanes are drawn now.
@@ -45,12 +46,3 @@ func _lane(material: Material) -> MeshInstance3D:
 	lane.mesh = mesh
 	add_child(lane)
 	return lane
-
-
-## From the boss outward, `length` meters along `way`.
-func _place(lane: Node3D, way: Vector2, length: float, height: float, shown: bool) -> void:
-	lane.visible = shown
-	var forward := Vector3(way.x, 0, way.y)
-	var basis_to := Basis.looking_at(forward)
-	lane.basis = basis_to * Basis.from_scale(Vector3(1, 1, length))
-	lane.position = forward * length / 2 + Vector3(0, height, 0)

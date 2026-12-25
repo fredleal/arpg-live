@@ -1,8 +1,8 @@
 class_name DamageNumbers
 extends Node2D
-## How much each hit took, above the one who was hit: it rises and fades. This one node draws all
-## the numbers, so that many hits add no nodes and few draw calls. They go by the clock of the
-## world, so they stand still with it and look the same in a replay.
+## How much each hit took or each heal gave, above whoever got it: it rises and fades. This one node
+## draws all the numbers, so that many hits add no nodes and few draw calls. They go by the clock of
+## the world, so they stand still with it and look the same in a replay.
 
 ## With more at the same time, the oldest go first.
 const MOST := 64
@@ -19,6 +19,7 @@ const ASIDE: Array[float] = [0.0, 26.0, -26.0]
 const WIDTH := 200.0
 const ON_ENEMY := Color(1, 0.95, 0.7)
 const ON_HERO := Color(1, 0.35, 0.25)
+const OF_HEAL := Color(0.3, 1, 0.55)
 const EDGE := Color(0.08, 0.05, 0.05)
 
 
@@ -28,6 +29,7 @@ class Number:
 	var text: String
 	var on_floor: Vector2
 	var on_hero: bool
+	var heals: bool
 	var strong: bool
 	var aside: float
 	var born: int
@@ -55,15 +57,16 @@ func _process(_delta: float) -> void:
 func add(on_floor: Vector2, amount: int, on_hero: bool, strong: bool) -> void:
 	var number := Number.new()
 	number.text = str(amount)
-	number.on_floor = on_floor
 	number.on_hero = on_hero
 	number.strong = strong
-	number.aside = ASIDE[_count % ASIDE.size()]
-	number.born = world.clock()
-	_count += 1
-	_shown.append(number)
-	if _shown.size() > MOST:
-		_shown.pop_front()
+	_show(number, on_floor)
+
+
+func add_heal(on_floor: Vector2, amount: int) -> void:
+	var number := Number.new()
+	number.text = "+%d" % amount
+	number.heals = true
+	_show(number, on_floor)
 
 
 ## Those on the screen now, the oldest first.
@@ -92,6 +95,16 @@ static func opacity(share: float) -> float:
 	return minf(2.0 - 2.0 * share, 1.0)
 
 
+func _show(number: Number, on_floor: Vector2) -> void:
+	number.on_floor = on_floor
+	number.aside = ASIDE[_count % ASIDE.size()]
+	number.born = world.clock()
+	_count += 1
+	_shown.append(number)
+	if _shown.size() > MOST:
+		_shown.pop_front()
+
+
 func _drop_old() -> void:
 	_shown = _shown.filter(func(each: Number) -> bool: return progress(each) < 1.0)
 
@@ -112,10 +125,16 @@ func _draw_number(camera: Camera3D, number: Number, edge: bool) -> void:
 	var at := camera.unproject_position(over) + Vector2(number.aside - WIDTH / 2, 0)
 	var font := ThemeDB.fallback_font
 	var size := STRONG_SIZE if number.strong else SIZE
-	var color := EDGE if edge else (ON_HERO if number.on_hero else ON_ENEMY)
+	var color := EDGE if edge else _color(number)
 	color.a = opacity(share)
 	var middle := HORIZONTAL_ALIGNMENT_CENTER
 	if edge:
 		draw_string_outline(font, at, number.text, middle, WIDTH, size, OUTLINE, color)
 	else:
 		draw_string(font, at, number.text, middle, WIDTH, size, color)
+
+
+func _color(number: Number) -> Color:
+	if number.heals:
+		return OF_HEAL
+	return ON_HERO if number.on_hero else ON_ENEMY

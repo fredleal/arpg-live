@@ -203,15 +203,14 @@ jobs:
 
   # Forks are skipped: they get no secrets and no write access.
   preview:
-    # Waits for the pictures of the base, and goes on without them if they failed.
     if: >-
       !cancelled() && needs.godot-build.result == 'success' && github.event_name == 'pull_request' &&
       github.event.pull_request.head.repo.full_name == github.repository
-    needs: [godot-build, screens]
+    needs: godot-build
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
-      contents: write # screenshots on the `evidence` branch
+      contents: read
       pull-requests: write # the preview comment
     concurrency:
       group: preview-${{ github.event.number }}
@@ -227,6 +226,30 @@ jobs:
         with:
           name: web
           path: build/web
+      - run: task preview:publish PR=${{ github.event.number }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+
+  # Adds the pictures and the numbers to the comment of `preview`, which does not wait for them. Goes on without
+  # those that failed.
+  preview-details:
+    if: ${{ !cancelled() && needs.preview.result == 'success' }}
+    needs: [preview, screens, metrics]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write # screenshots on the `evidence` branch
+      pull-requests: write # the preview comment
+    concurrency:
+      group: preview-${{ github.event.number }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: go-task/setup-task@a00fbb05ce67b35648be3c78cbc9fd85354c757e # v2.2.0
+        with:
+          version: 3.55.0
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: evidence-*
@@ -240,36 +263,13 @@ jobs:
           path: build/screens
       - run: task screens:compare BEFORE=build/screens/before AFTER=build/screens/after
         continue-on-error: true
-      - run: task preview:publish PR=${{ github.event.number }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-
-  # Adds the numbers to the comment of `preview`, which does not wait for them.
-  preview-numbers:
-    if: ${{ !cancelled() && needs.preview.result == 'success' }}
-    needs: [preview, metrics]
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    permissions:
-      contents: read
-      pull-requests: write # the preview comment
-    concurrency:
-      group: preview-${{ github.event.number }}
-      cancel-in-progress: false
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: go-task/setup-task@a00fbb05ce67b35648be3c78cbc9fd85354c757e # v2.2.0
-        with:
-          version: 3.55.0
       # A pattern does not fail when the `metrics` job left nothing.
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: metrics
           merge-multiple: true
           path: build/metrics-out
-      - run: task preview:numbers PR=${{ github.event.number }}
+      - run: task preview:details PR=${{ github.event.number }}
         env:
           GH_TOKEN: ${{ github.token }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}

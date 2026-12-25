@@ -1,6 +1,7 @@
 class_name FightAttacks
 extends RefCounted
-## For `FightCheck`: which attack of an actor a hit or a preparation is, also for a boss with two.
+## For `FightCheck`: which attack of an actor a hit or a preparation is, also for a boss or a
+## healer with two.
 
 var _simulation: Simulation
 ## The arrows that were in the air after the tick before.
@@ -38,5 +39,7 @@ func is_arrow(attacker: SimActor) -> bool:
 
 ## Which attack of its kind it is using. Only its own act changes that, and before it strikes.
 func used(attacker: SimActor) -> AttackStats:
-	var volley := attacker.stats.volley
-	return volley if volley != null and attacker.attack == volley else attacker.stats.attack
+	for second: AttackStats in [attacker.stats.volley, attacker.stats.heal]:
+		if second != null and attacker.attack == second:
+			return second
+	return attacker.stats.attack

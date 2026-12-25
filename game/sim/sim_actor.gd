@@ -43,7 +43,7 @@ var invincible := false
 ## A developer command added it: no scene set it up, so no scene draws it.
 var added := false
 var last_attack_tick: int
-## The attack it uses now. Only a boss changes it.
+## The attack it uses now. Only a boss and a healer change it.
 var attack: AttackStats
 ## The last attack it prepared, or null.
 var prepared: AttackStats
@@ -71,7 +71,9 @@ func _init(actor_id: int, actor_stats: ActorStats, start: Vector2) -> void:
 	attack = stats.attack
 	health = Health.new(stats.max_health)
 	# The first attack does not wait.
-	last_attack_tick = -stats.attack.cooldown_ticks if stats.attack else 0
+	for each: AttackStats in [stats.attack, stats.heal]:
+		if each != null:
+			last_attack_tick = mini(last_attack_tick, -each.cooldown_ticks)
 
 
 ## Meters per second, with what is worn.
