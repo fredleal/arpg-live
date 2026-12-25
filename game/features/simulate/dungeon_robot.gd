@@ -1,0 +1,33 @@
+class_name DungeonRobot
+extends RefCounted
+## Plays a dungeon as a simple player: attacks an enemy that it sees nearby, otherwise walks to
+## the exit. It only gives the orders a player can give.
+
+const HERO := 1
+## Meters. About as far as an enemy notices the hero.
+const SIGHT := 8.0
+
+
+## The commands for the next tick: none while the order of the hero is still the right one.
+static func commands(simulation: Simulation) -> Array[SimCommand]:
+	var hero := simulation.actor(HERO)
+	# An attack goes on until the target is dead, so that the robot does not change its mind.
+	if hero.health.is_dead() or hero.order == SimActor.Order.ATTACK:
+		return []
+	var enemy := _nearest_seen(simulation, hero)
+	if enemy != null:
+		return [SimCommand.attack(HERO, enemy.id)]
+	if hero.order == SimActor.Order.MOVE:
+		return []
+	return [SimCommand.move(HERO, simulation.exit_point)]
+
+
+static func _nearest_seen(simulation: Simulation, hero: SimActor) -> SimActor:
+	var nearest: SimActor = null
+	var closest := SIGHT * SIGHT
+	for each: SimActor in simulation.targets_of(HERO):
+		var distance := hero.position.distance_squared_to(each.position)
+		if distance <= closest and simulation.sees(hero.position, each.position):
+			nearest = each
+			closest = distance
+	return nearest

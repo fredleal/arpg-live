@@ -63,6 +63,19 @@ func test_a_run_too_long_to_open_is_not_copied() -> void:
 	assert_str(box.message.text).contains("too long to open again")
 
 
+func test_a_run_with_too_many_actors_to_open_is_not_copied() -> void:
+	var box := await _open_box()
+	box.world.paused = true
+	var simulation := box.world.simulation
+	for each in RunData.MAX_ACTORS:
+		simulation.add_actor(simulation.actor(1).stats, Vector2.ZERO)
+
+	box.copy()
+
+	assert_str(box.field.content()).is_empty()
+	assert_str(box.message.text).contains("too many actors to open again")
+
+
 func test_the_test_scene_shows_the_copied_moment_paused() -> void:
 	var scene := scene_runner("res://tests/scenes/situation.tscn").scene()
 	for frame in 3:

@@ -49,6 +49,11 @@ only data: `merges/<date>-<commit>.json`, with `pull_request` and `branch` added
 branch: the last 20 merges with their download size, draw calls, nodes and code lines, and the change from the merge
 before. It shows no times, because each merge runs on another machine.
 
+The README starts with one chart per number, of the last 50 merges into `develop`: `charts/*.svg`, drawn by
+`tools/measure/chart.mjs`. The biggest change from one merge to the next is marked with its pull request, and a merge
+without a number leaves a gap. To draw them from a folder of saved files:
+`node tools/measure/report.mjs charts <folder> <out folder>`.
+
 On a pull request, CI measures the base and the head in one job, and the preview comment lists what changed. A time per
 tick changed when the difference is larger than the spread, and the start time when it is above 10%. If the base cannot
 be measured (it is older than `task measure`, for example), the comment says that there are no numbers.
