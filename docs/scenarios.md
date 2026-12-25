@@ -196,7 +196,9 @@ Ignored unless `developer` is `true`. Those about a dead actor, or one that does
   - `events`: everything that happened in that tick, in order; `[]` means nothing. An event is
     `{"kind": "hit", "actor", "target", "damage"}`, `{"kind": "prepare", "actor", "target"}`,
     `{"kind": "heal", "actor", "target", "healing"}` (what the target really got back, above 0),
-    `{"kind": "death", "actor"}` or `{"kind": "swap", "actor", "target"}`;
+    `{"kind": "death", "actor"}`, `{"kind": "swap", "actor", "target"}` or
+    `{"kind": "find", "actor", "target"}` (the id of the item, worn for the first time: taking back one that was
+    left behind in a swap is no find);
   - `outcome`: `"ongoing"`, `"won"` or `"lost"`, for actor 1 as the hero.
 
 A position matches when it is at most **0.001 meters** from the expected one. Everything else must be equal.

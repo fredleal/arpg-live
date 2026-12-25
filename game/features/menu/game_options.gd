@@ -7,6 +7,8 @@ var volume := 100
 ## One of `Language.CHOICES`, or "" for the one of the browser or the system.
 var language := ""
 var full_screen := false
+## The address that `apply` last got.
+var address_query := ""
 
 
 static func load_from(path: String) -> GameOptions:
@@ -30,10 +32,20 @@ func keep(path: String) -> void:
 
 
 ## Sets the volume and the language. `?lang=` in the address wins over the kept language.
-func apply(address_query: String) -> void:
+func apply(query: String) -> void:
+	address_query = query
 	AudioServer.set_bus_volume_db(0, linear_to_db(volume / 100.0))
-	if not language.is_empty() and BrowserAddress.parameter(address_query, "lang").is_empty():
+	if not language.is_empty() and BrowserAddress.parameter(query, "lang").is_empty():
 		TranslationServer.set_locale(language)
+
+
+## Takes the language after the shown one. The player asks now, so `?lang=` has no say anymore.
+func change_language() -> void:
+	# Any other language of a browser shows the English texts.
+	var now := "pt" if TranslationServer.get_locale().begins_with("pt") else "en"
+	var choices := Language.CHOICES
+	language = choices[(choices.find(now) + 1) % choices.size()]
+	address_query = ""
 
 
 ## Some browsers, such as Safari on an iPhone, do not allow it.

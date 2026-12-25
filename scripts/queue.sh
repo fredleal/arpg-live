@@ -128,25 +128,35 @@ make_ready() {
   fi
 }
 
+# With a time as $2, only a reservation from before it: another agent may have claimed the issue again since.
 release() {
-  gh api -X DELETE "repos/$repo/issues/$1/labels/agent:working" --silent 2>/dev/null || true
+  local before="${2:-0}"
   fetch_queue
   # Only an issue that an agent has: release must not offer any other issue to the agents. The label comes
   # first, while the reservation still holds, so that a release that GitHub interrupts can be run again.
-  if reserved | grep -qx "$1"; then
+  # A label on an issue that was claimed again meanwhile does no harm: `claim` skips what an agent has.
+  if reserved "$before" | grep -qx "$1"; then
     make_ready "$1"
+  elif [ "$before" -gt 0 ]; then
+    return
   fi
-  while reserved | grep -qx "$1" && ! record release "$1"; do
+  gh api -X DELETE "repos/$repo/issues/$1/labels/agent:working" --silent 2>/dev/null || true
+  while reserved "$before" | grep -qx "$1"; do
+    if record release "$1"; then
+      echo "released #$1"
+      return
+    fi
     fetch_queue
   done
-  echo "released #$1"
+  [ "$before" -gt 0 ] || echo "released #$1"
 }
 
 expire() {
-  local number
+  local before number
+  before=$(($(date +%s) - stale_seconds))
   fetch_queue
-  for number in $(reserved $(($(date +%s) - stale_seconds))); do
-    release "$number"
+  for number in $(reserved "$before"); do
+    release "$number" "$before"
   done
 }
 

@@ -1,7 +1,7 @@
 class_name SeedPad
 extends GridContainer
 ## Enters the seed of a dungeon with buttons, so that touch and a gamepad can, or with the digits
-## of a keyboard.
+## of a keyboard, after which `Enter` starts it.
 
 signal chosen(seed_value: int)
 
@@ -35,6 +35,12 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		erase()
 	elif key.keycode >= KEY_0 and key.keycode <= KEY_9:
 		type(str(key.keycode - KEY_0))
+	elif key.keycode >= KEY_KP_0 and key.keycode <= KEY_KP_9:
+		type(str(key.keycode - KEY_KP_0))
+	else:
+		return
+	# `Enter` presses the selected button: after typing, that has to be this one.
+	(get_node("Start") as Button).grab_focus()
 
 
 ## A digit that would make the seed too large for a recording does nothing.
