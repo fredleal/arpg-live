@@ -13,6 +13,8 @@ pr="${2:-}"
 repo="$GITHUB_REPOSITORY"
 project="arpg-live-preview"
 marker="<!-- pr-preview -->"
+# shellcheck source=scripts/save-file.sh
+source "$(dirname "$0")/save-file.sh"
 staging_url="https://arpg-live-staging.vercel.app"
 production_url="https://fredleal.github.io/arpg-live/"
 
@@ -93,33 +95,11 @@ comment() {
   fi
 }
 
-# Adds one file to a branch. Two pull requests that save at the same moment build on the same commit, and GitHub
-# refuses one of them with 409: that one waits a little and tries again. Any other error stops at once.
-save_file() {
-  local branch="$1" path="$2" message="$3" file="$4" attempt output
-  for attempt in 1 2 3 4 5 6 7 8; do
-    if output=$(jq -n --rawfile content <(base64 -w0 "$file") --arg message "$message" --arg branch "$branch" \
-      '{message: $message, content: $content, branch: $branch}' |
-      gh api -X PUT "repos/$repo/contents/$path" --input - --silent 2>&1); then
-      return
-    fi
-    [[ "$output" == *"HTTP 409"* ]] || break
-    sleep "$((RANDOM % attempt + 1)).$((RANDOM % 10))"
-  done
-  echo "Could not save $path after $attempt attempts: $output" >&2
-  return 1
-}
-
 # Screenshots live on the orphan branch `evidence`, so they outlive the preview.
 # Prints the Markdown that shows them, per scene: the wide one and the upright one side by side.
 save_screenshots() {
-  local sha="$1" file scene url_name shot path images width tree commit
-  if ! gh api "repos/$repo/git/ref/heads/evidence" --silent 2>/dev/null; then
-    tree=$(gh api "repos/$repo/git/trees" -f 'tree[][path]=README.md' -f 'tree[][mode]=100644' -f 'tree[][type]=blob' \
-      -f 'tree[][content]=Screenshots posted by CI on pull requests.' --jq .sha)
-    commit=$(gh api "repos/$repo/git/commits" -f message="chore: start evidence branch" -f tree="$tree" --jq .sha)
-    gh api "repos/$repo/git/refs" -f ref=refs/heads/evidence -f sha="$commit" --silent
-  fi
+  local sha="$1" file scene url_name shot path images width
+  ensure_branch evidence "Screenshots posted by CI on pull requests." "chore: start evidence branch"
   # The start scene first, then the others by name.
   # Read line by line, so a name with a space stays whole.
   while IFS= read -r file; do
@@ -215,7 +195,7 @@ new_preview() {
 }
 
 publish() {
-  local state sha base images replays link
+  local state sha base images replays link numbers
   read -r state sha base < <(gh api "repos/$repo/pulls/$pr" --jq '"\(.state) \(.head.sha) \(.base.ref)"')
   if [ "$state" != open ]; then
     echo "PR $pr is closed; nothing to publish."
@@ -230,7 +210,10 @@ publish() {
   else
     link="No preview URL: the \`VERCEL_TOKEN\` secret is not set."
   fi
-  comment "### Preview"$'\n\n'"$link"$'\n\n'"Commit \`${sha:0:7}\`, opened by CI in a browser as a first-time visitor:"$'\n'"$images"$'\n'"$replays"
+  # Written by the `metrics` job, which may have failed without stopping this one.
+  numbers=$(cat build/metrics-out/comment.md 2>/dev/null ||
+    echo "**Numbers:** not measured; see the \`metrics\` job of this run.")
+  comment "### Preview"$'\n\n'"$link"$'\n\n'"$numbers"$'\n\n'"Commit \`${sha:0:7}\`, opened by CI in a browser as a first-time visitor:"$'\n'"$images"$'\n'"$replays"
 }
 
 remove() {
