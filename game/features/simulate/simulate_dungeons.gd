@@ -1,36 +1,38 @@
 extends SceneTree
-## The dungeon part of `task simulate` (docs/simulate.md): plays the dungeons, prints the report,
-## saves it and any failing recording, and exits with 1 when a rule broke.
-## Arguments after `--`: the first seed, the number of dungeons and the output folder.
+## The dungeon part of `task simulate` (docs/simulate.md): plays the dungeons with both robots,
+## prints and saves the reports and any failing recording, and exits with 1 when a rule broke.
+## Arguments after `--`: the first seed, the number of dungeons, the output folder and, for the
+## `CarefulRobot`, `careful`.
 
 
 func _initialize() -> void:
 	# A script error below leaves this exit code.
 	quit(1)
 	var args := OS.get_cmdline_user_args()
-	if args.size() != 3 or not args[0].is_valid_int() or not args[1].is_valid_int():
+	if args.size() < 3 or not args[0].is_valid_int() or not args[1].is_valid_int():
 		printerr("SEED and DUNGEONS must be whole numbers")
-	elif _simulate(args[0].to_int(), args[1].to_int(), args[2]):
+	elif _simulate(args[0].to_int(), args[1].to_int(), args[2], args.has("careful")):
 		quit(0)
 
 
-func _simulate(first_seed: int, runs: int, folder: String) -> bool:
+func _simulate(first_seed: int, runs: int, folder: String, careful: bool) -> bool:
 	DirAccess.make_dir_recursive_absolute(folder)
-	var report := DungeonReport.run(first_seed, runs)
+	var report := DungeonReport.run(first_seed, runs, careful)
 	var failure: Dictionary = report["failure"]
 	if not failure.is_empty():
 		var path := folder.path_join("failure-dungeon-seed-%d.json" % failure["seed"])
 		Recording.save_file(path, failure["recording"])
 		failure["recording"] = path.get_file()
 	# A recording is a JSON object too, so it saves the report.
-	var saved := Recording.save_file(folder.path_join("dungeons.json"), report)
-	_print(report)
+	var name := "careful-dungeons.json" if careful else "dungeons.json"
+	var saved := Recording.save_file(folder.path_join(name), report)
+	_print("careful robot" if careful else "simple robot", report)
 	return saved == OK and runs > 0 and failure.is_empty()
 
 
 ## In one piece: the fights print at the same time.
-func _print(report: Dictionary) -> void:
-	var lines: Array[String] = []
+func _print(robot: String, report: Dictionary) -> void:
+	var lines: Array[String] = ["Dungeons of the %s" % robot]
 	for key: String in report:
 		if key != "failure":
 			lines.append("%-32s %s" % [key, report[key]])
