@@ -1,0 +1,300 @@
+{
+  "format": 1,
+  "commit": "aa506255f5496e574eb20734b0cf54b41ea2adfc",
+  "modified": false,
+  "date": "2026-12-25T07:05:51-03:00",
+  "size": {
+    "raw": {
+      "engine": 32125377,
+      "game": 624797
+    },
+    "gzip": {
+      "engine": 9722001,
+      "game": 349675
+    }
+  },
+  "drawing": {
+    "main": {
+      "draw_calls": 24,
+      "nodes": 163,
+      "objects": 84,
+      "primitives": 26144
+    },
+    "start": {
+      "draw_calls": 14,
+      "nodes": 45,
+      "objects": 52,
+      "primitives": 550
+    },
+    "archer": {
+      "draw_calls": 16,
+      "nodes": 80,
+      "objects": 41,
+      "primitives": 8612
+    },
+    "boss": {
+      "draw_calls": 36,
+      "nodes": 111,
+      "objects": 69,
+      "primitives": 1372
+    },
+    "brute": {
+      "draw_calls": 20,
+      "nodes": 90,
+      "objects": 51,
+      "primitives": 6896
+    },
+    "developer_panel": {
+      "draw_calls": 67,
+      "nodes": 100,
+      "objects": 504,
+      "primitives": 6128
+    },
+    "dungeon": {
+      "draw_calls": 3,
+      "nodes": 6,
+      "objects": 546,
+      "primitives": 1160
+    },
+    "dungeon_end": {
+      "draw_calls": 30,
+      "nodes": 185,
+      "objects": 165,
+      "primitives": 16472
+    },
+    "dungeon_fight": {
+      "draw_calls": 27,
+      "nodes": 202,
+      "objects": 92,
+      "primitives": 15432
+    },
+    "dungeon_walk": {
+      "draw_calls": 28,
+      "nodes": 202,
+      "objects": 93,
+      "primitives": 26298
+    },
+    "enemy": {
+      "draw_calls": 13,
+      "nodes": 65,
+      "objects": 18,
+      "primitives": 320
+    },
+    "example": {
+      "draw_calls": 4,
+      "nodes": 8,
+      "objects": 18,
+      "primitives": 104
+    },
+    "floor": {
+      "draw_calls": 10,
+      "nodes": 71,
+      "objects": 26,
+      "primitives": 3328
+    },
+    "frame_times": {
+      "draw_calls": 53,
+      "nodes": 89,
+      "objects": 288,
+      "primitives": 2762
+    },
+    "health_bars": {
+      "draw_calls": 15,
+      "nodes": 85,
+      "objects": 25,
+      "primitives": 4660
+    },
+    "hero": {
+      "draw_calls": 11,
+      "nodes": 64,
+      "objects": 16,
+      "primitives": 994
+    },
+    "light": {
+      "draw_calls": 24,
+      "nodes": 111,
+      "objects": 43,
+      "primitives": 14896
+    },
+    "light_off": {
+      "draw_calls": 24,
+      "nodes": 109,
+      "objects": 43,
+      "primitives": 14896
+    },
+    "loot": {
+      "draw_calls": 32,
+      "nodes": 113,
+      "objects": 223,
+      "primitives": 5624
+    },
+    "melee": {
+      "draw_calls": 14,
+      "nodes": 69,
+      "objects": 19,
+      "primitives": 1026
+    },
+    "minimap": {
+      "draw_calls": 37,
+      "nodes": 202,
+      "objects": 103,
+      "primitives": 34424
+    },
+    "moves": {
+      "draw_calls": 30,
+      "nodes": 102,
+      "objects": 36,
+      "primitives": 3710
+    },
+    "player_save": {
+      "draw_calls": 6,
+      "nodes": 10,
+      "objects": 49,
+      "primitives": 234
+    },
+    "prototype_end": {
+      "draw_calls": 20,
+      "nodes": 89,
+      "objects": 99,
+      "primitives": 1310
+    },
+    "replay": {
+      "draw_calls": 15,
+      "nodes": 80,
+      "objects": 70,
+      "primitives": 1170
+    },
+    "room": {
+      "draw_calls": 8,
+      "nodes": 17,
+      "objects": 11,
+      "primitives": 150
+    },
+    "situation": {
+      "draw_calls": 53,
+      "nodes": 89,
+      "objects": 287,
+      "primitives": 2760
+    },
+    "sound": {
+      "draw_calls": 14,
+      "nodes": 20,
+      "objects": 40,
+      "primitives": 556
+    },
+    "surround": {
+      "draw_calls": 16,
+      "nodes": 101,
+      "objects": 21,
+      "primitives": 1324
+    },
+    "tick": {
+      "draw_calls": 7,
+      "nodes": 50,
+      "objects": 47,
+      "primitives": 230
+    },
+    "walk_around": {
+      "draw_calls": 12,
+      "nodes": 6,
+      "objects": 142,
+      "primitives": 4264
+    }
+  },
+  "code": {
+    "lines": {
+      "rules": 2368,
+      "core": 1187,
+      "features": 3969,
+      "tests": 10643,
+      "scenes": 2062,
+      "scripts": 3147,
+      "docs": 2667
+    },
+    "unit_tests": 519
+  },
+  "rules": {
+    "2": {
+      "hash": "375b91499142f39aeee334a8f85537d826e2a7606e78923558a3c1c67172f26f",
+      "average": {
+        "value": 10.6204761904762,
+        "spread": 0.230833333333299
+      },
+      "p95": {
+        "value": 13.4285714285714,
+        "spread": 1
+      },
+      "slowest": {
+        "value": 27.2857142857143,
+        "spread": 16
+      }
+    },
+    "50": {
+      "hash": "8bbc3fcda55bb270e3cf513dc7c72a189ea32eea178ac58ff968b9b3312617b9",
+      "average": {
+        "value": 588.332261904762,
+        "spread": 9.97666666666703
+      },
+      "p95": {
+        "value": 812,
+        "spread": 8
+      },
+      "slowest": {
+        "value": 1003.85714285714,
+        "spread": 369
+      }
+    },
+    "200": {
+      "hash": "be645cd01cbce10af4ae4cacc2c85de50d221575e58f135935d55c9b618437fa",
+      "average": {
+        "value": 9143.64488095238,
+        "spread": 84.6433333333298
+      },
+      "p95": {
+        "value": 10207,
+        "spread": 96
+      },
+      "slowest": {
+        "value": 11894.4285714286,
+        "spread": 3620
+      }
+    },
+    "50 walled": {
+      "hash": "4e80f5834db59caed7491128ed6db58a6dc8c8c1450eb18b1d0f90fdd70b4dcf",
+      "average": {
+        "value": 1577.52380952381,
+        "spread": 22.6508333333402
+      },
+      "p95": {
+        "value": 2840.28571428571,
+        "spread": 43
+      },
+      "slowest": {
+        "value": 4474.71428571429,
+        "spread": 1335
+      }
+    },
+    "50 shut": {
+      "hash": "6c1abbf14c7328ee95a6c19414eafe6e0cbf409956a887057ac59bf431ed7c88",
+      "average": {
+        "value": 2044.42940476191,
+        "spread": 20.8583333333402
+      },
+      "p95": {
+        "value": 2133,
+        "spread": 23
+      },
+      "slowest": {
+        "value": 4339.28571428571,
+        "spread": 63
+      }
+    }
+  },
+  "start_time": {
+    "median_ms": 1878,
+    "visits": 5,
+    "comparable": "same machine only"
+  },
+  "pull_request": 192,
+  "branch": "develop"
+}
