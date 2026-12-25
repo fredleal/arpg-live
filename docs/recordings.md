@@ -82,6 +82,8 @@ arrow <id> <x> <y> <end x> <end y>
   `y` are that place, in millimeters.
 - After those, one line for each charger that runs or is stunned, in order of id: `runs` with the end of its lane in
   millimeters, or `stunned <id> <tick>` with the tick its stun is over. A run without either has no such lines.
+- After those, one line `potions <id> <number>` for each actor that carries potions, in order of id. An actor that
+  carries none has no such line.
 - After those, `dash <id> <last tick> <ready tick>` for each dash that is under way or cooling down, in order of actor:
   the last tick on which blows miss, and the first on which a new dash is allowed.
 - A run with items has more lines after all of those: `worn <id> <kind> <name>` for each worn item, in order of actor,

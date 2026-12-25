@@ -26,4 +26,6 @@ func draw(rng: Rng) -> Item:
 	if index == 0:
 		return null
 	var item := entries[index - 1].item
-	return item if rarity == null else rarity.roll(item, rng)
+	# A potion is what it is: it draws nothing more.
+	var plain := rarity == null or item.kind == Item.Kind.POTION
+	return item if plain else rarity.roll(item, rng)

@@ -1,0 +1,29 @@
+{
+  "name": "A potion on the floor is taken by walking over it, and drinking it heals",
+  "seed": 1,
+  "bounds": [-10, -10, 20, 20],
+  "ticks": 90,
+  "actors": [
+    {"position": [0, 0], "speed": 6, "max_health": 100, "detection": 0, "picks_up": true,
+     "attack": {"damage": 100, "reach": 1, "cooldown_ticks": 30}},
+    {"position": [1, 0], "speed": 0, "max_health": 10, "detection": 0,
+     "attack": {"damage": 40, "reach": 1.5, "cooldown_ticks": 600},
+     "drops": {"nothing": 0, "items": [
+       {"weight": 1, "name": "Healing potion", "kind": "potion", "heals": 30, "carry": 3}]}},
+    {"position": [-1, 0], "speed": 0, "max_health": 500, "detection": 9, "hunts": 1,
+     "attack": {"damage": 50, "reach": 1.5, "cooldown_ticks": 600}}
+  ],
+  "commands": [
+    {"tick": 2, "actor": 1, "attack": 2},
+    {"tick": 3, "actor": 1, "move": [1, 0]},
+    {"tick": 60, "actor": 1, "drink": true},
+    {"tick": 61, "actor": 1, "drink": true}
+  ],
+  "expect": [
+    {"tick": 2, "floor": [{"item": "Healing potion", "position": [1, 0]}]},
+    {"tick": 50, "floor": []},
+    {"tick": 50, "actor": 1, "potions": 1, "health": 50},
+    {"tick": 60, "actor": 1, "potions": 0, "health": 80},
+    {"tick": 90, "actor": 1, "potions": 0, "health": 80}
+  ]
+}

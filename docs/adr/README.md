@@ -43,3 +43,4 @@ New ADRs copy the structure of an existing one: Status, Date, Context, Decision,
 | [0036](0036-item-rarities.md) | Rarities and bonuses of items | Accepted |
 | [0033](0033-chests.md) | Chests are not bodies, and their guards are a list of actors | Accepted |
 | [0037](0037-dash.md) | A dash is a command, and it misses instead of being blocked | Accepted |
+| [0038](0038-potions.md) | Potions are items that are carried, and drinking is a command | Accepted |

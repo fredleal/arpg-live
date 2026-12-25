@@ -1,0 +1,93 @@
+{
+  "seed": 1,
+  "bounds": [
+    -10,
+    -10,
+    20,
+    20
+  ],
+  "actors": [
+    {
+      "position": [
+        0,
+        0
+      ],
+      "speed": 6,
+      "max_health": 100,
+      "detection": 0,
+      "picks_up": true,
+      "attack": {
+        "damage": 100,
+        "reach": 1,
+        "cooldown_ticks": 30
+      }
+    },
+    {
+      "position": [
+        1,
+        0
+      ],
+      "speed": 0,
+      "max_health": 10,
+      "detection": 0,
+      "attack": {
+        "damage": 40,
+        "reach": 1.5,
+        "cooldown_ticks": 600
+      },
+      "drops": {
+        "nothing": 0,
+        "items": [
+          {
+            "weight": 1,
+            "name": "Healing potion",
+            "kind": "potion",
+            "heals": 30,
+            "carry": 3
+          }
+        ]
+      }
+    },
+    {
+      "position": [
+        -1,
+        0
+      ],
+      "speed": 0,
+      "max_health": 500,
+      "detection": 9,
+      "hunts": 1,
+      "attack": {
+        "damage": 50,
+        "reach": 1.5,
+        "cooldown_ticks": 600
+      }
+    }
+  ],
+  "commands": [
+    {
+      "tick": 2,
+      "actor": 1,
+      "attack": 2
+    },
+    {
+      "tick": 3,
+      "actor": 1,
+      "move": [
+        1,
+        0
+      ]
+    },
+    {
+      "tick": 60,
+      "actor": 1,
+      "drink": true
+    },
+    {
+      "tick": 61,
+      "actor": 1,
+      "drink": true
+    }
+  ],
+  "ticks": 90
+}

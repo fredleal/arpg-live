@@ -52,7 +52,7 @@ func test_a_glowing_body_keeps_its_color_without_light() -> void:
 
 	Glow.on(body)
 
-	var own: StandardMaterial3D = torso.material_override
+	var own: StandardMaterial3D = torso.get_surface_override_material(0)
 	assert_bool(own.emission_enabled).is_true()
 	assert_that(own.emission).is_equal(shared.albedo_color)
 	assert_object(own.emission_texture).is_same(shared.albedo_texture)
@@ -73,7 +73,7 @@ func test_a_body_without_a_palette_glows_with_its_color() -> void:
 
 	Glow.on(body)
 
-	var own: StandardMaterial3D = part.material_override
+	var own: StandardMaterial3D = part.get_surface_override_material(0)
 	assert_that(own.emission).is_equal(Color.RED)
 	assert_int(own.emission_operator).is_equal(BaseMaterial3D.EMISSION_OP_ADD)
 
@@ -87,8 +87,25 @@ func test_the_warning_of_the_brute_needs_no_light() -> void:
 		var mesh: MeshInstance3D = body.get_node(part)
 		var material: StandardMaterial3D = mesh.mesh.surface_get_material(0)
 		assert_int(material.shading_mode).is_equal(BaseMaterial3D.SHADING_MODE_UNSHADED)
-		assert_object(mesh.material_override).is_null()
+		assert_object(mesh.get_surface_override_material(0)).is_null()
 	assert_bool((body.get_node("PrepareWarning/Mark") as Label3D).shaded).is_false()
+
+
+## A material that is freed with its body, while the renderer still draws it, prints errors in a
+## browser. So one glow is made for each material, and kept.
+func test_bodies_of_one_kind_share_their_glow() -> void:
+	var one: Node = auto_free(BRUTE.instantiate())
+	var other: Node = auto_free(BRUTE.instantiate())
+
+	Glow.on(one)
+	Glow.on(other)
+
+	var glows := func(body: Node) -> Array:
+		var parts := body.find_children("*", "MeshInstance3D", true, false)
+		return parts.map(
+			func(part: MeshInstance3D) -> Material: return part.get_surface_override_material(0)
+		)
+	assert_bool(glows.call(one) == glows.call(other)).is_true()
 
 
 func _light() -> DungeonLight:

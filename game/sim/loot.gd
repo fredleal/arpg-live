@@ -51,16 +51,26 @@ static func take(simulation: Simulation, actor: SimActor) -> void:
 	if found != null and not in_reach(actor, found):
 		return
 	actor.order = SimActor.Order.NONE
-	if found != null:
+	if found == null:
+		return
+	if found.item.kind != Item.Kind.POTION:
 		_swap(simulation, actor, found)
+	elif Potions.take(actor, found.item):
+		simulation.floor_items.erase(found)
 
 
-## Every item under the actor whose place is empty is worn.
+## Every item under the actor whose place is empty is worn, and every potion it has room for is
+## carried.
 static func _wear_under(simulation: Simulation, actor: SimActor) -> void:
 	var floor_items := simulation.floor_items
 	# A copy: the loop takes items away.
 	for found: FloorItem in floor_items.duplicate():
-		if in_reach(actor, found) and not actor.worn.has(found.item.kind):
+		if not in_reach(actor, found):
+			continue
+		if found.item.kind == Item.Kind.POTION:
+			if Potions.take(actor, found.item):
+				floor_items.erase(found)
+		elif not actor.worn.has(found.item.kind):
 			floor_items.erase(found)
 			actor.wear(found.item)
 			_note_find(simulation, actor, found)
