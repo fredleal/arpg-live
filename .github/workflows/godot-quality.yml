@@ -14,8 +14,12 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # The branch rulesets require a check with this exact name.
-  godot-quality:
+  part:
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [code, rules]
+    name: quality ${{ matrix.part }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -31,17 +35,31 @@ jobs:
           version: 4.8.0 # keep in step with ADR 0001
           use-dotnet: false
       - run: task setup:lint
-      - run: task quality
+      - run: task quality:${{ matrix.part }}
         timeout-minutes: 5
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: test-report
+          name: test-report-${{ matrix.part }}
           path: game/reports/
           if-no-files-found: ignore
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: simulate
+          name: simulate-${{ matrix.part }}
           path: build/simulate/
           if-no-files-found: ignore
+
+  # The branch rulesets require a check with this exact name. It always runs, because GitHub counts a skipped
+  # required check as passed.
+  godot-quality:
+    if: always()
+    needs: part
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: go-task/setup-task@a00fbb05ce67b35648be3c78cbc9fd85354c757e # v2.2.0
+        with:
+          version: 3.55.0
+      - run: task passed RESULTS="${{ join(needs.*.result, ' ') }}"
