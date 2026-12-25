@@ -89,7 +89,7 @@ function attribution(base, head, entries) {
     `- ${label(name)}: ${culprits(name, points).join(", ") || "no merge with numbers changed it"}`);
   return ["### Who changed the numbers", "",
     "For each number that changed more than 5%, the pull requests that changed it the most. Times are left out:",
-    "each merge is measured on another machine.", "",
+    "each merge is measured on another machine. A merge without numbers counts in the next one that has them.", "",
     ...(lines.length > 0 ? lines : ["No other number changed more than 5%."])];
 }
 
