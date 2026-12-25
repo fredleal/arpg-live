@@ -90,3 +90,10 @@ func test_the_loss_test_scene_shows_a_lost_dungeon() -> void:
 
 	var world: World = scene.find_child("World")
 	assert_int(Outcome.of(world.simulation, 1)).is_equal(Outcome.Result.LOST)
+
+
+## Otherwise accept would press it again instead of restarting.
+func test_the_copy_button_takes_no_focus() -> void:
+	var summary: Node = auto_free(load("res://features/run_summary/run_summary.tscn").instantiate())
+
+	assert_int((summary.get_node("%Copy") as Button).focus_mode).is_equal(Control.FOCUS_NONE)

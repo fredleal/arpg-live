@@ -70,3 +70,10 @@ func _simulation() -> Simulation:
 	simulation.add_actor(ENEMY, Vector2(10, 10))
 	simulation.add_actor(ENEMY, Vector2(15, 15))
 	return simulation
+
+
+## As in an opened situation, whose actors are read from data.
+func test_an_actor_without_a_file_has_a_general_name() -> void:
+	var actor := SimActor.new(1, ENEMY.duplicate(), Vector2.ZERO)
+
+	assert_str(RunTally.kind_of(actor)).is_equal("unknown")

@@ -24,9 +24,11 @@ func _init(hero_id: int) -> void:
 	_hero_id = hero_id
 
 
-## The name of the file of its numbers, such as "brute".
+## The name of the file of its numbers, such as "brute". Numbers that were read from data, as in
+## an opened situation, have no file: "unknown".
 static func kind_of(actor: SimActor) -> String:
-	return actor.stats.resource_path.get_file().get_basename()
+	var file := actor.stats.resource_path.get_file().get_basename()
+	return file if file else "unknown"
 
 
 ## Call it after each tick.
