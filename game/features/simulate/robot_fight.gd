@@ -27,7 +27,7 @@ func play() -> Dictionary:
 	var failure := _run(robot, simulation)
 	recording["ticks"] = simulation.tick_count
 	var state := StateHash.of(simulation)
-	if failure.is_empty() and _replayed_hash() != state:
+	if failure.is_empty() and replayed_hash(recording) != state:
 		failure = {"actor": 0, "rule": "replay gives the same state"}
 	if not failure.is_empty():
 		failure.merge({"seed": _seed, "tick": simulation.tick_count, "hash": state})
@@ -59,6 +59,7 @@ func _run(robot: Robot, simulation: Simulation) -> Dictionary:
 
 
 ## Through JSON, as a saved file would be.
-func _replayed_hash() -> String:
-	var data: Dictionary = JSON.parse_string(JSON.stringify(recording, "", false, true))
+static func replayed_hash(of_recording: Dictionary) -> String:
+	var text := JSON.stringify(of_recording, "", false, true)
+	var data: Dictionary = JSON.parse_string(text)
 	return StateHash.of(Recording.replay(data, DataCheck.new()))
