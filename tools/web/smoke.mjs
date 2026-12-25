@@ -5,12 +5,8 @@
 // Usage: node smoke.mjs <build-dir> <scenes-dir> <screenshot-dir>
 import { mkdirSync, rmSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { openBuild, sceneQuery, testScenes } from "./build.mjs";
+import { openBuild, sceneQuery, SHAPES, testScenes } from "./build.mjs";
 
-const SHAPES = [
-  { folder: ".", viewport: { width: 1280, height: 720 } },
-  { folder: "upright", viewport: { width: 720, height: 1280 } },
-];
 // The screens with most of the player's texts.
 const PORTUGUESE = ["main", "prototype_end"];
 

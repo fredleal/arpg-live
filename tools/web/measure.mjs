@@ -5,13 +5,11 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { gzipSync } from "node:zlib";
-import { openBuild, sceneQuery, testScenes } from "./build.mjs";
+import { openBuild, sceneQuery, testScenes, waitForProbe } from "./build.mjs";
 
 const FORMAT = 1;
 const VISITS = 5;
 const VIEWPORT = { width: 1280, height: 720 };
-const SCENE_TIMEOUT_MS = 60_000;
-const PROBE_LINE = "[log] METRICS ";
 const ENGINE_FILE = /\.wasm$|^index\.js$|\.worklet\.js$/;
 const LINES = {
   rules: /^game\/sim\/.*\.gd$/,
@@ -64,15 +62,9 @@ async function visit(site, query, read) {
   }
 }
 
-// What the probe prints for one scene. It can be there before the page counts as started.
-async function readFrame({ page, logs }) {
-  const deadline = performance.now() + SCENE_TIMEOUT_MS;
-  let line;
-  while (!(line = logs.find((text) => text.startsWith(PROBE_LINE)))) {
-    if (performance.now() > deadline) throw new Error("the probe printed no numbers");
-    await page.waitForTimeout(50);
-  }
-  const numbers = JSON.parse(line.slice(PROBE_LINE.length));
+// What the probe prints for one scene.
+async function readFrame(game) {
+  const numbers = await waitForProbe(game);
   for (const name of ["objects", "draw_calls", "primitives", "nodes"]) positive(numbers[name], name);
   return numbers;
 }
