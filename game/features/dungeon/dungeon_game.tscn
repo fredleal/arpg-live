@@ -114,6 +114,16 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 8
 theme_override_font_sizes/font_size = 28
 
+[node name="Floor" type="Label" parent="Hud"]
+offset_left = 16.0
+offset_top = 236.0
+offset_right = 360.0
+offset_bottom = 276.0
+mouse_filter = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 28
+
 [node name="Shake" type="CheckButton" parent="Hud"]
 anchor_left = 1.0
 anchor_right = 1.0
@@ -144,6 +154,6 @@ orders = NodePath("../HeroOrders")
 [node name="Hints" parent="." node_paths=PackedStringArray("orders", "camera", "avoid") instance=ExtResource("32_hints")]
 orders = NodePath("../HeroOrders")
 camera = NodePath("../IsoCamera")
-avoid = [NodePath("../Menu/Pause"), NodePath("../FightSounds/Buttons/Sound"), NodePath("../Hud/Shake"), NodePath("../Hud/HeroHealth"), NodePath("../Hud/EnemyHealth"), NodePath("../Hud/Seed"), NodePath("../LootView/Hud/Panel"), NodePath("../Minimap/Box"), NodePath("../Dash/Layer/Button"), NodePath("../Blow/Layer/Button"), NodePath("../PotionButton/Drink"), NodePath("../ExitMarker/Layer/Sign")]
+avoid = [NodePath("../Menu/Pause"), NodePath("../FightSounds/Buttons/Sound"), NodePath("../Hud/Shake"), NodePath("../Hud/HeroHealth"), NodePath("../Hud/EnemyHealth"), NodePath("../Hud/Seed"), NodePath("../Hud/Floor"), NodePath("../LootView/Hud/Panel"), NodePath("../Minimap/Box"), NodePath("../Dash/Layer/Button"), NodePath("../Blow/Layer/Button"), NodePath("../PotionButton/Drink"), NodePath("../ExitMarker/Layer/Sign")]
 
 [node name="Menu" parent="." instance=ExtResource("26_menu")]

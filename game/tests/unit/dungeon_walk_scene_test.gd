@@ -11,7 +11,7 @@ func test_shows_the_seed_the_exit_and_every_enemy() -> void:
 
 	var world: World = scene.find_child("World")
 	var exit: ExitMarker = scene.find_child("ExitMarker")
-	var at := DungeonGenerator.generate(RULES, DungeonRun.DEFAULT_SEED).exit
+	var at := DungeonDescent.FLOORS.dungeon(RULES, DungeonRun.DEFAULT_SEED, 1).exit
 	assert_str((scene.find_child("Seed", true, false) as Label).text).contains("Seed 1")
 	assert_bool(exit.visible).is_true()
 	assert_vector(exit.position).is_equal(Vector3(at.x, 0, at.y))
