@@ -8,7 +8,7 @@ set -euo pipefail
 repo="${GITHUB_REPOSITORY:-fredleal/arpg-live}"
 target=night
 # What decides if something may be merged. A change to it waits for Fred, because it would judge itself.
-own_rules='^(\.github/|\.claude/|docs/agent-prompts/|scripts/(review|night|queue)\.sh$|AGENTS\.md$|CLAUDE\.md$)'
+own_rules='^(\.github/|\.claude/|docs/agent-prompts/|scripts/(review|night|queue)\.sh$|Taskfile\.yml$|AGENTS\.md$|CLAUDE\.md$)'
 
 # The last run of each check of a commit: `name status conclusion job`.
 results() {
