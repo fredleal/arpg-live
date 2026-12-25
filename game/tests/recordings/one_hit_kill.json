@@ -1,0 +1,5 @@
+{"seed":0,"bounds":[-7.2,-7.2,14.4,14.4],
+"actors":[
+{"position":[-0.6,0.6],"speed":4.0,"max_health":100,"detection":0.0,"attack":{"damage":40,"reach":1.8,"cooldown_ticks":30}},
+{"position":[0.4,-0.4],"speed":4.0,"max_health":30,"detection":0.0,"attack":{"damage":5,"reach":1.5,"cooldown_ticks":60}}],
+"commands":[{"tick":30,"actor":1,"attack":2}],"ticks":90}

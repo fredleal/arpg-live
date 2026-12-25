@@ -97,6 +97,18 @@ func test_it_looks_at_whom_it_strikes_and_keeps_looking_there() -> void:
 	assert_vector(_front()).is_equal_approx(Vector3.RIGHT, Vector3.ONE * 0.001)
 
 
+## The order is already gone when the tick ends, so only the hit tells where the blow went.
+func test_it_looks_at_whom_it_kills_with_one_hit() -> void:
+	var foe := _world.simulation.actor(_foe)
+	foe.health.apply_damage(foe.health.current - 1)
+	_world.send(SimCommand.attack(_id, _foe))
+
+	_step()
+
+	assert_bool(foe.health.is_dead()).is_true()
+	assert_float(_front().x).is_greater(0.9)
+
+
 func test_it_turns_a_little_each_tick_to_where_it_walks() -> void:
 	_world.send(SimCommand.move(_id, Vector2(-3, 0)))
 	_step()

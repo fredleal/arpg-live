@@ -22,6 +22,11 @@ func follow(world: World, actor_id: int) -> void:
 	refresh()
 
 
+## Which way the player sees it looking, on the floor.
+func looks() -> Vector2:
+	return ($Pose as BodyPose).looks()
+
+
 func refresh() -> void:
 	if _world == null:
 		return
