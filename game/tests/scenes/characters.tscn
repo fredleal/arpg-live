@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/scenes/characters.gd" id="1_scene"]
+[ext_resource type="Script" path="res://core/world.gd" id="2_world"]
+[ext_resource type="PackedScene" path="res://features/room/iso_camera.tscn" id="3_camera"]
+[ext_resource type="PackedScene" path="res://features/room/daylight.tscn" id="4_light"]
+
+[sub_resource type="StandardMaterial3D" id="ground"]
+albedo_color = Color(0.45, 0.4, 0.33, 1)
+
+[sub_resource type="PlaneMesh" id="floor"]
+material = SubResource("ground")
+size = Vector2(80, 80)
+
+[node name="CharactersTest" type="Node3D"]
+script = ExtResource("1_scene")
+
+[node name="World" type="Node" parent="."]
+script = ExtResource("2_world")
+
+[node name="Daylight" parent="." instance=ExtResource("4_light")]
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+mesh = SubResource("floor")
+
+[node name="IsoCamera" parent="." instance=ExtResource("3_camera")]
+min_view = Vector2(27, 23)

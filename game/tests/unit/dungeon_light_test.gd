@@ -55,6 +55,7 @@ func test_a_glowing_body_keeps_its_color_without_light() -> void:
 	var own: StandardMaterial3D = torso.material_override
 	assert_bool(own.emission_enabled).is_true()
 	assert_that(own.emission).is_equal(shared.albedo_color)
+	assert_object(own.emission_texture).is_same(shared.albedo_texture)
 	# Other scenes use the same resource.
 	assert_bool(shared.emission_enabled).is_false()
 
