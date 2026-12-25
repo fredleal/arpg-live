@@ -1,6 +1,6 @@
 class_name Loot
 extends RefCounted
-## The rules of items on the floor: what the dead drop, and who picks it up (ADR 0026).
+## The rules of items on the floor: what the dead drop, and who picks it up (ADR 0027).
 
 ## Meters from the middle of an actor to an item that it walks over.
 const PICKUP_REACH := 0.5

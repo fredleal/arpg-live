@@ -3,7 +3,7 @@ name: Preview cleanup
 on:
   pull_request:
     types: [closed]
-    branches: [main, develop]
+    branches: [main, develop, night]
 
 permissions:
   contents: read

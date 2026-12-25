@@ -26,10 +26,20 @@ static func write(recording: Dictionary, simulation: Simulation, about: Dictiona
 	var text := _document(situation, recording, _list(lines))
 	if text.length() > ISSUE_LIMIT:
 		var short: Array = lines.map(JSON.parse_string)
-		var packed := JSON.stringify(CommandPack.pack(short))
-		text = _document(situation, recording, packed)
-		while text.length() > ISSUE_LIMIT and _drop_oldest(situation):
-			text = _document(situation, recording, packed)
+		text = _shortened(situation, recording, JSON.stringify(CommandPack.pack(short)))
+	return text
+
+
+## Drops the oldest events and errors until the text is within the limit. When the recording alone
+## is over it, they all stay, because removing them would not make it fit.
+static func _shortened(situation: Dictionary, recording: Dictionary, commands: String) -> String:
+	var bare := situation.duplicate()
+	for key: String in LOG_KEYS:
+		bare[key] = []
+	var can_fit := _document(bare, recording, commands).length() <= ISSUE_LIMIT
+	var text := _document(situation, recording, commands)
+	while can_fit and text.length() > ISSUE_LIMIT and _drop_oldest(situation):
+		text = _document(situation, recording, commands)
 	return text
 
 
