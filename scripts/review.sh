@@ -29,6 +29,14 @@ wait_for_checks() {
   return 1
 }
 
+# GitHub refuses a diff of more than 300 files, which one from `night` can have. The list of files has the
+# same changes, and says so where a file is too large or not a text.
+diff_by_file() {
+  gh api --paginate "repos/$repo/pulls/$PR/files" \
+    --jq '.[] | select(.filename | endswith(".uid") | not)
+      | "diff --git a/\(.previous_filename // .filename) b/\(.filename) (\(.status))\n\(.patch // "(no text to show)")"'
+}
+
 # A new push makes the previous verdict stale. Then wait for the checks.
 start() {
   gh api -X DELETE "repos/$repo/issues/$PR/labels/pre-approved" --silent 2>/dev/null || true
@@ -41,7 +49,7 @@ start() {
   gh api "repos/$repo/pulls/$PR" --jq '"# \(.title)\n\nBase: \(.base.ref)\nHead: \(.head.ref)\n\n\(.body)"' > build/review/pr.md
   # GitHub refuses the diff of a big release. `release` makes its own, by area.
   if [ "$(sed -n 3p build/review/pr.md)" != 'Base: main' ]; then
-    gh pr diff "$PR" --repo "$repo" > build/review/pr.diff
+    gh pr diff "$PR" --repo "$repo" > build/review/pr.diff || diff_by_file > build/review/pr.diff
   fi
   scripts/code.sh map > build/review/map.txt
 }
