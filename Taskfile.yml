@@ -280,6 +280,17 @@ tasks:
     cmds:
       - scripts/review.sh explain
 
+  night:merge:
+    desc: Merge an approved pull request into the branch night (CI only)
+    cmds:
+      - scripts/night.sh merge
+
+  night:retry:
+    desc: Run again the reviews and merges into night that stopped for a reason outside the pull request
+    silent: true
+    cmds:
+      - scripts/night.sh retry
+
   queue:claim:
     desc: Reserve the next issue for an agent; prints issue=<number> or none
     silent: true

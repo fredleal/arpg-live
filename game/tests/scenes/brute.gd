@@ -21,6 +21,7 @@ func _ready() -> void:
 	var start := _room.bounds.get_center() + BRUTE_AWAY
 	_brute_id = _world.simulation.add_actor(BRUTE_STATS, start)
 	_world.simulation.hunt(_brute_id, _hero_id)
+	($FightSounds as FightSounds).follow(_world, _hero_id)
 	_effects.follow(_world)
 	Enemy.add_to(self, _world, _brute_id)
 	_hud.restart_requested.connect(func() -> void: get_tree().reload_current_scene())
