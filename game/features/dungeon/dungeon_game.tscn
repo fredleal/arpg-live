@@ -154,6 +154,6 @@ orders = NodePath("../HeroOrders")
 [node name="Hints" parent="." node_paths=PackedStringArray("orders", "camera", "avoid") instance=ExtResource("32_hints")]
 orders = NodePath("../HeroOrders")
 camera = NodePath("../IsoCamera")
-avoid = [NodePath("../Menu/Pause"), NodePath("../FightSounds/Buttons/Sound"), NodePath("../Hud/Shake"), NodePath("../Hud/HeroHealth"), NodePath("../Hud/EnemyHealth"), NodePath("../Hud/Seed"), NodePath("../LootView/Hud/Panel"), NodePath("../Minimap/Box"), NodePath("../Dash/Layer/Button"), NodePath("../Blow/Layer/Button"), NodePath("../PotionButton/Drink"), NodePath("../ExitMarker/Layer/Sign")]
+avoid = [NodePath("../Menu/Pause"), NodePath("../FightSounds/Buttons/Sound"), NodePath("../Hud/Shake"), NodePath("../Hud/HeroHealth"), NodePath("../Hud/EnemyHealth"), NodePath("../Hud/Seed"), NodePath("../Hud/Floor"), NodePath("../LootView/Hud/Panel"), NodePath("../Minimap/Box"), NodePath("../Dash/Layer/Button"), NodePath("../Blow/Layer/Button"), NodePath("../PotionButton/Drink"), NodePath("../ExitMarker/Layer/Sign")]
 
 [node name="Menu" parent="." instance=ExtResource("26_menu")]
