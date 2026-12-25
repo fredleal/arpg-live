@@ -19,7 +19,7 @@ static func damage(
 	simulation: Simulation, attacker_id: int, target: SimActor, used: AttackStats
 ) -> void:
 	var attacker := simulation.actor(attacker_id)
-	var amount := 0 if target.invincible else attacker.damage(used)
+	var amount := 0 if target.invincible else target.taken(attacker.damage(used))
 	target.health.apply_damage(amount)
 	simulation.events.append(SimEvent.new(SimEvent.Kind.HIT, attacker_id, target.id, amount))
 	if target.health.is_dead():

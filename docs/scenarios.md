@@ -95,7 +95,7 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
     - Closer to its prey than `keep_distance`, it steps away before anything else.
     - It uses `attack` only while it sees no friend within `detection`. With all three numbers of `attack` at 0 it then
       only keeps away.
-  - `dash` (optional): `{"distance": meters, "ticks", "cooldown_ticks"}`, what a `dash` command does (ADR 0036).
+  - `dash` (optional): `{"distance": meters, "ticks", "cooldown_ticks"}`, what a `dash` command does (ADR 0037).
     Without it the actor cannot dash. `distance` is from 0 to 100, `ticks` from 1 to 600 and `cooldown_ticks` never
     negative.
     - For `ticks` ticks, from the tick of the command, the actor covers `distance` in equal steps in the direction of
@@ -140,7 +140,8 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
   - `picks_up` (optional, `true` or `false`, `false` without it): the actor picks items up (see "Items").
   - `drops` (optional): what it may drop when it dies, as `{"nothing": 4, "items": [...]}`. Each item has `weight`,
     `name`, `kind` (`"weapon"`, `"armor"` or `"charm"`) and, optional, what it adds: `damage`, `max_health` (whole
-    numbers) and `speed` (meters per second). `nothing` and the weights are whole numbers, never negative.
+    numbers) and `speed` (meters per second). `nothing` and the weights are whole numbers, never negative. An item may
+    also have `bonuses`, as below, and `drops` may have `rarity` (see "Items").
 - `chests` (optional): see "Chests". Each is `{"position": [x, y], "guards": [actor ids], "drops": {...}}`, with `drops` as
   of an actor. A position in a wall becomes the nearest point of the floor.
 - `developer` (optional, `true` or `false`, `false` without it): whether the simulation obeys developer commands.
@@ -171,6 +172,13 @@ Ignored unless `developer` is `true`. Those about a dead actor, or one that does
   0.5 meters, swaps it with the worn one of its kind: the old one lies where the new one was, with a new id. The order
   ends there, or when the item is no longer on the floor. An actor without `picks_up`, or an item that is not on the
   floor, makes the command ignored.
+- `bonuses` of an item: at most two, as `{"damage": 3, "reach": 20}`. The kinds are `damage`, `health`, `speed`
+  (centimeters per second), `attack_speed` (percent), `reach` (centimeters) and `armor`; amounts are whole, from 1.
+  Attack speed divides the cooldown by 1 + percent / 100. Armor takes from each hit, which still does at least 1.
+- `rarity` of `drops` (optional): `{"weights": [60, 30, 10], "bonuses": {"damage": [1, 4], ...}}`, with the weights
+  of common, magic and rare (0, 1 and 2 bonuses) and the range of at least two kinds. After an item is drawn, the
+  random source draws its rarity, then for each bonus a kind among those left and an amount. Without `rarity`,
+  nothing more is drawn.
 - Worn items add to the numbers of the actor. `damage` and `speed` never go below 0, nor `max_health` below 1.
 - A change of maximum health keeps the damage taken, so swapping back and forth does not heal. It never kills: health
   stays at least 1, and the rest of the damage counts again when the maximum grows.

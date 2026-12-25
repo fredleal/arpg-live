@@ -4,6 +4,21 @@ extends RefCounted
 
 enum Verdict { BETTER, WORSE, MIXED, SAME }
 
+## Of a common, a magic and a rare item.
+const RARITY_COLORS: Array[Color] = [
+	Color(0.95, 0.95, 0.95), Color(0.55, 0.7, 1), Color(1, 0.8, 0.25)
+]
+
+
+## The name with the rarity, which is how many bonuses it has.
+func title(item: Item) -> String:
+	var rarities: Array[String] = [tr("RARITY_COMMON"), tr("RARITY_MAGIC"), tr("RARITY_RARE")]
+	return "%s · %s" % [tr(item.title), rarities[item.bonuses.size()]]
+
+
+static func color(item: Item) -> Color:
+	return RARITY_COLORS[item.bonuses.size()]
+
 
 ## Not static, like the others that write words: `tr` needs an object.
 func adds(item: Item) -> String:
@@ -28,10 +43,12 @@ func comparison(found: Item, worn: Item) -> String:
 	return word if text.is_empty() else "%s: %s" % [word, text]
 
 
+## One for each `Item.Stat`, in its order.
 static func _numbers(item: Item) -> Array[float]:
-	if item == null:
-		return [0.0, 0.0, 0.0]
-	return [float(item.damage), float(item.max_health), item.speed]
+	var numbers: Array[float] = []
+	for stat: Item.Stat in Item.Stat.values():
+		numbers.append(0.0 if item == null else item.total(stat))
+	return numbers
 
 
 static func _changes(found: Item, worn: Item) -> Array[float]:
@@ -45,11 +62,14 @@ static func _changes(found: Item, worn: Item) -> Array[float]:
 ## Numbers at 0 are left out.
 func _list(numbers: Array[float]) -> String:
 	var stats: Array[String] = [tr("STAT_DAMAGE"), tr("STAT_HEALTH"), tr("STAT_SPEED")]
+	stats.append_array([tr("STAT_ATTACK_SPEED"), tr("STAT_REACH"), tr("STAT_ARMOR")])
 	var parts := PackedStringArray()
 	for index in numbers.size():
 		if not is_zero_approx(numbers[index]):
 			var sign_text := "+" if numbers[index] > 0.0 else ""
-			parts.append("%s%s %s" % [sign_text, _number(numbers[index]), stats[index]])
+			var unit := "%" if index == Item.Stat.ATTACK_SPEED else ""
+			var amount := sign_text + _number(numbers[index]) + unit
+			parts.append("%s %s" % [amount, stats[index]])
 	return ", ".join(parts)
 
 

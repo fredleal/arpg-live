@@ -53,7 +53,7 @@ func save_file(path: String = PATH) -> Error:
 ## One function for each change of the format: the first one turns version 1 into version 2.
 ## A step gets data that nothing checked yet, and does not set `version`.
 static func steps() -> Array[Callable]:
-	return [_add_worn, _add_best_times]
+	return [_add_worn, _add_best_times, _allow_bonuses]
 
 
 ## Version 1 had no items.
@@ -77,6 +77,12 @@ static func keep_time(path: String, seed_value: int, ticks: int) -> bool:
 	save.best_times[seed_value] = ticks
 	save.save_file(path)
 	return true
+
+
+## Version 3 had no bonuses on items: its data is valid as it is. The new version makes an older
+## build see a newer file instead of a broken one.
+static func _allow_bonuses(data: Dictionary) -> Dictionary:
+	return data
 
 
 static func newest(all_steps: Array[Callable]) -> int:
