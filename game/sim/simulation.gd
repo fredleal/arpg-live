@@ -13,6 +13,8 @@ var seed_value: int
 var bounds: Rect2
 ## The walls inside `bounds`, or null when all of it is floor. Set it before adding actors.
 var floor_map: FloorMap
+var exit_point: Vector2  # The hero's goal (`Outcome`).
+var exit_radius: float  # 0 means there is no exit.
 ## Whether developer commands are obeyed. Without it they are ignored.
 var allows_developer: bool
 var rng: Rng

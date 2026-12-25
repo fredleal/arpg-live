@@ -9,8 +9,15 @@ const RULES: Dictionary[String, String] = {
 	"[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+": "<address>",
 	"\\b(\\d{1,3}\\.){3}\\d{1,3}(:\\d+)?\\b": "<address>",
 	"\\b([0-9A-Fa-f]{0,4}:){3,7}[0-9A-Fa-f]{0,4}": "<address>",
+	# A short IPv6 address, with `::`. It needs a digit, so that `Face::add` stays.
+	(
+		"(?<!\\w)(?<![0-9A-Fa-f:]:)(?=[0-9A-Fa-f:]*\\d)"
+		+ "([0-9A-Fa-f]{1,4}(:[0-9A-Fa-f]{1,4})*)?::"
+		+ "([0-9A-Fa-f]{1,4}(:[0-9A-Fa-f]{1,4})*)?(?![\\w:])"
+	):
+	"<address>",
 	# A path of Windows, of a share or of Unix.
-	"(\\b[A-Za-z]:[\\\\/]|\\\\\\\\" + "|(?<![\\w/:.<])~?/(?=[\\w.])).*": "<path>",
+	"(\\b[A-Za-z]:[\\\\/]|\\\\\\\\" + "|(?<![\\w/.<])~?/(?=[\\w.])).*": "<path>",
 }
 
 

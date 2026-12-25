@@ -6,6 +6,10 @@ extends RefCounted
 
 static func text(simulation: Simulation) -> String:
 	var lines := "tick %d\n" % simulation.tick_count
+	if simulation.exit_radius > 0:
+		var at := simulation.exit_point
+		var exit := [_millimeters(at.x), _millimeters(at.y), _millimeters(simulation.exit_radius)]
+		lines += "exit %d %d %d\n" % exit
 	for each: SimActor in simulation.actors():
 		var values := [each.id, _millimeters(each.position.x), _millimeters(each.position.y)]
 		lines += "actor %d %d %d %d\n" % (values + [each.health.current])
