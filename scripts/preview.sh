@@ -125,8 +125,7 @@ save_changes() { # <sha> <result.json>
     url_name=$(jq -rn --arg name "$scene" '$name | @uri')
     picture=$(save_picture "$1" "changes/$url_name.png" "$(dirname "$2")/$scene.png" 900 "$scene: before, after, difference") || exit 1
     printf '\n#### Changed: %s (%s of the pixels)\n\n%s\n' "$scene" "$shares" "$picture"
-  done < <(jq -r '.changed[] | [.scene, ([.shares | to_entries[] |
-    "\(.key) \(if .value > 0 and .value < 0.0001 then "<0.01" else .value * 10000 | round / 100 end)%"] | join(", "))] | @tsv' "$2")
+  done < <(jq -r '.changed[] | [.scene, .text] | @tsv' "$2")
   while IFS= read -r scene; do
     save_scene "$1" "$scene" "New: $scene"
   done < <(jq -r '.new[]' "$2")

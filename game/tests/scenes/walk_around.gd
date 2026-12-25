@@ -17,7 +17,7 @@ const WALKS := [
 	[Vector2(0.5, 7.5), Vector2(11.5, 1.5)],
 	[Vector2(10.5, 6.5), Vector2(14.5, 7.5)],
 ]
-const COLORS: Array[Color] = [Color.LIME_GREEN, Color.DEEP_SKY_BLUE, Color.TOMATO]
+const COLORS: Array[Color] = [Color.GOLD, Color.DEEP_SKY_BLUE, Color.TOMATO]
 const TICKS := 600
 
 ## The points each actor went through, one per tick.

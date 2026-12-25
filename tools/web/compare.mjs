@@ -29,6 +29,10 @@ for (const dir of [beforeDir, afterDir]) if (!existsSync(dir)) throw new Error(`
 const before = read(beforeDir);
 const after = read(afterDir);
 const result = compareScreens(before, after);
+// The preview comment shows this text too (scripts/preview.sh).
+for (const change of result.changed) {
+  change.text = Object.entries(change.shares).map(([shape, share]) => `${shape} ${percent(share)}`).join(", ");
+}
 rmSync(outputDir, { recursive: true, force: true });
 mkdirSync(outputDir, { recursive: true });
 for (const { scene, shares } of result.changed) {
@@ -42,10 +46,7 @@ for (const { scene, shares } of result.changed) {
 }
 writeFileSync(join(outputDir, "result.json"), `${JSON.stringify(result)}\n`);
 
-for (const { scene, shares } of result.changed) {
-  const each = Object.entries(shares).map(([shape, share]) => `${shape} ${percent(share)}`);
-  console.log(`changed: ${scene} (${each.join(", ")})`);
-}
+for (const { scene, text } of result.changed) console.log(`changed: ${scene} (${text})`);
 for (const scene of result.new) console.log(`new: ${scene}`);
 for (const scene of result.gone) console.log(`gone: ${scene}`);
 console.log(`${result.changed.length} changed, ${result.new.length} new, ${result.gone.length} gone, ${result.same.length} the same`);

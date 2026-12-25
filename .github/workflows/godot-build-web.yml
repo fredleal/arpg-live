@@ -96,11 +96,13 @@ jobs:
   # Which scenes look different from the base (docs/screens.md). It may never make a check red, so every step
   # goes on after a failure: the preview then shows all screenshots.
   screens:
+    continue-on-error: true # also when it takes too long
     if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        continue-on-error: true
         with:
           fetch-depth: 2 # the base of a pull request
           persist-credentials: false
