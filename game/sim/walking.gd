@@ -12,7 +12,14 @@ static func step(simulation: Simulation, walker: SimActor, to: Vector2) -> void:
 	var next := aim
 	if walker.position.distance_to(aim) > distance + Simulation.ARRIVAL_TOLERANCE:
 		next = walker.position + walker.position.direction_to(aim) * distance
-	walker.position = next if map == null else map.slide(walker.position, next)
+	BodyRules.step(simulation, walker, next, to)
+
+
+## Where a step ends when only walls and the edge of the room are in the way.
+static func slid(simulation: Simulation, from: Vector2, to: Vector2) -> Vector2:
+	if simulation.floor_map == null:
+		return simulation.inside_bounds(to)
+	return simulation.floor_map.slide(from, to)
 
 
 ## The point itself, or the closest one the walker can get to.

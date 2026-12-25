@@ -88,6 +88,13 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
   - `max_health` is at least 1; `speed`, `detection`, `damage`, `reach`, `cooldown_ticks`, `prepare_ticks`,
     `arrow_speed` and `keep_distance` are never negative.
     An `attack` with all three at 0 is no attack: the actor ignores attack orders.
+  - `body_radius` (optional, meters, 0 without it): the size of the body. Living actors with a body do not overlap by
+    more than 0.05 meters. A step that would come closer goes along the side of the body in the way, or else does not
+    happen; a `move` that ends inside a body ends beside it, and so does a hunter's search. Where a walker cannot get around, as in a one-tile
+    corridor, it trades places with the body (a `swap` event) if that shortens its way there, around walls: a commanded
+    walker with a `move` order (a search too) with anybody, a hunter chasing its prey only with an actor that has no order, and nobody with one preparing an attack.
+    A new or teleported actor whose spot is taken gets a free one nearby. Where there is no room, bodies start
+    overlapped and never get closer. An attack with a `reach` shorter than the two radii never gets there.
   - `keep_distance` (optional, meters, 0 without it): a hunter that notices its prey closer than this steps away
     from it instead of attacking. When the step would take it less than half a step farther, it attacks.
   - `hunts` (optional): id of another actor. This actor then gives itself its orders.
@@ -132,8 +139,8 @@ Ignored unless `developer` is `true`. Those about a dead actor, or one that does
     `wears` (the names of its items, weapon first, then armor and charm);
   - `floor`: all the items on the floor, as `{"item": <name>, "position": [x, y]}`, in the order they got there;
   - `events`: everything that happened in that tick, in order; `[]` means nothing. An event is
-    `{"kind": "hit", "actor", "target", "damage"}`, `{"kind": "prepare", "actor", "target"}` or
-    `{"kind": "death", "actor"}`;
+    `{"kind": "hit", "actor", "target", "damage"}`, `{"kind": "prepare", "actor", "target"}`,
+    `{"kind": "death", "actor"}` or `{"kind": "swap", "actor", "target"}`;
   - `outcome`: `"ongoing"`, `"won"` or `"lost"`, for actor 1 as the hero.
 
 A position matches when it is at most **0.001 meters** from the expected one. Everything else must be equal.

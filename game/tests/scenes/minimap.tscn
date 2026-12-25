@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://tests/scenes/dungeon_walk.tscn" id="1_walk"]
+[ext_resource type="Script" path="res://tests/scenes/minimap.gd" id="2_minimap"]
+
+[node name="MinimapScene" instance=ExtResource("1_walk")]
+script = ExtResource("2_minimap")

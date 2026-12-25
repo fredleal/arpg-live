@@ -72,7 +72,6 @@ func _set_up_run() -> void:
 	_view.follow(_world, _hero_id)
 	($DestinationMarker as DestinationMarker).follow(_world, _hero_id)
 	_effects.follow(_world)
-	_effects.track(_hero_id, _hero)
 	_add_enemies()
 
 
@@ -88,7 +87,6 @@ func _add_enemy(stats: ActorStats, at: Vector2) -> int:
 	var id := _world.simulation.add_actor(stats, at)
 	var body := Enemy.add_to(self, _world, id)
 	Glow.on(body)
-	_effects.track(id, body)
 	return id
 
 

@@ -24,7 +24,9 @@ func test_a_tap_on_a_wall_sends_the_hero_to_the_floor_nearest_to_it() -> void:
 	press.position = camera.unproject_position(Vector3(8.4, WallCut.HEIGHT, 3.6))
 
 	(scene.find_child("PointerMove") as PointerMove).handle(press)
-	await scene.simulate_frames(2)
+	# The order is obeyed on a physics tick, and drawn frames can pass without one.
+	for tick in 2:
+		await get_tree().physics_frame
 
 	var world: World = scene.find_child("World")
 	var target := world.simulation.actor(1).order_point

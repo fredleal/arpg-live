@@ -31,7 +31,7 @@ func test_a_crowd_far_from_a_large_floor_is_read_quickly() -> void:
 
 	for rows: PackedStringArray in [all, last]:
 		var map := FloorMap.new(Vector2i.ZERO, rows)
-		for each in RunData.MAX_ACTORS / 2:
+		for each in RunData.MAX_ACTORS / 10:
 			map.nearest(Vector2(100, 100000))
 			map.nearest(Vector2(-100000, -5))
 

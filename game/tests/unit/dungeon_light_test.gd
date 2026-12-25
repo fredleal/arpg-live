@@ -47,7 +47,7 @@ func test_one_light_follows_the_hero() -> void:
 
 func test_a_glowing_body_keeps_its_color_without_light() -> void:
 	var body: Node3D = auto_free(BRUTE.instantiate())
-	var torso: MeshInstance3D = body.get_node("Body")
+	var torso: MeshInstance3D = body.get_node("Pose/Body")
 	var shared: StandardMaterial3D = torso.mesh.surface_get_material(0)
 
 	Glow.on(body)

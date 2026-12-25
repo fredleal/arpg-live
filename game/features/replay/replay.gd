@@ -8,6 +8,8 @@ const HERO: PackedScene = preload("res://features/hero/hero.tscn")
 const HERO_ID := 1
 ## Characters. A saved recording is indented, about 100 for each command; a longer one is refused.
 const MAX_LENGTH := 32_000_000
+## Ticks shown after a recording ends, so that the last to die is seen falling.
+const TAIL_TICKS := 60
 const DEFAULT_RECORDING := "res://tests/recordings/prototype_win.json"
 
 var _bodies: Dictionary[int, Node3D] = {}
@@ -61,7 +63,7 @@ func advance(ticks: int) -> void:
 
 
 func ticks_left() -> int:
-	return _ticks - _world.simulation.tick_count
+	return _ticks + TAIL_TICKS - _world.clock()
 
 
 func state_hash() -> String:
