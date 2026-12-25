@@ -5,7 +5,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import gifenc from "gifenc";
 import { PNG } from "pngjs";
-import { openBuild } from "./build.mjs";
+import { inBrowsers } from "./build.mjs";
 
 const { GIFEncoder, quantize, applyPalette } = gifenc;
 const VIEWPORT = { width: 480, height: 480 };
@@ -61,7 +61,7 @@ function encode(frames) {
   return gif.bytes();
 }
 
-async function draw(site, path) {
+async function draw(path, site) {
   const name = basename(path, ".json");
   const expected = readFileSync(path.replace(/json$/, "hash"), "utf8").trim();
   const { page, context, logs, errors } = await site.openPage(VIEWPORT, "?scene=replay");
@@ -82,15 +82,9 @@ async function draw(site, path) {
 }
 
 mkdirSync(outputDir, { recursive: true });
-const site = await openBuild(resolve(buildDir));
-let failure;
 try {
-  for (const path of recordings) await draw(site, path);
+  await inBrowsers(resolve(buildDir), recordings, draw);
 } catch (error) {
-  failure = error.message;
-}
-await site.close();
-if (failure) {
-  console.error(`Replay GIF failed: ${failure}`);
+  console.error(`Replay GIF failed: ${error.message}`);
   process.exit(1);
 }

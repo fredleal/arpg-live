@@ -1,0 +1,35 @@
+# Temporary: how many browsers at the same time are fastest on one runner. Removed before the pull request.
+name: Experiment
+on:
+  push:
+    branches: [perf/faster-pipeline]
+permissions:
+  contents: read
+jobs:
+  browsers:
+    strategy:
+      fail-fast: false
+      matrix:
+        browsers: [1, 2, 3, 4]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      BROWSERS: ${{ matrix.browsers }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+      - uses: go-task/setup-task@a00fbb05ce67b35648be3c78cbc9fd85354c757e # v2.2.0
+        with:
+          version: 3.55.0
+      - uses: chickensoft-games/setup-godot@669df51f7f4c210f0b1d58fde5dd0a1b0f031c63 # v2.5.0
+        with:
+          version: 4.8.0 # keep in step with ADR 0001
+          use-dotnet: false
+          include-templates: true
+      - run: nproc; free -g; task setup:browser
+      - run: DEV_PANEL=1 task export:web
+      - run: time node tools/web/smoke.mjs build/web game/tests/scenes build/evidence
+      - run: time node tools/web/phone.mjs build/web build/evidence
+      - run: time task replay:gif
+      - run: time task screens BASE=HEAD
