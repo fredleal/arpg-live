@@ -16,3 +16,8 @@ extends Resource
 ## Arrows shot at once, spread evenly all around, one of them at the target as it was when the
 ## preparation began. 0 or 1 is one arrow at the target.
 @export var directions: int
+## Meters per second at which the attacker runs along its aim, as far as `reach`, once prepared
+## (`ChargerRules`). 0 is no charge.
+@export var charge_speed: float
+## Ticks a charge that a wall ends leaves the attacker stunned.
+@export var stun_ticks: int

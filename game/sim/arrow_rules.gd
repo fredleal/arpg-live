@@ -77,15 +77,19 @@ static func _first_in_way(simulation: Simulation, arrow: Arrow, next: Vector2) -
 	var first: SimActor = null
 	var nearest := INF
 	var way := arrow.position.direction_to(next)
-	var length := arrow.position.distance_to(next)
 	for each: SimActor in simulation.targets_of(arrow.shooter):
 		var allied := AttackRules.same_side(simulation.actor(arrow.shooter), each)
 		if allied or each.is_dashing(simulation.tick_count):
 			continue
-		var along := clampf((each.position - arrow.position).dot(way), 0.0, length)
-		var passes := each.position.distance_to(arrow.position + way * along)
-		if passes <= HIT_RADIUS and along < nearest:
+		var reached := along(arrow.position, next, each.position)
+		var passes := each.position.distance_to(arrow.position + way * reached)
+		if passes <= HIT_RADIUS and reached < nearest:
 			if simulation.sees(arrow.position, each.position):
 				first = each
-				nearest = along
+				nearest = reached
 	return first
+
+
+## Meters from `from` to the point of the step to `to` that is closest to `point`.
+static func along(from: Vector2, to: Vector2, point: Vector2) -> float:
+	return clampf((point - from).dot(from.direction_to(to)), 0.0, from.distance_to(to))

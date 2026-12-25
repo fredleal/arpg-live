@@ -80,7 +80,8 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
   floor is moved to the nearest point of it.
   - `position`, `speed` (meters per second), `max_health` (whole number), `detection` (meters).
   - `attack`: `damage` (whole number), `reach` (meters), `cooldown_ticks` (whole number) and, optional,
-    `prepare_ticks` (whole number, 0 without it) and `arrow_speed` (meters per second, 0 without it).
+    `prepare_ticks` (whole number, 0 without it), `arrow_speed` and `charge_speed` (meters per second, 0 without them)
+    and `stun_ticks` (whole number, 0 without it).
   - `volley` (optional): a second attack, written as `attack`, which makes a hunter a boss. It uses the volley when
     it is ready, sees its prey in reach of it, and the prey is out of reach of `attack` or the last prepared attack
     was `attack`. Otherwise it uses `attack`.
@@ -122,6 +123,15 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
     comes within 0.4 m of its line with no wall between, except the archer and the actors that hunt the same prey as
     the archer. It ends at that hit, at a wall, at the bounds or at the end of its range. Arrows fly after the
     commands of a tick and before the actors act, in the order they were shot, also when their archer is dead.
+  - An attack with `charge_speed` above 0 is a charge (ADR 0039). It needs `prepare_ticks` above 0, and has no
+    `arrow_speed` or `healing`; only it may have `stun_ticks`. When the preparation begins, its lane is set: from the
+    attacker toward the target, as far as `reach`, cut where the floor or the `room` of the attacker ends. When the
+    preparation ends, hit or miss, the attacker runs along the lane from the next tick on, and does nothing else.
+    - It passes through bodies. Each living actor whose center it comes within the sum of the two body radii (at least
+      0.4 m), with no wall between, takes the damage once, except those that hunt the same prey as the attacker.
+    - A dashing actor is missed, as by blows and arrows.
+    - At the end of the lane the cooldown counts, and the attacker takes the nearest free spot when it is in a body.
+    - A lane that was cut short ends in a `stun` event: for `stun_ticks` ticks the attacker does nothing.
   - `max_health` is at least 1; `speed`, `detection`, `damage`, `reach`, `cooldown_ticks`, `prepare_ticks`,
     `arrow_speed` and `keep_distance` are never negative.
     An `attack` with all three at 0 is no attack: the actor ignores attack orders.
@@ -214,7 +224,7 @@ Ignored unless `developer` is `true`. Those about a dead actor, or one that does
   - `events`: everything that happened in that tick, in order; `[]` means nothing. An event is
     `{"kind": "hit", "actor", "target", "damage"}`, `{"kind": "prepare", "actor", "target"}`,
     `{"kind": "heal", "actor", "target", "healing"}` (what the target really got back, above 0),
-    `{"kind": "death", "actor"}`, `{"kind": "swap", "actor", "target"}` or
+    `{"kind": "death", "actor"}`, `{"kind": "stun", "actor"}`, `{"kind": "swap", "actor", "target"}` or
     `{"kind": "find", "actor", "target"}` (the id of the item, worn for the first time: taking back one that was
     left behind in a swap is no find);
   - `outcome`: `"ongoing"`, `"won"` or `"lost"`, for actor 1 as the hero.

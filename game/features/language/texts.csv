@@ -18,6 +18,7 @@ LINK_COPIED,Link copied,Link copiado
 FOE_ENEMY,Grunt,Capanga
 FOE_ARCHER,Archer,Arqueiro
 FOE_BRUTE,Brute,Brutamontes
+FOE_CHARGER,Charger,Investida
 FOE_BOSS,Boss,Chefe
 FOE_HEALER,Healer,Curandeiro
 FOE_UNKNOWN,Enemy,Inimigo

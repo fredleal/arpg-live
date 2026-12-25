@@ -1,0 +1,104 @@
+{
+	"name": "A charger runs down its lane and hits whoever stands in it once",
+	"seed": 1,
+	"bounds": [
+		-10,
+		-10,
+		20,
+		20
+	],
+	"ticks": 100,
+	"actors": [
+		{
+			"position": [
+				0,
+				0
+			],
+			"speed": 2,
+			"max_health": 60,
+			"detection": 20,
+			"attack": {
+				"damage": 25,
+				"reach": 7,
+				"cooldown_ticks": 60,
+				"prepare_ticks": 20,
+				"charge_speed": 6,
+				"stun_ticks": 30
+			},
+			"body_radius": 0.5,
+			"hunts": 2
+		},
+		{
+			"position": [
+				4,
+				0
+			],
+			"speed": 6,
+			"max_health": 100,
+			"detection": 0,
+			"attack": {
+				"damage": 0,
+				"reach": 0,
+				"cooldown_ticks": 0
+			},
+			"body_radius": 0.4
+		}
+	],
+	"commands": [],
+	"expect": [
+		{
+			"tick": 1,
+			"events": [
+				{
+					"kind": "prepare",
+					"actor": 1,
+					"target": 2
+				}
+			]
+		},
+		{
+			"tick": 21,
+			"actor": 1,
+			"position": [
+				0,
+				0
+			]
+		},
+		{
+			"tick": 31,
+			"actor": 1,
+			"position": [
+				1,
+				0
+			]
+		},
+		{
+			"tick": 53,
+			"events": [
+				{
+					"kind": "hit",
+					"actor": 1,
+					"target": 2,
+					"damage": 25
+				}
+			]
+		},
+		{
+			"tick": 54,
+			"events": []
+		},
+		{
+			"tick": 91,
+			"actor": 1,
+			"position": [
+				7,
+				0
+			]
+		},
+		{
+			"tick": 100,
+			"actor": 2,
+			"health": 75
+		}
+	]
+}
