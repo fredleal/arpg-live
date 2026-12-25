@@ -66,9 +66,13 @@ func _check_events() -> Dictionary:
 
 
 func _broken_by_hit(hit: SimEvent) -> String:
-	if _dead.has(hit.actor) or _dead.has(hit.target):
-		return "the dead do not hit or get hit"
 	var attacker := _simulation.actor(hit.actor)
+	# An arrow hits when it arrives, so reach and times say nothing, and its archer may have died.
+	var arrow: bool = attacker.stats.attack.arrow_speed > 0.0
+	if _dead.has(hit.target) or (not arrow and _dead.has(hit.actor)):
+		return "the dead do not hit or get hit"
+	if arrow:
+		return ""
 	# Actors act in id order: a target with a higher id had not moved yet.
 	var aimed_at := _positions[hit.target]
 	if hit.target < hit.actor:
