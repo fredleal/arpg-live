@@ -7,7 +7,7 @@ extends RefCounted
 static func decide(simulation: Simulation, archer: SimActor, prey: SimActor) -> void:
 	var distance := archer.position.distance_to(prey.position)
 	if distance < archer.stats.keep_distance:
-		var step := archer.stats.speed / Simulation.TICKS_PER_SECOND
+		var step := archer.speed() / Simulation.TICKS_PER_SECOND
 		var away := prey.position.direction_to(archer.position)
 		var back := _walked(simulation, archer.position, archer.position + away * step)
 		# Cornered, or nearly: it would hardly get farther, so it shoots.

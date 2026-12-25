@@ -13,8 +13,8 @@ static func strike(simulation: Simulation, attacker: SimActor, target: SimActor)
 
 ## The damage of the attack of `attacker_id` lands on `target`, which may die of it.
 static func damage(simulation: Simulation, attacker_id: int, target: SimActor) -> void:
-	var attack := simulation.actor(attacker_id).stats.attack
-	var amount := 0 if target.invincible else attack.damage
+	var attacker := simulation.actor(attacker_id)
+	var amount := 0 if target.invincible else attacker.damage()
 	target.health.apply_damage(amount)
 	simulation.events.append(SimEvent.new(SimEvent.Kind.HIT, attacker_id, target.id, amount))
 	if target.health.is_dead():

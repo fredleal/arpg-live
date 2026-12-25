@@ -1,4 +1,4 @@
-# ADR 0027: Arrows that travel, and one class per kind of hunter
+# ADR 0028: Arrows that travel, and one class per kind of hunter
 
 - Status: Accepted
 - Date: 2026-12-24

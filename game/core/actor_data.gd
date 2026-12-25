@@ -3,7 +3,7 @@ extends RefCounted
 ## One actor as plain data, in both directions. The format is in `docs/scenarios.md`.
 
 const KEYS: Array[String] = ["position", "speed", "max_health", "detection", "attack"]
-const OPTIONAL_KEYS: Array[String] = ["hunts", "keep_distance"]
+const OPTIONAL_KEYS: Array[String] = ["hunts", "keep_distance", "picks_up", "drops"]
 
 
 static func read_stats(data: Dictionary, where: String, check: DataCheck) -> ActorStats:
@@ -23,6 +23,9 @@ static func read_stats(data: Dictionary, where: String, check: DataCheck) -> Act
 	for key: String in ["speed", "detection", "keep_distance"]:
 		check.at_least(data, key, 0, where)
 	check.at_least(data, "max_health", 1, where)
+	stats.picks_up = check.boolean(data, "picks_up", where)
+	if data.has("drops"):
+		stats.drops = LootData.read_drops(data["drops"], where + " drops", check)
 	return stats
 
 
@@ -53,6 +56,11 @@ static func write(stats: ActorStats, position: Vector2, prey: int) -> Dictionary
 		data["keep_distance"] = stats.keep_distance
 	if prey != 0:
 		data["hunts"] = prey
+	# Left out when unused, so that older recordings are written as before.
+	if stats.picks_up:
+		data["picks_up"] = true
+	if stats.drops != null:
+		data["drops"] = LootData.write_drops(stats.drops)
 	return data
 
 

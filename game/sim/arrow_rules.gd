@@ -1,6 +1,6 @@
 class_name ArrowRules
 extends RefCounted
-## Pure rules of arrows: how one leaves, flies straight and what stops it (ADR 0027).
+## Pure rules of arrows: how one leaves, flies straight and what stops it (ADR 0028).
 
 ## Meters from the line of an arrow within which it hits an actor.
 const HIT_RADIUS := 0.4

@@ -37,7 +37,7 @@ static func _searches(hunter: SimActor, seen: bool) -> bool:
 
 
 static func _search(simulation: Simulation, hunter: SimActor) -> void:
-	var there := simulation.destination(hunter, hunter.seen_at)
+	var there := Walking.destination(simulation, hunter, hunter.seen_at)
 	var arrived := hunter.position == there
 	hunter.memory = SimActor.Memory.NONE if arrived else SimActor.Memory.SEEKS
 	hunter.order = SimActor.Order.NONE if arrived else SimActor.Order.MOVE
