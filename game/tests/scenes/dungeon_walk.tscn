@@ -13,6 +13,7 @@
 [ext_resource type="Script" path="res://features/dungeon/dungeon_bodies.gd" id="11_bodies"]
 [ext_resource type="PackedScene" path="res://features/dungeon/exit_marker.tscn" id="12_exit"]
 [ext_resource type="PackedScene" path="res://features/minimap/minimap.tscn" id="13_map"]
+[ext_resource type="PackedScene" path="res://features/loot/loot_view.tscn" id="20_loot"]
 
 [node name="DungeonWalk" type="Node3D"]
 script = ExtResource("1_test")
@@ -51,6 +52,8 @@ target = NodePath("../Hero")
 min_view = Vector2(18, 13)
 
 [node name="CombatEffects" parent="." instance=ExtResource("10_effects")]
+
+[node name="LootView" parent="." instance=ExtResource("20_loot")]
 
 [node name="Hud" type="CanvasLayer" parent="."]
 

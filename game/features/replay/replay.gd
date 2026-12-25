@@ -22,10 +22,12 @@ var _page_calls: Array[JavaScriptObject] = []
 @onready var _world: World = $World
 @onready var _effects: CombatEffects = $CombatEffects
 @onready var _hud: FightHud = $Hud
+@onready var _loot: LootView = $LootView
 
 
 func _ready() -> void:
 	_effects.follow(_world)
+	_loot.follow(_world, HERO_ID)
 	_hud.restart_requested.connect(func() -> void: open(_text))
 	open(FileAccess.get_file_as_string(DEFAULT_RECORDING))
 	if OS.has_feature("web"):
@@ -92,6 +94,7 @@ func _show_state() -> void:
 			_add_body(each.id)
 		_refresh_body(each.id)
 	_show_fight(actors)
+	_loot.refresh()
 
 
 func _add_body(actor_id: int) -> void:

@@ -15,3 +15,18 @@ MISSING,Missing:,Faltando:
 NO_ENGINE,The engine script did not arrive.,O script do motor não chegou.
 NO_CANVAS,Your browser does not support the canvas tag.,Seu navegador não suporta a tag canvas.
 NO_JAVASCRIPT,Your browser does not support JavaScript.,Seu navegador não suporta JavaScript.
+KIND_WEAPON,Weapon,Arma
+KIND_ARMOR,Armor,Armadura
+KIND_CHARM,Charm,Amuleto
+NOTHING_WORN,none,nada
+BETTER,Better,Melhor
+WORSE,Worse,Pior
+MIXED,Mixed,Misto
+SAME,Same,Igual
+NO_BONUS,no bonus,sem bônus
+STAT_DAMAGE,damage,de dano
+STAT_HEALTH,health,de vida
+STAT_SPEED,speed,de velocidade
+Rusty sword,Rusty sword,Espada enferrujada
+Padded coat,Padded coat,Casaco acolchoado
+Swift charm,Swift charm,Amuleto veloz

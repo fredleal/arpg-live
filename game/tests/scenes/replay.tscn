@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://features/room/iso_camera.tscn" id="4_camera"]
 [ext_resource type="PackedScene" path="res://features/combat/combat_effects.tscn" id="5_effects"]
 [ext_resource type="PackedScene" path="res://features/prototype/fight_hud.tscn" id="6_hud"]
+[ext_resource type="PackedScene" path="res://features/loot/loot_view.tscn" id="20_loot"]
 
 [node name="ReplayTest" type="Node3D"]
 script = ExtResource("1_replay")
@@ -18,5 +19,7 @@ script = ExtResource("3_world")
 [node name="IsoCamera" parent="." instance=ExtResource("4_camera")]
 
 [node name="CombatEffects" parent="." instance=ExtResource("5_effects")]
+
+[node name="LootView" parent="." instance=ExtResource("20_loot")]
 
 [node name="Hud" parent="." instance=ExtResource("6_hud")]
