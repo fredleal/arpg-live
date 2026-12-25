@@ -18,6 +18,8 @@ mostly on the quality of the issues marked ready.
 
 `agent:ready` → `agent:working` → `waiting-for-fred` (+ `pre-approved`, `blocked` or `needs-info`) → closed by merge.
 
+No agent picks up an issue labeled `needs-info` or `blocked`. After you answer or unblock it, remove that label.
+
 ## The `review` check
 
 It is red when the reviewer asks for changes or did not run, and then GitHub blocks the merge. Open the check to see why.
