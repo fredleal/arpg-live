@@ -4,6 +4,13 @@ extends Resource
 
 ## A potion is never worn: it is carried and drunk (`Potions`).
 enum Kind { WEAPON, ARMOR, CHARM, POTION }
+## What a bonus can add to, and all that a worn item can change.
+enum Stat { DAMAGE, HEALTH, SPEED, ATTACK_SPEED, REACH, ARMOR }
+
+## Bonuses of these are in centimeters, so that every amount is a whole number.
+const IN_CENTIMETERS: Array[Stat] = [Stat.SPEED, Stat.REACH]
+## Common, magic and rare: an item has at most this many.
+const MAX_BONUSES := 2
 
 @export var title: String
 @export var kind: Kind
@@ -16,3 +23,25 @@ enum Kind { WEAPON, ARMOR, CHARM, POTION }
 @export var heals: int
 ## Only for a potion: the most that can be carried.
 @export var carry: int
+## What the draw added on top (`RarityRules`). Their number is the rarity.
+@export var bonuses: Dictionary[Stat, int] = {}
+
+
+static func stat_name(stat: Stat) -> String:
+	var found: String = Stat.find_key(stat)
+	return found.to_lower()
+
+
+## The own number and the bonus together: meters for speed and reach, percent for attack speed.
+func total(stat: Stat) -> float:
+	var added := float(bonuses.get(stat, 0))
+	if stat in IN_CENTIMETERS:
+		added /= 100.0
+	match stat:
+		Stat.DAMAGE:
+			return damage + added
+		Stat.HEALTH:
+			return max_health + added
+		Stat.SPEED:
+			return speed + added
+	return added

@@ -45,10 +45,10 @@ static func _items(simulation: Simulation) -> String:
 	var lines := ""
 	for each: SimActor in simulation.actors():
 		for item: Item in each.worn_items():
-			lines += "worn %d %s\n" % [each.id, _item(item)]
+			lines += "worn %d %s\n" % [each.id, _item(item)] + _bonuses(item)
 	for found: FloorItem in simulation.floor_items:
 		var values := [_millimeters(found.position.x), _millimeters(found.position.y)]
-		lines += "item %d %d %s\n" % (values + [_item(found.item)])
+		lines += "item %d %d %s\n" % (values + [_item(found.item)]) + _bonuses(found.item)
 	return lines
 
 
@@ -65,6 +65,15 @@ static func _chests(simulation: Simulation) -> String:
 static func _item(item: Item) -> String:
 	var kind: String = Item.Kind.find_key(item.kind)
 	return "%s %s" % [kind.to_lower(), item.title]
+
+
+## One line for each, in the order of the kinds, after the line of the item.
+static func _bonuses(item: Item) -> String:
+	var lines := ""
+	for stat: Item.Stat in Item.Stat.values():
+		if item.bonuses.has(stat):
+			lines += "bonus %s %d\n" % [Item.stat_name(stat), item.bonuses[stat]]
+	return lines
 
 
 static func _arrows(simulation: Simulation) -> String:

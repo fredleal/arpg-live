@@ -1,0 +1,18 @@
+{
+  "name": "Armor takes from each hit, but a hit never does less than 1",
+  "seed": 1,
+  "bounds": [-10, -10, 20, 20],
+  "ticks": 1,
+  "actors": [
+    {"position": [0, 0], "speed": 4, "max_health": 100, "detection": 0, "attack": {"damage": 10, "reach": 1.5, "cooldown_ticks": 600}},
+    {"position": [1, 0], "speed": 4, "max_health": 100, "detection": 0, "attack": {"damage": 10, "reach": 1.5, "cooldown_ticks": 600}, "wears": [{"name": "Iron coat", "kind": "armor", "bonuses": {"armor": 3}}]},
+    {"position": [0, 1], "speed": 4, "max_health": 100, "detection": 0, "attack": {"damage": 2, "reach": 1.5, "cooldown_ticks": 600}}
+  ],
+  "commands": [
+    {"tick": 1, "actor": 1, "attack": 2},
+    {"tick": 1, "actor": 3, "attack": 2}
+  ],
+  "expect": [
+    {"tick": 1, "events": [{"kind": "hit", "actor": 1, "target": 2, "damage": 7}, {"kind": "hit", "actor": 3, "target": 2, "damage": 1}]}
+  ]
+}

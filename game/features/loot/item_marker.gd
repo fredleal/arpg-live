@@ -12,6 +12,7 @@ var _words := ItemText.new()
 @onready var _shapes: Array[Node3D] = [$Weapon, $Armor, $Charm, $Potion]
 @onready var _text: Control = $Text
 @onready var _title: Label = $Text/Lines/Title
+@onready var _adds: Label = $Text/Lines/Adds
 @onready var _comparison: Label = $Text/Lines/Comparison
 
 
@@ -29,14 +30,30 @@ func show_item(found: FloorItem, worn: Item) -> void:
 	position = Vector3(found.position.x, 0, found.position.y)
 	for kind in _shapes.size():
 		_shapes[kind].visible = kind == found.item.kind
-	_title.text = tr(found.item.title)
-	# A potion replaces nothing, so it says what it does instead of a comparison.
-	var potion := found.item.kind == Item.Kind.POTION
-	var heals := tr("POTION_HEALS") % found.item.heals
-	_comparison.text = heals if potion else _words.comparison(found.item, worn)
-	var verdict := ItemText.Verdict.BETTER if potion else ItemText.verdict(found.item, worn)
-	_comparison.self_modulate = COLORS[verdict]
+	if found.item.kind == Item.Kind.POTION:
+		_show_potion(found.item)
+	else:
+		_show_gear(found.item, worn)
 	_place()
+
+
+## A potion has no rarity and replaces nothing, so it says what it does.
+func _show_potion(potion: Item) -> void:
+	_title.text = tr(potion.title)
+	_title.self_modulate = Color.WHITE
+	_adds.visible = false
+	_comparison.text = tr("POTION_HEALS") % potion.heals
+	_comparison.self_modulate = COLORS[ItemText.Verdict.BETTER]
+
+
+func _show_gear(item: Item, worn: Item) -> void:
+	_title.text = _words.title(item)
+	_title.self_modulate = ItemText.color(item)
+	_adds.text = _words.adds(item)
+	# With nothing worn, the comparison already lists all that the item adds.
+	_adds.visible = worn != null
+	_comparison.text = _words.comparison(item, worn)
+	_comparison.self_modulate = COLORS[ItemText.verdict(item, worn)]
 
 
 ## A `Control` neither moves nor hides with a `Node3D`.

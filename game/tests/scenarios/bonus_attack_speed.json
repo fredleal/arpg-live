@@ -1,0 +1,18 @@
+{
+  "name": "An attack speed bonus shortens the cooldown: at 100 percent it is halved",
+  "seed": 1,
+  "bounds": [-10, -10, 20, 20],
+  "ticks": 31,
+  "actors": [
+    {"position": [0, 0], "speed": 4, "max_health": 100, "detection": 0, "attack": {"damage": 10, "reach": 1.5, "cooldown_ticks": 60}, "wears": [{"name": "Fine charm", "kind": "charm", "bonuses": {"attack_speed": 100}}]},
+    {"position": [1, 0], "speed": 4, "max_health": 100, "detection": 0, "attack": {"damage": 10, "reach": 1.5, "cooldown_ticks": 600}}
+  ],
+  "commands": [
+    {"tick": 1, "actor": 1, "attack": 2}
+  ],
+  "expect": [
+    {"tick": 1, "events": [{"kind": "hit", "actor": 1, "target": 2, "damage": 10}]},
+    {"tick": 30, "events": []},
+    {"tick": 31, "events": [{"kind": "hit", "actor": 1, "target": 2, "damage": 10}]}
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "name": "A speed bonus, in centimeters per second, makes a walk faster",
+  "seed": 1,
+  "bounds": [-10, -10, 20, 20],
+  "ticks": 60,
+  "actors": [
+    {"position": [0, 0], "speed": 4, "max_health": 100, "detection": 0, "attack": {"damage": 10, "reach": 1.5, "cooldown_ticks": 600}, "wears": [{"name": "Fine charm", "kind": "charm", "bonuses": {"speed": 50}}]}
+  ],
+  "commands": [
+    {"tick": 1, "actor": 1, "move": [9, 0]}
+  ],
+  "expect": [
+    {"tick": 60, "actor": 1, "position": [4.5, 0]}
+  ]
+}

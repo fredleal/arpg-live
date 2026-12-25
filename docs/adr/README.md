@@ -36,8 +36,9 @@
 | [0032](0032-a-win-is-final.md) | A win is final in the simulation | Accepted |
 | [0034](0034-healer.md) | A healer: a second attack that heals a friend | Accepted |
 | [0035](0035-find-event.md) | An event for a found item | Accepted |
-| [0036](0036-potions.md) | Potions are items that are carried, and drinking is a command | Accepted |
 
 New ADRs copy the structure of an existing one: Status, Date, Context, Decision, Alternatives considered, Rationale.
 | [0032](0032-a-win-is-final.md) | A win is final in the simulation | Accepted |
+| [0036](0036-item-rarities.md) | Rarities and bonuses of items | Accepted |
+| [0037](0037-potions.md) | Potions are items that are carried, and drinking is a command | Accepted |
 | [0033](0033-chests.md) | Chests are not bodies, and their guards are a list of actors | Accepted |

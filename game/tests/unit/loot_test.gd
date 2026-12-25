@@ -7,16 +7,18 @@ const DROPS := "res://features/loot/enemy_drops.tres"
 func test_the_draws_match_the_weights() -> void:
 	var table: DropTable = load(DROPS)
 	var rng := Rng.new(1)
-	var counts: Dictionary[Item, int] = {}
+	var counts: Dictionary[String, int] = {}
 
 	for draw in DRAWS:
 		var item := table.draw(rng)
-		counts[item] = counts.get(item, 0) + 1
+		# By name: a magic or rare item is a copy of the one in the table.
+		var title := "" if item == null else item.title
+		counts[title] = counts.get(title, 0) + 1
 
 	var total := float(table.total_weight())
-	_assert_share(counts.get(null, 0), table.nothing / total)
+	_assert_share(counts.get("", 0), table.nothing / total)
 	for entry: DropEntry in table.entries:
-		_assert_share(counts.get(entry.item, 0), entry.weight / total)
+		_assert_share(counts.get(entry.item.title, 0), entry.weight / total)
 
 
 func test_the_same_seed_drops_the_same() -> void:
@@ -25,7 +27,11 @@ func test_the_same_seed_drops_the_same() -> void:
 	var second := Rng.new(7)
 
 	for draw in 100:
-		assert_object(table.draw(first)).is_same(table.draw(second))
+		assert_str(_described(table.draw(first))).is_equal(_described(table.draw(second)))
+
+
+func _described(item: Item) -> String:
+	return "" if item == null else "%s %s" % [item.title, item.bonuses]
 
 
 func test_there_is_one_example_item_of_each_kind() -> void:

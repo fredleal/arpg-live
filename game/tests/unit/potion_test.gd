@@ -14,6 +14,19 @@ func test_the_enemies_can_drop_the_potion() -> void:
 	assert_int(POTION.carry).is_greater(0)
 
 
+func test_a_dropped_potion_draws_no_rarity() -> void:
+	# A table of its own: a duplicate would share the entries of the shipped one.
+	var table := DropTable.new()
+	table.rarity = DROPS.rarity
+	var entry := DropEntry.new()
+	entry.item = POTION
+	entry.weight = 1
+	table.entries.append(entry)
+	var rng := Rng.new(1)
+	for draw in 100:
+		assert_object(table.draw(rng)).is_same(POTION)
+
+
 func test_a_drink_without_a_potion_or_with_full_health_is_ignored() -> void:
 	var simulation := _with_hero()
 	simulation.step([SimCommand.drink(1)])
