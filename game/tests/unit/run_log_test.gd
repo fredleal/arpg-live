@@ -86,12 +86,26 @@ func test_nothing_about_the_person_stays_in_a_line() -> void:
 		assert_str(PrivateText.hide(raw)).is_equal(secrets[raw])
 
 
+func test_a_path_after_a_colon_and_a_short_ipv6_address_are_hidden() -> void:
+	var secrets := {
+		"file:/home/john/a": "file:<path>",
+		"at:/home/john": "at:<path>",
+		"host fe80::1 is down": "host <address> is down",
+		"listen on ::1.": "listen on <address>.",
+		"route 2001:db8:: is gone": "route <address> is gone",
+		"GET [fe80::a:1]:80": "GET [<address>]:80",
+	}
+	for raw: String in secrets:
+		assert_str(PrivateText.hide(raw)).is_equal(secrets[raw])
+
+
 func test_ordinary_messages_stay_as_they_are() -> void:
 	var texts := [
 		"Index 1/2 is out of bounds (size() = 0).",
 		"Cannot load res://features/hero/hero.tres and user://a.json",
 		'Condition "!is_inside_tree()" is true. Returning: Transform3D()',
 		"a / b, Node::get at 12:30",
+		"Face::add failed at 12:30:45 in res://a.gd and user://b",
 	]
 	for text: String in texts:
 		assert_str(PrivateText.hide(text)).is_equal(text)
@@ -133,3 +147,17 @@ func test_an_error_names_its_script_but_no_other_file() -> void:
 	assert_array(history.errors()).contains_exactly(
 		["tick 0: script error: code (res://a.gd:3)", "tick 0: error: why"]
 	)
+
+
+func test_an_error_of_a_script_keeps_its_file_and_line() -> void:
+	var history := RunLog.new()
+	var capture := ErrorCapture.new(history)
+	var messages := ["no /home/john/a", "Node not found: /root/World", "x".repeat(300)]
+
+	for message: String in messages:
+		capture._log_error("f", "res://a.gd", 3, message, "", false, Logger.ERROR_TYPE_SCRIPT, [])
+
+	assert_array(history.errors()).has_size(3)
+	for line: String in history.errors():
+		assert_str(line).ends_with(" (res://a.gd:3)")
+	assert_str(history.errors()[2]).contains("x".repeat(100)).not_contains("x".repeat(201))

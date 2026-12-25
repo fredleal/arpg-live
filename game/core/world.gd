@@ -104,6 +104,7 @@ func open(data: Dictionary) -> PackedStringArray:
 			run.advance()
 		start(Rect2())
 		simulation = run.simulation
+		history.tick = simulation.tick_count
 		_record = data.duplicate(true)
 		_record.erase("ticks")
 		# A packed list cannot grow.
