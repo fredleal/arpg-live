@@ -86,3 +86,14 @@ test("release of an issue that no agent has does not make it ready", async (cont
   await box.release(1);
   assert.ok(!box.labeledReady());
 });
+
+test("a release that GitHub interrupts can be run again", async (context) => {
+  const box = queue(context, { issues: [{ number: 1 }] });
+  await box.claim();
+  box.json("gh.json", {});
+  const interrupted = await box.run("queue.sh", ["release", "1"], { cwd: "one" });
+  assert.notEqual(interrupted.status, 0);
+  box.json("gh.json", { [`GET repos/${repo}/pulls`]: [] });
+  await box.release(1);
+  assert.ok(box.labeledReady());
+});

@@ -125,20 +125,16 @@ make_ready() {
 }
 
 release() {
-  local held=""
   gh api -X DELETE "repos/$repo/issues/$1/labels/agent:working" --silent 2>/dev/null || true
-  while true; do
-    fetch_queue
-    reserved | grep -qx "$1" || break
-    if record release "$1"; then
-      held=yes
-      break
-    fi
-  done
-  # Only an issue that an agent had: release must not offer any other issue to the agents.
-  if [ -n "$held" ]; then
+  fetch_queue
+  # Only an issue that an agent has: release must not offer any other issue to the agents. The label comes
+  # first, while the reservation still holds, so that a release that GitHub interrupts can be run again.
+  if reserved | grep -qx "$1"; then
     make_ready "$1"
   fi
+  while reserved | grep -qx "$1" && ! record release "$1"; do
+    fetch_queue
+  done
   echo "released #$1"
 }
 
