@@ -4,7 +4,7 @@ extends Control
 
 const RULES: DungeonRules = preload("res://features/dungeon/dungeon.tres")
 const SEED := 1
-const FINGERPRINT := "614bc91ad6d0e5f2e427c4bfceb3a424a4580c5ab8a5bced04c692d3e6680516"
+const FINGERPRINT := "293c631f3aa80baa2e2a18a403dc1a92e1787d1635f528f4841887dfc0b1ee99"
 const COLORS: Dictionary[String, Color] = {
 	".": Color(0.35, 0.37, 0.45),
 	"S": Color(0.3, 0.85, 0.4),
