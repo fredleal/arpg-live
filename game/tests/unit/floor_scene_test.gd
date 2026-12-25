@@ -24,8 +24,9 @@ func test_a_tap_on_a_wall_sends_the_hero_to_the_floor_nearest_to_it() -> void:
 	press.position = camera.unproject_position(Vector3(8.4, WallCut.HEIGHT, 3.6))
 
 	(scene.find_child("PointerMove") as PointerMove).handle(press)
-	await scene.simulate_frames(2)
-
+	# Drawn frames do not have to bring a tick on a busy machine.
 	var world: World = scene.find_child("World")
+	world.step()
+
 	var target := world.simulation.actor(1).order_point
 	assert_vector(target).is_equal_approx(Vector2(8, 3.6), Vector2.ONE * 0.05)
