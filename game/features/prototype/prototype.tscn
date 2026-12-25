@@ -12,6 +12,7 @@
 [ext_resource type="PackedScene" path="res://features/enemy/enemy.tscn" id="10_enemy"]
 [ext_resource type="PackedScene" path="res://features/prototype/fight_hud.tscn" id="11_hud"]
 [ext_resource type="PackedScene" path="res://features/sound/fight_sounds.tscn" id="12_sounds"]
+[ext_resource type="PackedScene" path="res://features/loot/loot_view.tscn" id="20_loot"]
 
 [node name="Prototype" type="Node3D"]
 script = ExtResource("1_scene")
@@ -39,6 +40,8 @@ orders = NodePath("../HeroOrders")
 [node name="IsoCamera" parent="." instance=ExtResource("8_camera")]
 
 [node name="CombatEffects" parent="." instance=ExtResource("9_effects")]
+
+[node name="LootView" parent="." instance=ExtResource("20_loot")]
 
 [node name="Hud" parent="." instance=ExtResource("11_hud")]
 

@@ -14,4 +14,5 @@ script = ExtResource("1_stats")
 speed = 4.0
 max_health = 100
 body_radius = 0.4
+picks_up = true
 attack = SubResource("attack")
