@@ -13,6 +13,9 @@ static func of(rules: DungeonRules, dungeon: Dungeon) -> Array[String]:
 		faults.append("floor tiles touch only at a corner")
 	if _has_narrow_floor(dungeon.rows, rules.corridor_width):
 		faults.append("a passage is too narrow")
+	for index: int in [0, dungeon.exit_room]:
+		if not RoomShapes.is_open(dungeon.rows, dungeon.rooms[index]):
+			faults.append("the start or exit room is not open")
 	_check_ways(dungeon, faults)
 	_check_enemies(rules, dungeon, faults)
 	return faults
@@ -39,10 +42,13 @@ static func _check_enemies(rules: DungeonRules, dungeon: Dungeon, faults: Array[
 		for position: Vector2 in dungeon.enemies[index]:
 			if AttackRules.is_in_reach(position, dungeon.start, rules.enemy.detection):
 				faults.append("an enemy sees the start")
+			if not dungeon.floor_map().is_floor(position):
+				faults.append("an enemy stands in a wall")
 
 
-## Whether some floor tile is in no square of floor as wide as a corridor, or some such square
-## cannot be reached from another by moving one tile at a time, which keeps the whole way that wide.
+## Whether some floor tile is in no square of floor as wide as a corridor, some such square cannot
+## be reached from another by moving one tile at a time, which keeps the whole way that wide, or two
+## of them meet in a passage narrower than that (`FloorWidth`).
 static func _has_narrow_floor(rows: PackedStringArray, width: int) -> bool:
 	var wide := TileGrid.new(rows.size())
 	var corners := TileGrid.new(rows.size())
@@ -55,7 +61,9 @@ static func _has_narrow_floor(rows: PackedStringArray, width: int) -> bool:
 				wide.carve(Rect2i(x, y, width, width))
 				corners.carve(Rect2i(x, y, 1, 1))
 				first = Vector2i(x, y)
-	return wide.rows() != rows or _is_split(corners.rows(), first)
+	if wide.rows() != rows or _is_split(corners.rows(), first):
+		return true
+	return FloorWidth.narrow_spot(rows, width) != FloorWidth.NONE
 
 
 static func _is_split(rows: PackedStringArray, start: Vector2i) -> bool:

@@ -12,9 +12,8 @@ static func generate(rules: DungeonRules, seed_value: int) -> Dungeon:
 	var grid := TileGrid.new(rules.size)
 	var dungeon := Dungeon.new()
 	_add_rooms(rules, rng, grid, dungeon)
-	var map := FloorMap.new(Vector2i.ZERO, grid.rows())
-	map.open_corner_gaps()
-	dungeon.rows = map.rows
+	dungeon.rows = _without_tight_places(grid.rows(), rules.corridor_width)
+	RoomShapes.apply(rules, rng, dungeon)
 	_place_start_and_exit(dungeon)
 	_place_enemies(rules, rng, dungeon)
 	return dungeon
@@ -26,6 +25,18 @@ static func fingerprint(rules: DungeonRules, count: int) -> String:
 	for seed_value in range(1, count + 1):
 		texts.append(generate(rules, seed_value).text())
 	return "\n".join(texts).sha256_text()
+
+
+## Opens tiles until no passage is too narrow and no two floor tiles touch only at a corner. Each of
+## the two can make the other, so they take turns.
+static func _without_tight_places(rows: PackedStringArray, width: int) -> PackedStringArray:
+	var map := FloorMap.new(Vector2i.ZERO, rows)
+	var before := PackedStringArray()
+	while map.rows != before:
+		before = map.rows.duplicate()
+		map.rows = FloorWidth.widened(map.rows, width)
+		map.open_corner_gaps()
+	return map.rows
 
 
 static func _add_rooms(rules: DungeonRules, rng: Rng, grid: TileGrid, dungeon: Dungeon) -> void:
@@ -76,18 +87,28 @@ static func _join(grid: TileGrid, from: Vector2i, to: Vector2i, width: int) -> v
 	grid.carve(Rect2i(to.x, mini(from.y, to.y), width, length.y))
 
 
-## The exit is in the middle of the room that is the most steps away from the start.
+## The exit is in the middle of the room that is the most steps away from the start. That room is
+## opened, which can bring it nearer: then the choice is made again.
 static func _place_start_and_exit(dungeon: Dungeon) -> void:
+	dungeon.exit_room = _farthest_room(dungeon)
+	while not RoomShapes.is_open(dungeon.rows, dungeon.rooms[dungeon.exit_room]):
+		RoomShapes.open(dungeon.rows, dungeon.rooms[dungeon.exit_room])
+		dungeon.exit_room = _farthest_room(dungeon)
+	dungeon.start = Vector2(_middle(dungeon.rooms[0])) + Vector2(0.5, 0.5)
+	dungeon.exit = Vector2(_middle(dungeon.rooms[dungeon.exit_room])) + Vector2(0.5, 0.5)
+
+
+static func _farthest_room(dungeon: Dungeon) -> int:
 	var steps := TileSteps.from(dungeon.rows, _middle(dungeon.rooms[0]))
 	var longest := -1
+	var farthest := 0
 	for index in dungeon.rooms.size():
 		var middle := _middle(dungeon.rooms[index])
 		var way := steps[middle.y * dungeon.rows[0].length() + middle.x]
 		if way > longest:
 			longest = way
-			dungeon.exit_room = index
-	dungeon.start = Vector2(_middle(dungeon.rooms[0])) + Vector2(0.5, 0.5)
-	dungeon.exit = Vector2(_middle(dungeon.rooms[dungeon.exit_room])) + Vector2(0.5, 0.5)
+			farthest = index
+	return farthest
 
 
 static func _place_enemies(rules: DungeonRules, rng: Rng, dungeon: Dungeon) -> void:
@@ -103,13 +124,14 @@ static func _place_enemies(rules: DungeonRules, rng: Rng, dungeon: Dungeon) -> v
 		dungeon.enemies.append(group)
 
 
-## The middles of the tiles of a room from where the start cannot be noticed, without the exit.
+## The middles of the floor tiles of a room, but the exit, from where the start is not noticed.
 static func _hidden_places(dungeon: Dungeon, room: Rect2i, sight: float) -> PackedVector2Array:
 	var places := PackedVector2Array()
 	for y in range(room.position.y, room.end.y):
 		for x in range(room.position.x, room.end.x):
 			var place := Vector2(x + 0.5, y + 0.5)
 			var seen := AttackRules.is_in_reach(place, dungeon.start, sight)
-			if not seen and place != dungeon.exit:
+			var taken := place == dungeon.exit or dungeon.rows[y][x] == FloorMap.WALL
+			if not seen and not taken:
 				places.append(place)
 	return places
