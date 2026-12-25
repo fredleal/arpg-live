@@ -102,10 +102,12 @@ tasks:
       - task: test:tools
 
   simulate:
-    desc: Play random fights and whole dungeons and check the rules, RUNS=<fights> DUNGEONS=<dungeons> SEED=<first> (docs/simulate.md)
+    desc: Play random fights and whole dungeons and check the rules, RUNS=<fights> DUNGEONS=<dungeons> CAREFUL=<dungeons> SEED=<first> (docs/simulate.md)
     vars:
       RUNS: '{{.RUNS | default 1000}}'
       DUNGEONS: '{{.DUNGEONS | default 200}}'
+      # Fewer for the careful robot: its runs are long, and CI has 5 minutes.
+      CAREFUL: '{{.CAREFUL | default 50}}'
       SEED: '{{.SEED | default 1}}'
       OUT: "{{.ROOT_DIR}}/build/simulate"
     cmds:
@@ -115,7 +117,7 @@ tasks:
         vars: {RUNS: '{{.RUNS}}', DUNGEONS: '{{.DUNGEONS}}', SEED: '{{.SEED}}', OUT: '{{.OUT}}'}
       # After them: a third process at the same time would slow `task dungeon` past its limit in CI.
       - task: simulate:part
-        vars: {SCRIPT: simulate_dungeons, ROBOT: careful, RUNS: '{{.DUNGEONS}}', SEED: '{{.SEED}}', OUT: '{{.OUT}}'}
+        vars: {SCRIPT: simulate_dungeons, ROBOT: careful, RUNS: '{{.CAREFUL}}', SEED: '{{.SEED}}', OUT: '{{.OUT}}'}
 
   # The two parts run at the same time, so that both fit in the time of CI.
   simulate:both:
@@ -140,7 +142,8 @@ tasks:
     desc: Print how wins change with the health and damage of each kind, DUNGEONS=<dungeons> SEED=<first> (docs/simulate.md)
     deps: [import]
     vars:
-      DUNGEONS: '{{.DUNGEONS | default 60}}'
+      # Few, so that the table takes two minutes on 4 processors.
+      DUNGEONS: '{{.DUNGEONS | default 16}}'
       SEED: '{{.SEED | default 1}}'
     cmds:
       - scripts/balance.sh {{.GAME}} "{{.SEED}}" "{{.DUNGEONS}}"

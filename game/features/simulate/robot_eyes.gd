@@ -42,7 +42,8 @@ func _look_at_enemies(hero_id: int) -> void:
 	for each: SimActor in _simulation.targets_of(hero_id):
 		if _notices(each, each.position):
 			enemies.append(each)
-		if each.preparing == 0:
+		# A heal that is being prepared hits nobody.
+		if each.preparing == 0 or each.attack.healing > 0:
 			continue
 		# A warning is new each time, so it takes the reaction time again. The tick of the strike
 		# only tells one warning from the next.

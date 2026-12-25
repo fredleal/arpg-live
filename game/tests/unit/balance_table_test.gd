@@ -17,6 +17,7 @@ func test_a_variant_changes_one_number_of_one_kind_and_not_the_data() -> void:
 func test_there_is_a_variant_for_each_number_of_each_kind() -> void:
 	var rows := BalanceTable.variants(RULES)
 
-	# As it is, then health and damage of three kinds, down and up.
-	assert_int(rows.size()).is_equal(13)
+	# As it is, then health and damage of four kinds, down and up.
+	assert_int(rows.size()).is_equal(17)
 	assert_str(rows[1]["name"]).is_equal("enemy health -25%")
+	assert_str(rows[13]["name"]).is_equal("healer health -25%")

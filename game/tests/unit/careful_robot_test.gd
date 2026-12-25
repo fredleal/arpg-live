@@ -147,3 +147,15 @@ func test_it_waits_rather_than_walk_into_a_warning() -> void:
 	var commands := _after_reaction(robot, simulation)
 
 	assert_array(commands).is_empty()
+
+
+func test_it_does_not_flee_from_a_heal() -> void:
+	var simulation := _room()
+	var healer := simulation.actor(simulation.add_actor(RULES.healer, Vector2(3, 0)))
+	var friend := simulation.actor(simulation.add_actor(RULES.enemy, Vector2(3, 1)))
+	healer.attack = healer.stats.heal
+	PrepareRules.begin(simulation, healer, friend)
+
+	var commands := _after_reaction(CarefulRobot.new(HABITS), simulation)
+
+	assert_int(commands[0].order).is_equal(SimActor.Order.ATTACK)
