@@ -9,6 +9,9 @@ signal restart_requested
 ## How long the message takes no press after it appears.
 const DEAF_SECONDS := 0.5
 
+## Off when something else, over the button, says who won.
+var shows_message := true
+
 var _deaf_left := 0.0
 ## True while the press on the message is one that started after the deaf time.
 var _press_counts := false
@@ -46,7 +49,7 @@ func show_result(result: Outcome.Result) -> void:
 	_end.visible = ended
 	_shade.visible = ended
 	var message := tr("YOU_WON") if result == Outcome.Result.WON else tr("YOU_LOST")
-	_end.text = message + "\n" + tr("TAP_TO_PLAY_AGAIN")
+	_end.text = message + "\n" + tr("TAP_TO_PLAY_AGAIN") if shows_message else ""
 	if appears:
 		_end.grab_focus()
 

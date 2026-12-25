@@ -63,8 +63,7 @@ func _check_events() -> Dictionary:
 		if event.kind == SimEvent.Kind.SWAP:
 			_trade(event.actor, event.target)
 			continue
-		if event.kind == SimEvent.Kind.HIT:
-			killer = event.actor
+		killer = event.actor if event.kind == SimEvent.Kind.HIT else killer
 		var rule := _broken_by_act(event)
 		if not rule.is_empty():
 			return _broken(event.actor, rule)
@@ -72,7 +71,9 @@ func _check_events() -> Dictionary:
 
 
 func _broken_by_act(event: SimEvent) -> String:
-	return _broken_by_hit(event) if event.kind == SimEvent.Kind.HIT else _broken_by_heal(event)
+	if event.kind == SimEvent.Kind.HIT:
+		return _broken_by_hit(event)
+	return _broken_by_heal(event) if event.kind == SimEvent.Kind.HEAL else ""
 
 
 ## A heal also keeps the rules of a blow: its reach, its preparation and its cooldown.

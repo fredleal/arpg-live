@@ -4,10 +4,15 @@
 In a browser, `user://` is kept in IndexedDB, so it survives a reload. The published game writes it when a
 dungeon is won, so that a loss or a reload starts the next dungeon again with what the hero had when it began.
 `?seed=<number>` neither reads nor writes that progress, and the test scenes do not either (`DungeonProgress`).
-The option of the shake is read and written everywhere.
+The option of the shake is read and written everywhere. Best times are kept by the published game, also with
+`?seed=`.
+
+The title also writes it: "New dungeon" moves `last_seed` on, and "Choose a seed" does what `?seed=` does.
+The options screen keeps `volume` (0 to 100), `language` (`en`, `pt` or empty for the one of the browser) and
+`full_screen` (true or false) in `options` (`GameOptions`).
 
 ```json
-{ "version": 3, "options": {}, "last_seed": 0, "dungeons_won": 0, "worn": [] }
+{ "version": 4, "options": {}, "last_seed": 0, "dungeons_won": 0, "worn": [], "best_times": {} }
 ```
 
 | Key | Value |
@@ -17,8 +22,9 @@ The option of the shake is read and written everywhere.
 | `last_seed` | Seed of the dungeon to play next, a whole number |
 | `dungeons_won` | How many dungeons were won, 0 or more |
 | `worn` | The items of the hero, as in `drops` (`docs/scenarios.md`) without `weight`, at most one of each kind |
+| `best_times` | For each seed, as text, the ticks of its shortest won run, 1 or more |
 
-Version 1 had no `worn`; its step adds an empty list. Version 2 had no `bonuses` on items; its step changes nothing.
+Version 1 had no `worn` and version 2 no `best_times`; their steps add them empty. Version 3 had no `bonuses` on items; its step changes nothing.
 
 ```gdscript
 var save := PlayerSave.load_file()

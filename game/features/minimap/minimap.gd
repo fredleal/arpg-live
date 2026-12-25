@@ -1,9 +1,11 @@
 class_name Minimap
 extends CanvasLayer
-## A small map in a corner: the floor the hero has seen, the hero and, once seen, the exit. It is
-## turned as the isometric camera turns the floor. A tap on it does nothing. It only draws.
+## A small map in a corner: the floor the hero has seen, the hero and, once seen, chests and exit.
+## It is turned as the isometric camera turns the floor. A tap on it does nothing. It only draws.
 
 const SEEN_COLOR := Color(0.6, 0.63, 0.72)
+const CHEST_COLOR := Color(0.85, 0.5, 0.15)
+const OPENED_COLOR := Color(0.4, 0.3, 0.2)
 
 ## In meters. `Vector2.INF` while there is none.
 var exit := Vector2.INF
@@ -18,6 +20,8 @@ var _image: Image
 var _texture: ImageTexture
 ## The tile of the last look.
 var _looked_from: Vector2i
+## One per chest of the run, in the same order.
+var _chests: Array[ColorRect] = []
 
 @onready var _floor: TextureRect = $Box/Tilted/Floor
 @onready var _hero: ColorRect = $Box/Tilted/Hero
@@ -52,9 +56,32 @@ func refresh() -> void:
 		_looked_from = Vector2i(at.floor())
 		_draw_tiles(seen.look(at))
 	_place(_hero, at)
+	_show_chests(map)
 	_exit.visible = exit.is_finite() and seen.has(map.floor_tile_at(exit))
 	if _exit.visible:
 		_place(_exit, exit)
+
+
+## How many chests the map shows.
+func chests_shown() -> int:
+	return _chests.filter(func(marker: ColorRect) -> bool: return marker.visible).size()
+
+
+func _show_chests(map: FloorMap) -> void:
+	var chests := _world.simulation.chests
+	while _chests.size() < chests.size():
+		var added: ColorRect = _exit.duplicate()
+		_exit.add_sibling(added)
+		_hero.move_to_front()
+		_chests.append(added)
+	for index in _chests.size():
+		var marker := _chests[index]
+		marker.visible = (
+			index < chests.size() and seen.has(map.floor_tile_at(chests[index].position))
+		)
+		if marker.visible:
+			marker.color = OPENED_COLOR if chests[index].opened else CHEST_COLOR
+			_place(marker, chests[index].position)
 
 
 func _forget(map: FloorMap) -> void:

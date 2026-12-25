@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="DropTable" format=3]
+
+[ext_resource type="Script" path="res://sim/drop_table.gd" id="table"]
+[ext_resource type="Script" path="res://sim/drop_entry.gd" id="entry"]
+[ext_resource type="Resource" path="res://features/chest/keen_blade.tres" id="keen_blade"]
+[ext_resource type="Resource" path="res://features/chest/plated_coat.tres" id="plated_coat"]
+[ext_resource type="Resource" path="res://features/chest/winged_charm.tres" id="winged_charm"]
+
+[ext_resource type="Resource" path="res://features/loot/rarity.tres" id="rarity"]
+
+[sub_resource type="Resource" id="keen_blade_entry"]
+script = ExtResource("entry")
+item = ExtResource("keen_blade")
+weight = 1
+
+[sub_resource type="Resource" id="plated_coat_entry"]
+script = ExtResource("entry")
+item = ExtResource("plated_coat")
+weight = 1
+
+[sub_resource type="Resource" id="winged_charm_entry"]
+script = ExtResource("entry")
+item = ExtResource("winged_charm")
+weight = 1
+
+[resource]
+script = ExtResource("table")
+nothing = 0
+rarity = ExtResource("rarity")
+entries = Array[ExtResource("entry")]([SubResource("keen_blade_entry"), SubResource("plated_coat_entry"), SubResource("winged_charm_entry")])

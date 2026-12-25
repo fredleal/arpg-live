@@ -14,8 +14,7 @@ var after_step := Callable()
 var recording: Dictionary
 
 var _seed: int
-## The kind of the actor that hit the hero last.
-var _last_hitter := ""
+var _tally := RunTally.new(DungeonRobot.HERO)
 
 
 func _init(seed_value: int) -> void:
@@ -39,7 +38,7 @@ func play() -> Dictionary:
 		"ticks": simulation.tick_count,
 		"hash": state,
 		"outcome": outcome,
-		"killer": _last_hitter if outcome == Outcome.Result.LOST else "",
+		"killer": _tally.killer,
 		"failure": failure,
 	}
 
@@ -61,15 +60,8 @@ func _run(simulation: Simulation) -> Dictionary:
 		for command in commands:
 			Recording.add_command(recording, simulation.tick_count + 1, command)
 		simulation.step(commands)
-		_note_hits(simulation)
+		_tally.add_tick(simulation)
 		if after_step.is_valid():
 			after_step.call(simulation)
 		failure = check.after_tick()
 	return failure
-
-
-func _note_hits(simulation: Simulation) -> void:
-	for event: SimEvent in simulation.events:
-		if event.kind == SimEvent.Kind.HIT and event.target == DungeonRobot.HERO:
-			var stats := simulation.actor(event.actor).stats
-			_last_hitter = stats.resource_path.get_file().get_basename()

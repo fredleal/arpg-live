@@ -15,7 +15,7 @@ made before must replay to the same state.
 - After the item, the run's `Rng` draws the rarity, then for each bonus its kind (among those left) and its amount.
 - A bonus is a kind and a whole number (centimeters for speed and reach, percent for attack speed), kept on a copy
   of the item. The shared resource never changes.
-- Recordings and saves write the rules and the bonuses. The save is version 3.
+- Recordings and saves write the rules and the bonuses. The save is version 4.
 - The state hash gets one `bonus` line under an item for each bonus, so a run without them keeps its hash.
 - Armor takes from each hit, which still does at least 1. Attack speed shortens the cooldown, not the preparation.
 
