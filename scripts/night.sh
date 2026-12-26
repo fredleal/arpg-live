@@ -8,7 +8,7 @@ set -euo pipefail
 repo="${GITHUB_REPOSITORY:-fredleal/arpg-live}"
 target=night
 # What decides if something may be merged. A change to it waits for Fred, because it would judge itself.
-own_rules='^(\.github/|\.claude/|docs/agent-prompts/|scripts/(review|night|queue)\.sh$|Taskfile\.yml$|AGENTS\.md$|CLAUDE\.md$)'
+own_rules='^(\.github/|\.claude/|docs/agent-prompts/|scripts/(review|night|queue|metrics)\.sh$|tools/measure/(gate\.mjs|limits\.json)$|Taskfile\.yml$|AGENTS\.md$|CLAUDE\.md$)'
 
 # The last run of each check of a commit: `name status conclusion job`.
 results() {
@@ -16,14 +16,14 @@ results() {
     --jq '.check_runs[] | "\(.name) \(.status) \(.conclusion) \(.id)"'
 }
 
-# Nothing is merged before all three passed. The review does not wait for the build, so this does, for at most
+# Nothing is merged before all four passed; `metrics` holds the speed gate (docs/metrics.md). The review does not wait for the build, so this does, for at most
 # 10 minutes. A check that is not listed yet has not started; one that was skipped or cancelled did not pass.
 check_results() {
   local found name runs waiting
   for _ in {1..60}; do
     found=$(results "$HEAD_SHA") || found=""
     waiting=""
-    for name in godot-build godot-quality review; do
+    for name in godot-build godot-quality review metrics; do
       runs=$(grep "^$name " <<<"$found" || true)
       if grep ' completed ' <<<"$runs" | grep -qv ' completed success '; then
         echo "::error::Not merged: $name did not pass."

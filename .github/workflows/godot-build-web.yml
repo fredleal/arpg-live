@@ -109,8 +109,9 @@ jobs:
           name: browsers
           path: build/browsers/
 
-  # The numbers of a merge, or of a pull request and its base (docs/metrics.md). Not a required check and no
-  # deploy waits for it, so a failure here blocks nothing. It runs the code of the pull request: read access only.
+  # The numbers of a merge, or of a pull request and its base (docs/metrics.md). On a pull request it fails when
+  # the game got clearly heavier, and `night-merge` waits for it. No deploy waits. It runs the code of the pull
+  # request: read access only.
   metrics:
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
@@ -134,6 +135,7 @@ jobs:
       - run: task metrics:compare
         if: github.event_name == 'pull_request'
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: '!cancelled()' # also after the speed gate failed, so that the comment has the numbers
         with:
           name: metrics
           path: build/metrics-out/

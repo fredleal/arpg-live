@@ -60,7 +60,34 @@ tick changed when `task bench` would not call the difference "no measurable chan
 is above 10%. If the base cannot
 be measured (it is older than `task measure`, for example), the comment says that there are no numbers.
 
-The `metrics` jobs are not required checks and no deploy waits for them: a failure is red in the run and blocks nothing.
+No deploy waits for the `metrics` jobs. On a pull request, a failed `metrics` job stops `night-merge`. It is not in
+the branch rulesets, so on `develop` it is red and Fred decides.
+
+## The speed gate
+
+The `metrics` job of a pull request fails when a number grew past its limit. The log and the preview comment say what
+grew, by how much and where to look. The limits are data: `tools/measure/limits.json`. A number may grow by `percent`
+of the base, and always by `at_least` (in the unit of the number), so that 4 draw calls may become 9.
+
+Limited are draw calls and triangles of each scene, the compressed download, and the average and 95th percentile of
+the time per tick. Times are only compared within one job, where `task bench` runs both versions in turns. The
+`slowest` tick is not limited, because one pause of the machine changes it. A new or removed scene or size has nothing
+to compare. A change that only makes the two versions do other work (another state hash) is limited too.
+
+To accept a growth, add a file `docs/growth/<branch>.json` to the pull request. It stays in the history, and it only
+counts for the pull request that adds or changes it:
+
+```json
+{ "reason": "The boss arena has 40 more pillars.", "metrics": ["drawing.boss.draw_calls", "drawing.boss.primitives"] }
+```
+
+`*` stands for any text. Without a reason the gate fails.
+
+```bash
+task metrics:noise          # the commit against itself, 10 times, about 30 minutes on 4 processors
+```
+
+It fails if a run would not pass. Run it on the machine of CI before you make a time limit narrower.
 
 ## Time per tick
 

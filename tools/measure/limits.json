@@ -1,0 +1,10 @@
+{
+  "limits": [
+    { "metric": "drawing.*.draw_calls", "percent": 20, "at_least": 5, "look": "what that scene draws one by one: new nodes, materials or `_draw` calls" },
+    { "metric": "drawing.*.primitives", "percent": 25, "at_least": 500, "look": "the meshes and shapes of that scene" },
+    { "metric": "size.gzip.engine", "percent": 5, "at_least": 100000, "look": "the Godot version and the export settings in `game/export_presets.cfg`" },
+    { "metric": "size.gzip.game", "percent": 10, "at_least": 50000, "look": "the files the pull request adds to `game/`: textures, sounds, fonts" },
+    { "metric": "rules.*.average", "percent": 50, "at_least": 100, "look": "what `game/sim/` does in every tick" },
+    { "metric": "rules.*.p95", "percent": 75, "at_least": 200, "look": "what `game/sim/` does now and then: searches for ways, sight, many actors at once" }
+  ]
+}
