@@ -109,9 +109,9 @@ tasks:
     desc: Play random fights and whole dungeons and check the rules, RUNS=<fights> DUNGEONS=<dungeons> CAREFUL=<dungeons> SEED=<first> (docs/simulate.md)
     vars:
       RUNS: '{{.RUNS | default 1000}}'
-      DUNGEONS: '{{.DUNGEONS | default 200}}'
-      # Fewer for the careful robot: its runs are long, and CI has 5 minutes.
-      CAREFUL: '{{.CAREFUL | default 50}}'
+      DUNGEONS: '{{.DUNGEONS | default 75}}'
+      # Fewer for the careful robot: its runs are long, and CI has 5 minutes. A run has up to three floors.
+      CAREFUL: '{{.CAREFUL | default 25}}'
       SEED: '{{.SEED | default 1}}'
       OUT: "{{.ROOT_DIR}}/build/simulate"
     cmds:

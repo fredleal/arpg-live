@@ -16,6 +16,8 @@ var defeated: Dictionary[String, int] = {}
 var killer := ""
 
 var _hero_id: int
+## The ticks of the floors before the one that is counted.
+var _ticks_before := 0
 var _last_hitter := ""
 var _over := false
 
@@ -28,14 +30,22 @@ func _init(hero_id: int) -> void:
 ## an opened situation, have no file: "unknown".
 static func kind_of(actor: SimActor) -> String:
 	var file := actor.stats.resource_path.get_file().get_basename()
-	return file if file else "unknown"
+	# A copy that a floor made stronger or weaker has no file, but its name (`FloorRules`).
+	var name := file if file else actor.stats.resource_name
+	return name if name else "unknown"
+
+
+## The run goes on in another simulation, whose ticks count from 0 again.
+func next_floor() -> void:
+	_ticks_before = ticks
+	_over = false
 
 
 ## Call it after each tick.
 func add_tick(simulation: Simulation) -> void:
 	if _over:
 		return
-	ticks = simulation.tick_count
+	ticks = _ticks_before + simulation.tick_count
 	for event: SimEvent in simulation.events:
 		_add(simulation, event)
 	if simulation.actor(_hero_id).health.is_dead():

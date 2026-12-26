@@ -32,7 +32,8 @@ save.dungeons_won += 1
 save.save_file()
 ```
 
-Options in use: `camera_shake` (true or false; without it, the reduced motion setting of the browser decides).
+Options in use: `camera_shake` (true or false; without it, the reduced motion setting of the browser decides);
+`hints_done` (which hints of the first run are over, one bit each, `HintMemory`; 0 shows all again).
 
 A file that cannot be read, or has a newer version, is renamed to `player.json.<number>.old`, and the
 game starts with empty data.

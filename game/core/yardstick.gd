@@ -15,6 +15,6 @@ static func usec() -> int:
 	return maxi(Time.get_ticks_usec() - start, 1)
 
 
-## How many yardsticks `work_usec` is, with one timed before the work and one now.
-static func count(work_usec: float, before_usec: int) -> float:
-	return work_usec / ((before_usec + usec()) / 2.0)
+## How many yardsticks `work_usec` is, with one timed before the work and one after it, or now.
+static func count(work_usec: float, before_usec: int, after_usec := 0) -> float:
+	return work_usec / ((before_usec + (after_usec if after_usec else usec())) / 2.0)
