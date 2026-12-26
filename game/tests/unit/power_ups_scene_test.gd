@@ -15,6 +15,11 @@ func test_the_run_waits_for_a_choice_and_goes_on_after_it() -> void:
 	var first: Button = rows.get_child(1)
 	assert_bool(first.has_focus()).is_true()
 
+	# A player who is pressing attack must not take a card before reading it.
+	assert_bool(first.disabled).is_true()
+	await runner.simulate_frames(60, 17)
+	assert_bool(first.disabled).is_false()
+
 	first.pressed.emit()
 	await runner.simulate_frames(3)
 

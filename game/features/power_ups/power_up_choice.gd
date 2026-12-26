@@ -5,6 +5,8 @@ extends CanvasLayer
 
 ## Two short lines fit, also upright.
 const BUTTON_SIZE := Vector2(640, 120)
+## Before the cards can be taken, so that a press meant for the fight takes none.
+const READ_SECONDS := 0.5
 
 var _world: World
 var _shown: Array[int] = []
@@ -32,6 +34,12 @@ func refresh() -> void:
 	for number: int in _shown:
 		_add_card(number)
 	(_rows.get_child(1) as Button).grab_focus()
+	get_tree().create_timer(READ_SECONDS).timeout.connect(_allow)
+
+
+func _allow() -> void:
+	for button: Button in _rows.find_children("*", "Button", false, false):
+		button.disabled = false
 
 
 func _add_card(number: int) -> void:
@@ -40,5 +48,6 @@ func _add_card(number: int) -> void:
 	var choose := func() -> void: _world.send(SimCommand.choose(hero, number))
 	var text := "POWER_" + card.title.to_upper()
 	var button := _rows.add_button("Card%d" % number, text, choose)
+	button.disabled = true
 	button.custom_minimum_size = BUTTON_SIZE
 	button.add_theme_font_size_override("font_size", 30)
