@@ -196,10 +196,17 @@ tasks:
       - scripts/measure.sh
 
   metrics:compare:
-    desc: Measure a pull request and its base into build/metrics-out/comment.md (CI only)
+    desc: Measure a pull request and its base into build/metrics-out/comment.md, fail if it got heavier (CI only)
     deps: [setup:web]
     cmds:
       - scripts/metrics.sh compare
+
+  metrics:noise:
+    desc: Compare the commit with itself, RUNS=<how many> (10), against the limits of the speed gate (docs/metrics.md)
+    vars:
+      RUNS: '{{.RUNS | default 10}}'
+    cmds:
+      - scripts/metrics.sh noise "{{.RUNS}}"
 
   metrics:collect:
     desc: Measure one merge into build/metrics-out/metrics.json (CI only)
