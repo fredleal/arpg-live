@@ -45,7 +45,8 @@ Under that, the [rules of the game run without the engine](docs/adr/0015-simulat
 
 The dates and numbers here are from the [log of the project](docs/HANDOFF.md#6-log) and the decisions.
 
-- **Merged before the review ended.** It happened to [six pull requests](docs/adr/0007-human-review.md).
+- **Merged too early.** [Six pull requests](docs/adr/0007-human-review.md) were merged before their review
+  ended or before its problems were fixed.
   The review became a check that turns red.
 - **Passed alone, failed together.** Two pull requests can each be green and break when combined. It
   [turned `night` red](docs/HANDOFF.md#6-log): a test had the number of kinds of enemies written in it, and another
