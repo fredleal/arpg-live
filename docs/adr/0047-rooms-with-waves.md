@@ -1,4 +1,4 @@
-# ADR 0046: A room is shut by turning the tiles around it into wall
+# ADR 0047: A room is shut by turning the tiles around it into wall
 
 - Status: Accepted
 - Date: 2026-12-26

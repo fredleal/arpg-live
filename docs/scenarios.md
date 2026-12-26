@@ -79,7 +79,7 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
   Like other points, an exit in a wall or outside the bounds becomes the nearest point of the floor.
   With `guard` (optional: the id of an actor other than the hero) the exit is shut while that actor lives: the hero
   does not win there until it dies, and then also wins if it already stands within the radius (ADR 0040).
-- `waves` (optional, needs `floor`): rooms that shut and release waves of enemies (ADR 0046), each as `{"area":
+- `waves` (optional, needs `floor`): rooms that shut and release waves of enemies (ADR 0047), each as `{"area":
   [x, y, width, height], "waves": [[enemy, ...], ...], "pause_ticks", "warning_ticks", "min_distance", "max_alive",
   "margin"}`, all required. `area` is in whole tiles; an `enemy` is written as an actor without `position`, `hunts`,
   `room` and `wears`, and hunts the hero.
