@@ -148,7 +148,9 @@ func _step_live() -> void:
 		record()
 	var commands := _commands
 	_commands = []
-	if not _record.is_empty():
-		for command in commands:
-			Recording.add_command(_record, simulation.tick_count + 1, command)
+	var before := simulation.tick_count
 	simulation.step(commands)
+	# While a power-up is chosen no tick goes by, and all that was asked has been ignored.
+	if not _record.is_empty() and simulation.tick_count > before:
+		for command in commands:
+			Recording.add_command(_record, simulation.tick_count, command)
