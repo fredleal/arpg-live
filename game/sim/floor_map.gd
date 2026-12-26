@@ -10,6 +10,8 @@ const WALL := "#"
 var origin: Vector2i
 ## One text per row of tiles, from the lowest y. One `FLOOR` or `WALL` per tile, from the lowest x.
 var rows: PackedStringArray
+## The floor that this one is with other doors, or null when it is no change of another.
+var base: FloorMap
 
 
 func _init(corner: Vector2i, tile_rows: PackedStringArray) -> void:
@@ -112,9 +114,19 @@ func corner_gap() -> Vector2i:
 func open_corner_gaps() -> void:
 	var gap := corner_gap()
 	while gap != Vector2i(-1, -1):
-		var row := rows[gap.y]
-		rows[gap.y] = row.substr(0, gap.x) + FLOOR + row.substr(gap.x + 1)
+		set_tile(gap, FLOOR)
 		gap = corner_gap()
+
+
+## Itself, or the floor that it is with other doors.
+func floor_of() -> FloorMap:
+	return base if base else self
+
+
+## Makes the tile at this column and row `FLOOR` or `WALL`. Only before anything has searched the
+## floor: afterwards, give the run a new map.
+func set_tile(tile: Vector2i, mark: String) -> void:
+	rows[tile.y] = rows[tile.y].substr(0, tile.x) + mark + rows[tile.y].substr(tile.x + 1)
 
 
 ## Where a step from a floor point towards `to` ends: first along x, then along y, each one as far

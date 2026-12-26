@@ -20,7 +20,9 @@ static func text(simulation: Simulation) -> String:
 		_targets(simulation) + _charges(simulation) + _potions(simulation) + _dashes(simulation)
 	)
 	var items := _items(simulation) + _chests(simulation) + _companion(simulation)
-	return lines + _blows(simulation) + _elements(simulation) + items + _arrows(simulation)
+	var skills := _blows(simulation) + _elements(simulation) + _power_ups(simulation)
+	lines += skills + items + _arrows(simulation)
+	return lines + _waves(simulation)
 
 
 ## SHA-256 of `text`, as 64 lowercase hexadecimal digits.
@@ -96,6 +98,16 @@ static func _blows(simulation: Simulation) -> String:
 	return lines
 
 
+## Nothing in a run without an offer, for the same reason as `_items`.
+static func _power_ups(simulation: Simulation) -> String:
+	var lines := ""
+	for number: int in simulation.power_ups.offered:
+		lines += "offered %d\n" % number
+	for number: int in simulation.power_ups.taken:
+		lines += "power %d\n" % number
+	return lines
+
+
 ## Only for living actors and for what has not run out, so that runs without elements keep their
 ## hash.
 static func _elements(simulation: Simulation) -> String:
@@ -120,6 +132,19 @@ static func _element_lines(actor: SimActor, tick: int) -> String:
 	if state.burn != null:
 		var values := [actor.id, state.burn.damage, state.burn.every_ticks, state.burn_next]
 		lines += "burn %d %d %d %d %d %d\n" % (values + [state.burn_until, state.burn_by])
+	return lines
+
+
+## Nothing in a run without rooms with waves, for the same reason as `_items`.
+static func _waves(simulation: Simulation) -> String:
+	var lines := ""
+	for arena: Arena in simulation.waves.arenas:
+		var values := [arena.stage, arena.wave, arena.next_wave_tick, arena.queue.size()]
+		lines += "waves %d %d %d %d\n" % values
+		for warning: Dictionary in arena.warnings:
+			var at: Vector2 = warning["at"]
+			var place := [_millimeters(at.x), _millimeters(at.y), warning["due"]]
+			lines += "warning %d %d %d\n" % place
 	return lines
 
 

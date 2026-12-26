@@ -31,3 +31,13 @@ static func can_hit(simulation: Simulation, attacker: SimActor, target: SimActor
 
 static func is_cooldown_over(last_attack_tick: int, current_tick: int, cooldown_ticks: int) -> bool:
 	return current_tick - last_attack_tick >= cooldown_ticks
+
+
+## The living others that are not its allies, in the order added (`Simulation.targets_of`).
+static func targets_of(simulation: Simulation, attacker: SimActor) -> Array[SimActor]:
+	var targets: Array[SimActor] = []
+	for each: SimActor in simulation.near.living:
+		var other := each != attacker and not each.health.is_dead()
+		if other and not allies(attacker, each):
+			targets.append(each)
+	return targets

@@ -1,4 +1,4 @@
-# ADR 0048: The companion is not an actor
+# ADR 0050: The companion is not an actor
 
 - Status: Accepted
 - Date: 2026-12-26
@@ -20,6 +20,8 @@ walking, the line of sight, the elements and the heal of the actors. Its shield 
 - Only drawing it, with the hits made by the hero: it could not be behind a wall or out of reach.
 
 ## Rationale
+
+The power-ups for companions (ADR 0048) count it as one.
 
 What is not in the list cannot be targeted, hit or bumped into. Code that asks for the actor of an event must
 know that id 0 is the companion.

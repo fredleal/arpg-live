@@ -6,6 +6,12 @@ extends RefCounted
 
 static func strike(simulation: Simulation, attacker: SimActor, target: SimActor) -> void:
 	attacker.last_attack_tick = simulation.tick_count
+	use(simulation, attacker, target)
+	PowerUpRules.second_strike(simulation, attacker, target)
+
+
+## One use of the attack on one target, without its cooldown.
+static func use(simulation: Simulation, attacker: SimActor, target: SimActor) -> void:
 	if attacker.attack.healing > 0:
 		HealerRules.heal(simulation, attacker, target)
 	elif attacker.attack.arrow_speed > 0.0:
@@ -21,7 +27,8 @@ static func damage(
 ) -> void:
 	var attacker := simulation.actor(attacker_id)
 	if used != attacker.stats.blow:
-		ElementRules.mark(simulation, target, used.element)
+		var element := PowerUpRules.element_of(simulation, attacker, used.element)
+		ElementRules.mark(simulation, target, element)
 	hurt(simulation, attacker_id, target, attacker.damage(used) + extra)
 
 

@@ -2,7 +2,8 @@ class_name Outcome
 extends RefCounted
 ## The rule that decides who won a fight of one hero against all the other actors. With an exit,
 ## the hero wins by getting to it, once the guard of the exit is dead if it has one; without an
-## exit, by being the last alive. A win is final.
+## exit, by being the last alive. A run can instead be won by living through all waves, and no run
+## is won by being the last alive while waves are still to come. A win is final.
 
 enum Result { ONGOING, WON, LOST }
 
@@ -16,7 +17,10 @@ static func of(simulation: Simulation, hero_id: int) -> Result:
 	var hero := simulation.actor(hero_id)
 	if hero.health.is_dead():
 		return Result.LOST
-	var won := simulation.targets_of(hero_id).is_empty()
+	var waves := simulation.waves
+	if waves.wins:
+		return Result.WON if waves.all_cleared() else Result.ONGOING
+	var won := waves.all_cleared() and simulation.targets_of(hero_id).is_empty()
 	if simulation.exit_radius > 0:
 		var exit := simulation.exit_point
 		var there := AttackRules.is_in_reach(hero.position, exit, simulation.exit_radius)

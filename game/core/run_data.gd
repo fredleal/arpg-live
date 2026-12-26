@@ -1,12 +1,10 @@
 class_name RunData
 extends RefCounted
-## The start of a run and the player's commands, read from plain data. Scenarios use it, and
-## recordings can. The format is in `docs/scenarios.md`. It reads no file.
+## The start of a run and the player's commands, from plain data. The format: `docs/scenarios.md`.
 
 const KEYS: Array[String] = ["seed", "bounds", "actors", "commands"]
-const OPTIONAL_KEYS: Array[String] = [
-	"developer", "floor", "exit", "chests", "loot_seed", "reactions", "companion"
-]
+const RULE_KEYS: Array[String] = ["chests", "reactions", "power_ups", "waves", "win", "companion"]
+const OPTIONAL_KEYS: Array[String] = ["developer", "floor", "exit", "loot_seed"] + RULE_KEYS
 ## One hour at 60 ticks per second. A longer run would freeze the game while it is replayed.
 const MAX_TICKS := 216000
 ## Tiles. A larger floor would be slow to search.
@@ -20,8 +18,7 @@ var last_command_tick := 0  # The highest tick that has a command.
 var _commands: Dictionary[int, Array] = {}
 
 
-## Problems go to `check`: do not advance a run that has any. The caller checks for unknown or
-## missing `KEYS` and `OPTIONAL_KEYS`.
+## Problems go to `check`: do not advance a run with any. The caller checks `KEYS` and the optional.
 static func read(data: Dictionary, check: DataCheck) -> RunData:
 	var run := RunData.new()
 	var bounds := _read_bounds(data, check)
@@ -31,23 +28,29 @@ static func read(data: Dictionary, check: DataCheck) -> RunData:
 		run.simulation.rng.reseed(check.integer(data, "loot_seed", "run"))
 	if data.has("floor"):
 		run.simulation.floor_map = _read_floor(data, bounds, check)
-	if data.has("reactions"):
-		run.simulation.reactions = ReactionData.read(data["reactions"], check)
+	ReactionData.read_into(run.simulation, data, check)
+	PowerUpData.read_into(run.simulation, data, check)
 	if data.has("exit"):
 		_read_exit(run.simulation, data["exit"], check)
 	var actors := check.list(data, "actors", "run")
 	var commands := command_list(data, check)
 	if commands.size() > MAX_TICKS:
 		check.fail("run", "at most %d commands" % MAX_TICKS)
-	elif actors.size() + commands.reduce(_count_added, 0) > MAX_ACTORS:
+	elif actors.size() + commands.reduce(_count_added, 0) + WaveData.count(data) > MAX_ACTORS:
 		check.fail("run", "at most %d actors" % MAX_ACTORS)
 	else:
 		run._read_actors(actors, check)
-		_check_guard(run.simulation, check)
-		ChestData.read_into(run.simulation, data, check)
-		CompanionData.read_into(run.simulation, data, check)
+		_read_after_actors(run.simulation, data, check)
 		run._read_commands(commands, check)
 	return run
+
+
+## The guard, rooms and chests. A guard that does not exist is taken out.
+static func _read_after_actors(into: Simulation, data: Dictionary, check: DataCheck) -> void:
+	_check_guard(into, check)
+	CompanionData.read_into(into, data, check)
+	WaveData.read_into(into, data, check)
+	ChestData.read_into(into, data, check)
 
 
 static func _count_added(count: int, command: Variant) -> int:
@@ -93,7 +96,6 @@ static func _read_exit(into: Simulation, value: Variant, check: DataCheck) -> vo
 			check.fail("exit", "'guard' must be the id of an actor other than the hero")
 
 
-## After the actors: a guard that does not exist is taken out, so that no rule looks for it.
 static func _check_guard(into: Simulation, check: DataCheck) -> void:
 	if into.exit_guard != 0 and into.actor(into.exit_guard) == null:
 		check.fail("exit", "'guard' must be the id of an actor other than the hero")
@@ -128,16 +130,14 @@ static func _is_row(row: Variant, width: int) -> bool:
 	return row.count(FloorMap.FLOOR) + row.count(FloorMap.WALL) == width
 
 
-## Steps the simulation once, with the commands of the tick that it runs.
 func advance() -> void:
 	var commands: Array[SimCommand] = []
 	commands.assign(_commands.get(simulation.tick_count + 1, []))
 	simulation.step(commands)
 
 
-## Actor ids are the positions in the list, from 1, so a hunter can name an actor that comes later.
-## All are read before any is added: a refused run is never played, and finding free places in a
-## crowd is slow, so then they are added without bodies.
+## Actor ids are the positions in the list, from 1, so a hunter can name a later actor. All are read
+## before any is added: finding free places in a crowd is slow, so a refused run adds no bodies.
 func _read_actors(actors: Array, check: DataCheck) -> void:
 	var read: Array[Dictionary] = []
 	var kinds: Array[ActorStats] = []

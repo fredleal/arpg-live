@@ -1,0 +1,134 @@
+{
+ "name": "With the trail card a dash marks with the element of the companion",
+ "seed": 1,
+ "bounds": [
+  -10,
+  -10,
+  20,
+  20
+ ],
+ "ticks": 30,
+ "actors": [
+  {
+   "position": [
+    0,
+    0
+   ],
+   "speed": 6,
+   "max_health": 100,
+   "detection": 0,
+   "attack": {
+    "damage": 0,
+    "reach": 0,
+    "cooldown_ticks": 0
+   },
+   "blow": {
+    "damage": 4,
+    "reach": 2,
+    "cooldown_ticks": 10,
+    "element": "fire"
+   },
+   "dash": {
+    "distance": 3,
+    "ticks": 10,
+    "cooldown_ticks": 60
+   }
+  },
+  {
+   "position": [
+    3,
+    0.5
+   ],
+   "speed": 6,
+   "max_health": 100,
+   "detection": 0,
+   "attack": {
+    "damage": 0,
+    "reach": 0,
+    "cooldown_ticks": 0
+   }
+  }
+ ],
+ "companion": {
+  "speed": 7,
+  "stay": 1.5,
+  "leash": 10,
+  "attack": {
+   "damage": 0,
+   "reach": 0,
+   "cooldown_ticks": 20,
+   "element": "fire"
+  }
+ },
+ "power_ups": {
+  "offer_ticks": [
+   1
+  ],
+  "table": [
+   {
+    "name": "trail",
+    "effect": "trail",
+    "reach": 1
+   }
+  ]
+ },
+ "reactions": {
+  "mark_ticks": 180,
+  "boss_limit_ticks": 45,
+  "table": [
+   {
+    "of": [
+     "fire",
+     "fire"
+    ],
+    "effect": "burn",
+    "ticks": 90,
+    "damage": 1,
+    "every_ticks": 30
+   }
+  ]
+ },
+ "commands": [
+  {
+   "tick": 2,
+   "actor": 1,
+   "choose": 1
+  },
+  {
+   "tick": 3,
+   "actor": 1,
+   "dash": [
+    1,
+    0
+   ]
+  },
+  {
+   "tick": 30,
+   "actor": 1,
+   "blow": true
+  }
+ ],
+ "expect": [
+  {
+   "tick": 30,
+   "events": [
+    {
+     "kind": "blow",
+     "actor": 1
+    },
+    {
+     "kind": "hit",
+     "actor": 1,
+     "target": 2,
+     "damage": 4
+    },
+    {
+     "kind": "reaction",
+     "actor": 1,
+     "target": 2,
+     "reaction": "burn"
+    }
+   ]
+  }
+ ]
+}

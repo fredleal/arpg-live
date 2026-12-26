@@ -37,7 +37,7 @@ the run never reaches, an empty `expect`, or a folder without scenarios is a fai
 
 To see the moment, paste the same text in "Open situation", in the scene that `situation.scene` names.
 
-## Run: `seed`, `bounds`, `floor`, `exit`, `actors`, `chests`, `commands`, `developer`, `loot_seed`, `reactions`, `companion`
+## Run: `seed`, `bounds`, `floor`, `exit`, `actors`, `chests`, `commands`, `developer`, `loot_seed`, `reactions`, `power_ups`, `waves`, `win`, `companion`
 
 A recording is this part plus `ticks` (`docs/recordings.md`).
 
@@ -79,6 +79,19 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
   Like other points, an exit in a wall or outside the bounds becomes the nearest point of the floor.
   With `guard` (optional: the id of an actor other than the hero) the exit is shut while that actor lives: the hero
   does not win there until it dies, and then also wins if it already stands within the radius (ADR 0040).
+- `waves` (optional, needs `floor`): rooms that shut and release waves of enemies (ADR 0049), each as `{"area":
+  [x, y, width, height], "waves": [[enemy, ...], ...], "pause_ticks", "warning_ticks", "min_distance", "max_alive",
+  "margin"}`, all required. `area` is in whole tiles; an `enemy` is written as an actor without `position`, `hunts`,
+  `room` and `wears`, and hunts the hero.
+  - The room shuts once the hero is `margin` meters or more inside its edges and no body touches a floor tile next
+    to it. Those tiles are wall until the last enemy of the last wave is dead.
+  - The first wave starts at once, each later one `pause_ticks` after the one before is dead.
+  - A warning lies on the middle of a floor tile drawn from `Rng`, at least `min_distance` meters from the hero, and
+    the enemy arrives there `warning_ticks` later. When the hero is then closer than that, or there is no room, a
+    new warning is put down.
+  - At most `max_alive` enemies of the room live or are warned of at once.
+  - While a room has waves to come, killing every enemy does not win a run.
+- `win` (optional): `"waves"` wins the run by living through the waves of all rooms, instead of by the exit.
 - `actors`: in the order they act. An actor's id is its place in the list, from 1. A starting position outside the
   floor is moved to the nearest point of it.
   - `position`, `speed` (meters per second), `max_health` (whole number), `detection` (meters).
@@ -179,6 +192,7 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
 - `developer` (optional, `true` or `false`, `false` without it): whether the simulation obeys developer commands.
 - `commands` (may be empty, or one packed string, see `docs/recordings.md`): `tick` (from 1), `actor`, and exactly one of `move` (`[x, y]`), `attack` (actor id),
   `dash` (`[x, y]`, a direction of any length; `[0, 0]` is taken as `[1, 0]`), `blow` (`true`),
+  `choose` (card number, see "Power-ups"),
   `take` (item id, see "Items"), `open` (chest id, see "Chests"), `drink` (`true`, see "Potions") or a developer command. Ids of actors that do not exist are allowed. Commands of the same tick apply in the order listed.
 
 ### Developer commands
@@ -222,7 +236,7 @@ Each entry has `of`, two elements in either order (one entry per pair at most), 
 
 ## Companion
 
-`companion` of the run (optional) is the one companion of the hero, actor 1 (ADR 0048):
+`companion` of the run (optional) is the one companion of the hero, actor 1 (ADR 0050):
 `{"speed": 7, "stay": 1.5, "leash": 10, "attack": {"damage": 3, "reach": 6, "cooldown_ticks": 20}}`, with `attack`
 written as that of an actor, and optional `position` (that of the hero without it), `hits_all` (`true` or `false`,
 `false` without it) and `shield_limit` (whole number, 0 without it).
@@ -234,11 +248,33 @@ written as that of an actor, and optional `position` (that of the hero without i
 - When its cooldown is over it attacks the nearest enemy of the hero within `reach` that it sees (the first in the
   list wins a tie), or with `hits_all` each of them. It hits at once and leaves the mark of its `element`. A dashing
   enemy is missed. The cooldown does not start without an enemy in reach. `prepare_ticks` and `arrow_speed` do nothing.
+- Of the power-ups, `kindle`, `trail` and `twin` count it as a companion.
+- Without a way to the hero, such as out of a room that shut, it jumps to the hero.
 - With `healing` above 0 it instead heals the hero, within `reach` and in sight, while the hero is hurt or its
   shield is below `shield_limit`. What the health does not take adds to the shield, up to `shield_limit`.
 - A shield takes damage before the health does, after armor. The `damage` of a `hit` is what the health lost.
 - A `blow` adds the whole shield to the damage of every enemy it hits, and the shield is then gone. A blow that hits
   nobody keeps it.
+
+## Power-ups
+
+`power_ups` of the run (optional) is `{"offer_ticks": [600], "table": [{"name": "kindle", "effect": "kindle"}]}`.
+Cards are named by their place in `table`, from 1. Actor 1 is the hero, and its companions are the other actors on its
+`side`.
+
+- At the end of each tick of `offer_ticks`, while the outcome of the hero is `ongoing`, up to three different cards
+  that were not taken yet are drawn from the run's random source.
+- While cards are offered no tick goes by. A `{"actor": 1, "choose": 4}` command takes an offered card; it belongs to
+  the next tick, which then runs, with the commands listed after it. Every other command, and a card that was not
+  offered, is ignored.
+- A taken card lasts until the run ends. `effect` is one of:
+  - `stat`: adds `amount` to `stat` of the hero (`damage`, `health`, `speed`, `attack_speed`, `reach` or `armor`), or
+    multiplies it with `"multiply": true`, as a modifier.
+  - `kindle`: a mark that a companion leaves is fire.
+  - `spread`: each reaction of a blow of the hero also goes off on the nearest other enemy within `reach` of its target.
+  - `trail`: a dash of the hero marks the enemies within `reach` of it, on every step, with the element of the first
+    companion whose attack has one.
+  - `twin`: a companion whose attack is allowed also attacks the nearest other enemy it reaches. Heals are not doubled.
 
 ## Items
 
@@ -290,6 +326,8 @@ written as that of an actor, and optional `position` (that of the hero without i
   - `actor` and at least one of `position`, `health`, `max_health`, `potions` (the number carried), `shield`, `order` (`"none"`, `"move"`, `"attack"`, `"take"` or
     `"open"`) or `wears` (the names of its items, weapon first, then armor and charm);
   - `companion`: where the companion is, as `[x, y]`;
+  - `living`: how many actors have not died, the hero too;
+  - `offer`: the cards offered now, as their numbers in the order drawn; `[]` means none;
   - `floor`: all the items on the floor, as `{"item": <name>, "position": [x, y]}`, in the order they got there;
   - `events`: everything that happened in that tick, in order; `[]` means nothing. An event is
     `{"kind": "blow", "actor"}`, `{"kind": "hit", "actor", "target", "damage"}`, `{"kind": "prepare", "actor", "target"}`,

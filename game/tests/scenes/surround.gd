@@ -27,9 +27,15 @@ func _ready() -> void:
 		_world.simulation.hunt(id, _hero_id)
 		_effects.track(id, Enemy.add_to(self, _world, id))
 	_hud.restart_requested.connect(func() -> void: get_tree().reload_current_scene())
+	_before_opening()
 	for tick in OPENING_TICKS:
 		_world.step()
 	_world.paused = true
+
+
+## For a scene that adds to the run before its first tick.
+func _before_opening() -> void:
+	pass
 
 
 func _unhandled_input(event: InputEvent) -> void:
