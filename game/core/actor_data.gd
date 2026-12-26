@@ -16,6 +16,7 @@ const OPTIONAL_KEYS: Array[String] = [
 	"wears",
 	"dash",
 	"blow",
+	"side",
 ]
 ## A longer dash or one that lasts more is a mistake in the data.
 const MAX_DASH_METERS := 100.0
@@ -37,11 +38,12 @@ static func read_stats(data: Dictionary, where: String, check: DataCheck) -> Act
 	if data.has("heal"):
 		stats.heal = _read_attack(data["heal"], where, "heal", check)
 	stats.haste = check.number(data, "haste", where)
+	stats.side = check.integer(data, "side", where)
 	if data.has("blow"):
 		stats.blow = _read_blow(data["blow"], where, check)
 	if data.has("dash"):
 		stats.dash = _read_dash(data["dash"], where + " dash", check)
-	for key: String in ["speed", "detection", "body_radius", "keep_distance", "haste"]:
+	for key: String in ["speed", "detection", "body_radius", "keep_distance", "haste", "side"]:
 		check.at_least(data, key, 0, where)
 	check.at_least(data, "max_health", 1, where)
 	stats.picks_up = check.boolean(data, "picks_up", where)
@@ -164,6 +166,8 @@ static func write(stats: ActorStats, position: Vector2, prey: int) -> Dictionary
 
 ## Left out when unused, so that older recordings are written as before.
 static func _write_extras(stats: ActorStats, data: Dictionary) -> void:
+	if stats.side != 0:
+		data["side"] = stats.side
 	if stats.picks_up:
 		data["picks_up"] = true
 	if stats.drops != null:

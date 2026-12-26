@@ -48,9 +48,10 @@ static func _is_hurt(friend: SimActor) -> bool:
 static func _neediest(simulation: Simulation, healer: SimActor, meters: float) -> SimActor:
 	var found: SimActor = null
 	var most := -1
-	for each: SimActor in simulation.targets_of(healer.id):
+	for each: SimActor in simulation.actors():
 		var lost := each.health.maximum - each.health.current
-		if lost <= most or not AttackRules.same_side(healer, each):
+		var other := each != healer and not each.health.is_dead()
+		if not other or lost <= most or not AttackRules.same_side(healer, each):
 			continue
 		# The line of sight last: it is the costly part.
 		var near := AttackRules.is_in_reach(healer.position, each.position, meters)

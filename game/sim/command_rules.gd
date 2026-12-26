@@ -7,6 +7,7 @@ const DEAD_ACTOR := "dead actor"
 const UNKNOWN_TARGET := "unknown target"
 const DEAD_TARGET := "dead target"
 const OWN_TARGET := "own target"
+const FRIENDLY_TARGET := "friendly target"
 const NO_ATTACK := "no attack"
 const DEVELOPER_OFF := "developer commands off"
 const NO_PICKUP := "no pickup"
@@ -37,6 +38,7 @@ const REASONS: Array[String] = [
 	FULL_HEALTH,
 	NO_BLOW,
 	BLOW_NOT_READY,
+	FRIENDLY_TARGET,
 ]
 
 
@@ -130,4 +132,6 @@ static func _why_no_attack(simulation: Simulation, attacker: SimActor, id: int) 
 		return ""
 	if target == null:
 		return UNKNOWN_TARGET
-	return OWN_TARGET if target == attacker else DEAD_TARGET
+	if target == attacker:
+		return OWN_TARGET
+	return DEAD_TARGET if target.health.is_dead() else FRIENDLY_TARGET

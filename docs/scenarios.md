@@ -90,7 +90,7 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
     was `attack`. Otherwise it uses `attack`.
   - `heal` (optional): makes a hunter a healer. Written as `attack`, plus `healing` (whole number above 0): the health
     it gives its target, up to the maximum. Its `damage` and `arrow_speed` are 0, and `healing` is allowed only here.
-    Its friends are the living actors that hunt the same prey, not itself.
+    Its friends are the living actors on its side (see `side`), not itself.
     - It walks into `reach` of a friend that is hurt and prepares (a `prepare` event), then heals it (a `heal` event). It
       chooses the friend that lost the most health, of those it sees within `reach`, or else within `detection`. The
       first in the list wins a tie. It does this also while it does not notice its prey, as long as that one lives.
@@ -112,7 +112,7 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
   - `blow` (optional): an attack that only hits, written as `attack`, without `arrow_speed` and `directions`: what a
     `blow` command does (ADR 0041). Without it the actor cannot strike all around.
     - The actor stands for `prepare_ticks`, keeping its order, and then every enemy in `reach` that no wall hides is
-      hit once, in the order of the actors: a `blow` event, then the `hit` events. A dashing enemy is missed.
+      hit once (no friend, see `side`), in the order of the actors: a `blow` event, then the `hit` events. A dashing enemy is missed.
     - The next blow is allowed `cooldown_ticks` after this one lands. A dash gives it up, at no cooldown.
   - `haste` (optional, never negative, 0 without it): below half of its maximum health the actor walks this many times
     as fast, and each `cooldown_ticks` is divided by it. Preparations stay as long.
@@ -128,15 +128,14 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
     attacker, cancels the preparation.
   - An attack with `arrow_speed` above 0 shoots an arrow where it would hit. The arrow is aimed at where the target
     is at that tick and flies straight, from the next tick on, as far as `reach`. It hits the first living actor that
-    comes within 0.4 m of its line with no wall between, except the archer and the actors that hunt the same prey as
-    the archer. It ends at that hit, at a wall, at the bounds or at the end of its range. Arrows fly after the
+    comes within 0.4 m of its line with no wall between, except the archer and its friends (see `side`). It ends at that hit, at a wall, at the bounds or at the end of its range. Arrows fly after the
     commands of a tick and before the actors act, in the order they were shot, also when their archer is dead.
   - An attack with `charge_speed` above 0 is a charge (ADR 0039). It needs `prepare_ticks` above 0, and has no
     `arrow_speed` or `healing`; only it may have `stun_ticks`. When the preparation begins, its lane is set: from the
     attacker toward the target, as far as `reach`, cut where the floor or the `room` of the attacker ends. When the
     preparation ends, hit or miss, the attacker runs along the lane from the next tick on, and does nothing else.
     - It passes through bodies. Each living actor whose center it comes within the sum of the two body radii (at least
-      0.4 m), with no wall between, takes the damage once, except those that hunt the same prey as the attacker.
+      0.4 m), with no wall between, takes the damage once, except the friends of the attacker (see `side`).
     - A dashing actor is missed, as by blows and arrows.
     - At the end of the lane the cooldown counts, and the attacker takes the nearest free spot when it is in a body.
     - A lane that was cut short ends in a `stun` event: for `stun_ticks` ticks the attacker does nothing.
@@ -153,6 +152,12 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
   - `keep_distance` (optional, meters, 0 without it): a hunter that notices its prey closer than this steps away
     from it instead of attacking. When the step would take it less than half a step farther, it attacks.
   - `hunts` (optional): id of another actor. This actor then gives itself its orders.
+  - `side` (optional, whole number, never negative; 0, as without it, is no side): who the actor fights with. Two actors are friends when both have the same
+    side. When one of them has none, they are friends when they hunt the same prey. Arrows, blows and charges pass
+    friends by, and a healer heals only friends.
+    - Friends with the same side are not targets of each other either: an attack order on one is ignored, a hunter does
+      not go for one it hunts, and they do not count as enemies left for the `outcome`. Friends only by their prey can
+      still be ordered to attack each other.
   - `wears` (optional): the items it has at the start, as a list like the `items` of `drops` without `weight`, at
     most one of each kind. It starts at full health, with what they add.
   - `picks_up` (optional, `true` or `false`, `false` without it): the actor picks items up (see "Items").
