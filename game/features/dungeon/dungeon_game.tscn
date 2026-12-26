@@ -31,6 +31,8 @@
 
 [ext_resource type="PackedScene" path="res://features/hints/hints.tscn" id="32_hints"]
 
+[ext_resource type="PackedScene" path="res://features/save_notice/save_notice.tscn" id="33_notice"]
+
 [node name="DungeonGame" type="Node3D"]
 script = ExtResource("1_test")
 
@@ -157,3 +159,5 @@ camera = NodePath("../IsoCamera")
 avoid = [NodePath("../Menu/Pause"), NodePath("../FightSounds/Buttons/Sound"), NodePath("../Hud/Shake"), NodePath("../Hud/HeroHealth"), NodePath("../Hud/EnemyHealth"), NodePath("../Hud/Seed"), NodePath("../Hud/Floor"), NodePath("../LootView/Hud/Panel"), NodePath("../Minimap/Box"), NodePath("../Dash/Layer/Button"), NodePath("../Blow/Layer/Button"), NodePath("../PotionButton/Drink"), NodePath("../ExitMarker/Layer/Sign")]
 
 [node name="Menu" parent="." instance=ExtResource("26_menu")]
+
+[node name="SaveNotice" parent="." instance=ExtResource("33_notice")]

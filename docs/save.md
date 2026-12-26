@@ -35,8 +35,13 @@ save.save_file()
 Options in use: `camera_shake` (true or false; without it, the reduced motion setting of the browser decides);
 `hints_done` (which hints of the first run are over, one bit each, `HintMemory`; 0 shows all again).
 
-A file that cannot be read, or has a newer version, is renamed to `player.json.<number>.old`, and the
-game starts with empty data.
+A file that cannot be read, is larger than 1 MB or has a newer version is renamed to
+`player.json.<number>.old`, and the game starts with empty data. A save is written to `player.json.new`
+first and then renamed, so that a full storage leaves the old one whole.
+
+The player is told about a refused save, and once per visit about a save that cannot be kept (`SaveNews`,
+`SaveNotice`). In a browser the write itself succeeds when the storage is blocked or full, so
+`BrowserStorage` asks the engine and listens for its message about a failed copy to IndexedDB.
 
 ## Changing the format
 
