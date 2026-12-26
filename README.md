@@ -16,10 +16,10 @@ a second agent. CI merges what passes into the branch `night`, and only Fred mer
 
 ## What you can play today
 
-- **The game:** fight through a dungeon made from a number, the seed. A boss guards the exit. Click or tap the floor to
-  walk, and an enemy to attack it; a keyboard or a gamepad works too. The hero can dash, strike all around, drink
-  potions, open chests and wear what enemies drop. A win opens the next dungeon, a loss the same one. Choose a seed on
-  the title, or add `?seed=7` to the address.
+- **The game:** fight through three floors made from a number, the seed. A boss guards the last exit. Click or tap the
+  floor to walk, and an enemy to attack it; a keyboard or a gamepad works too. The hero can dash, strike all around,
+  drink potions, open chests and wear what enemies drop. A win opens the next seed, a loss starts the same one again.
+  Choose a seed on the title, or add `?seed=7` to the address.
 - **Where:** the **Next version** address above has the dungeon first. The **Play** address has the last release, which
   may still be the first prototype: one room and one enemy.
 - **Other test scenes:** [`?scene=start`](https://arpg-live-staging.vercel.app/?scene=start) lists them all.
