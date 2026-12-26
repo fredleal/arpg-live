@@ -11,7 +11,7 @@ estimates, reviewed at each weekly retro.
 | M3 MVP | Started early, Dec 25 (planned Feb 9 – Mar 8) | Boss, loot, versioned save, golden image, performance lane | A full run is playable; the whole pipeline is live |
 | M4 Portfolio | Mar 9 – Mar 29 | Site with devlog, README case study, agent metrics, demo video | The project can be shown in a 10-minute interview |
 
-Already in the game from M3: the boss, loot and the save of the player. Still missing: golden images (#225), a check
+Already in the game from M3: the boss, loot, the save of the player and golden images. Still missing: a check
 that stops a slower game (#226), three floors (#219) and numbers that make a fair run (#220).
 
 Still open from the finished milestones: the Discord notifications (M0) and the subscription decision (M1, ADR 0006).

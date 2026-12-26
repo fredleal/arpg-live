@@ -1,0 +1,22 @@
+# Golden pictures
+
+```bash
+task setup:browser     # once
+task golden            # fails if a chosen scene looks different, about 3 minutes
+task golden:accept     # the change is on purpose: then commit tools/web/golden
+```
+
+`tools/web/golden/` has the approved pictures of eight test scenes (`scripts/golden.sh`), wide and upright, at half
+size: about 800 KB together. Git keeps every old version, so accept only real changes and add a scene only if it shows
+something that the eight do not.
+
+On a pull request, the `golden` job takes new pictures and compares them. One different pixel fails it, and so the
+required check `godot-build`. The log names each scene, and the artifact `golden` has one picture per changed scene
+with before, after and the difference (changed pixels in magenta). The preview comment shows the changes too
+([screens.md](screens.md)).
+
+The pictures are taken as in `task screens`: one tick per frame, paused 30 ticks after the scene opens, and drawn
+without a graphics card, so the same commit gives the same pixels.
+
+If `task golden` fails on a branch that did not change the game, the approved pictures are out of date: two pull
+requests changed the same scene. Accept in a pull request of its own.

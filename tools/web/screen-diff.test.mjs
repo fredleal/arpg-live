@@ -47,3 +47,11 @@ test("each changed shape is a row of the picture", () => {
   const { height } = comparisonPicture([[black, oneWhite], [black, oneWhite]]);
   assert.equal(height, 1 + 16 + 1);
 });
+
+test("a small picture is shown at its own size, with the changed pixels marked", () => {
+  const { width, data } = comparisonPicture([[black, oneWhite]], true);
+  assert.equal(width, 3 * 2 + 2 * 16);
+  // The second pixel of the difference, after two pictures and two gaps.
+  assert.deepEqual([...data.slice((2 * (2 + 16) + 1) * 4, (2 * (2 + 16) + 2) * 4)], [255, 0, 255, 255]);
+  assert.deepEqual(oneWhite.data.slice(0, 4), Uint8Array.from(BLACK));
+});

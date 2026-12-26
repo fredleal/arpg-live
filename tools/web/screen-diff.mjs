@@ -42,7 +42,7 @@ export function compareScreens(before, after) {
 const blank = (width, height) => ({ width, height, data: new Uint8Array(width * height * 4).fill(255) });
 
 // Half the width and height, each pixel the average of four.
-function half(image) {
+export function half(image) {
   const small = blank(Math.ceil(image.width / 2), Math.ceil(image.height / 2));
   for (let y = 0; y < small.height; y++) {
     for (let x = 0; x < small.width; x++) {
@@ -57,18 +57,22 @@ function half(image) {
   return small;
 }
 
+// A copy, because `difference` draws into what it gets.
+const whole = (image) => ({ ...image, data: Uint8Array.from(image.data) });
+
 // The new picture in dim gray, with the changed pixels in a color that stands out.
-function difference(before, after) {
+function difference(before, after, shrink) {
   const { changed } = diffPixels(before, after);
-  const image = half(after);
+  const image = shrink(after);
+  const scale = Math.round(after.width / image.width);
   for (let i = 0; i < image.data.length; i += 4) {
     const gray = 64 + Math.round((image.data[i] + image.data[i + 1] + image.data[i + 2]) / 12);
     image.data.set([gray, gray, gray, 255], i);
   }
   changed.forEach((isChanged, i) => {
     if (!isChanged) return;
-    const x = Math.floor((i % after.width) / 2);
-    const y = Math.floor(i / after.width / 2);
+    const x = Math.floor((i % after.width) / scale);
+    const y = Math.floor(i / after.width / scale);
     image.data.set(MARK, (y * image.width + x) * 4);
   });
   return image;
@@ -81,9 +85,11 @@ function paste(target, image, left, top) {
   }
 }
 
-// One row per pair of `[before, after]`: before, after and the difference, at half size.
-export function comparisonPicture(pairs) {
-  const rows = pairs.map(([before, after]) => [half(before), half(after), difference(before, after)]);
+// One row per pair of `[before, after]`: before, after and the difference, at half size, or as they are with
+// `fullSize`, for pictures that are already small.
+export function comparisonPicture(pairs, fullSize = false) {
+  const shrink = fullSize ? whole : half;
+  const rows = pairs.map(([before, after]) => [shrink(before), shrink(after), difference(before, after, shrink)]);
   const widthOf = (row) => row.reduce((sum, image) => sum + image.width + GAP, -GAP);
   const heightOf = (row) => Math.max(...row.map((image) => image.height));
   const picture = blank(Math.max(...rows.map(widthOf)), rows.reduce((sum, row) => sum + heightOf(row) + GAP, -GAP));
