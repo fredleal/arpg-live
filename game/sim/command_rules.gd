@@ -79,6 +79,9 @@ static func _why_no_order(simulation: Simulation, subject: SimActor, command: Si
 
 ## What a reaction keeps an actor from: dashing and striking while held, striking while blind.
 static func _why_unable(simulation: Simulation, subject: SimActor, kind: SimCommand.Kind) -> String:
+	# A developer command is obeyed, whatever the actor is in.
+	if kind not in [SimCommand.Kind.DASH, SimCommand.Kind.BLOW]:
+		return ""
 	if ElementRules.is_held(simulation, subject):
 		return HELD
 	var blinded := kind == SimCommand.Kind.BLOW and ElementRules.is_blind(simulation, subject)

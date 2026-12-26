@@ -69,3 +69,25 @@ func _marked() -> Simulation:
 	simulation.add_actor(stats, Vector2.ZERO)
 	ElementRules.mark(simulation, simulation.actor(1), ElementState.Element.WATER)
 	return simulation
+
+
+func test_a_frozen_actor_still_obeys_the_developer() -> void:
+	var simulation := _marked()
+	simulation.allows_developer = true
+	var freeze := TABLE.find(ElementState.Element.WATER, ElementState.Element.WATER)
+	ElementRules.set_off(simulation, simulation.actor(1), simulation.actor(1), freeze)
+	simulation.step([SimCommand.kill(1)])
+	assert_bool(simulation.actor(1).health.is_dead()).is_true()
+
+
+func test_a_burn_shorter_than_its_first_bite_never_bites() -> void:
+	var simulation := _marked()
+	var burn := Reaction.new()
+	burn.effect = Reaction.Effect.BURN
+	burn.ticks = 10
+	burn.every_ticks = 20
+	burn.damage = 4
+	ElementRules.set_off(simulation, simulation.actor(1), simulation.actor(1), burn)
+	for tick in 30:
+		simulation.step()
+	assert_int(simulation.actor(1).health.current).is_equal(10)

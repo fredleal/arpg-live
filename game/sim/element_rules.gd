@@ -135,7 +135,8 @@ static func _ignite(
 	simulation: Simulation, striker: SimActor, target: SimActor, reaction: Reaction
 ) -> void:
 	var state := target.elements
-	state.burn = reaction
+	# A burn that ends before its first bite is none.
+	state.burn = reaction if reaction.every_ticks <= reaction.ticks else null
 	state.burn_by = striker.id
 	state.burn_next = simulation.tick_count + reaction.every_ticks
 	state.burn_until = simulation.tick_count + reaction.ticks
