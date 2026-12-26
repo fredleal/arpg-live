@@ -1,0 +1,117 @@
+{
+ "name": "The shield stops at its limit, and the blow of the hero spends it as extra damage",
+ "seed": 1,
+ "bounds": [
+  -10,
+  -10,
+  20,
+  20
+ ],
+ "ticks": 300,
+ "actors": [
+  {
+   "position": [
+    0,
+    0
+   ],
+   "speed": 6,
+   "max_health": 20,
+   "detection": 0,
+   "attack": {
+    "damage": 0,
+    "reach": 0,
+    "cooldown_ticks": 0
+   },
+   "blow": {
+    "damage": 4,
+    "reach": 2,
+    "cooldown_ticks": 10
+   }
+  },
+  {
+   "position": [
+    1,
+    0
+   ],
+   "speed": 6,
+   "max_health": 100,
+   "detection": 0,
+   "attack": {
+    "damage": 0,
+    "reach": 0,
+    "cooldown_ticks": 0
+   }
+  },
+  {
+   "position": [
+    -1,
+    0
+   ],
+   "speed": 6,
+   "max_health": 100,
+   "detection": 0,
+   "attack": {
+    "damage": 0,
+    "reach": 0,
+    "cooldown_ticks": 0
+   }
+  }
+ ],
+ "companion": {
+  "speed": 7,
+  "stay": 1.5,
+  "leash": 10,
+  "shield_limit": 12,
+  "attack": {
+   "damage": 0,
+   "reach": 6,
+   "cooldown_ticks": 90,
+   "healing": 5
+  }
+ },
+ "commands": [
+  {
+   "tick": 200,
+   "actor": 1,
+   "blow": true
+  }
+ ],
+ "expect": [
+  {
+   "tick": 199,
+   "actor": 1,
+   "shield": 12
+  },
+  {
+   "tick": 200,
+   "events": [
+    {
+     "kind": "blow",
+     "actor": 1
+    },
+    {
+     "kind": "hit",
+     "actor": 1,
+     "target": 2,
+     "damage": 16
+    },
+    {
+     "kind": "hit",
+     "actor": 1,
+     "target": 3,
+     "damage": 16
+    }
+   ]
+  },
+  {
+   "tick": 200,
+   "actor": 1,
+   "shield": 0
+  },
+  {
+   "tick": 271,
+   "actor": 1,
+   "shield": 5
+  }
+ ]
+}

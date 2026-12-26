@@ -6,7 +6,9 @@ extends RefCounted
 ## Meters.
 const TOLERANCE := 0.001
 ## What an actor expectation can check.
-const CHECKS: Array[String] = ["position", "health", "order", "max_health", "wears", "potions"]
+const CHECKS: Array[String] = [
+	"position", "health", "order", "max_health", "wears", "potions", "shield"
+]
 ## What an expectation can have besides its tick.
 const OPTIONAL_KEYS: Array[String] = [
 	"actor",
@@ -18,7 +20,9 @@ const OPTIONAL_KEYS: Array[String] = [
 	"max_health",
 	"wears",
 	"floor",
-	"potions"
+	"potions",
+	"shield",
+	"companion"
 ]
 ## In the order of `Outcome.Result`.
 const OUTCOMES: Array[String] = ["ongoing", "won", "lost"]
@@ -51,6 +55,10 @@ static func read(value: Variant, where: String, check: DataCheck) -> ScenarioExp
 		if data.keys().size() > 2:
 			check.fail(where, "has 'floor' or an actor, not both")
 		ScenarioFloor.check_list(data, where, check)
+	elif data.has("companion"):
+		if data.keys().size() > 2:
+			check.fail(where, "has 'companion' or an actor, not both")
+		expectation._position = check.point(data, "companion", where)
 	elif data.has("outcome"):
 		expectation._read_outcome(where, check)
 	else:
@@ -64,6 +72,8 @@ func differences(simulation: Simulation) -> PackedStringArray:
 		return _event_differences(simulation)
 	if _data.has("floor"):
 		return ScenarioFloor.differences(_data["floor"], simulation)
+	if _data.has("companion"):
+		return ScenarioCompanion.differences(_position, simulation)
 	if _data.has("outcome"):
 		return _outcome_differences(simulation)
 	var actor := simulation.actor(_actor)
@@ -93,6 +103,8 @@ func _gear_differences(actor: SimActor) -> PackedStringArray:
 		found.append(message % [_actor, "wears", _data["wears"], titles])
 	if _data.has("potions") and actor.potions != _data["potions"]:
 		found.append(message % [_actor, "potions", _data["potions"], actor.potions])
+	if _data.has("shield") and actor.shield != _data["shield"]:
+		found.append(message % [_actor, "shield", _data["shield"], actor.shield])
 	return found
 
 

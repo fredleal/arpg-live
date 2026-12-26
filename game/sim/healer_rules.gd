@@ -35,6 +35,10 @@ static func tends(simulation: Simulation, healer: SimActor) -> bool:
 ## Another healer may have been faster: a heal that gives nothing did not happen.
 static func heal(simulation: Simulation, healer: SimActor, friend: SimActor) -> void:
 	var given := friend.health.heal(healer.attack.healing)
+	var companion := healer.stats as CompanionStats
+	if companion != null:
+		var spilled := healer.attack.healing - given
+		friend.shield = mini(friend.shield + spilled, companion.shield_limit)
 	if given > 0:
 		simulation.events.append(SimEvent.new(SimEvent.Kind.HEAL, healer.id, friend.id, given))
 

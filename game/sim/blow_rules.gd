@@ -43,15 +43,18 @@ static func enemies_near(
 
 
 ## All are hit first, and then the reactions go off, so that no one is hit after it died of one.
+## The shield is extra damage on each of them, and is spent when there is one.
 static func _strike(simulation: Simulation, striker: SimActor) -> void:
 	var used := striker.stats.blow
 	var reacting: Dictionary[SimActor, Reaction] = {}
+	var shield := striker.shield
 	for target: SimActor in reached(simulation, striker):
 		if target.is_dashing(simulation.tick_count):
 			continue
 		var reaction := ElementRules.take_mark(simulation, target, used.element)
 		if reaction != null:
 			reacting[target] = reaction
-		StrikeRules.damage(simulation, striker.id, target, used)
+		StrikeRules.damage(simulation, striker.id, target, used, shield)
+		striker.shield = 0
 	for target: SimActor in reacting:
 		ElementRules.set_off(simulation, striker, target, reacting[target])

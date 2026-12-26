@@ -20,10 +20,8 @@ var exit_guard: int  # Actor id that keeps the exit shut while it lives, or 0 (`
 var allows_developer: bool
 var winner: int  # Actor id of who has won for good, or 0 (`Outcome.settle`).
 var rng: Rng
-## What happened in the last tick.
-var events: Array[SimEvent] = []
-## The arrows in the air, in the order they were shot.
-var arrows: Array[Arrow] = []
+var events: Array[SimEvent] = []  # What happened in the last tick.
+var arrows: Array[Arrow] = []  # Those in the air, in the order they were shot.
 ## The commands the last tick ignored, each as `command` and `reason` (`CommandRules`).
 var ignored: Array[Dictionary] = []
 ## What lies on the floor, in the order it got there.
@@ -35,6 +33,7 @@ var items_laid: int
 ## In the order of their ids.
 var chests: Array[Chest] = []
 var reactions: ReactionTable  # Without it elements do nothing (`ElementRules`).
+var companion: SimActor  # Not one of the actors (`CompanionRules`). Null without one.
 
 var _actors: Dictionary[int, SimActor] = {}
 var _routes: FloorRoutes
@@ -96,6 +95,7 @@ func step(commands: Array[SimCommand] = []) -> void:
 	for command: SimCommand in commands:
 		_obey(command)
 	ArrowRules.fly(self)
+	CompanionRules.act(self)
 	for each: SimActor in near.living:
 		if not each.health.is_dead() and each.first_tick <= tick_count:
 			TargetRules.choose(self, each)

@@ -1,0 +1,123 @@
+{
+ "name": "A lightning robot hits every enemy close to it and none farther away",
+ "seed": 1,
+ "bounds": [
+  -10,
+  -10,
+  20,
+  20
+ ],
+ "ticks": 41,
+ "actors": [
+  {
+   "position": [
+    0,
+    0
+   ],
+   "speed": 6,
+   "max_health": 100,
+   "detection": 0,
+   "attack": {
+    "damage": 0,
+    "reach": 0,
+    "cooldown_ticks": 0
+   }
+  },
+  {
+   "position": [
+    2,
+    0
+   ],
+   "speed": 6,
+   "max_health": 100,
+   "detection": 0,
+   "attack": {
+    "damage": 0,
+    "reach": 0,
+    "cooldown_ticks": 0
+   }
+  },
+  {
+   "position": [
+    0,
+    2
+   ],
+   "speed": 6,
+   "max_health": 100,
+   "detection": 0,
+   "attack": {
+    "damage": 0,
+    "reach": 0,
+    "cooldown_ticks": 0
+   }
+  },
+  {
+   "position": [
+    5,
+    0
+   ],
+   "speed": 6,
+   "max_health": 100,
+   "detection": 0,
+   "attack": {
+    "damage": 0,
+    "reach": 0,
+    "cooldown_ticks": 0
+   }
+  }
+ ],
+ "companion": {
+  "speed": 7,
+  "stay": 1.5,
+  "leash": 10,
+  "hits_all": true,
+  "attack": {
+   "damage": 2,
+   "reach": 2.5,
+   "cooldown_ticks": 40,
+   "element": "lightning"
+  }
+ },
+ "commands": [],
+ "expect": [
+  {
+   "tick": 1,
+   "events": [
+    {
+     "kind": "hit",
+     "actor": 0,
+     "target": 2,
+     "damage": 2
+    },
+    {
+     "kind": "hit",
+     "actor": 0,
+     "target": 3,
+     "damage": 2
+    }
+   ]
+  },
+  {
+   "tick": 41,
+   "events": [
+    {
+     "kind": "hit",
+     "actor": 0,
+     "target": 2,
+     "damage": 2
+    },
+    {
+     "kind": "hit",
+     "actor": 0,
+     "target": 3,
+     "damage": 2
+    }
+   ]
+  },
+  {
+   "tick": 41,
+   "actor": 4,
+   "health": 100
+  }
+ ]
+}

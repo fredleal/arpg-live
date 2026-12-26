@@ -32,11 +32,11 @@ static func read_stats(data: Dictionary, where: String, check: DataCheck) -> Act
 	# Optional: without them the actor has no body and never steps back.
 	stats.body_radius = check.number(data, "body_radius", where)
 	stats.keep_distance = check.number(data, "keep_distance", where)
-	stats.attack = _read_attack(data.get("attack", {}), where, "attack", check)
+	stats.attack = read_attack(data.get("attack", {}), where, "attack", check)
 	if data.has("volley"):
-		stats.volley = _read_attack(data["volley"], where, "volley", check)
+		stats.volley = read_attack(data["volley"], where, "volley", check)
 	if data.has("heal"):
-		stats.heal = _read_attack(data["heal"], where, "heal", check)
+		stats.heal = read_attack(data["heal"], where, "heal", check)
 	stats.haste = check.number(data, "haste", where)
 	stats.side = check.integer(data, "side", where)
 	if data.has("blow"):
@@ -60,7 +60,7 @@ static func read_worn(data: Dictionary, where: String, check: DataCheck) -> Arra
 	return LootData.read_worn(check.list(data, "wears", where), where + " wears", check)
 
 
-static func _read_attack(
+static func read_attack(
 	value: Variant, where: String, name: String, check: DataCheck
 ) -> AttackStats:
 	var data := check.object(
@@ -89,7 +89,7 @@ static func _read_attack(
 
 ## A blow is an attack that only hits: it has no target to aim an arrow or a heal at.
 static func _read_blow(value: Variant, where: String, check: DataCheck) -> AttackStats:
-	var blow := _read_attack(value, where, "blow", check)
+	var blow := read_attack(value, where, "blow", check)
 	if blow.arrow_speed > 0.0 or blow.directions > 0:
 		check.fail(where, "'blow' has no 'arrow_speed' and no 'directions'")
 	return blow
@@ -122,7 +122,7 @@ static func write(stats: ActorStats, position: Vector2, prey: int) -> Dictionary
 		"speed": stats.speed,
 		"max_health": stats.max_health,
 		"detection": stats.detection,
-		"attack": _attack_data(stats.attack),
+		"attack": attack_data(stats.attack),
 	}
 	# Left out at 0, so that older recordings are written as before.
 	if stats.body_radius > 0:
@@ -130,9 +130,9 @@ static func write(stats: ActorStats, position: Vector2, prey: int) -> Dictionary
 	if stats.keep_distance > 0.0:
 		data["keep_distance"] = stats.keep_distance
 	if stats.volley != null:
-		data["volley"] = _attack_data(stats.volley)
+		data["volley"] = attack_data(stats.volley)
 	if stats.heal != null:
-		data["heal"] = _attack_data(stats.heal)
+		data["heal"] = attack_data(stats.heal)
 	if stats.haste > 0.0:
 		data["haste"] = stats.haste
 	if prey != 0:
@@ -154,11 +154,11 @@ static func _write_extras(stats: ActorStats, data: Dictionary) -> void:
 	if stats.dash != null:
 		data["dash"] = DashData.write(stats.dash)
 	if stats.blow != null:
-		data["blow"] = _attack_data(stats.blow)
+		data["blow"] = attack_data(stats.blow)
 
 
 ## An actor without an attack, such as a training target, is written with all zeros.
-static func _attack_data(attack: AttackStats) -> Dictionary:
+static func attack_data(attack: AttackStats) -> Dictionary:
 	if attack == null:
 		return {"damage": 0, "reach": 0, "cooldown_ticks": 0}
 	var data := {"damage": attack.damage, "reach": attack.reach}

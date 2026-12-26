@@ -17,17 +17,21 @@ static func strike(simulation: Simulation, attacker: SimActor, target: SimActor)
 ## The damage of `used`, an attack of `attacker_id`, lands on `target`, which may die of it. It
 ## leaves the mark of its element, except a blow, which finishes (`ElementRules`).
 static func damage(
-	simulation: Simulation, attacker_id: int, target: SimActor, used: AttackStats
+	simulation: Simulation, attacker_id: int, target: SimActor, used: AttackStats, extra := 0
 ) -> void:
 	var attacker := simulation.actor(attacker_id)
 	if used != attacker.stats.blow:
 		ElementRules.mark(simulation, target, used.element)
-	hurt(simulation, attacker_id, target, attacker.damage(used))
+	hurt(simulation, attacker_id, target, attacker.damage(used) + extra)
 
 
-## `amount` less the armor comes off the health of `target`, on the account of `attacker_id`.
+## `amount` less the armor comes off the shield and then the health of `target`, on the account of
+## `attacker_id`. The event tells what the health lost.
 static func hurt(simulation: Simulation, attacker_id: int, target: SimActor, amount: int) -> void:
 	var taken := 0 if target.invincible else target.taken(amount)
+	var shielded := mini(target.shield, taken)
+	target.shield -= shielded
+	taken -= shielded
 	target.health.apply_damage(taken)
 	simulation.events.append(SimEvent.new(SimEvent.Kind.HIT, attacker_id, target.id, taken))
 	if target.health.is_dead():

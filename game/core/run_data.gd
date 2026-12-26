@@ -5,7 +5,7 @@ extends RefCounted
 
 const KEYS: Array[String] = ["seed", "bounds", "actors", "commands"]
 const OPTIONAL_KEYS: Array[String] = [
-	"developer", "floor", "exit", "chests", "loot_seed", "reactions"
+	"developer", "floor", "exit", "chests", "loot_seed", "reactions", "companion"
 ]
 ## One hour at 60 ticks per second. A longer run would freeze the game while it is replayed.
 const MAX_TICKS := 216000
@@ -15,8 +15,7 @@ const MAX_FLOOR_SIDE := 256
 const MAX_ACTORS := 1000
 
 var simulation: Simulation
-## The highest tick that has a command.
-var last_command_tick := 0
+var last_command_tick := 0  # The highest tick that has a command.
 
 var _commands: Dictionary[int, Array] = {}
 
@@ -45,8 +44,8 @@ static func read(data: Dictionary, check: DataCheck) -> RunData:
 	else:
 		run._read_actors(actors, check)
 		_check_guard(run.simulation, check)
-		if data.has("chests"):
-			ChestData.read_into(run.simulation, check.list(data, "chests", "run"), check)
+		ChestData.read_into(run.simulation, data, check)
+		CompanionData.read_into(run.simulation, data, check)
 		run._read_commands(commands, check)
 	return run
 

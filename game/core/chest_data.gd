@@ -4,7 +4,10 @@ extends RefCounted
 
 
 ## Adds the chests to `simulation`, whose floor and actors are already there.
-static func read_into(simulation: Simulation, values: Array, check: DataCheck) -> void:
+static func read_into(simulation: Simulation, run: Dictionary, check: DataCheck) -> void:
+	if not run.has("chests"):
+		return
+	var values := check.list(run, "chests", "run")
 	if values.size() > RunData.MAX_ACTORS:
 		check.fail("run", "at most %d chests" % RunData.MAX_ACTORS)
 		return

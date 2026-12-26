@@ -36,6 +36,9 @@ func _ready() -> void:
 	_effects.follow(_world)
 	_loot.follow(_world, HERO_ID)
 	_chests.follow(_world, HERO_ID)
+	var companion := CompanionView.new()
+	add_child(companion)
+	companion.follow(_world)
 	_hud.restart_requested.connect(func() -> void: open(_text))
 	open(FileAccess.get_file_as_string(DEFAULT_RECORDING))
 	if OS.has_feature("web"):

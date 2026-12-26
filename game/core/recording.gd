@@ -31,6 +31,8 @@ static func of_start(simulation: Simulation) -> Dictionary:
 		data["developer"] = true
 	if simulation.reactions != null:
 		data["reactions"] = ReactionData.write(simulation.reactions)
+	if simulation.companion != null:
+		data["companion"] = CompanionData.write(simulation.companion)
 	return data
 
 
