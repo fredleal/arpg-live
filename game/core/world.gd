@@ -96,7 +96,9 @@ func play(data: Dictionary) -> PackedStringArray:
 func open(data: Dictionary) -> PackedStringArray:
 	var check := DataCheck.new()
 	var run := Recording.read(data, check)
-	var drawn := simulation.actors().filter(func(each: SimActor) -> bool: return not each.added)
+	var drawn := simulation.actors().filter(
+		func(each: SimActor) -> bool: return not each.added and each.first_tick == 0
+	)
 	var count := run.simulation.actors().size()
 	var fits := drawn.is_empty() or count == drawn.size() or (opens_any_run and count > 0)
 	if check.errors.is_empty() and not fits:
