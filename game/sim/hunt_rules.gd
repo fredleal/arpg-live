@@ -6,7 +6,9 @@ extends RefCounted
 
 static func decide(simulation: Simulation, hunter: SimActor) -> void:
 	var prey := simulation.actor(hunter.prey)
-	var acts := hunter.stats.has_attack() or hunter.stats.heal != null
+	var acts := hunter.stats.has_attack()
+	for ability: Ability in hunter.stats.abilities:
+		acts = acts or ability.acts()
 	var able := acts and not prey.health.is_dead()
 	var near := AttackRules.is_in_reach(hunter.position, prey.position, hunter.stats.detection)
 	# A line of sight is costly on a large floor, and only these two cases depend on it (ADR 0030).
@@ -14,7 +16,7 @@ static func decide(simulation: Simulation, hunter: SimActor) -> void:
 	var seen := looks and simulation.sees(hunter.position, prey.position)
 	if seen and near and not AttackRules.allies(hunter, prey):
 		_chase(simulation, hunter, prey)
-	elif able and HealerRules.tends(simulation, hunter):
+	elif able and _tends(simulation, hunter):
 		hunter.memory = SimActor.Memory.NONE
 	elif able and _searches(hunter, seen):
 		_search(simulation, hunter)
@@ -24,18 +26,22 @@ static func decide(simulation: Simulation, hunter: SimActor) -> void:
 
 
 static func _chase(simulation: Simulation, hunter: SimActor, prey: SimActor) -> void:
-	if hunter.stats.volley != null:
-		BossRules.decide(simulation, hunter, prey)
-	elif hunter.stats.heal != null:
-		HealerRules.decide(simulation, hunter, prey)
-	elif hunter.stats.keep_distance > 0.0:
+	# Without abilities it fights: it keeps its distance, if it has one, and goes for its prey.
+	if hunter.stats.abilities.is_empty():
 		ArcherRules.decide(simulation, hunter, prey)
 	else:
-		ChaserRules.decide(hunter, prey)
+		hunter.stats.abilities[0].decide(simulation, hunter, prey)
 	# Without walls sight is never lost, so there is nothing to remember.
 	if simulation.floor_map != null:
 		hunter.memory = SimActor.Memory.SEES
 		hunter.seen_at = prey.position
+
+
+static func _tends(simulation: Simulation, hunter: SimActor) -> bool:
+	for ability: Ability in hunter.stats.abilities:
+		if ability.tends(simulation, hunter):
+			return true
+	return false
 
 
 ## Whether it goes on to where it saw its prey. A search starts only when a wall hides the prey: one

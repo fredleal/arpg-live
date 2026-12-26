@@ -37,8 +37,12 @@ static func scaled(stats: ActorStats, health: int, damage: int) -> ActorStats:
 	var copy: ActorStats = stats.duplicate()
 	copy.resource_name = stats.resource_path.get_file().get_basename()
 	copy.max_health = _percent(stats.max_health, health)
-	copy.attack = _weapon(stats.attack, damage)
-	copy.volley = _weapon(stats.volley, damage)
+	copy.attack = weapon(stats.attack, damage)
+	var abilities: Array[Ability] = []
+	abilities.assign(
+		stats.abilities.map(func(each: Ability) -> Ability: return each.scaled(damage))
+	)
+	copy.abilities = abilities
 	return copy
 
 
@@ -46,7 +50,8 @@ func _of_floor(stats: ActorStats) -> ActorStats:
 	return scaled(stats, health_percent, damage_percent) if stats != null else null
 
 
-static func _weapon(attack: AttackStats, percent: int) -> AttackStats:
+## `attack` with this much of its damage, or null without one.
+static func weapon(attack: AttackStats, percent: int) -> AttackStats:
 	if attack == null:
 		return null
 	var copy: AttackStats = attack.duplicate()

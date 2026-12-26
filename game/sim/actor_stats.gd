@@ -8,11 +8,8 @@ extends Resource
 ## Longest distance at which an actor that hunts notices its prey, in meters.
 @export var detection: float
 @export var attack: AttackStats
-## A second attack, which makes it a boss (`BossRules`). Null for the others.
-@export var volley: AttackStats
-## How it heals its friends, which makes it a healer (`HealerRules`). It is prepared like an attack.
-## Null for the others.
-@export var heal: AttackStats
+## What it can do besides its attack, such as `VolleyAbility` and `HealAbility`.
+@export var abilities: Array[Ability]
 ## A blow that hits every enemy around it on command (`BlowRules`). Null for those without it.
 @export var blow: AttackStats
 ## A quick way out on command (`DashRules`). Null for the actors that cannot dash.
@@ -34,9 +31,63 @@ extends Resource
 ## What it drops when it dies, or null for nothing.
 @export var drops: DropTable
 
+## The attack of its `VolleyAbility`, or null without one.
+var volley: AttackStats:
+	get:
+		var found := _volley_ability()
+		return null if found == null else found.attack
+	set(value):
+		var made := VolleyAbility.new()
+		made.attack = value
+		_put(_volley_ability(), made if value != null else null)
+
+## The heal of its `HealAbility`, or null without one.
+var heal: AttackStats:
+	get:
+		var found := _heal_ability()
+		return null if found == null else found.heal
+	set(value):
+		var made := HealAbility.new()
+		made.heal = value
+		_put(_heal_ability(), made if value != null else null)
+
 
 ## No attack at all, or one with every number at 0, which is how data writes "no attack".
 func has_attack() -> bool:
 	if attack == null:
 		return false
 	return attack.damage != 0 or attack.reach != 0 or attack.cooldown_ticks != 0
+
+
+## Ticks that the first attack, and the first use of each ability, do not wait for: the longest.
+func first_wait() -> int:
+	var longest := 0 if attack == null else attack.cooldown_ticks
+	for each: Ability in abilities:
+		longest = maxi(longest, each.first_wait())
+	return longest
+
+
+func _volley_ability() -> VolleyAbility:
+	for each: Ability in abilities:
+		if each is VolleyAbility:
+			return each
+	return null
+
+
+func _heal_ability() -> HealAbility:
+	for each: Ability in abilities:
+		if each is HealAbility:
+			return each
+	return null
+
+
+## Puts `made` where `old` is, or at the end without an `old`. A null `made` only takes `old` away.
+## The list is a new one, so that a copy of these stats does not change its original.
+func _put(old: Ability, made: Ability) -> void:
+	var changed := abilities.duplicate()
+	var at := changed.find(old) if old != null else changed.size()
+	if old != null:
+		changed.remove_at(at)
+	if made != null:
+		changed.insert(at, made)
+	abilities = changed
