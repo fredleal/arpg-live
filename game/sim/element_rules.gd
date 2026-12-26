@@ -52,6 +52,9 @@ static func is_held(simulation: Simulation, actor: SimActor) -> bool:
 ## The turn of an actor as far as reactions decide it: a burn bites, and true is returned when
 ## that was all it does. A held actor does nothing, and a blind one only ends its walk or run.
 static func suffer(simulation: Simulation, actor: SimActor) -> bool:
+	# Every actor passes here on every tick, so a run without elements leaves at once.
+	if simulation.reactions == null:
+		return false
 	_bite(simulation, actor)
 	if actor.health.is_dead() or is_held(simulation, actor):
 		return true
