@@ -8,8 +8,8 @@ The option of the shake is read and written everywhere. Best times are kept by t
 `?seed=`.
 
 The title also writes it: "New dungeon" moves `last_seed` on, and "Choose a seed" does what `?seed=` does.
-The options screen keeps `volume` (0 to 100), `language` (`en`, `pt` or empty for the one of the browser) and
-`full_screen` (true or false) in `options` (`GameOptions`).
+The options screen keeps `volume` (0 to 100), `language` (`en`, `pt` or empty for the one of the browser),
+`full_screen` and `large_text` (true or false) in `options` (`GameOptions`).
 
 ```json
 { "version": 4, "options": {}, "last_seed": 0, "dungeons_won": 0, "worn": [], "best_times": {} }
@@ -35,8 +35,13 @@ save.save_file()
 Options in use: `camera_shake` (true or false; without it, the reduced motion setting of the browser decides);
 `hints_done` (which hints of the first run are over, one bit each, `HintMemory`; 0 shows all again).
 
-A file that cannot be read, or has a newer version, is renamed to `player.json.<number>.old`, and the
-game starts with empty data.
+A file that cannot be read, is larger than 1 MB or has a newer version is renamed to
+`player.json.<number>.old`, and the game starts with empty data. A save is written to `player.json.new`
+first and then renamed, so that a full storage leaves the old one whole.
+
+The player is told about a refused save, and once per visit about a save that cannot be kept (`SaveNews`,
+`SaveNotice`). In a browser the write itself succeeds when the storage is blocked or full, so
+`BrowserStorage` asks the engine and listens for its message about a failed copy to IndexedDB.
 
 ## Changing the format
 

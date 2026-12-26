@@ -74,6 +74,8 @@ LANGUAGE,Language: English,Idioma: Português
 FULL_SCREEN_ON,Full screen: on,Tela cheia: ligada
 FULL_SCREEN_OFF,Full screen: off,Tela cheia: desligada
 BACK,Back,Voltar
+TEXT_NORMAL,Text size: normal,Tamanho do texto: normal
+TEXT_LARGE,Text size: large,Tamanho do texto: grande
 START,Start,Começar
 PAUSE_SIGN,II,II
 Keen blade,Keen blade,Lâmina afiada
@@ -98,3 +100,5 @@ HINT_DRINK_KEYS,Hurt? Press Q to drink a potion,Ferido? Aperte Q para beber uma 
 HINT_DRINK_PAD,Hurt? Press Y to drink a potion,Ferido? Aperte Y para beber uma poção
 SHOW_HINTS,Show the hints again,Mostrar as dicas de novo
 HINTS_AGAIN,The hints will show again,As dicas vão voltar
+SAVE_SET_ASIDE,"The save could not be read. It was kept aside and a new one was started.","Não foi possível ler o progresso salvo. Ele foi guardado à parte e um novo foi iniciado."
+SAVE_NOT_KEPT,"The game cannot save on this device. Your progress may be lost when you leave.","O jogo não consegue salvar neste aparelho. O progresso pode se perder ao sair."

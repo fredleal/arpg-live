@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://features/minimap/minimap.gd" id="1_minimap"]
+[ext_resource type="Script" path="res://features/minimap/map_mark.gd" id="2_mark"]
 
 [node name="Minimap" type="CanvasLayer"]
 layer = 0
@@ -31,15 +32,19 @@ offset_bottom = 140.0
 mouse_filter = 2
 expand_mode = 1
 
-[node name="Exit" type="ColorRect" parent="Box/Tilted"]
+[node name="Exit" type="Control" parent="Box/Tilted"]
 visible = false
-offset_right = 10.0
-offset_bottom = 10.0
+offset_right = 14.0
+offset_bottom = 14.0
 mouse_filter = 2
+script = ExtResource("2_mark")
+shape = 1
 color = Color(0.95, 0.8, 0.25, 1)
 
-[node name="Hero" type="ColorRect" parent="Box/Tilted"]
-offset_right = 8.0
-offset_bottom = 8.0
+[node name="Hero" type="Control" parent="Box/Tilted"]
+offset_right = 12.0
+offset_bottom = 12.0
 mouse_filter = 2
+script = ExtResource("2_mark")
+shape = 0
 color = Color(0.3, 0.75, 1, 1)

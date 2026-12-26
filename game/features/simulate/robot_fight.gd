@@ -17,9 +17,9 @@ func _init(seed_value: int) -> void:
 	_seed = seed_value
 
 
-## Returns `walls` (whether the floor had them), `ticks`, the final state `hash`, the
-## `outcome`, the `counts` of `FightTally` and
-## `failure`, which is empty when no rule broke.
+## Returns `walls` (whether the floor had them), the `kinds` of its enemies, `ticks`, the final
+## state `hash`, the `outcome`, the `counts` of `FightTally` and `failure`, which is empty when no
+## rule broke.
 func play() -> Dictionary:
 	var robot := Robot.new(Rng.new(_seed))
 	var simulation := robot.fight(_seed)
@@ -33,6 +33,7 @@ func play() -> Dictionary:
 		failure.merge({"seed": _seed, "tick": simulation.tick_count, "hash": state})
 	return {
 		"walls": simulation.floor_map != null,
+		"kinds": RandomKinds.of(simulation),
 		"ticks": simulation.tick_count,
 		"hash": state,
 		"outcome": Outcome.of(simulation, Robot.HERO),

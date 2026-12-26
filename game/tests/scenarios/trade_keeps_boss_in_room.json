@@ -1,0 +1,18 @@
+{
+  "name": "A trade of places never takes a boss out of its room: the walker waits in front of it",
+  "seed": 1,
+  "bounds": [0, 0, 10, 1],
+  "floor": [".........."],
+  "ticks": 60,
+  "actors": [
+    {"position": [7.5, 0.5], "speed": 6, "max_health": 100, "detection": 0, "body_radius": 0.4,
+     "attack": {"damage": 1, "reach": 1, "cooldown_ticks": 30}},
+    {"position": [5.5, 0.5], "speed": 3, "max_health": 100, "detection": 20, "body_radius": 0.6,
+     "attack": {"damage": 1, "reach": 1.5, "cooldown_ticks": 30}, "room": [0, 0, 6, 1], "hunts": 1}
+  ],
+  "commands": [{"tick": 1, "actor": 1, "move": [1.5, 0.5]}],
+  "expect": [
+    {"tick": 60, "actor": 1, "position": [6.401721, 0.986463], "order": "move"},
+    {"tick": 60, "actor": 2, "position": [5.5, 0.5]}
+  ]
+}

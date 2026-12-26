@@ -39,6 +39,13 @@ const THUMB_REACH := 320.0
 ## The least room between two controls, so that they never look glued.
 const GAP := 8.0
 
+## Whether the games of the test have the larger text: the game takes it from its save file.
+var _large := false
+
+
+func before_test() -> void:
+	_large = false
+
 
 func test_no_control_overlaps_another_or_leaves_the_screen() -> void:
 	for points: Vector2 in SCREENS:
@@ -60,6 +67,18 @@ func test_no_control_overlaps_another_or_leaves_the_screen() -> void:
 					)
 					. is_false()
 				)
+
+
+func test_nothing_overlaps_with_larger_text() -> void:
+	for language: String in ["en", "pt"]:
+		TranslationServer.set_locale(language)
+		_large = true
+		var scene := await _game_on(SCREENS[0])
+		var sound: Button = scene.find_child("Sound", true, false)
+		assert_int(sound.get_theme_font_size("font_size")).is_greater(sound.get_meta(TextSize.META))
+		await test_no_control_overlaps_another_or_leaves_the_screen()
+	TextSize.apply(get_tree(), false)
+	TranslationServer.set_locale("en")
 
 
 func test_touch_targets_are_large_enough_on_the_smallest_phone() -> void:
@@ -128,6 +147,10 @@ func _game_on(points: Vector2) -> Node:
 	var viewport: SubViewport = auto_free(SubViewport.new())
 	viewport.size = Vector2i(_units(points))
 	add_child(viewport)
+	var options := GameOptions.new()
+	options.large_text = _large
+	options.language = TranslationServer.get_locale() if _large else ""
+	options.keep(SAVE)
 	var scene := GAME.instantiate()
 	scene.shows_title = false
 	scene.save_path = SAVE

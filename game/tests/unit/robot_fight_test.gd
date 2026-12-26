@@ -67,3 +67,52 @@ func test_a_replay_that_ends_in_another_state_is_caught() -> void:
 	var failure: Dictionary = fight.play()["failure"]
 
 	assert_str(failure.get("rule", "")).is_equal("replay gives the same state")
+
+
+func test_each_kind_appears_in_at_least_one_fight_of_twenty() -> void:
+	var fights: Dictionary[String, int] = {}
+	for seed_value in range(1, 1001):
+		var simulation := Robot.new(Rng.new(seed_value)).fight(seed_value)
+		for kind in RandomKinds.of(simulation):
+			fights[kind] = fights.get(kind, 0) + 1
+
+	for kind in RandomKinds.ALL:
+		assert_int(fights.get(kind, 0)).override_failure_message(kind).is_greater_equal(50)
+
+
+func test_the_report_counts_the_fights_of_each_kind() -> void:
+	var kinds: Dictionary = SimulateReport.run(3, 4)["fights_with_kind"]
+
+	assert_array(kinds.keys()).contains_exactly(RandomKinds.ALL)
+	assert_int(kinds.values().max()).is_between(1, 4)
+
+
+## A rule of one kind broken on purpose: a healer gives more than its heal can.
+func test_a_heal_of_a_random_healer_that_gives_too_much_is_caught() -> void:
+	var fight := RobotFight.new(_seed_with_a_healer_and_a_friend())
+	fight.after_step = func(simulation: Simulation) -> void:
+		if simulation.tick_count == 1:
+			var pair := _healer_and_friend(simulation)
+			var heal := SimEvent.new(SimEvent.Kind.HEAL, pair[0], pair[1], 1000)
+			simulation.events.append(heal)
+
+	var failure: Dictionary = fight.play()["failure"]
+
+	assert_str(failure.get("rule", "")).is_equal("a heal gives at most its healing")
+
+
+func _seed_with_a_healer_and_a_friend() -> int:
+	for seed_value in range(1, 1000):
+		if not _healer_and_friend(Robot.new(Rng.new(seed_value)).fight(seed_value)).is_empty():
+			return seed_value
+	return 0
+
+
+## The ids of a healer and of another actor that hunts the hero too, or nothing.
+func _healer_and_friend(simulation: Simulation) -> Array[int]:
+	var hunters := simulation.actors().filter(func(a: SimActor) -> bool: return a.prey != 0)
+	for healer: SimActor in hunters:
+		for friend: SimActor in hunters:
+			if healer != friend and healer.stats.heal != null:
+				return [healer.id, friend.id]
+	return []

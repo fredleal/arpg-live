@@ -18,7 +18,7 @@ static func is_left(simulation: Simulation, hunter: SimActor) -> bool:
 	if hunter.prey == 0 or not hunter.room.has_area():
 		return false
 	var prey := simulation.actor(hunter.prey)
-	return not prey.health.is_dead() and not _is_in_room(hunter, prey.position)
+	return not prey.health.is_dead() and not hunter.is_in_room(prey.position)
 
 
 ## The guard of the exit while it fights the hero: it lives and the hero is in its room. Or null.
@@ -27,11 +27,7 @@ static func fighting_guard(simulation: Simulation, hero_id: int) -> SimActor:
 		return null
 	var guard := simulation.actor(simulation.exit_guard)
 	var at := simulation.actor(hero_id).position
-	return guard if _is_in_room(guard, at) else null
-
-
-static func _is_in_room(hunter: SimActor, at: Vector2) -> bool:
-	return hunter.room.grow(Simulation.ARRIVAL_TOLERANCE).has_point(at)
+	return guard if guard.room.has_area() and guard.is_in_room(at) else null
 
 
 ## Back to where it started, unhurt. An attack it was preparing is given up.
