@@ -21,11 +21,11 @@ var _texture: ImageTexture
 ## The tile of the last look.
 var _looked_from: Vector2i
 ## One per chest of the run, in the same order.
-var _chests: Array[ColorRect] = []
+var _chests: Array[MapMark] = []
 
 @onready var _floor: TextureRect = $Box/Tilted/Floor
-@onready var _hero: ColorRect = $Box/Tilted/Hero
-@onready var _exit: ColorRect = $Box/Tilted/Exit
+@onready var _hero: MapMark = $Box/Tilted/Hero
+@onready var _exit: MapMark = $Box/Tilted/Exit
 
 
 func follow(world: World, hero_id: int) -> void:
@@ -64,13 +64,13 @@ func refresh() -> void:
 
 ## How many chests the map shows.
 func chests_shown() -> int:
-	return _chests.filter(func(marker: ColorRect) -> bool: return marker.visible).size()
+	return _chests.filter(func(marker: MapMark) -> bool: return marker.visible).size()
 
 
 func _show_chests(map: FloorMap) -> void:
 	var chests := _world.simulation.chests
 	while _chests.size() < chests.size():
-		var added: ColorRect = _exit.duplicate()
+		var added: MapMark = _exit.duplicate()
 		_exit.add_sibling(added)
 		_hero.move_to_front()
 		_chests.append(added)
@@ -80,7 +80,9 @@ func _show_chests(map: FloorMap) -> void:
 			index < chests.size() and seen.has(map.floor_tile_at(chests[index].position))
 		)
 		if marker.visible:
-			marker.color = OPENED_COLOR if chests[index].opened else CHEST_COLOR
+			var opened := chests[index].opened
+			marker.shape = MapMark.Shape.FRAME if opened else MapMark.Shape.SQUARE
+			marker.color = OPENED_COLOR if opened else CHEST_COLOR
 			_place(marker, chests[index].position)
 
 
