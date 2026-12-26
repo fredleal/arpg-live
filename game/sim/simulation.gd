@@ -28,7 +28,7 @@ var arrows: Array[Arrow] = []
 var ignored: Array[Dictionary] = []
 ## What lies on the floor, in the order it got there.
 var floor_items: Array[FloorItem] = []
-## Who is near a point. It holds every actor.
+## Who has not died yet, and who of them is near a point.
 var near := NearBodies.new()
 ## How many items have got to the floor: the id of the last one (`Loot.lay`).
 var items_laid: int
@@ -96,8 +96,8 @@ func step(commands: Array[SimCommand] = []) -> void:
 	for command: SimCommand in commands:
 		_obey(command)
 	ArrowRules.fly(self)
-	for each: SimActor in _actors.values():
-		if not each.health.is_dead():
+	for each: SimActor in near.living:
+		if not each.health.is_dead() and each.first_tick <= tick_count:
 			TargetRules.choose(self, each)
 			_act(each)
 	Loot.pick_up(self)
@@ -108,7 +108,7 @@ func step(commands: Array[SimCommand] = []) -> void:
 func targets_of(attacker_id: int) -> Array[SimActor]:
 	var attacker := actor(attacker_id)
 	var targets: Array[SimActor] = []
-	for each: SimActor in _actors.values():
+	for each: SimActor in near.living:
 		var other := each != attacker and not each.health.is_dead()
 		if other and not AttackRules.allies(attacker, each):
 			targets.append(each)
@@ -138,7 +138,8 @@ func routes() -> FloorRoutes:
 func die(dead: SimActor) -> void:
 	dead.halt()
 	dead.dash = null
-	for each: SimActor in _actors.values():
+	near.remove(dead)
+	for each: SimActor in near.living:
 		if each.preparing == dead.id:
 			each.preparing = 0
 		if each.order == SimActor.Order.ATTACK and each.order_target == dead.id:
