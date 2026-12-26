@@ -35,6 +35,7 @@ var items_laid: int
 ## In the order of their ids.
 var chests: Array[Chest] = []
 var reactions: ReactionTable  # Without it elements do nothing (`ElementRules`).
+var power_ups := PowerUpState.new()  # Empty without a deck (`PowerUpRules`).
 
 var _actors: Dictionary[int, SimActor] = {}
 var _routes: FloorRoutes
@@ -88,9 +89,11 @@ func keep_in(actor_id: int, area: Rect2) -> void:
 
 ## Advances exactly one tick.
 func step(commands: Array[SimCommand] = []) -> void:
-	tick_count += 1
 	events = []
 	ignored = []
+	if PowerUpRules.stands_still(self, commands):
+		return
+	tick_count += 1
 	if _routes != null:
 		_routes.new_tick()
 	for command: SimCommand in commands:
@@ -102,17 +105,12 @@ func step(commands: Array[SimCommand] = []) -> void:
 			_act(each)
 	Loot.pick_up(self)
 	Outcome.settle(self)
+	PowerUpRules.after_tick(self)
 
 
 ## The actors this one can attack: the living others that are not its allies, in the order added.
 func targets_of(attacker_id: int) -> Array[SimActor]:
-	var attacker := actor(attacker_id)
-	var targets: Array[SimActor] = []
-	for each: SimActor in near.living:
-		var other := each != attacker and not each.health.is_dead()
-		if other and not AttackRules.allies(attacker, each):
-			targets.append(each)
-	return targets
+	return AttackRules.targets_of(self, actor(attacker_id))
 
 
 ## The nearest point of the walkable area.
@@ -153,7 +151,7 @@ func _obey(command: SimCommand) -> void:
 	if not reason.is_empty():
 		ignored.append({"command": command, "reason": reason})
 		return
-	if Potions.obeys(self, command):
+	if PowerUpRules.obeys(self, command) or Potions.obeys(self, command):
 		return
 	OrderRules.obey(self, command)
 

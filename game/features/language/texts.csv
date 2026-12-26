@@ -102,3 +102,22 @@ SHOW_HINTS,Show the hints again,Mostrar as dicas de novo
 HINTS_AGAIN,The hints will show again,As dicas vão voltar
 SAVE_SET_ASIDE,"The save could not be read. It was kept aside and a new one was started.","Não foi possível ler o progresso salvo. Ele foi guardado à parte e um novo foi iniciado."
 SAVE_NOT_KEPT,"The game cannot save on this device. Your progress may be lost when you leave.","O jogo não consegue salvar neste aparelho. O progresso pode se perder ao sair."
+POWER_CHOOSE,Choose a power,Escolha um poder
+POWER_KINDLE,"Kindling
+Companion marks with fire","Brasa
+Companheiro marca com fogo"
+POWER_SPREAD,"Chain
+Reactions hit one more","Corrente
+Reações pegam mais um"
+POWER_TRAIL,"Wake
+Your dash leaves marks","Rastro
+Sua esquiva deixa marcas"
+POWER_TWIN,"Twin
+Companion hits two enemies","Gêmeo
+Companheiro acerta dois"
+POWER_MIGHT,"Might
+Half as much damage again","Força
+Metade a mais de dano"
+POWER_VIGOR,"Vigor
+40 more health","Vigor
+Mais 40 de vida"

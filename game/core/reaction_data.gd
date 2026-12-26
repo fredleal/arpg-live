@@ -16,6 +16,11 @@ static func element_name(element: ElementState.Element) -> String:
 	return ELEMENTS[element - 1]
 
 
+static func read_into(simulation: Simulation, data: Dictionary, check: DataCheck) -> void:
+	if data.has("reactions"):
+		simulation.reactions = read(data["reactions"], check)
+
+
 static func read(value: Variant, check: DataCheck) -> ReactionTable:
 	var keys := ["mark_ticks", "boss_limit_ticks", "table"]
 	var data := check.object(value, "reactions", keys)

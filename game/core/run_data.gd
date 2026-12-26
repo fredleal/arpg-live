@@ -5,7 +5,7 @@ extends RefCounted
 
 const KEYS: Array[String] = ["seed", "bounds", "actors", "commands"]
 const OPTIONAL_KEYS: Array[String] = [
-	"developer", "floor", "exit", "chests", "loot_seed", "reactions"
+	"developer", "floor", "exit", "chests", "loot_seed", "reactions", "power_ups"
 ]
 ## One hour at 60 ticks per second. A longer run would freeze the game while it is replayed.
 const MAX_TICKS := 216000
@@ -32,8 +32,8 @@ static func read(data: Dictionary, check: DataCheck) -> RunData:
 		run.simulation.rng.reseed(check.integer(data, "loot_seed", "run"))
 	if data.has("floor"):
 		run.simulation.floor_map = _read_floor(data, bounds, check)
-	if data.has("reactions"):
-		run.simulation.reactions = ReactionData.read(data["reactions"], check)
+	ReactionData.read_into(run.simulation, data, check)
+	PowerUpData.read_into(run.simulation, data, check)
 	if data.has("exit"):
 		_read_exit(run.simulation, data["exit"], check)
 	var actors := check.list(data, "actors", "run")

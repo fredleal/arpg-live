@@ -55,3 +55,4 @@ static func _strike(simulation: Simulation, striker: SimActor) -> void:
 		StrikeRules.damage(simulation, striker.id, target, used)
 	for target: SimActor in reacting:
 		ElementRules.set_off(simulation, striker, target, reacting[target])
+	PowerUpRules.spread(simulation, striker, reacting)

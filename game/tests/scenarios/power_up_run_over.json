@@ -1,0 +1,95 @@
+{
+  "seed": 1,
+  "bounds": [
+    -10,
+    -10,
+    20,
+    20
+  ],
+  "power_ups": {
+    "offer_ticks": [
+      2
+    ],
+    "table": [
+      {
+        "name": "kindle",
+        "effect": "kindle"
+      },
+      {
+        "name": "spread",
+        "effect": "spread",
+        "reach": 3
+      },
+      {
+        "name": "trail",
+        "effect": "trail",
+        "reach": 1.2
+      },
+      {
+        "name": "twin",
+        "effect": "twin"
+      },
+      {
+        "name": "might",
+        "effect": "stat",
+        "stat": "damage",
+        "amount": 1.5,
+        "multiply": true
+      },
+      {
+        "name": "vigor",
+        "effect": "stat",
+        "stat": "health",
+        "amount": 40
+      }
+    ]
+  },
+  "name": "A run that is over offers no power-up",
+  "ticks": 10,
+  "actors": [
+    {
+      "position": [
+        0,
+        0
+      ],
+      "speed": 4,
+      "max_health": 100,
+      "detection": 0,
+      "attack": {
+        "damage": 10,
+        "reach": 1.5,
+        "cooldown_ticks": 30
+      }
+    },
+    {
+      "position": [
+        1,
+        0
+      ],
+      "speed": 4,
+      "max_health": 100,
+      "detection": 10,
+      "attack": {
+        "damage": 200,
+        "reach": 1.5,
+        "cooldown_ticks": 30
+      },
+      "hunts": 1
+    }
+  ],
+  "commands": [],
+  "expect": [
+    {
+      "tick": 2,
+      "outcome": "lost"
+    },
+    {
+      "tick": 2,
+      "offer": []
+    },
+    {
+      "tick": 10,
+      "offer": []
+    }
+  ]
+}
