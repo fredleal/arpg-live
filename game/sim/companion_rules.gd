@@ -31,11 +31,13 @@ static func act(simulation: Simulation) -> void:
 static func _follow(simulation: Simulation, companion: SimActor, hero: SimActor) -> void:
 	var stats := companion.stats as CompanionStats
 	var away := companion.position.distance_to(hero.position)
-	var lost := away > stats.stay and _is_shut_out(simulation, companion, hero)
+	# Also close by when a wall is between: there it could not heal, nor be near the fight.
+	var apart := away > stats.stay or not simulation.sees(companion.position, hero.position)
+	var lost := apart and _is_shut_out(simulation, companion, hero)
 	if away > stats.leash or lost:
 		companion.position = hero.position
 		companion.route.clear()
-	elif away > stats.stay:
+	elif apart:
 		Walking.step(simulation, companion, hero.position)
 
 

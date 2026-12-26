@@ -244,7 +244,7 @@ written as that of an actor, and optional `position` (that of the hero without i
 - It is not an actor: nothing targets it, hits it or is blocked by it, and it does not count for the `outcome`. It
   has no health. In events its id is **0**.
 - It acts after the arrows and before the actors, while the hero lives. Farther than `leash` meters from the hero it
-  jumps to where the hero is. Else, farther than `stay`, it walks toward it, around walls.
+  jumps to where the hero is. Else, farther than `stay` or with a wall between, it walks toward it, around walls.
 - When its cooldown is over it attacks the nearest enemy of the hero within `reach` that it sees (the first in the
   list wins a tie), or with `hits_all` each of them. It hits at once and leaves the mark of its `element`. A dashing
   enemy is missed. The cooldown does not start without an enemy in reach. `prepare_ticks` and `arrow_speed` do nothing.
