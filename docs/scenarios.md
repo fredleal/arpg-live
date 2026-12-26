@@ -147,7 +147,7 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
     more than 0.05 meters. A step that would come closer goes along the side of the body in the way, or else does not
     happen; a `move` that ends inside a body ends beside it, and so does a hunter's search. Where a walker cannot get around, as in a one-tile
     corridor, it trades places with the body (a `swap` event) if that shortens its way there, around walls: a commanded
-    walker with a `move` order (a search too) with anybody, a hunter chasing its prey only with an actor that has no order, and nobody with one preparing an attack.
+    walker with a `move` order (a search too) with anybody, a hunter chasing its prey only with an actor that has no order, and nobody with one preparing an attack. No trade takes either of the two out of its `room`.
     A new or teleported actor whose spot is taken gets a free one nearby. Where there is no room, bodies start
     overlapped and never get closer. An attack with a `reach` shorter than the two radii never gets there.
   - `keep_distance` (optional, meters, 0 without it): a hunter that notices its prey closer than this steps away
