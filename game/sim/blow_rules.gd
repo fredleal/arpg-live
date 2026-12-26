@@ -18,20 +18,40 @@ static func finish(simulation: Simulation, striker: SimActor) -> void:
 	striker.blow_strike = 0
 	striker.blow_ready = tick + striker.cooldown_of(striker.stats.blow)
 	simulation.events.append(SimEvent.new(SimEvent.Kind.BLOW, striker.id))
-	for target: SimActor in reached(simulation, striker):
-		if not target.is_dashing(tick):
-			StrikeRules.damage(simulation, striker.id, target, striker.stats.blow)
+	_strike(simulation, striker)
 
 
 ## The enemies a blow would hit from where the striker stands.
 static func reached(simulation: Simulation, striker: SimActor) -> Array[SimActor]:
 	var reach := striker.reach(striker.stats.blow)
+	return enemies_near(simulation, striker, striker.position, reach)
+
+
+## The enemies of `striker` within `reach` of `at` that no wall hides from there.
+static func enemies_near(
+	simulation: Simulation, striker: SimActor, at: Vector2, reach: float
+) -> Array[SimActor]:
 	var found: Array[SimActor] = []
 	for each: SimActor in simulation.targets_of(striker.id):
 		if AttackRules.same_side(striker, each):
 			continue
-		if not AttackRules.is_in_reach(striker.position, each.position, reach):
+		if not AttackRules.is_in_reach(at, each.position, reach):
 			continue
-		if simulation.sees(striker.position, each.position):
+		if simulation.sees(at, each.position):
 			found.append(each)
 	return found
+
+
+## All are hit first, and then the reactions go off, so that no one is hit after it died of one.
+static func _strike(simulation: Simulation, striker: SimActor) -> void:
+	var used := striker.stats.blow
+	var reacting: Dictionary[SimActor, Reaction] = {}
+	for target: SimActor in reached(simulation, striker):
+		if target.is_dashing(simulation.tick_count):
+			continue
+		var reaction := ElementRules.take_mark(simulation, target, used.element)
+		if reaction != null:
+			reacting[target] = reaction
+		StrikeRules.damage(simulation, striker.id, target, used)
+	for target: SimActor in reacting:
+		ElementRules.set_off(simulation, striker, target, reacting[target])

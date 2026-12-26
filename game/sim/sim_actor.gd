@@ -65,6 +65,7 @@ var charge: Charge
 var worn: Dictionary[Item.Kind, Item] = {}
 ## What changes its numbers: what is worn, and what was added during the run.
 var modifiers := Modifiers.new()
+var elements := ElementState.new()
 ## How many potions it carries, and of which one (`Potions`).
 var potions: int
 var potion: Item

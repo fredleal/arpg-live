@@ -1,0 +1,22 @@
+{
+	"name": "Lightning and fire explode: the target and the enemies near it take damage",
+	"seed": 1,
+	"bounds": [-10, -10, 20, 20],
+	"ticks": 16,
+	"reactions": {"mark_ticks": 120, "boss_limit_ticks": 30, "table": [{"of": ["lightning", "fire"], "effect": "explode", "reach": 2, "damage": 20}]},
+	"actors": [
+		{"position": [0, 0], "speed": 0, "max_health": 100, "detection": 0, "side": 1, "attack": {"damage": 0, "reach": 0, "cooldown_ticks": 0}, "blow": {"damage": 10, "reach": 2, "cooldown_ticks": 10, "prepare_ticks": 10, "element": "fire"}},
+		{"position": [1, -1], "speed": 0, "max_health": 100, "detection": 0, "side": 1, "attack": {"damage": 1, "reach": 5, "cooldown_ticks": 600, "element": "lightning"}},
+		{"position": [1.5, 0], "speed": 0, "max_health": 100, "detection": 20, "side": 2, "attack": {"damage": 0, "reach": 0, "cooldown_ticks": 0}},
+		{"position": [3, 0], "speed": 0, "max_health": 100, "detection": 20, "side": 2, "attack": {"damage": 0, "reach": 0, "cooldown_ticks": 0}},
+		{"position": [6, 0], "speed": 0, "max_health": 100, "detection": 20, "side": 2, "attack": {"damage": 0, "reach": 0, "cooldown_ticks": 0}}
+	],
+	"commands": [
+		{"tick": 1, "actor": 2, "attack": 3},
+		{"tick": 5, "actor": 1, "blow": true}
+	],
+	"expect": [
+		{"tick": 15, "events": [{"kind": "blow", "actor": 1}, {"kind": "hit", "actor": 1, "target": 3, "damage": 10}, {"kind": "reaction", "actor": 1, "target": 3, "reaction": "explode"}, {"kind": "hit", "actor": 1, "target": 3, "damage": 20}, {"kind": "hit", "actor": 1, "target": 4, "damage": 20}]},
+		{"tick": 16, "actor": 5, "health": 100}
+	]
+}

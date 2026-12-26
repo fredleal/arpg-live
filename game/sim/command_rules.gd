@@ -8,6 +8,7 @@ const UNKNOWN_TARGET := "unknown target"
 const DEAD_TARGET := "dead target"
 const OWN_TARGET := "own target"
 const FRIENDLY_TARGET := "friendly target"
+const HELD := "held"
 const NO_ATTACK := "no attack"
 const DEVELOPER_OFF := "developer commands off"
 const NO_PICKUP := "no pickup"
@@ -39,6 +40,7 @@ const REASONS: Array[String] = [
 	NO_BLOW,
 	BLOW_NOT_READY,
 	FRIENDLY_TARGET,
+	HELD,
 ]
 
 
@@ -62,6 +64,8 @@ static func why_ignored(simulation: Simulation, command: SimCommand) -> String:
 
 static func _why_no_order(simulation: Simulation, subject: SimActor, command: SimCommand) -> String:
 	if command.kind != SimCommand.Kind.ORDER:
+		if ElementRules.is_held(simulation, subject):
+			return HELD
 		return _why_no_skill(simulation, subject, command.kind)
 	if command.order == SimActor.Order.ATTACK:
 		return _why_no_attack(simulation, subject, command.target)

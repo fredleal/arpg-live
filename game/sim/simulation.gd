@@ -34,6 +34,7 @@ var near := NearBodies.new()
 var items_laid: int
 ## In the order of their ids.
 var chests: Array[Chest] = []
+var reactions: ReactionTable  # Without it elements do nothing (`ElementRules`).
 
 var _actors: Dictionary[int, SimActor] = {}
 var _routes: FloorRoutes
@@ -157,6 +158,8 @@ func _obey(command: SimCommand) -> void:
 
 ## What one living actor does in one tick.
 func _act(each: SimActor) -> void:
+	if ElementRules.suffer(self, each):
+		return
 	if each.is_dashing(tick_count):
 		DashRules.step(self, each)
 		return
@@ -172,9 +175,7 @@ func _act(each: SimActor) -> void:
 	if each.prey != 0 and not left:
 		HuntRules.decide(self, each)
 	if each.order == SimActor.Order.MOVE:
-		Walking.step(self, each, each.order_point)
-		if each.position == each.order_point:
-			each.order = SimActor.Order.NONE
+		Walking.follow(self, each)
 	elif each.order == SimActor.Order.ATTACK:
 		_fight(each, _actors[each.order_target])
 	elif each.order == SimActor.Order.TAKE:

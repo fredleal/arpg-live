@@ -18,7 +18,7 @@ static func text(simulation: Simulation) -> String:
 			lines += _memory_line(each)
 	lines += _charges(simulation) + _potions(simulation) + _dashes(simulation)
 	var items := _items(simulation) + _chests(simulation)
-	return lines + _blows(simulation) + items + _arrows(simulation)
+	return lines + _blows(simulation) + _elements(simulation) + items + _arrows(simulation)
 
 
 ## SHA-256 of `text`, as 64 lowercase hexadecimal digits.
@@ -69,6 +69,33 @@ static func _blows(simulation: Simulation) -> String:
 	for each: SimActor in simulation.actors():
 		if each.blow_strike != 0 or simulation.tick_count < each.blow_ready:
 			lines += "blow %d %d %d\n" % [each.id, each.blow_strike, each.blow_ready]
+	return lines
+
+
+## Only for living actors and for what has not run out, so that runs without elements keep their
+## hash.
+static func _elements(simulation: Simulation) -> String:
+	var lines := ""
+	for each: SimActor in simulation.actors():
+		if not each.health.is_dead():
+			lines += _element_lines(each, simulation.tick_count)
+	return lines
+
+
+static func _element_lines(actor: SimActor, tick: int) -> String:
+	var state := actor.elements
+	var lines := ""
+	if tick < state.mark_until:
+		var element: String = ElementState.Element.find_key(state.mark)
+		lines += "mark %d %s %d\n" % [actor.id, element.to_lower(), state.mark_until]
+	var lasting := {"frozen": state.frozen_until, "shocked": state.shocked_until}
+	lasting["blind"] = state.blind_until
+	for word: String in lasting:
+		if tick < lasting[word]:
+			lines += "%s %d %d\n" % [word, actor.id, lasting[word]]
+	if state.burn != null:
+		var values := [actor.id, state.burn.damage, state.burn.every_ticks, state.burn_next]
+		lines += "burn %d %d %d %d %d %d\n" % (values + [state.burn_until, state.burn_by])
 	return lines
 
 

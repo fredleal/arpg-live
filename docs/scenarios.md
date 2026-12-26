@@ -37,7 +37,7 @@ the run never reaches, an empty `expect`, or a folder without scenarios is a fai
 
 To see the moment, paste the same text in "Open situation", in the scene that `situation.scene` names.
 
-## Run: `seed`, `bounds`, `floor`, `exit`, `actors`, `chests`, `commands`, `developer`, `loot_seed`
+## Run: `seed`, `bounds`, `floor`, `exit`, `actors`, `chests`, `commands`, `developer`, `loot_seed`, `reactions`
 
 A recording is this part plus `ticks` (`docs/recordings.md`).
 
@@ -84,7 +84,8 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
   - `position`, `speed` (meters per second), `max_health` (whole number), `detection` (meters).
   - `attack`: `damage` (whole number), `reach` (meters), `cooldown_ticks` (whole number) and, optional,
     `prepare_ticks` (whole number, 0 without it), `arrow_speed` and `charge_speed` (meters per second, 0 without them)
-    and `stun_ticks` (whole number, 0 without it).
+    and `stun_ticks` (whole number, 0 without it), and `element` (`"water"`, `"lightning"` or `"fire"`, none without
+    it, see "Elements").
   - `volley` (optional): a second attack, written as `attack`, which makes a hunter a boss. It uses the volley when
     it is ready, sees its prey in reach of it, and the prey is out of reach of `attack` or the last prepared attack
     was `attack`. Otherwise it uses `attack`.
@@ -184,6 +185,31 @@ Ignored unless `developer` is `true`. Those about a dead actor, or one that does
 - `add`: an actor written as in `actors`, without `room`, with the next id. It acts from this tick on. A `hunts` that names no other
   actor is ignored. This command has no `actor`.
 
+## Elements
+
+`reactions` of the run (optional; without it elements do nothing) is the table:
+`{"mark_ticks": 180, "boss_limit_ticks": 45, "table": [{"of": ["water", "water"], "effect": "freeze", "ticks": 90}]}`.
+Each entry has `of`, two elements in either order (one entry per pair at most), `effect`, and what that effect uses of
+`ticks`, `reach` (meters), `damage` and `every_ticks`, never negative and 0 without them.
+
+- A hit of an attack with an `element` leaves that mark on its target for `mark_ticks` ticks, the tick of the hit
+  included. A newer mark replaces the older one. A missed or dashed attack leaves none.
+- A `blow` with an `element` finishes: a marked actor it hits loses the mark, and the reaction of the two elements
+  goes off, after all the hits of the blow, with a `reaction` event. A blow leaves no mark, and without an `element`,
+  or without an entry for the two, the mark stays.
+- A reaction reaches the enemies of the striker within `reach` of the marked actor that no wall hides from it.
+  - `freeze` and `stun`: the marked actor does nothing for `ticks` ticks, counting the tick of the blow. It gives up
+    what it was preparing, its dash and its charge, and ignores `dash` and `blow` commands (orders are kept).
+  - `blind` (steam): for `ticks` ticks, every actor reached notices, attacks and heals nobody. It gives up what it
+    was preparing, and only finishes a walk or the run of a charge.
+  - `jump`: `damage` to every actor reached but the marked one. `explode`: to the marked one too. Dashes miss both.
+  - `burn`: `damage` to the marked actor every `every_ticks` ticks (at least 1), for `ticks` ticks. A newer burn
+    replaces the older one.
+- Damage of a reaction is its `damage`, less armor. Worn weapons add nothing to it.
+- A boss (an actor with `volley`) is frozen, stunned or blind for at most `boss_limit_ticks`, and while it is frozen
+  or stunned a new freeze or stun does nothing. The same for blindness.
+- A boss that goes home loses its mark and everything a reaction left.
+
 ## Items
 
 - An actor with `drops` that dies draws from the run's random source once, unless all the weights are 0. The chance of
@@ -237,7 +263,8 @@ Ignored unless `developer` is `true`. Those about a dead actor, or one that does
   - `events`: everything that happened in that tick, in order; `[]` means nothing. An event is
     `{"kind": "blow", "actor"}`, `{"kind": "hit", "actor", "target", "damage"}`, `{"kind": "prepare", "actor", "target"}`,
     `{"kind": "heal", "actor", "target", "healing"}` (what the target really got back, above 0),
-    `{"kind": "death", "actor"}`, `{"kind": "stun", "actor"}`, `{"kind": "swap", "actor", "target"}` or
+    `{"kind": "death", "actor"}`,
+    `{"kind": "reaction", "actor", "target", "reaction"}` (the effect, such as `"freeze"`), `{"kind": "stun", "actor"}`, `{"kind": "swap", "actor", "target"}` or
     `{"kind": "find", "actor", "target"}` (the id of the item, worn for the first time: taking back one that was
     left behind in a swap is no find);
   - `outcome`: `"ongoing"`, `"won"` or `"lost"`, for actor 1 as the hero.

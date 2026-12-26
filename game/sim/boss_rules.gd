@@ -35,6 +35,7 @@ static func go_home(boss: SimActor) -> void:
 	boss.health.restore()
 	boss.preparing = 0
 	boss.charge = null
+	boss.elements = ElementState.new()
 	boss.prepared = null
 	boss.attack = boss.stats.attack
 	boss.memory = SimActor.Memory.NONE

@@ -130,6 +130,8 @@ func _outcome_differences(simulation: Simulation) -> PackedStringArray:
 ## This and `_event_differences` build the keys in the same order, so that the texts compare.
 static func _read_event(value: Variant, where: String, check: DataCheck) -> Dictionary:
 	var kind: String = str(value.get("kind")) if value is Dictionary else ""
+	if kind == "reaction":
+		return _read_reaction(value, where, check)
 	var amount: String = AMOUNTS.get(kind, "")
 	# A preparation, a swap and a find name a target and no amount.
 	var has_target := amount != "" or kind in ["prepare", "swap", "find"]
@@ -150,6 +152,15 @@ static func _read_event(value: Variant, where: String, check: DataCheck) -> Dict
 	return event
 
 
+static func _read_reaction(value: Dictionary, where: String, check: DataCheck) -> Dictionary:
+	var keys := ["kind", "actor", "target", "reaction"]
+	var data := check.object(value, where + " event", keys)
+	var event := {"kind": "reaction", "actor": check.integer(data, "actor", where)}
+	event["target"] = check.integer(data, "target", where)
+	event["reaction"] = str(data.get("reaction"))
+	return event
+
+
 func _event_differences(simulation: Simulation) -> PackedStringArray:
 	var happened: Array[Dictionary] = []
 	for event: SimEvent in simulation.events:
@@ -162,6 +173,8 @@ func _event_differences(simulation: Simulation) -> PackedStringArray:
 			told["damage"] = event.damage
 		elif event.kind == SimEvent.Kind.HEAL:
 			told["healing"] = event.healing
+		elif event.kind == SimEvent.Kind.REACTION:
+			told["reaction"] = event.reaction.effect_name()
 		happened.append(told)
 	if str(happened) == str(_events):
 		return []

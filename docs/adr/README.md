@@ -47,3 +47,4 @@
 | [0043](0043-sides.md) | An actor can have a side, and one place says who is a friend | Accepted |
 
 New ADRs copy the structure of an existing one: Status, Date, Context, Decision, Alternatives considered, Rationale.
+| [0044](0044-element-reactions.md) | Elements leave marks, and a finisher sets off their reaction | Accepted |

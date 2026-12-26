@@ -90,6 +90,9 @@ arrow <id> <x> <y> <end x> <end y>
   the last tick on which blows miss, and the first on which a new dash is allowed.
 - After those, `blow <id> <strike tick> <ready tick>` for each blow all around that is being prepared or cooling
   down, in order of actor: the tick it lands, 0 once it has, and the first on which a new one is allowed.
+- After those, for each living actor, in order of actor, what of this has not run out: `mark <id> <element> <tick>`,
+  `frozen <id> <tick>`, `shocked <id> <tick>` (stunned by a reaction), `blind <id> <tick>`, each with the first tick
+  on which it is over, and `burn <id> <damage> <every> <next tick> <last tick> <by>`. A run without elements has none.
 - A run with items has more lines after all of those: `worn <id> <kind> <name>` for each worn item, in order of actor,
   then weapon, armor and charm; then `item <x> <y> <kind> <name>` for each item on the floor, in the order they
   got there. `kind` is as in

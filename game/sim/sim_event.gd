@@ -2,11 +2,11 @@ class_name SimEvent
 extends RefCounted
 ## Plain data about something that happened in one tick.
 
-enum Kind { HIT, DEATH, PREPARE, SWAP, HEAL, FIND, STUN, BLOW }
+enum Kind { HIT, DEATH, PREPARE, SWAP, HEAL, FIND, STUN, BLOW, REACTION }
 
 var kind: Kind
 ## Who hit or died, began to prepare an attack or a heal, traded places, healed, found an item, is
-## stunned or struck all around.
+## stunned, struck all around or set off a reaction.
 var actor: int
 ## Who was hit or healed, or is about to be, or gave up its place, or the id of the item. Not for
 ## a death, a stun or a blow.
@@ -15,6 +15,8 @@ var target: int
 var damage: int
 ## Only for a heal: the health that the target got back.
 var healing: int
+## Only for a reaction: what it is.
+var reaction: Reaction
 
 
 func _init(event_kind: Kind, who: int, whom: int = 0, amount: int = 0) -> void:
