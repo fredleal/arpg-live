@@ -62,6 +62,16 @@ be measured (it is older than `task measure`, for example), the comment says tha
 
 The `metrics` jobs are not required checks and no deploy waits for them: a failure is red in the run and blocks nothing.
 
+## The numbers of the agents
+
+```bash
+node tools/measure/agents.mjs > agents.md   # needs `gh`, signed in; several minutes
+```
+
+One row for each finished day (UTC), from the pull requests of GitHub and their checks. The page itself says what is
+counted and which numbers cannot be known. It reads the whole history each time, with several requests for each commit
+of a pull request, and writes nothing if one of them fails. `GITHUB_REPOSITORY` names another repository.
+
 ## Time per tick
 
 How long one tick of the simulation takes, without scene, drawing or file reading.
