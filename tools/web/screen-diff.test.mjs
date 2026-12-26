@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { compareScreens, comparisonPicture, diffPixels } from "./screen-diff.mjs";
+import { compareScreens, comparisonPicture, diffPixels, failures } from "./screen-diff.mjs";
 
 const BLACK = [0, 0, 0, 255];
 const WHITE = [255, 255, 255, 255];
@@ -46,4 +46,22 @@ test("the picture has before, after and difference side by side at half size", (
 test("each changed shape is a row of the picture", () => {
   const { height } = comparisonPicture([[black, oneWhite], [black, oneWhite]]);
   assert.equal(height, 1 + 16 + 1);
+});
+
+test("a small picture is shown at its own size, with the changed pixels marked", () => {
+  const { width, data } = comparisonPicture([[black, oneWhite]], true);
+  assert.equal(width, 3 * 2 + 2 * 16);
+  // The second pixel of the difference, after two pictures and two gaps.
+  assert.deepEqual([...data.slice((2 * (2 + 16) + 1) * 4, (2 * (2 + 16) + 2) * 4)], [255, 0, 255, 255]);
+  assert.deepEqual(oneWhite.data.slice(0, 4), Uint8Array.from(BLACK));
+});
+
+test("every scene that differs from its approved pictures is a failure that names it", () => {
+  const result = { changed: [{ scene: "loot", text: "wide 2.00%" }], new: ["boss"], gone: ["looks"], same: ["dungeon"] };
+  assert.deepEqual(failures(result), [
+    "loot changed (wide 2.00%)",
+    "boss has no approved picture",
+    "looks was not pictured",
+  ]);
+  assert.deepEqual(failures({ changed: [], new: [], gone: [], same: ["dungeon"] }), []);
 });
