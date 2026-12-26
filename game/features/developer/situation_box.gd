@@ -2,8 +2,6 @@ class_name SituationBox
 extends ColorRect
 ## Copies the moment of one world as a text, and opens such a text again (`Situation`).
 
-## `task export` writes the commit here.
-const VERSION_FILE := "res://version.txt"
 const COPIED := "Copied. If pasting gives nothing, copy the selected text by hand."
 const TOO_LONG := "Too long for a GitHub issue: saved as the file %s."
 const NOT_RECORDED := "This run is not recorded, so there is nothing to copy."
@@ -37,7 +35,7 @@ func copy() -> void:
 		message.text = problem
 		return
 	var scene := world.owner.scene_file_path.get_file().get_basename() if world.owner else ""
-	var about := {"version": _version(), "scene": scene}
+	var about := {"version": BuildVersion.commit(), "scene": scene}
 	about["events"] = world.history.events()
 	about["errors"] = world.history.errors()
 	_hand_over(Situation.write(recording, world.simulation, about))
@@ -92,8 +90,3 @@ func _load() -> void:
 		message.text = CHANGED % situation["version"]
 	else:
 		hide()
-
-
-static func _version() -> String:
-	var commit := FileAccess.get_file_as_string(VERSION_FILE).strip_edges()
-	return commit if commit else "editor"

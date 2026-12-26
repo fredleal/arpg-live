@@ -1,0 +1,88 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/scenes/crowd.gd" id="1_scene"]
+[ext_resource type="Script" path="res://core/world.gd" id="2_world"]
+[ext_resource type="PackedScene" path="res://features/room/daylight.tscn" id="3_daylight"]
+[ext_resource type="PackedScene" path="res://features/room/floor_view.tscn" id="4_floor"]
+[ext_resource type="PackedScene" path="res://features/room/iso_camera.tscn" id="5_camera"]
+[ext_resource type="PackedScene" path="res://features/combat/combat_effects.tscn" id="6_effects"]
+
+[node name="Crowd" type="Node3D"]
+script = ExtResource("1_scene")
+
+[node name="World" type="Node" parent="."]
+script = ExtResource("2_world")
+
+[node name="Daylight" parent="." instance=ExtResource("3_daylight")]
+
+[node name="Floor" parent="." instance=ExtResource("4_floor")]
+
+[node name="IsoCamera" parent="." instance=ExtResource("5_camera")]
+center = Vector3(12, 0, 12)
+min_view = Vector2(58, 48)
+
+[node name="Bodies" type="Node3D" parent="."]
+
+[node name="CombatEffects" parent="." instance=ExtResource("6_effects")]
+
+[node name="Panel" type="CanvasLayer" parent="."]
+
+[node name="Box" type="PanelContainer" parent="Panel"]
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_vertical = 0
+
+[node name="Rows" type="VBoxContainer" parent="Panel/Box"]
+layout_mode = 2
+
+[node name="Result" type="Label" parent="Panel/Box/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Sizes" type="HBoxContainer" parent="Panel/Box/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Size20" type="Button" parent="Panel/Box/Rows/Sizes"]
+custom_minimum_size = Vector2(0, 80)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_font_sizes/font_size = 36
+text = "20"
+
+[node name="Size50" type="Button" parent="Panel/Box/Rows/Sizes"]
+custom_minimum_size = Vector2(0, 80)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_font_sizes/font_size = 36
+text = "50"
+
+[node name="Size100" type="Button" parent="Panel/Box/Rows/Sizes"]
+custom_minimum_size = Vector2(0, 80)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_font_sizes/font_size = 36
+text = "100"
+
+[node name="Size200" type="Button" parent="Panel/Box/Rows/Sizes"]
+custom_minimum_size = Vector2(0, 80)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_font_sizes/font_size = 36
+text = "200"
+
+[node name="Copy" type="Button" parent="Panel/Box/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 80)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 36
+text = "Copy result"
