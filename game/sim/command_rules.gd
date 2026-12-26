@@ -9,6 +9,7 @@ const DEAD_TARGET := "dead target"
 const OWN_TARGET := "own target"
 const FRIENDLY_TARGET := "friendly target"
 const HELD := "held"
+const BLIND := "blind"
 const NO_ATTACK := "no attack"
 const DEVELOPER_OFF := "developer commands off"
 const NO_PICKUP := "no pickup"
@@ -41,6 +42,7 @@ const REASONS: Array[String] = [
 	BLOW_NOT_READY,
 	FRIENDLY_TARGET,
 	HELD,
+	BLIND,
 ]
 
 
@@ -64,9 +66,8 @@ static func why_ignored(simulation: Simulation, command: SimCommand) -> String:
 
 static func _why_no_order(simulation: Simulation, subject: SimActor, command: SimCommand) -> String:
 	if command.kind != SimCommand.Kind.ORDER:
-		if ElementRules.is_held(simulation, subject):
-			return HELD
-		return _why_no_skill(simulation, subject, command.kind)
+		var unable := _why_unable(simulation, subject, command.kind)
+		return unable if unable else _why_no_skill(simulation, subject, command.kind)
 	if command.order == SimActor.Order.ATTACK:
 		return _why_no_attack(simulation, subject, command.target)
 	if command.order == SimActor.Order.TAKE:
@@ -74,6 +75,14 @@ static func _why_no_order(simulation: Simulation, subject: SimActor, command: Si
 	if command.order == SimActor.Order.OPEN:
 		return _why_no_open(simulation, subject, command.target)
 	return ""
+
+
+## What a reaction keeps an actor from: dashing and striking while held, striking while blind.
+static func _why_unable(simulation: Simulation, subject: SimActor, kind: SimCommand.Kind) -> String:
+	if ElementRules.is_held(simulation, subject):
+		return HELD
+	var blinded := kind == SimCommand.Kind.BLOW and ElementRules.is_blind(simulation, subject)
+	return BLIND if blinded else ""
 
 
 ## A developer command has no reason here.

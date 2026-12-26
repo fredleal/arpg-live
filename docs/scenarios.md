@@ -206,9 +206,11 @@ Each entry has `of`, two elements in either order (one entry per pair at most), 
   or without an entry for the two, the mark stays.
 - A reaction reaches the enemies of the striker within `reach` of the marked actor that no wall hides from it.
   - `freeze` and `stun`: the marked actor does nothing for `ticks` ticks, counting the tick of the blow. It gives up
-    what it was preparing, its dash and its charge, and ignores `dash` and `blow` commands (orders are kept).
+    what it was preparing (a blow too), ends its dash, whose cooldown stays, and the run of a charge, and ignores
+    `dash` and `blow` commands (orders are kept). The wall stun of a charger goes on.
   - `blind` (steam): for `ticks` ticks, every actor reached notices, attacks and heals nobody. It gives up what it
-    was preparing, and only finishes a walk or the run of a charge.
+    was preparing (a blow too) and ignores `blow` commands. It only finishes a walk, a dash or the run of a charge.
+    An actor that `seeks` chooses no new prey while blind, frozen or stunned.
   - `jump`: `damage` to every actor reached but the marked one. `explode`: to the marked one too. Dashes miss both.
   - `burn`: `damage` to the marked actor every `every_ticks` ticks (at least 1), for `ticks` ticks. A newer burn
     replaces the older one.

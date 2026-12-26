@@ -5,9 +5,11 @@ extends RefCounted
 
 
 ## Without a noticed enemy the prey stays, so that `HuntRules` can search for it. A preparation or a
-## charge keeps it too.
+## charge keeps it too, and a blind, frozen or stunned actor chooses nobody.
 static func choose(simulation: Simulation, seeker: SimActor) -> void:
 	if not seeker.stats.seeks or seeker.preparing != 0 or ChargerRules.busy(seeker):
+		return
+	if ElementRules.is_blind(simulation, seeker) or ElementRules.is_held(simulation, seeker):
 		return
 	var kept := simulation.actor(seeker.prey)
 	if kept != null and _notices(simulation, seeker, kept):

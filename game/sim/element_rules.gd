@@ -36,11 +36,15 @@ static func set_off(
 			_hold(simulation, target, reaction)
 		Reaction.Effect.BLIND:
 			for each: SimActor in _around(simulation, striker, target, reaction):
-				_blind(simulation, each, reaction)
+				blind(simulation, each, reaction)
 		Reaction.Effect.JUMP, Reaction.Effect.EXPLODE:
 			_burst(simulation, striker, target, reaction)
 		Reaction.Effect.BURN:
 			_ignite(simulation, striker, target, reaction)
+
+
+static func is_blind(simulation: Simulation, actor: SimActor) -> bool:
+	return simulation.tick_count < actor.elements.blind_until
 
 
 ## Whether it is frozen or stunned by a reaction.
@@ -50,7 +54,8 @@ static func is_held(simulation: Simulation, actor: SimActor) -> bool:
 
 
 ## The turn of an actor as far as reactions decide it: a burn bites, and true is returned when
-## that was all it does. A held actor does nothing, and a blind one only ends its walk or run.
+## that was all it does. A held actor does nothing, and a blind one only ends its walk,
+## dash or run.
 static func suffer(simulation: Simulation, actor: SimActor) -> bool:
 	# Every actor passes here on every tick, so a run without elements leaves at once.
 	if simulation.reactions == null:
@@ -58,7 +63,8 @@ static func suffer(simulation: Simulation, actor: SimActor) -> bool:
 	_bite(simulation, actor)
 	if actor.health.is_dead() or is_held(simulation, actor):
 		return true
-	if simulation.tick_count >= actor.elements.blind_until or ChargerRules.busy(actor):
+	var committed := ChargerRules.busy(actor) or actor.is_dashing(simulation.tick_count)
+	if committed or not is_blind(simulation, actor):
 		return false
 	if actor.order == SimActor.Order.MOVE:
 		Walking.follow(simulation, actor)
@@ -74,17 +80,17 @@ static func _hold(simulation: Simulation, target: SimActor, reaction: Reaction) 
 		target.elements.frozen_until = maxi(target.elements.frozen_until, until)
 	else:
 		target.elements.shocked_until = maxi(target.elements.shocked_until, until)
-	target.blow_strike = 0
-	target.dash = null
 	_interrupt(target)
-	if target.charge != null:
+	# The dash ends, and its cooldown stays.
+	if target.dash != null:
+		target.dash.end = mini(target.dash.end, simulation.tick_count - 1)
+	if ChargerRules.runs(target):
 		target.charge = null
 		target.position = PlaceRules.place(simulation, target, target.position)
 
 
-static func _blind(simulation: Simulation, target: SimActor, reaction: Reaction) -> void:
-	var already := simulation.tick_count < target.elements.blind_until
-	var until := _until(simulation, target, reaction, already)
+static func blind(simulation: Simulation, target: SimActor, reaction: Reaction) -> void:
+	var until := _until(simulation, target, reaction, is_blind(simulation, target))
 	if until != 0:
 		target.elements.blind_until = maxi(target.elements.blind_until, until)
 		_interrupt(target)
@@ -104,6 +110,7 @@ static func _until(
 ## Gives up what is being prepared. A charger that runs or is stunned goes on.
 static func _interrupt(target: SimActor) -> void:
 	target.preparing = 0
+	target.blow_strike = 0
 	if target.charge != null and target.charge.phase == Charge.Phase.AIM:
 		target.charge = null
 
