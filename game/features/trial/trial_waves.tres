@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="WavePlan" format=3]
+
+[ext_resource type="Script" path="res://sim/wave.gd" id="1"]
+[ext_resource type="Script" path="res://sim/wave_plan.gd" id="2"]
+[ext_resource type="Script" path="res://sim/actor_stats.gd" id="3"]
+[ext_resource type="Resource" path="res://features/enemy/enemy.tres" id="g"]
+[ext_resource type="Resource" path="res://features/archer/archer.tres" id="a"]
+[ext_resource type="Resource" path="res://features/charger/charger.tres" id="c"]
+[ext_resource type="Resource" path="res://features/brute/brute.tres" id="b"]
+[ext_resource type="Resource" path="res://features/boss/boss.tres" id="B"]
+
+[sub_resource type="Resource" id="wave1"]
+script = ExtResource("1")
+enemies = Array[ExtResource("3")]([ExtResource("g"), ExtResource("g"), ExtResource("g"), ExtResource("g"), ExtResource("g"), ExtResource("g")])
+
+[sub_resource type="Resource" id="wave2"]
+script = ExtResource("1")
+enemies = Array[ExtResource("3")]([ExtResource("g"), ExtResource("g"), ExtResource("g"), ExtResource("g"), ExtResource("g"), ExtResource("g"), ExtResource("a"), ExtResource("a")])
+
+[sub_resource type="Resource" id="wave3"]
+script = ExtResource("1")
+enemies = Array[ExtResource("3")]([ExtResource("g"), ExtResource("g"), ExtResource("g"), ExtResource("g"), ExtResource("g"), ExtResource("g"), ExtResource("g"), ExtResource("a"), ExtResource("a"), ExtResource("c"), ExtResource("c")])
+
+[sub_resource type="Resource" id="wave4"]
+script = ExtResource("1")
+enemies = Array[ExtResource("3")]([ExtResource("g"), ExtResource("g"), ExtResource("g"), ExtResource("g"), ExtResource("g"), ExtResource("g"), ExtResource("a"), ExtResource("a"), ExtResource("a"), ExtResource("b"), ExtResource("b"), ExtResource("b")])
+
+[sub_resource type="Resource" id="wave5"]
+script = ExtResource("1")
+enemies = Array[ExtResource("3")]([ExtResource("g"), ExtResource("g"), ExtResource("g"), ExtResource("g"), ExtResource("g"), ExtResource("g"), ExtResource("g"), ExtResource("g"), ExtResource("a"), ExtResource("a"), ExtResource("a"), ExtResource("c"), ExtResource("c"), ExtResource("b")])
+
+[sub_resource type="Resource" id="wave6"]
+script = ExtResource("1")
+enemies = Array[ExtResource("3")]([ExtResource("g"), ExtResource("g"), ExtResource("g"), ExtResource("g"), ExtResource("g"), ExtResource("g"), ExtResource("g"), ExtResource("a"), ExtResource("a"), ExtResource("a"), ExtResource("a"), ExtResource("c"), ExtResource("c"), ExtResource("c"), ExtResource("b"), ExtResource("b")])
+
+[sub_resource type="Resource" id="wave7"]
+script = ExtResource("1")
+enemies = Array[ExtResource("3")]([ExtResource("g"), ExtResource("g"), ExtResource("g"), ExtResource("g"), ExtResource("g"), ExtResource("g"), ExtResource("g"), ExtResource("g"), ExtResource("g"), ExtResource("g"), ExtResource("a"), ExtResource("a"), ExtResource("a"), ExtResource("a"), ExtResource("c"), ExtResource("c"), ExtResource("c"), ExtResource("b"), ExtResource("b"), ExtResource("b")])
+
+[sub_resource type="Resource" id="wave8"]
+script = ExtResource("1")
+enemies = Array[ExtResource("3")]([ExtResource("B"), ExtResource("g"), ExtResource("g"), ExtResource("g"), ExtResource("g"), ExtResource("a"), ExtResource("a")])
+
+[resource]
+script = ExtResource("2")
+waves = Array[ExtResource("1")]([SubResource("wave1"), SubResource("wave2"), SubResource("wave3"), SubResource("wave4"), SubResource("wave5"), SubResource("wave6"), SubResource("wave7"), SubResource("wave8")])
+max_alive = 5

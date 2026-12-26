@@ -1,0 +1,80 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://features/trial/trial_run.gd" id="run"]
+[ext_resource type="Script" path="res://core/world.gd" id="world"]
+[ext_resource type="PackedScene" path="res://features/room/floor_view.tscn" id="floor"]
+[ext_resource type="PackedScene" path="res://features/room/daylight.tscn" id="daylight"]
+[ext_resource type="PackedScene" path="res://features/hero/hero.tscn" id="hero"]
+[ext_resource type="Script" path="res://features/dungeon/dungeon_bodies.gd" id="bodies"]
+[ext_resource type="Script" path="res://features/waves/wave_view.gd" id="waves"]
+[ext_resource type="Script" path="res://features/companion/companion_view.gd" id="companion"]
+[ext_resource type="PackedScene" path="res://features/hero/destination_marker.tscn" id="marker"]
+[ext_resource type="Script" path="res://features/hero/hero_orders.gd" id="orders"]
+[ext_resource type="Script" path="res://features/hero/pointer_move.gd" id="pointer"]
+[ext_resource type="Script" path="res://features/hero/action_move.gd" id="action"]
+[ext_resource type="PackedScene" path="res://features/room/iso_camera.tscn" id="camera"]
+[ext_resource type="PackedScene" path="res://features/combat/combat_effects.tscn" id="effects"]
+[ext_resource type="PackedScene" path="res://features/prototype/fight_hud.tscn" id="hud"]
+[ext_resource type="PackedScene" path="res://features/sound/fight_sounds.tscn" id="sounds"]
+[ext_resource type="PackedScene" path="res://features/dash/dash.tscn" id="dash"]
+[ext_resource type="PackedScene" path="res://features/blow/blow.tscn" id="blow"]
+[ext_resource type="PackedScene" path="res://features/power_ups/power_up_choice.tscn" id="choice"]
+
+[node name="TrialRun" type="Node3D"]
+script = ExtResource("run")
+
+[node name="World" type="Node" parent="."]
+script = ExtResource("world")
+
+[node name="FloorView" parent="." instance=ExtResource("floor")]
+
+[node name="Daylight" parent="." instance=ExtResource("daylight")]
+
+[node name="Hero" parent="." instance=ExtResource("hero")]
+
+[node name="Bodies" type="Node3D" parent="."]
+script = ExtResource("bodies")
+
+[node name="WaveView" type="Node3D" parent="."]
+script = ExtResource("waves")
+
+[node name="CompanionView" type="Node3D" parent="."]
+script = ExtResource("companion")
+
+[node name="DestinationMarker" parent="." instance=ExtResource("marker")]
+
+[node name="HeroOrders" type="Node" parent="."]
+script = ExtResource("orders")
+
+[node name="PointerMove" type="Node" parent="." node_paths=PackedStringArray("camera", "orders", "floor_view")]
+script = ExtResource("pointer")
+camera = NodePath("../IsoCamera")
+orders = NodePath("../HeroOrders")
+floor_view = NodePath("../FloorView")
+
+[node name="ActionMove" type="Node" parent="." node_paths=PackedStringArray("camera", "orders", "hero")]
+script = ExtResource("action")
+camera = NodePath("../IsoCamera")
+orders = NodePath("../HeroOrders")
+hero = NodePath("../Hero")
+
+[node name="IsoCamera" parent="." node_paths=PackedStringArray("target") instance=ExtResource("camera")]
+target = NodePath("../Hero")
+min_view = Vector2(14, 10)
+
+[node name="CombatEffects" parent="." instance=ExtResource("effects")]
+
+[node name="Hud" parent="." instance=ExtResource("hud")]
+
+[node name="FightSounds" parent="." instance=ExtResource("sounds")]
+
+[node name="Dash" parent="." node_paths=PackedStringArray("camera", "orders", "action", "hero") instance=ExtResource("dash")]
+camera = NodePath("../IsoCamera")
+orders = NodePath("../HeroOrders")
+action = NodePath("../ActionMove")
+hero = NodePath("../Hero")
+
+[node name="Blow" parent="." node_paths=PackedStringArray("orders") instance=ExtResource("blow")]
+orders = NodePath("../HeroOrders")
+
+[node name="PowerUpChoice" parent="." instance=ExtResource("choice")]

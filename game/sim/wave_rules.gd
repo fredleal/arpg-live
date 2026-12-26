@@ -36,6 +36,7 @@ static func _run(simulation: Simulation, arena: Arena, hero: SimActor) -> void:
 			arena.stage = Arena.Stage.CLEARED
 			return
 		arena.next_wave_tick = simulation.tick_count + arena.plan.pause_ticks
+		PowerUpRules.wave_over(simulation)
 	if arena.next_wave_tick != 0 and simulation.tick_count >= arena.next_wave_tick:
 		arena.queue = arena.plan.waves[arena.wave].enemies.duplicate()
 		arena.wave += 1

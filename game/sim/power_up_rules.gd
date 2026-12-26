@@ -50,6 +50,13 @@ static func after_tick(simulation: Simulation) -> void:
 		offer(simulation)
 
 
+## A wave is over, and another one is to come.
+static func wave_over(simulation: Simulation) -> void:
+	var deck := simulation.power_ups.deck
+	if deck != null and deck.after_waves:
+		offer(simulation)
+
+
 ## Draws up to three of the cards not taken yet. A run that is over gets none.
 static func offer(simulation: Simulation) -> void:
 	var state := simulation.power_ups
