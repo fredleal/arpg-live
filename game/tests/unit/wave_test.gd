@@ -2,6 +2,7 @@ extends GdUnitTestSuite
 ## Rooms with waves: what the scenarios cannot say, such as places, recordings and the test scene.
 
 const ENEMY: ActorStats = preload("res://features/enemy/enemy.tres")
+const CHARGER: ActorStats = preload("res://features/charger/charger.tres")
 const ROWS: Array[String] = ["########", "#......#", "#......#", "#......#", "########"]
 
 var _simulation: Simulation
@@ -112,3 +113,29 @@ func test_the_minimap_remembers_the_floor_when_a_door_changes_it() -> void:
 
 	assert_object(minimap.seen).is_same(seen)
 	assert_object(minimap.seen.map).is_same(world.simulation.floor_map)
+
+
+func test_a_room_stays_open_while_a_body_is_in_its_doorway() -> void:
+	var area := Rect2i(1, 1, 3, 3)
+	var there := _simulation.add_actor(ENEMY, Vector2(4.5, 2.5))
+
+	assert_bool(DoorRules.are_clear(_simulation, area)).is_false()
+
+	_simulation.actor(there).position = Vector2(6.5, 2.5)
+	assert_bool(DoorRules.are_clear(_simulation, area)).is_true()
+
+
+func test_a_charge_across_a_door_that_shuts_ends_at_the_door() -> void:
+	var charger := _simulation.actor(_simulation.add_actor(CHARGER, Vector2(1.5, 1.5)))
+	charger.aim = Vector2.RIGHT
+	ChargerRules.aim(_simulation, charger)
+	charger.charge.phase = Charge.Phase.RUN
+
+	DoorRules.set_tiles(_simulation, [Vector2i(4, 1)], FloorMap.WALL)
+	for tick in 120:
+		_simulation.tick_count += 1
+		if ChargerRules.runs(charger):
+			ChargerRules.act(_simulation, charger)
+
+	assert_bool(ChargerRules.runs(charger)).is_false()
+	assert_float(charger.position.x).is_equal_approx(4.0, 0.01)

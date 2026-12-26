@@ -32,7 +32,7 @@ var _shown: Simulation
 func _ready() -> void:
 	_world.start(Rect2(0, 0, ROWS[0].length(), ROWS.size()), 1)
 	_world.simulation.floor_map = FloorMap.new(Vector2i.ZERO, PackedStringArray(ROWS))
-	var hero_id := _world.simulation.add_actor(HERO_STATS, HERO_START)
+	var hero_id := _world.simulation.add_actor(_hero_stats(), HERO_START)
 	_world.simulation.waves.add(ROOM, _plan())
 	_orders.world = _world
 	_orders.actor_id = hero_id
@@ -53,6 +53,13 @@ func _process(_delta: float) -> void:
 func _show_bodies() -> void:
 	_shown = _world.simulation
 	($Bodies as DungeonBodies).show_run(_world, _orders.actor_id)
+
+
+## This scene has no health bar, potion or restart, so the hero lasts longer than in the game.
+func _hero_stats() -> ActorStats:
+	var stats: ActorStats = HERO_STATS.duplicate()
+	stats.max_health = 400
+	return stats
 
 
 func _plan() -> WavePlan:

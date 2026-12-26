@@ -36,6 +36,10 @@ static func act(simulation: Simulation, charger: SimActor) -> void:
 
 static func _run(simulation: Simulation, charger: SimActor) -> void:
 	var from := charger.position
+	# Only a door that shut since the aim can stand in the lane: the run then ends at it.
+	if not simulation.sees(from, charger.charge.end):
+		charger.charge.end = _lane_end(simulation, charger, charger.charge.end)
+		charger.charge.walled = true
 	var step := charger.attack.charge_speed / Simulation.TICKS_PER_SECOND
 	var arrives := from.distance_to(charger.charge.end) <= step + Simulation.ARRIVAL_TOLERANCE
 	var next := charger.charge.end if arrives else from.move_toward(charger.charge.end, step)
