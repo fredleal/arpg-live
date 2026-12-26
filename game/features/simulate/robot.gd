@@ -21,7 +21,12 @@ func _init(rng: Rng) -> void:
 func fight(seed_value: int) -> Simulation:
 	var simulation := _walled(seed_value) if seed_value % 2 == 0 else _open(seed_value)
 	for index in _rng.range_int(2, 6):
-		simulation.add_actor(_stats(), _point(simulation.bounds))
+		var stats := _stats()
+		# The hero is the first: it has no kind.
+		if index > 0:
+			RandomKinds.draw(stats, _rng)
+		simulation.add_actor(stats, _point(simulation.bounds))
+	RandomKinds.keep_bosses_in(simulation, _rng)
 	for each: SimActor in simulation.actors():
 		if each.id != HERO and _rng.range_int(0, 4) > 0:
 			simulation.hunt(each.id, HERO)

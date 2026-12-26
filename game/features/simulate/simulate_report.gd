@@ -8,6 +8,9 @@ extends RefCounted
 static func run(first_seed: int, runs: int) -> Dictionary:
 	var report := {"seed": first_seed, "runs": runs, "fights": 0, "ticks": 0, "failure": {}}
 	report["fights_with_walls"] = 0
+	report["fights_with_kind"] = {}
+	for kind in RandomKinds.ALL:
+		report["fights_with_kind"][kind] = 0
 	var hashes := ""
 	var total := FightTally.new()
 	for index in runs:
@@ -17,6 +20,8 @@ static func run(first_seed: int, runs: int) -> Dictionary:
 		report["fights"] += 1
 		report["fights_with_walls"] += int(result["walls"])
 		report["ticks"] += result["ticks"]
+		for kind: String in result["kinds"]:
+			report["fights_with_kind"][kind] += 1
 		hashes += result["hash"]
 		if not result["failure"].is_empty():
 			report["failure"] = result["failure"].merged({"recording": fight.recording})
