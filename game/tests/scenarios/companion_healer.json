@@ -1,0 +1,99 @@
+{
+ "name": "A healer turns healing above full health into a shield, which takes damage first",
+ "seed": 1,
+ "bounds": [
+  -10,
+  -10,
+  20,
+  20
+ ],
+ "ticks": 91,
+ "actors": [
+  {
+   "position": [
+    0,
+    0
+   ],
+   "speed": 6,
+   "max_health": 20,
+   "detection": 0,
+   "attack": {
+    "damage": 0,
+    "reach": 0,
+    "cooldown_ticks": 0
+   }
+  },
+  {
+   "position": [
+    1,
+    0
+   ],
+   "speed": 6,
+   "max_health": 100,
+   "detection": 10,
+   "attack": {
+    "damage": 8,
+    "reach": 1.5,
+    "cooldown_ticks": 1000
+   },
+   "hunts": 1
+  }
+ ],
+ "companion": {
+  "speed": 7,
+  "stay": 1.5,
+  "leash": 10,
+  "shield_limit": 12,
+  "attack": {
+   "damage": 0,
+   "reach": 6,
+   "cooldown_ticks": 90,
+   "healing": 5
+  }
+ },
+ "commands": [],
+ "expect": [
+  {
+   "tick": 0,
+   "actor": 1,
+   "shield": 0
+  },
+  {
+   "tick": 1,
+   "events": [
+    {
+     "kind": "hit",
+     "actor": 2,
+     "target": 1,
+     "damage": 3
+    }
+   ]
+  },
+  {
+   "tick": 1,
+   "actor": 1,
+   "health": 17
+  },
+  {
+   "tick": 1,
+   "actor": 1,
+   "shield": 0
+  },
+  {
+   "tick": 91,
+   "events": [
+    {
+     "kind": "heal",
+     "actor": 0,
+     "target": 1,
+     "healing": 3
+    }
+   ]
+  },
+  {
+   "tick": 91,
+   "actor": 1,
+   "shield": 2
+  }
+ ]
+}

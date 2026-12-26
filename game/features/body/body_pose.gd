@@ -110,7 +110,10 @@ func _note(event: SimEvent) -> void:
 		_aim_at(event.target)
 	if event.kind == SimEvent.Kind.HIT and event.target == _actor_id:
 		_hit_at = _world.clock()
-		_away = _world.simulation.actor(event.actor).position.direction_to(_actor.position)
+		var by := _world.simulation.actor(event.actor)
+		if event.actor == CompanionRules.ID:
+			by = _world.simulation.companion
+		_away = by.position.direction_to(_actor.position)
 	if event.kind == SimEvent.Kind.DEATH and event.actor == _actor_id:
 		_died_at = _world.clock()
 

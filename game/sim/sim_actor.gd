@@ -40,6 +40,8 @@ var memory := Memory.NONE
 var seen_at: Vector2
 ## Takes hits without losing health. Only a developer command turns it on.
 var invincible := false
+## Takes damage before the health does. Healing above full health builds it (`HealerRules`).
+var shield: int
 ## A developer command added it: no scene set it up, so no scene draws it.
 var added := false
 ## The first tick on which it acts. Above 0 only for one that arrived during the run

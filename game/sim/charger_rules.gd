@@ -59,7 +59,7 @@ static func _strike_along(simulation: Simulation, charger: SimActor, from: Vecto
 			continue
 		if simulation.sees(at, each.position):
 			charger.charge.struck.append(each.id)
-			StrikeRules.damage(simulation, charger.id, each, charger.attack)
+			StrikeRules.damage(simulation, charger, each, charger.attack)
 
 
 ## The end of a run: the cooldown counts from here, and it does not stay inside a body.

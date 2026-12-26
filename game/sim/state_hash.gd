@@ -19,7 +19,7 @@ static func text(simulation: Simulation) -> String:
 	lines += (
 		_targets(simulation) + _charges(simulation) + _potions(simulation) + _dashes(simulation)
 	)
-	var items := _items(simulation) + _chests(simulation)
+	var items := _items(simulation) + _chests(simulation) + _companion(simulation)
 	var skills := _blows(simulation) + _elements(simulation) + _power_ups(simulation)
 	lines += skills + items + _arrows(simulation)
 	return lines + _waves(simulation)
@@ -28,6 +28,19 @@ static func text(simulation: Simulation) -> String:
 ## SHA-256 of `text`, as 64 lowercase hexadecimal digits.
 static func of(simulation: Simulation) -> String:
 	return text(simulation).sha256_text()
+
+
+## Nothing in a run without a companion, for the same reason as `_items`.
+static func _companion(simulation: Simulation) -> String:
+	var companion := simulation.companion
+	if companion == null:
+		return ""
+	var at := [_millimeters(companion.position.x), _millimeters(companion.position.y)]
+	var lines := "companion %d %d %d\n" % (at + [companion.last_attack_tick])
+	for each: SimActor in simulation.actors():
+		if each.shield > 0:
+			lines += "shield %d %d\n" % [each.id, each.shield]
+	return lines
 
 
 ## Only for an actor that seeks and has chosen, so that other runs keep their hash.

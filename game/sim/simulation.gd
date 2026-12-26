@@ -34,6 +34,7 @@ var items_laid: int
 var chests: Array[Chest] = []
 var waves := WaveRun.new()
 var reactions: ReactionTable  # Without it elements do nothing (`ElementRules`).
+var companion: SimActor  # Not one of the actors (`CompanionRules`). Null without one.
 var power_ups := PowerUpState.new()  # Empty without a deck (`PowerUpRules`).
 
 var _actors: Dictionary[int, SimActor] = {}
@@ -98,6 +99,7 @@ func step(commands: Array[SimCommand] = []) -> void:
 	for command: SimCommand in commands:
 		_obey(command)
 	ArrowRules.fly(self)
+	CompanionRules.act(self)
 	for each: SimActor in near.living:
 		if not each.health.is_dead() and each.first_tick <= tick_count:
 			TargetRules.choose(self, each)

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="CompanionStats" format=3]
+
+[ext_resource type="Script" path="res://sim/companion_stats.gd" id="1_companion"]
+[ext_resource type="Script" path="res://sim/attack_stats.gd" id="2_attack"]
+
+[sub_resource type="Resource" id="attack"]
+script = ExtResource("2_attack")
+damage = 2
+reach = 2.5
+cooldown_ticks = 40
+element = 2
+
+[resource]
+script = ExtResource("1_companion")
+speed = 7.0
+max_health = 1
+stay = 1.5
+leash = 10.0
+attack = SubResource("attack")
+hits_all = true

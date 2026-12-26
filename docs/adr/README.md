@@ -51,5 +51,6 @@
 | [0047](0047-element-reactions.md) | Elements leave marks, and a finisher sets off their reaction | Accepted |
 | [0048](0048-power-ups.md) | Power-ups are offered by the rules, and the run stands still for the choice | Accepted |
 | [0049](0049-rooms-with-waves.md) | A room is shut by turning the tiles around it into wall | Accepted |
+| [0050](0050-companion.md) | The companion is not an actor | Accepted |
 
 New ADRs copy the structure of an existing one: Status, Date, Context, Decision, Alternatives considered, Rationale.

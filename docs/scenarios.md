@@ -37,7 +37,7 @@ the run never reaches, an empty `expect`, or a folder without scenarios is a fai
 
 To see the moment, paste the same text in "Open situation", in the scene that `situation.scene` names.
 
-## Run: `seed`, `bounds`, `floor`, `exit`, `actors`, `chests`, `commands`, `developer`, `loot_seed`, `reactions`, `power_ups`, `waves`, `win`
+## Run: `seed`, `bounds`, `floor`, `exit`, `actors`, `chests`, `commands`, `developer`, `loot_seed`, `reactions`, `power_ups`, `waves`, `win`, `companion`
 
 A recording is this part plus `ticks` (`docs/recordings.md`).
 
@@ -234,6 +234,28 @@ Each entry has `of`, two elements in either order (one entry per pair at most), 
   or stunned a new freeze or stun does nothing. The same for blindness.
 - A boss that goes home loses its mark and everything a reaction left.
 
+## Companion
+
+`companion` of the run (optional) is the one companion of the hero, actor 1 (ADR 0050):
+`{"speed": 7, "stay": 1.5, "leash": 10, "attack": {"damage": 3, "reach": 6, "cooldown_ticks": 20}}`, with `attack`
+written as that of an actor, and optional `position` (that of the hero without it), `hits_all` (`true` or `false`,
+`false` without it) and `shield_limit` (whole number, 0 without it).
+
+- It is not an actor: nothing targets it, hits it or is blocked by it, and it does not count for the `outcome`. It
+  has no health. In events its id is **0**.
+- It acts after the arrows and before the actors, while the hero lives. Farther than `leash` meters from the hero it
+  jumps to where the hero is. Else, farther than `stay`, it walks toward it, around walls.
+- When its cooldown is over it attacks the nearest enemy of the hero within `reach` that it sees (the first in the
+  list wins a tie), or with `hits_all` each of them. It hits at once and leaves the mark of its `element`. A dashing
+  enemy is missed. The cooldown does not start without an enemy in reach. `prepare_ticks` and `arrow_speed` do nothing.
+- Of the power-ups, `kindle`, `trail` and `twin` count it as a companion.
+- Without a way to the hero, such as out of a room that shut, it jumps to the hero.
+- With `healing` above 0 it instead heals the hero, within `reach` and in sight, while the hero is hurt or its
+  shield is below `shield_limit`. What the health does not take adds to the shield, up to `shield_limit`.
+- A shield takes damage before the health does, after armor. The `damage` of a `hit` is what the health lost.
+- A `blow` adds the whole shield to the damage of every enemy it hits, and the shield is then gone. A blow that hits
+  nobody keeps it.
+
 ## Power-ups
 
 `power_ups` of the run (optional) is `{"offer_ticks": [600], "table": [{"name": "kindle", "effect": "kindle"}]}`.
@@ -301,8 +323,9 @@ Cards are named by their place in `table`, from 1. Actor 1 is the hero, and its 
 - `ticks`: how many ticks to run, at 60 per second, from 0 to 216000.
 - `expect` (not empty): each entry has a `tick` from 0 to `ticks` and is checked after that tick ran; tick 0 is the
   start. It has one of:
-  - `actor` and at least one of `position`, `health`, `max_health`, `potions` (the number carried), `order` (`"none"`, `"move"`, `"attack"`, `"take"` or
+  - `actor` and at least one of `position`, `health`, `max_health`, `potions` (the number carried), `shield`, `order` (`"none"`, `"move"`, `"attack"`, `"take"` or
     `"open"`) or `wears` (the names of its items, weapon first, then armor and charm);
+  - `companion`: where the companion is, as `[x, y]`;
   - `living`: how many actors have not died, the hero too;
   - `offer`: the cards offered now, as their numbers in the order drawn; `[]` means none;
   - `floor`: all the items on the floor, as `{"item": <name>, "position": [x, y]}`, in the order they got there;

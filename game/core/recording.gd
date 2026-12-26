@@ -38,6 +38,8 @@ static func _write_rules(simulation: Simulation, data: Dictionary) -> void:
 	WaveData.write_into(simulation.waves, data)
 	if simulation.reactions != null:
 		data["reactions"] = ReactionData.write(simulation.reactions)
+	if simulation.companion != null:
+		data["companion"] = CompanionData.write(simulation.companion)
 	if simulation.power_ups.deck != null:
 		data["power_ups"] = PowerUpData.write(simulation.power_ups.deck)
 

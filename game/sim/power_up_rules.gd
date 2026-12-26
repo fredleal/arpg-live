@@ -1,7 +1,7 @@
 class_name PowerUpRules
 extends RefCounted
-## Power-ups (ADR 0048): the offer of three, the choice, and what the cards do. The companion is
-## any other actor on the side of the hero.
+## Power-ups (ADR 0048): the offer of three, the choice, and what the cards do. A companion is the
+## one of the run (`CompanionRules`) or any other actor on the side of the hero.
 
 const HERO := 1
 const OFFERED := 3
@@ -85,6 +85,8 @@ static func card_of(simulation: Simulation, effect: PowerUp.Effect) -> PowerUp:
 
 
 static func is_companion(simulation: Simulation, actor: SimActor) -> bool:
+	if actor == simulation.companion:
+		return true
 	var hero := simulation.actor(HERO)
 	return hero != null and actor != hero and AttackRules.same_side(hero, actor)
 
@@ -108,7 +110,7 @@ static func spread(
 	var reached: Array = reacting.keys()
 	for target: SimActor in reacting:
 		var near := BlowRules.enemies_near(simulation, striker, target.position, card.reach)
-		var next := _nearest(near, target.position, reached)
+		var next := nearest(near, target.position, reached)
 		if next != null:
 			reached.append(next)
 			ElementRules.set_off(simulation, striker, next, reacting[target])
@@ -126,28 +128,39 @@ static func leave_trail(simulation: Simulation, dasher: SimActor) -> void:
 
 ## The companion that attacked `first` also attacks the nearest other enemy it reaches.
 static func second_strike(simulation: Simulation, attacker: SimActor, first: SimActor) -> void:
-	if card_of(simulation, PowerUp.Effect.TWIN) == null or attacker.attack.healing > 0:
-		return
-	if not is_companion(simulation, attacker):
+	if attacker.attack.healing > 0 or not is_companion(simulation, attacker):
 		return
 	var reach := attacker.reach(attacker.attack)
 	var near := BlowRules.enemies_near(simulation, attacker, attacker.position, reach)
-	var next := _nearest(near, attacker.position, [first])
+	var next := second_target(simulation, near, attacker.position, first)
 	if next != null:
 		StrikeRules.use(simulation, attacker, next)
 
 
 ## Of the first companion whose attack has one.
 static func _companion_element(simulation: Simulation) -> ElementState.Element:
-	for each: SimActor in simulation.near.living:
+	var all := simulation.near.living.duplicate()
+	if simulation.companion != null:
+		all.push_front(simulation.companion)
+	for each: SimActor in all:
 		var attack := each.attack
 		if is_companion(simulation, each) and attack.element != ElementState.Element.NONE:
 			return element_of(simulation, each, attack.element)
 	return ElementState.Element.NONE
 
 
-## The first in the list wins a tie. Returns null when there is none.
-static func _nearest(actors: Array[SimActor], from: Vector2, without: Array) -> SimActor:
+## Whom the twin card adds to an attack on `first`: the nearest other one of `foes`, or null.
+static func second_target(
+	simulation: Simulation, foes: Array[SimActor], from: Vector2, first: SimActor
+) -> SimActor:
+	if card_of(simulation, PowerUp.Effect.TWIN) == null:
+		return null
+	return nearest(foes, from, [first])
+
+
+## The nearest of `actors` to `from` that is not in `without`. The first in the list wins a tie.
+## Returns null when there is none.
+static func nearest(actors: Array[SimActor], from: Vector2, without: Array) -> SimActor:
 	var best: SimActor = null
 	for each: SimActor in actors:
 		if without.has(each):
