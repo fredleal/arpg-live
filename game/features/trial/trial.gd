@@ -11,9 +11,9 @@ const REACTIONS: ReactionTable = preload("res://features/elements/reactions.tres
 const SIZE := Vector2i(16, 12)
 ## Nothing heals the hero between waves, so it starts with much more than in the game.
 const HERO_HEALTH := 600
-## Enemies are tougher than in the game and hit softer, so that a run lasts about five minutes.
-const ENEMY_HEALTH := 2.2
-const ENEMY_DAMAGE := 0.17
+## Percent of the game: enemies are tougher and hit softer, so that a run lasts about five minutes.
+const ENEMY_HEALTH := 220
+const ENEMY_DAMAGE := 17
 
 
 ## `simulation` is new. The hero is its first actor.
@@ -70,18 +70,7 @@ static func _plan() -> WavePlan:
 
 
 static func _enemy(of: ActorStats) -> ActorStats:
-	var stats: ActorStats = of.duplicate()
-	# A copy has no file, and the name tells what it was.
-	stats.resource_name = of.resource_path.get_file().get_basename()
+	# A copy, so that taking the drops away never changes the file of the kind.
+	var stats: ActorStats = FloorRules.scaled(of, ENEMY_HEALTH, ENEMY_DAMAGE).duplicate()
 	stats.drops = null
-	stats.max_health = roundi(of.max_health * ENEMY_HEALTH)
-	stats.attack = _softer(of.attack)
-	if of.volley != null:
-		stats.volley = _softer(of.volley)
 	return stats
-
-
-static func _softer(of: AttackStats) -> AttackStats:
-	var attack: AttackStats = of.duplicate()
-	attack.damage = roundi(of.damage * ENEMY_DAMAGE)
-	return attack
