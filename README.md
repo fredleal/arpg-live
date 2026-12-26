@@ -14,6 +14,10 @@ a second agent. CI merges what passes into the branch `night`, and only Fred mer
 - **What the game wants to be:** [`docs/game-design.md`](docs/game-design.md)
 - **Roadmap:** [`docs/roadmap.md`](docs/roadmap.md)
 
+![A run of the game: a group of enemies, an item, the boss and the exit](docs/media/film-wide.webp)
+
+A robot played this run and the film was made from its recording ([how](docs/film.md), [upright](docs/media/film-upright.webp)).
+
 ## What you can play today
 
 - **The game:** fight through a dungeon made from a number, the seed. A boss guards the exit. Click or tap the floor to

@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="FilmEdit" format=3]
+
+[ext_resource type="Script" path="res://features/film/film_edit.gd" id="1_edit"]
+[ext_resource type="Script" path="res://features/film/film_cut.gd" id="2_cut"]
+
+[sub_resource type="Resource" id="group"]
+script = ExtResource("2_cut")
+moment = "group"
+before = 2.0
+after = 10.0
+
+[sub_resource type="Resource" id="item"]
+script = ExtResource("2_cut")
+moment = "item"
+before = 3.0
+after = 3.0
+
+[sub_resource type="Resource" id="boss"]
+script = ExtResource("2_cut")
+moment = "boss"
+before = 16.0
+after = 1.0
+
+[sub_resource type="Resource" id="exit"]
+script = ExtResource("2_cut")
+moment = "exit"
+before = 5.0
+after = 1.0
+
+[resource]
+script = ExtResource("1_edit")
+seeds = 100
+shortest = 35.0
+group_reach = 6.0
+cuts = Array[ExtResource("2_cut")]([SubResource("group"), SubResource("item"), SubResource("boss"), SubResource("exit")])

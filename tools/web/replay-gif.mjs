@@ -5,7 +5,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import gifenc from "gifenc";
 import { PNG } from "pngjs";
-import { openBuild } from "./build.mjs";
+import { callScene, openBuild } from "./build.mjs";
 
 const { GIFEncoder, quantize, applyPalette } = gifenc;
 const VIEWPORT = { width: 480, height: 480 };
@@ -19,15 +19,7 @@ const STEP_TIMEOUT_MS = 30_000;
 
 const [buildDir, outputDir, ...recordings] = process.argv.slice(2);
 
-// Calls the replay scene and waits until the new state is on the screen.
-async function call(page, name, args) {
-  await page.evaluate(([name, args]) => {
-    window.replayState = null;
-    window[name](...args);
-  }, [name, args]);
-  const answer = await page.waitForFunction(() => window.replayState, null, { timeout: STEP_TIMEOUT_MS });
-  return JSON.parse(await answer.jsonValue());
-}
+const call = (page, name, args) => callScene(page, name, args, "replayState", STEP_TIMEOUT_MS);
 
 async function screenshot(page) {
   return PNG.sync.read(await page.screenshot()).data;

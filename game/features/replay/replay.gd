@@ -160,13 +160,7 @@ func _show_fight(actors: Array[SimActor]) -> void:
 
 ## The page calls `replayOpen(text)` and then `replayStep(ticks)`, once per picture.
 func _listen_to_the_page() -> void:
-	var window := JavaScriptBridge.get_interface("window")
-	_page_calls = [
-		JavaScriptBridge.create_callback(_open_for_page),
-		JavaScriptBridge.create_callback(_step_for_page),
-	]
-	window.replayOpen = _page_calls[0]
-	window.replayStep = _page_calls[1]
+	_page_calls = PageCalls.listen({"replayOpen": _open_for_page, "replayStep": _step_for_page})
 
 
 func _open_for_page(arguments: Array) -> void:
@@ -184,12 +178,8 @@ func _step_for_page(arguments: Array) -> void:
 	_answer_page()
 
 
-## Answers once the new state is on the screen.
 func _answer_page() -> void:
-	await get_tree().process_frame
-	await get_tree().process_frame
-	var window := JavaScriptBridge.get_interface("window")
-	window.replayState = JSON.stringify({"left": ticks_left(), "hash": state_hash()})
+	PageCalls.answer(get_tree(), "replayState", {"left": ticks_left(), "hash": state_hash()})
 
 
 func _exit_tree() -> void:
