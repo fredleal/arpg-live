@@ -121,3 +121,13 @@ Metade a mais de dano"
 POWER_VIGOR,"Vigor
 40 more health","Vigor
 Mais 40 de vida"
+TRIAL_COMPANION,Choose your companion,Escolha seu companheiro
+TRIAL_ELEMENT,Choose your element,Escolha seu elemento
+TRIAL_FAIRY,Water fairy,Fada da água
+TRIAL_ROBOT,Lightning robot,Robô elétrico
+TRIAL_HEALER,Healer,Curandeira
+TRIAL_WATER,Water,Água
+TRIAL_LIGHTNING,Lightning,Raio
+TRIAL_FIRE,Fire,Fogo
+TRIAL_REACTIONS,Reactions: %d,Reações: %d
+TRIAL_AGAIN,Play with another companion,Jogar com outro companheiro

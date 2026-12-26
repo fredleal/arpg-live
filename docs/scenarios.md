@@ -264,6 +264,8 @@ Cards are named by their place in `table`, from 1. Actor 1 is the hero, and its 
 
 - At the end of each tick of `offer_ticks`, while the outcome of the hero is `ongoing`, up to three different cards
   that were not taken yet are drawn from the run's random source.
+- With `"after_waves": true`, such an offer is also made when a wave of a room is over and another one of that room is
+  to come.
 - While cards are offered no tick goes by. A `{"actor": 1, "choose": 4}` command takes an offered card; it belongs to
   the next tick, which then runs, with the commands listed after it. Every other command, and a card that was not
   offered, is ignored.

@@ -12,8 +12,9 @@ static func read_into(simulation: Simulation, data: Dictionary, check: DataCheck
 
 
 static func read(value: Variant, check: DataCheck) -> PowerUpDeck:
-	var data := check.object(value, "power_ups", ["offer_ticks", "table"])
+	var data := check.object(value, "power_ups", ["offer_ticks", "table"], ["after_waves"])
 	var deck := PowerUpDeck.new()
+	deck.after_waves = data.has("after_waves") and check.boolean(data, "after_waves", "power_ups")
 	for tick: Variant in check.list(data, "offer_ticks", "power_ups"):
 		if tick is float or tick is int:
 			deck.offer_ticks.append(int(tick))
@@ -25,7 +26,11 @@ static func read(value: Variant, check: DataCheck) -> PowerUpDeck:
 
 
 static func write(deck: PowerUpDeck) -> Dictionary:
-	return {"offer_ticks": Array(deck.offer_ticks), "table": deck.cards.map(_write_card)}
+	var data := {"offer_ticks": Array(deck.offer_ticks), "table": deck.cards.map(_write_card)}
+	# Left out when off, so that older recordings are written as before.
+	if deck.after_waves:
+		data["after_waves"] = true
+	return data
 
 
 static func _read_card(value: Variant, check: DataCheck) -> PowerUp:

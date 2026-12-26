@@ -1,0 +1,38 @@
+{
+	"name": "A deck that offers after waves stops the run for a choice when a wave is over, but not after the last one",
+	"seed": 1,
+	"bounds": [0, 0, 11, 7],
+	"ticks": 200,
+	"developer": true,
+	"floor": [
+		"###########",
+		"###......##",
+		"###......##",
+		"..........#",
+		"###......##",
+		"###......##",
+		"###########"
+	],
+	"actors": [
+		{"position": [6.5, 3.5], "speed": 6, "max_health": 100, "detection": 0, "attack": {"damage": 20, "reach": 1.5, "cooldown_ticks": 20}}
+	],
+	"power_ups": {
+		"offer_ticks": [],
+		"after_waves": true,
+		"table": [{"name": "twin", "effect": "twin"}, {"name": "might", "effect": "stat", "stat": "damage", "amount": 2, "multiply": true}]
+	},
+	"waves": [
+		{"area": [3, 1, 6, 5], "waves": [[{"speed": 0, "max_health": 10, "detection": 0, "attack": {"damage": 1, "reach": 1, "cooldown_ticks": 30}}], [{"speed": 0, "max_health": 10, "detection": 0, "attack": {"damage": 1, "reach": 1, "cooldown_ticks": 30}}]], "pause_ticks": 30, "warning_ticks": 10, "min_distance": 2, "max_alive": 1, "margin": 1}
+	],
+	"commands": [
+		{"tick": 20, "actor": 2, "kill": true},
+		{"tick": 21, "actor": 1, "choose": 2},
+		{"tick": 80, "actor": 3, "kill": true}
+	],
+	"expect": [
+		{"tick": 1, "offer": []},
+		{"tick": 20, "offer": [1, 2]},
+		{"tick": 21, "offer": []},
+		{"tick": 100, "offer": []}
+	]
+}
