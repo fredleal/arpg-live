@@ -102,11 +102,13 @@ func step(commands: Array[SimCommand] = []) -> void:
 	Outcome.settle(self)
 
 
-## The actors this one can attack: the others that are alive, in the order they were added.
+## The actors this one can attack: the living others that are not its allies, in the order added.
 func targets_of(attacker_id: int) -> Array[SimActor]:
+	var attacker := actor(attacker_id)
 	var targets: Array[SimActor] = []
 	for each: SimActor in _actors.values():
-		if each.id != attacker_id and not each.health.is_dead():
+		var other := each != attacker and not each.health.is_dead()
+		if other and not AttackRules.allies(attacker, each):
 			targets.append(each)
 	return targets
 

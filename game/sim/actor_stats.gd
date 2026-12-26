@@ -25,6 +25,8 @@ extends Resource
 @export var body_radius: float
 ## A hunter steps back from a prey that is closer than this, in meters. 0 never does.
 @export var keep_distance: float
+## Actors with the same side are friends (`AttackRules`). 0 is no side.
+@export var side: int
 ## Picks items up by walking over them.
 @export var picks_up: bool
 ## What it drops when it dies, or null for nothing.

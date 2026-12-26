@@ -14,6 +14,8 @@ refused. The replay refuses a text over 32 million characters, and a copied situ
 To replay it, start the run, then for each tick from 1 to `ticks` give the simulation the commands of that tick and
 advance one tick.
 
+- An actor with a side has it as `side`, also in an `add` command (`docs/scenarios.md`). The state hash does not
+  hold it: it never changes.
 - A recording starts at tick 0: the format cannot describe a run already in progress.
 - An actor without an attack is written with `damage`, `reach` and `cooldown_ticks` at 0, and all
   zeros means no attack.

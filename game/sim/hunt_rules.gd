@@ -12,7 +12,7 @@ static func decide(simulation: Simulation, hunter: SimActor) -> void:
 	# A line of sight is costly on a large floor, and only these two cases depend on it (ADR 0030).
 	var looks := able and (near or hunter.memory == SimActor.Memory.SEES)
 	var seen := looks and simulation.sees(hunter.position, prey.position)
-	if seen and near:
+	if seen and near and not AttackRules.allies(hunter, prey):
 		_chase(simulation, hunter, prey)
 	elif able and HealerRules.tends(simulation, hunter):
 		hunter.memory = SimActor.Memory.NONE
