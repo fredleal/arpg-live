@@ -1,6 +1,6 @@
 class_name ElementRules
 extends RefCounted
-## Elements that react (ADR 0044): a hit leaves a mark, a finishing ability with an element uses
+## Elements that react (ADR 0045): a hit leaves a mark, a finishing ability with an element uses
 ## it up and sets off the reaction of the two, and this is what the reactions do.
 
 

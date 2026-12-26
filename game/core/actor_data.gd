@@ -17,6 +17,7 @@ const OPTIONAL_KEYS: Array[String] = [
 	"dash",
 	"blow",
 	"side",
+	"seeks",
 ]
 const ATTACK_OPTIONAL: Array[String] = [
 	"prepare_ticks", "arrow_speed", "directions", "healing", "charge_speed", "stun_ticks", "element"
@@ -45,6 +46,7 @@ static func read_stats(data: Dictionary, where: String, check: DataCheck) -> Act
 	for key: String in ["speed", "detection", "body_radius", "keep_distance", "haste", "side"]:
 		check.at_least(data, key, 0, where)
 	check.at_least(data, "max_health", 1, where)
+	stats.seeks = check.boolean(data, "seeks", where)
 	stats.picks_up = check.boolean(data, "picks_up", where)
 	if data.has("drops"):
 		stats.drops = LootData.read_drops(data["drops"], where + " drops", check)
@@ -143,6 +145,8 @@ static func write(stats: ActorStats, position: Vector2, prey: int) -> Dictionary
 static func _write_extras(stats: ActorStats, data: Dictionary) -> void:
 	if stats.side != 0:
 		data["side"] = stats.side
+	if stats.seeks:
+		data["seeks"] = true
 	if stats.picks_up:
 		data["picks_up"] = true
 	if stats.drops != null:

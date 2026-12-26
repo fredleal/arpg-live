@@ -153,6 +153,13 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
   - `keep_distance` (optional, meters, 0 without it): a hunter that notices its prey closer than this steps away
     from it instead of attacking. When the step would take it less than half a step farther, it attacks.
   - `hunts` (optional): id of another actor. This actor then gives itself its orders.
+  - `seeks` (optional, `true` or `false`, `false` without it): this actor chooses its own prey, and so gives itself
+    its orders, as with `hunts`. A `hunts` beside it is only its first prey.
+    - It chooses before it acts: the nearest living actor that is not on its own `side` (with no side, anybody else)
+      that it notices, which means within `detection`, in sight and inside its `room`. The first in the list wins a tie.
+    - It keeps that prey while it notices it, also when another comes closer, and while it prepares an attack.
+    - When it notices nobody, it keeps the last one, and does as a hunter of that one: it searches behind a wall, and
+      stands once the prey is out of `detection` or dead. Before its first prey it only obeys commands.
   - `side` (optional, whole number, never negative; 0, as without it, is no side): who the actor fights with. Two actors are friends when both have the same
     side. When one of them has none, they are friends when they hunt the same prey. Arrows, blows and charges pass
     friends by, and a healer heals only friends.

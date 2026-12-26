@@ -1,4 +1,4 @@
-# 0044: Elements leave marks, and a finisher sets off their reaction
+# 0045: Elements leave marks, and a finisher sets off their reaction
 
 Status: Accepted
 Date: 2026-12-26

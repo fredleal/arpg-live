@@ -16,7 +16,9 @@ static func text(simulation: Simulation) -> String:
 	for each: SimActor in simulation.actors():
 		if each.memory != SimActor.Memory.NONE:
 			lines += _memory_line(each)
-	lines += _charges(simulation) + _potions(simulation) + _dashes(simulation)
+	lines += (
+		_targets(simulation) + _charges(simulation) + _potions(simulation) + _dashes(simulation)
+	)
 	var items := _items(simulation) + _chests(simulation)
 	return lines + _blows(simulation) + _elements(simulation) + items + _arrows(simulation)
 
@@ -24,6 +26,15 @@ static func text(simulation: Simulation) -> String:
 ## SHA-256 of `text`, as 64 lowercase hexadecimal digits.
 static func of(simulation: Simulation) -> String:
 	return text(simulation).sha256_text()
+
+
+## Only for an actor that seeks and has chosen, so that other runs keep their hash.
+static func _targets(simulation: Simulation) -> String:
+	var lines := ""
+	for each: SimActor in simulation.actors():
+		if each.stats.seeks and each.prey != 0:
+			lines += "chooses %d %d\n" % [each.id, each.prey]
+	return lines
 
 
 ## Nothing in a run in which nobody runs or is stunned, for the same reason as `_items`.

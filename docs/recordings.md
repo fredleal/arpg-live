@@ -70,6 +70,7 @@ tick <tick count>
 exit <x> <y> <radius>
 actor <id> <x> <y> <health>
 sees <id> <x> <y>
+chooses <id> <prey id>
 runs <id> <end x> <end y>
 arrow <id> <x> <y> <end x> <end y>
 ```
@@ -82,6 +83,7 @@ arrow <id> <x> <y> <end x> <end y>
 - After all the `actor` lines, one line for each hunter that remembers its prey (only on a floor with walls), in order
   of id: `sees` while it notices it, `seeks` while it walks to where it last saw it (`docs/scenarios.md`). `x` and
   `y` are that place, in millimeters.
+- After those, one line `chooses <id> <prey id>` for each actor with `seeks` that has chosen a prey, in order of id.
 - After those, one line for each charger that runs or is stunned, in order of id: `runs` with the end of its lane in
   millimeters, or `stunned <id> <tick>` with the tick its stun is over. A run without either has no such lines.
 - After those, one line `potions <id> <number>` for each actor that carries potions, in order of id. An actor that
