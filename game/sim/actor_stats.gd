@@ -27,6 +27,8 @@ extends Resource
 @export var keep_distance: float
 ## Actors with the same side are friends (`AttackRules`). 0 is no side.
 @export var side: int
+## Chooses the nearest enemy it notices as its prey (`TargetRules`), instead of keeping one.
+@export var seeks: bool
 ## Picks items up by walking over them.
 @export var picks_up: bool
 ## What it drops when it dies, or null for nothing.

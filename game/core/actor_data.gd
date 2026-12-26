@@ -17,6 +17,7 @@ const OPTIONAL_KEYS: Array[String] = [
 	"dash",
 	"blow",
 	"side",
+	"seeks",
 ]
 ## A longer dash or one that lasts more is a mistake in the data.
 const MAX_DASH_METERS := 100.0
@@ -28,9 +29,8 @@ static func read_stats(data: Dictionary, where: String, check: DataCheck) -> Act
 	stats.speed = check.number(data, "speed", where)
 	stats.max_health = check.integer(data, "max_health", where)
 	stats.detection = check.number(data, "detection", where)
-	# Optional: without it the actor has no body.
+	# Optional: without them the actor has no body and never steps back.
 	stats.body_radius = check.number(data, "body_radius", where)
-	# Optional: without it the actor never steps back.
 	stats.keep_distance = check.number(data, "keep_distance", where)
 	stats.attack = _read_attack(data.get("attack", {}), where, "attack", check)
 	if data.has("volley"):
@@ -46,6 +46,7 @@ static func read_stats(data: Dictionary, where: String, check: DataCheck) -> Act
 	for key: String in ["speed", "detection", "body_radius", "keep_distance", "haste", "side"]:
 		check.at_least(data, key, 0, where)
 	check.at_least(data, "max_health", 1, where)
+	stats.seeks = check.boolean(data, "seeks", where)
 	stats.picks_up = check.boolean(data, "picks_up", where)
 	if data.has("drops"):
 		stats.drops = LootData.read_drops(data["drops"], where + " drops", check)
@@ -133,9 +134,7 @@ static func _read_dash(value: Variant, where: String, check: DataCheck) -> DashS
 
 
 static func _dash_data(dash: DashStats) -> Dictionary:
-	var data := {"distance": dash.distance, "ticks": dash.ticks}
-	data["cooldown_ticks"] = dash.cooldown_ticks
-	return data
+	return {"distance": dash.distance, "ticks": dash.ticks, "cooldown_ticks": dash.cooldown_ticks}
 
 
 ## A `prey` of 0 means that the actor hunts nobody.
@@ -168,6 +167,8 @@ static func write(stats: ActorStats, position: Vector2, prey: int) -> Dictionary
 static func _write_extras(stats: ActorStats, data: Dictionary) -> void:
 	if stats.side != 0:
 		data["side"] = stats.side
+	if stats.seeks:
+		data["seeks"] = true
 	if stats.picks_up:
 		data["picks_up"] = true
 	if stats.drops != null:
