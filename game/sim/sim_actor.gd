@@ -87,9 +87,7 @@ func _init(actor_id: int, actor_stats: ActorStats, start: Vector2) -> void:
 	attack = stats.attack
 	health = Health.new(stats.max_health)
 	# The first attack does not wait.
-	for each: AttackStats in [stats.attack, stats.heal]:
-		if each != null:
-			last_attack_tick = mini(last_attack_tick, -each.cooldown_ticks)
+	last_attack_tick = -stats.first_wait()
 
 
 ## Whether a dash is under way on that tick.
