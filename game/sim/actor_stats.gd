@@ -59,6 +59,14 @@ func has_attack() -> bool:
 	return attack.damage != 0 or attack.reach != 0 or attack.cooldown_ticks != 0
 
 
+## Ticks that the first attack, and the first use of each ability, do not wait for: the longest.
+func first_wait() -> int:
+	var longest := 0 if attack == null else attack.cooldown_ticks
+	for each: Ability in abilities:
+		longest = maxi(longest, each.first_wait())
+	return longest
+
+
 func _volley_ability() -> VolleyAbility:
 	for each: Ability in abilities:
 		if each is VolleyAbility:
