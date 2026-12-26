@@ -2,7 +2,6 @@ extends GdUnitTestSuite
 ## The published game: a dungeon that is won at its exit and lost by dying.
 
 const GAME := "res://features/dungeon/dungeon_game.tscn"
-const RULES: DungeonRules = preload("res://features/dungeon/dungeon.tres")
 
 
 func test_the_game_opens_in_the_dungeon() -> void:
@@ -39,10 +38,10 @@ func test_reaching_the_exit_pauses_and_the_next_tap_gives_a_new_dungeon() -> voi
 	await scene.simulate_frames(2)
 	var world: World = scene.find_child("World")
 	world.allows_developer = true
-	scene.scene().start(1)
+	scene.scene().start(1, 3)
 
 	world.send(SimCommand.kill(world.simulation.exit_guard))
-	world.send(SimCommand.teleport(1, DungeonGenerator.generate(RULES, 1).exit))
+	world.send(SimCommand.teleport(1, world.simulation.exit_point))
 	world.step()
 	await scene.simulate_frames(2)
 

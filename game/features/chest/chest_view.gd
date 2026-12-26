@@ -15,6 +15,7 @@ var _hero_id := 0
 func follow(world: World, hero_id: int) -> void:
 	_world = world
 	_hero_id = hero_id
+	NodePool.free_all(get_children())
 	refresh()
 
 

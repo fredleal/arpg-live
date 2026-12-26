@@ -42,7 +42,7 @@ async function play(page, text) {
   const frames = [await screenshot(page)];
   for (let step = 1; step <= steps; step++) {
     const ticks = Math.round(total * step / steps) - (total - state.left);
-    state = await call(page, "replayStep", [ticks, ticks / TICKS_PER_SECOND]);
+    state = await call(page, "replayStep", [ticks]);
     frames.push(await screenshot(page));
   }
   return { frames, hash: state.hash };

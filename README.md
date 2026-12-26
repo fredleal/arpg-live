@@ -11,14 +11,15 @@ a second agent. CI merges what passes into the branch `night`, and only Fred mer
 - **Why it is built this way:** [`docs/adr/`](docs/adr/)
 - **How the agent operates:** [`docs/operations.md`](docs/operations.md)
 - **Setting up the environment:** [`docs/setup.md`](docs/setup.md)
+- **What the game wants to be:** [`docs/game-design.md`](docs/game-design.md)
 - **Roadmap:** [`docs/roadmap.md`](docs/roadmap.md)
 
 ## What you can play today
 
-- **The game:** fight through a dungeon made from a number, the seed. A boss guards the exit. Click or tap the floor to
-  walk, and an enemy to attack it; a keyboard or a gamepad works too. The hero can dash, strike all around, drink
-  potions, open chests and wear what enemies drop. A win opens the next dungeon, a loss the same one. Choose a seed on
-  the title, or add `?seed=7` to the address.
+- **The game:** fight through three floors made from a number, the seed. A boss guards the last exit. Click or tap the
+  floor to walk, and an enemy to attack it; a keyboard or a gamepad works too. The hero can dash, strike all around,
+  drink potions, open chests and wear what enemies drop. A win opens the next seed, a loss starts the same one again.
+  Choose a seed on the title, or add `?seed=7` to the address.
 - **Where:** the **Next version** address above has the dungeon first. The **Play** address has the last release, which
   may still be the first prototype: one room and one enemy.
 - **Other test scenes:** [`?scene=start`](https://arpg-live-staging.vercel.app/?scene=start) lists them all.
@@ -35,8 +36,8 @@ tool is required.
 | Folder | What is in it |
 | --- | --- |
 | `game/sim/` | The rules and the state of the game, without graphics |
-| `game/features/` | What is seen: room, camera, characters, menus |
-| `game/core/` | What connects the two |
+| `game/features/` | What is seen and heard: room, camera, characters, menus, sound; and the robots that test the rules |
+| `game/core/` | What connects the two, and the save and the recordings |
 | `game/tests/` | Unit tests and the test scenes |
 
 The scripts in `game/tests/unit/` show errors in the editor until the test tool is downloaded. The game runs without

@@ -40,7 +40,10 @@ func test_a_hit_on_the_hero_is_told_apart() -> void:
 
 	_world.step()
 
-	assert_bool(_effects.numbers.shown()[0].on_hero).is_true()
+	var number := _effects.numbers.shown()[0]
+	assert_bool(number.on_hero).is_true()
+	# Not only the color tells it: the hero's loss has a sign.
+	assert_str(number.text).starts_with("-")
 
 
 func test_all_that_one_actor_loses_in_a_tick_is_one_number() -> void:
@@ -52,7 +55,7 @@ func test_all_that_one_actor_loses_in_a_tick_is_one_number() -> void:
 	_world.step()
 
 	assert_int(_effects.numbers.shown().size()).is_equal(1)
-	assert_str(_effects.numbers.shown()[0].text).is_equal("15")
+	assert_str(_effects.numbers.shown()[0].text).is_equal("-15")
 
 
 func test_a_hit_without_damage_shows_nothing() -> void:

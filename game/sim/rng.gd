@@ -14,6 +14,11 @@ func reseed(value: int) -> void:
 	_generator.seed = value
 
 
+## The value that the draws began from.
+func seeded_with() -> int:
+	return _generator.seed
+
+
 ## Both ends are included.
 func range_int(from: int, to: int) -> int:
 	return _generator.randi_range(from, to)

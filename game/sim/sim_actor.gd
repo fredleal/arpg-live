@@ -104,6 +104,11 @@ func halt() -> void:
 	turn = 0
 
 
+## Whether it may be at `at`: the edge of its room counts, and without a room it goes anywhere.
+func is_in_room(at: Vector2) -> bool:
+	return not room.has_area() or room.grow(Simulation.ARRIVAL_TOLERANCE).has_point(at)
+
+
 ## Brings it back into its room. Without one it goes anywhere.
 func stay_in_room() -> void:
 	if room.has_area():

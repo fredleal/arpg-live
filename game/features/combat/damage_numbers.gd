@@ -56,7 +56,8 @@ func _process(_delta: float) -> void:
 
 func add(on_floor: Vector2, amount: int, on_hero: bool, strong: bool) -> void:
 	var number := Number.new()
-	number.text = str(amount)
+	# The sign tells the hero's loss apart also without the color; a heal has a "+".
+	number.text = str(-amount) if on_hero else str(amount)
 	number.on_hero = on_hero
 	number.strong = strong
 	_show(number, on_floor)

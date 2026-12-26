@@ -14,7 +14,7 @@ const WARNED := 30
 func _ready() -> void:
 	super()
 	_world.allows_developer = true
-	start(SEED)
+	start(SEED, DungeonDescent.FLOORS.count())
 	var exit := _world.simulation.exit_point
 	_world.send(SimCommand.invincible(_hero_id, true))
 	_world.send(SimCommand.teleport(_hero_id, exit + HERO_FROM_EXIT))

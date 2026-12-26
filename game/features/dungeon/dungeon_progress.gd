@@ -24,13 +24,7 @@ static func open(query: String, path: String) -> DungeonProgress:
 	return progress
 
 
-## Puts the kept items on a hero that is about to start.
-func dress(hero: SimActor) -> void:
-	for item: Item in worn:
-		hero.wear(item)
-
-
-## Leaves the dungeon of `seed_value` unwon: the next one comes, with the same items.
+## Leaves the run of `seed_value` unwon: the next one comes, with the same items.
 func skip() -> void:
 	seed_value = DungeonRun.seed_after(seed_value, Outcome.Result.WON)
 	if _path.is_empty():
@@ -40,7 +34,7 @@ func skip() -> void:
 	save.save_file(_path)
 
 
-## `hero` won the dungeon of `seed_value`: the next one comes, with what it wears now.
+## `hero` won the run of `seed_value`: the next one comes, with what it wears now.
 func win(hero: SimActor) -> void:
 	seed_value = DungeonRun.seed_after(seed_value, Outcome.Result.WON)
 	worn = hero.worn_items()

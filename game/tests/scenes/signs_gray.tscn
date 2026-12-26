@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/scenes/signs.gd" id="1_scene"]
+[ext_resource type="Script" path="res://core/world.gd" id="2_world"]
+[ext_resource type="PackedScene" path="res://features/room/iso_camera.tscn" id="3_camera"]
+[ext_resource type="PackedScene" path="res://features/room/daylight.tscn" id="4_light"]
+[ext_resource type="Script" path="res://features/combat/damage_numbers.gd" id="5_numbers"]
+[ext_resource type="PackedScene" path="res://features/minimap/minimap.tscn" id="6_map"]
+[ext_resource type="Shader" path="res://tests/scenes/gray.gdshader" id="7_gray"]
+
+[sub_resource type="StandardMaterial3D" id="ground"]
+albedo_color = Color(0.45, 0.4, 0.33, 1)
+
+[sub_resource type="PlaneMesh" id="floor"]
+material = SubResource("ground")
+size = Vector2(80, 80)
+
+[sub_resource type="ShaderMaterial" id="gray"]
+shader = ExtResource("7_gray")
+
+[node name="SignsGray" type="Node3D"]
+script = ExtResource("1_scene")
+
+[node name="World" type="Node" parent="."]
+script = ExtResource("2_world")
+
+[node name="Daylight" parent="." instance=ExtResource("4_light")]
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+mesh = SubResource("floor")
+
+[node name="IsoCamera" parent="." instance=ExtResource("3_camera")]
+min_view = Vector2(24, 30)
+
+[node name="Numbers" type="Node2D" parent="."]
+script = ExtResource("5_numbers")
+
+[node name="Minimap" parent="." instance=ExtResource("6_map")]
+
+[node name="Gray" type="CanvasLayer" parent="."]
+layer = 100
+
+[node name="Screen" type="ColorRect" parent="Gray"]
+material = SubResource("gray")
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2

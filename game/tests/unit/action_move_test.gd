@@ -24,6 +24,10 @@ func after_test() -> void:
 		DeviceInput.key(keycode, false)
 	DeviceInput.key(KEY_SPACE, false)
 	DeviceInput.stick(Vector2.ZERO)
+	for button: JoyButton in [
+		JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT
+	]:
+		DeviceInput.pad(button, false)
 
 
 func test_every_direction_key_walks_that_way_on_the_screen() -> void:
@@ -51,6 +55,39 @@ func test_the_stick_walks_the_way_it_points_on_the_screen() -> void:
 	DeviceInput.stick(direction)
 
 	assert_vector(_walked_on_screen(10).normalized()).is_equal_approx(direction, CLOSE)
+
+
+# gdUnit4 reads the cases from `test_parameters`, which the body does not use.
+@warning_ignore("unused_parameter")
+# gdlint: disable=unused-argument
+func test_the_pad_walks_as_the_stick_does(
+	buttons: Array,
+	way: Vector2,
+	test_parameters := [
+		[[JOY_BUTTON_DPAD_UP], Vector2.UP],
+		[[JOY_BUTTON_DPAD_DOWN], Vector2.DOWN],
+		[[JOY_BUTTON_DPAD_LEFT], Vector2.LEFT],
+		[[JOY_BUTTON_DPAD_RIGHT], Vector2.RIGHT],
+		[[JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_LEFT], Vector2(-1, -1)],
+		[[JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_RIGHT], Vector2(1, -1)],
+		[[JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_LEFT], Vector2(-1, 1)],
+		[[JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_RIGHT], Vector2(1, 1)]
+	]
+) -> void:
+	var start := _hero().position
+	DeviceInput.stick(way.normalized())
+	var with_stick := _walked_on_screen(10)
+	DeviceInput.stick(Vector2.ZERO)
+	_run(2)
+	_hero().position = start
+	for button: JoyButton in buttons:
+		DeviceInput.pad(button, true)
+
+	assert_vector(_walked_on_screen(10)).is_equal_approx(with_stick, CLOSE)
+	assert_vector(with_stick.normalized()).is_equal_approx(way.normalized(), CLOSE)
+
+
+# gdlint: enable=unused-argument
 
 
 func test_a_stick_inside_the_dead_zone_orders_nothing() -> void:

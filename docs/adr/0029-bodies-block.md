@@ -34,3 +34,9 @@ Looking at every actor on every step took most of the tick with 200 bodies. `Nea
 square cells of 1.6 m and answers who is near a point, in the order the actors were added, so no result changes.
 `SimActor.position` tells it about every move. With 16 actors or fewer, or a reach that spans more cells than there
 are actors, it gives all of them. The size of a body must not change after the actor is added.
+
+## Rooms (2026-12-25, issue #229)
+
+A trade is refused when it would take either of the two out of its room. A boss that traded places at the edge of its
+room was put back into it, onto the other body. Random fights found it. The price: in a passage one body wide, nobody
+gets past a boss that stands at the edge of its room.

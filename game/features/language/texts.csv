@@ -8,6 +8,7 @@ EXIT,EXIT,SAÍDA
 EXIT_SHUT,SHUT,FECHADA
 BOSS_HEALTH,Boss %d / %d,Chefe %d / %d
 SEED,Seed %d,Semente %d
+FLOOR,Floor %d of %d,Andar %d de %d
 RUN_TIME,Time %s,Tempo %s
 BEST_TIME,Best %s,Recorde %s
 NEW_BEST,New best %s!,Novo recorde %s!
@@ -73,6 +74,8 @@ LANGUAGE,Language: English,Idioma: Português
 FULL_SCREEN_ON,Full screen: on,Tela cheia: ligada
 FULL_SCREEN_OFF,Full screen: off,Tela cheia: desligada
 BACK,Back,Voltar
+TEXT_NORMAL,Text size: normal,Tamanho do texto: normal
+TEXT_LARGE,Text size: large,Tamanho do texto: grande
 START,Start,Começar
 PAUSE_SIGN,II,II
 Keen blade,Keen blade,Lâmina afiada
@@ -83,3 +86,19 @@ CHEST_READY,Tap or attack to open,Toque ou ataque para abrir
 POTION_BUTTON,Potion %d,Poção %d
 POTION_HEALS,Heals %d,Cura %d
 Healing potion,Healing potion,Poção de cura
+HINT_WALK_TOUCH,Tap the floor to walk. Hold to keep going.,Toque no chão para andar. Segure para continuar.
+HINT_WALK_KEYS,"Walk with WASD or the arrows, or click the floor","Ande com WASD ou as setas, ou clique no chão"
+HINT_WALK_PAD,Walk with the left stick,Ande com o analógico esquerdo
+HINT_ATTACK_TOUCH,Tap an enemy to attack it,Toque em um inimigo para atacar
+HINT_ATTACK_KEYS,Attack: click an enemy or press Space,Ataque: clique em um inimigo ou aperte Espaço
+HINT_ATTACK_PAD,Press A to attack,Aperte A para atacar
+HINT_DASH_TOUCH,Tap DASH to get out of the way,Toque em ESQUIVA para sair do caminho
+HINT_DASH_KEYS,Press Shift to dash out of the way,Aperte Shift para esquivar
+HINT_DASH_PAD,Press RB to dash out of the way,Aperte RB para esquivar
+HINT_DRINK_TOUCH,Hurt? Tap the Potion button to drink,Ferido? Toque no botão Poção para beber
+HINT_DRINK_KEYS,Hurt? Press Q to drink a potion,Ferido? Aperte Q para beber uma poção
+HINT_DRINK_PAD,Hurt? Press Y to drink a potion,Ferido? Aperte Y para beber uma poção
+SHOW_HINTS,Show the hints again,Mostrar as dicas de novo
+HINTS_AGAIN,The hints will show again,As dicas vão voltar
+SAVE_SET_ASIDE,"The save could not be read. It was kept aside and a new one was started.","Não foi possível ler o progresso salvo. Ele foi guardado à parte e um novo foi iniciado."
+SAVE_NOT_KEPT,"The game cannot save on this device. Your progress may be lost when you leave.","O jogo não consegue salvar neste aparelho. O progresso pode se perder ao sair."

@@ -32,6 +32,7 @@ func _init(simulation: Simulation) -> void:
 func after_tick() -> Dictionary:
 	var dead_before := _dead.duplicate()
 	var failure := _check_events()
+	GuardCheck.forget_given_up(_simulation, _due)
 	for each: SimActor in _simulation.actors():
 		if failure.is_empty():
 			failure = _check_actor(each, dead_before.has(each.id))
@@ -168,7 +169,7 @@ func _broken_by_step(actor: int, was_dead: bool) -> String:
 
 
 ## From the tick after it began, as it may walk into reach in that one, until the tick its attack is
-## due, unless the death of the target freed it before, or a healer lost its friend.
+## due, unless its target died, a healer lost its friend, or a boss its prey before.
 func _is_preparing(actor: int) -> bool:
 	if not _due.has(actor):
 		return false

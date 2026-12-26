@@ -43,5 +43,6 @@
 | [0039](0039-charger.md) | A charger: a prepared attack that is a run | Accepted |
 | [0040](0040-guarded-exit.md) | The exit can have a guard | Accepted |
 | [0041](0041-blow.md) | A blow all around is a command with its own preparation and cooldown | Accepted |
+| [0042](0042-gray-shader-in-test-scenes.md) | A test scene shows the game in gray with a screen shader | Accepted |
 
 New ADRs copy the structure of an existing one: Status, Date, Context, Decision, Alternatives considered, Rationale.

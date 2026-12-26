@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="RobotHabits" format=3]
+
+[ext_resource type="Script" path="res://features/simulate/robot_habits.gd" id="1_habits"]
+
+[resource]
+script = ExtResource("1_habits")
+reaction_ticks = 15
+sight = 8.0
+margin = 0.3
+dodge_steps = PackedFloat32Array(0.6, 1.2, 2.0, 3.0, 4.0)
+group_size = 3
+group_radius = 5.0
+retreat_meters = 10.0
+corridor_width = 2
+hold_ticks = 180
+retreat_every_ticks = 600

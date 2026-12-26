@@ -37,13 +37,14 @@ the run never reaches, an empty `expect`, or a folder without scenarios is a fai
 
 To see the moment, paste the same text in "Open situation", in the scene that `situation.scene` names.
 
-## Run: `seed`, `bounds`, `floor`, `exit`, `actors`, `chests`, `commands`, `developer`
+## Run: `seed`, `bounds`, `floor`, `exit`, `actors`, `chests`, `commands`, `developer`, `loot_seed`
 
 A recording is this part plus `ticks` (`docs/recordings.md`).
 
 - Limits, for scenarios and recordings: at most **1000** actors, with the added ones, and **216000** commands. A
   packed list of commands unpacks to at most 16 MB. Only the first 100 problems of a text are reported.
 - `seed`: whole number for the random source.
+- `loot_seed` (optional, `seed` without it): whole number that the loot is drawn from. The lower floors of a run have their own.
 - `bounds`: `[x, y, width, height]` of the walkable area, in meters; width and height above 0. Positions are `[x, y]` on the ground plane.
 - `floor` (optional): walls inside the bounds, as tiles of 1 meter (ADR 0022). Without it all of the bounds is floor.
   A list of texts, one per row of tiles from the lowest `y`, each with one tile per character from the lowest `x`:
@@ -146,7 +147,7 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
     more than 0.05 meters. A step that would come closer goes along the side of the body in the way, or else does not
     happen; a `move` that ends inside a body ends beside it, and so does a hunter's search. Where a walker cannot get around, as in a one-tile
     corridor, it trades places with the body (a `swap` event) if that shortens its way there, around walls: a commanded
-    walker with a `move` order (a search too) with anybody, a hunter chasing its prey only with an actor that has no order, and nobody with one preparing an attack.
+    walker with a `move` order (a search too) with anybody, a hunter chasing its prey only with an actor that has no order, and nobody with one preparing an attack. No trade takes either of the two out of its `room`.
     A new or teleported actor whose spot is taken gets a free one nearby. Where there is no room, bodies start
     overlapped and never get closer. An attack with a `reach` shorter than the two radii never gets there.
   - `keep_distance` (optional, meters, 0 without it): a hunter that notices its prey closer than this steps away

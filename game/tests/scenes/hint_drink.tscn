@@ -1,0 +1,62 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/scenes/hints.gd" id="1_test"]
+[ext_resource type="PackedScene" path="res://features/room/room.tscn" id="2_room"]
+[ext_resource type="Script" path="res://core/world.gd" id="3_world"]
+[ext_resource type="PackedScene" path="res://features/room/iso_camera.tscn" id="4_camera"]
+[ext_resource type="PackedScene" path="res://features/hero/hero.tscn" id="5_hero"]
+[ext_resource type="PackedScene" path="res://features/hero/destination_marker.tscn" id="6_marker"]
+[ext_resource type="Script" path="res://features/hero/hero_orders.gd" id="7_orders"]
+[ext_resource type="Script" path="res://features/hero/pointer_move.gd" id="8_pointer"]
+[ext_resource type="Script" path="res://features/hero/action_move.gd" id="21_action"]
+[ext_resource type="PackedScene" path="res://features/dash/dash.tscn" id="30_dash"]
+[ext_resource type="PackedScene" path="res://features/hints/hints.tscn" id="32_hints"]
+
+[ext_resource type="PackedScene" path="res://features/potion/potion_button.tscn" id="26_potion"]
+[ext_resource type="PackedScene" path="res://features/prototype/fight_hud.tscn" id="22_hud"]
+
+[node name="HintDrink" type="Node3D"]
+script = ExtResource("1_test")
+hint = 3
+damage = 70
+
+[node name="Room" parent="." instance=ExtResource("2_room")]
+
+[node name="World" type="Node" parent="."]
+script = ExtResource("3_world")
+
+[node name="Hero" parent="." instance=ExtResource("5_hero")]
+
+[node name="DestinationMarker" parent="." instance=ExtResource("6_marker")]
+
+[node name="HeroOrders" type="Node" parent="."]
+script = ExtResource("7_orders")
+
+[node name="PointerMove" type="Node" parent="." node_paths=PackedStringArray("camera", "orders")]
+script = ExtResource("8_pointer")
+camera = NodePath("../IsoCamera")
+orders = NodePath("../HeroOrders")
+
+[node name="ActionMove" type="Node" parent="." node_paths=PackedStringArray("camera", "orders", "hero")]
+script = ExtResource("21_action")
+camera = NodePath("../IsoCamera")
+orders = NodePath("../HeroOrders")
+hero = NodePath("../Hero")
+
+[node name="IsoCamera" parent="." instance=ExtResource("4_camera")]
+
+[node name="PotionButton" parent="." node_paths=PackedStringArray("orders") instance=ExtResource("26_potion")]
+orders = NodePath("../HeroOrders")
+
+[node name="Hud" parent="." instance=ExtResource("22_hud")]
+
+[node name="Dash" parent="." node_paths=PackedStringArray("camera", "orders", "action", "hero") instance=ExtResource("30_dash")]
+camera = NodePath("../IsoCamera")
+orders = NodePath("../HeroOrders")
+action = NodePath("../ActionMove")
+hero = NodePath("../Hero")
+
+[node name="Hints" parent="." node_paths=PackedStringArray("orders", "camera", "avoid") instance=ExtResource("32_hints")]
+orders = NodePath("../HeroOrders")
+camera = NodePath("../IsoCamera")
+avoid = [NodePath("../Hud/HeroHealth"), NodePath("../Dash/Layer/Button"), NodePath("../PotionButton/Drink")]
