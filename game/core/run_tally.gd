@@ -3,6 +3,19 @@ extends RefCounted
 ## Counts what one hero did in a run, from the events of the simulation. It has no nodes, so
 ## `task simulate` can use it too. It stops counting when the run is won or lost.
 
+## What `write` and `read` take.
+const KEPT: Array[String] = [
+	"ticks",
+	"dealt",
+	"taken",
+	"found",
+	"defeated",
+	"killer",
+	"_ticks_before",
+	"_last_hitter",
+	"_over",
+]
+
 ## Ticks of the run, until its end.
 var ticks := 0
 ## Damage of all the hits of the hero, and of all the hits on it.
@@ -24,6 +37,29 @@ var _over := false
 
 func _init(hero_id: int) -> void:
 	_hero_id = hero_id
+
+
+## All that was counted, as plain values that JSON can hold.
+func write() -> Dictionary:
+	var data := {}
+	for field: String in KEPT:
+		data[field] = get(field)
+	return data
+
+
+## What `write` gave. Anything missing or of another type stays as it is.
+func read(data: Dictionary) -> void:
+	for field: String in KEPT:
+		var now: Variant = get(field)
+		var value: Variant = data.get(field)
+		if now is Dictionary and value is Dictionary:
+			for kind: String in value:
+				if value[kind] is float:
+					now[kind] = int(value[kind])
+		elif now is int and value is float:
+			set(field, int(value))
+		elif typeof(value) == typeof(now):
+			set(field, value)
 
 
 ## The name of the file of its numbers, such as "brute". Numbers that were read from data, as in

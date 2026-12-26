@@ -1,0 +1,59 @@
+class_name DungeonViews
+extends Node3D
+## The part of the published game that draws the run of its world (`dungeon_game.gd`).
+
+var _hero_id: int
+var _descent: DungeonDescent
+## The run that is drawn. Opening a situation replaces the one of the world.
+var _shown: Simulation
+var _tally: RunTally
+var _new_best := false
+
+@onready var _world: World = $World
+@onready var _view: FloorView = $FloorView
+@onready var _looks: DungeonLookView = $Looks
+@onready var _hero: Hero = $Hero
+@onready var _marker: DestinationMarker = $DestinationMarker
+@onready var _bodies: DungeonBodies = $Bodies
+@onready var _exit: ExitMarker = $ExitMarker
+@onready var _minimap: Minimap = $Minimap
+@onready var _orders: HeroOrders = $HeroOrders
+@onready var _pointer: PointerMove = $PointerMove
+@onready var _effects: CombatEffects = $CombatEffects
+@onready var _action: ActionMove = $ActionMove
+@onready var _summary: RunSummary = $Hud/Summary
+@onready var _sounds: FightSounds = $FightSounds
+@onready var _loot: LootView = $LootView
+@onready var _chests: ChestView = $ChestView
+@onready var _light: DungeonLight = $DungeonLight
+@onready var _torches: TorchView = $Torches
+
+
+func _show_run() -> void:
+	_shown = _world.simulation
+	_tally = _descent.tally_of(_shown, _hero_id)
+	_new_best = false
+	_summary.hide()
+	# A press that was still held when the last run ended must not move the new hero.
+	_pointer.release()
+	_action.release()
+	_hero.follow(_world, _hero_id)
+	_marker.follow(_world, _hero_id)
+	_view.follow(_world, _hero_id)
+	_looks.show_look(_shown)
+	_bodies.show_run(_world, _hero_id)
+	_minimap.exit = _exit.show_run(_shown)
+	_minimap.follow(_world, _hero_id)
+	_sounds.follow(_world, _hero_id)
+	_sounds.goes_on = _shown == _descent.simulation and not _descent.rules.is_last()
+	_loot.follow(_world, _hero_id)
+	_chests.follow(_world, _hero_id)
+	_show_light()
+
+
+## The bodies glow, so that they stand out also far from a torch. A run of another scene has no
+## rooms here, and so it may get few torches or none.
+func _show_light() -> void:
+	_torches.show_floor(_view.map(), _descent.rooms_of(_shown), _shown.seed_value)
+	for bodies: Node in [_hero, _bodies, _chests]:
+		Glow.on(bodies)

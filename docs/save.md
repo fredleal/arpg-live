@@ -43,6 +43,29 @@ The player is told about a refused save, and once per visit about a save that ca
 `SaveNotice`). In a browser the write itself succeeds when the storage is blocked or full, so
 `BrowserStorage` asks the engine and listens for its message about a failed copy to IndexedDB.
 
+## The kept run
+
+When the page is hidden or closed, the published game keeps the run that is going on (`RunKeeper`), and
+the title offers to go on with it. It is one JSON object (`KeptRun`), in `localStorage` in a browser and in
+`user://kept_run.json` elsewhere (`KeptStore`). A browser may never write `user://` of a tab being closed.
+
+| Key | Value |
+| --- | --- |
+| `format` | 1 |
+| `version` | The commit of the build. Another one is refused |
+| `seed` | Seed of the run |
+| `chosen` | Whether the player chose the seed, so that a win leaves the progress alone |
+| `worn` | What the hero wore when the run began |
+| `floor` | The floor that was left, from 1 |
+| `tally` | What `RunTally` counted. A run of more than one hour is refused |
+| `places` | x and y of each tile of the floor the hero was on, for the minimap |
+| `hash` | The state hash (`docs/recordings.md`) |
+| `state` | The snapshot of the floor (`Snapshot`, ADR 0052), in Base64 |
+
+Going on builds the state again, without running any tick. A run that is broken, too long, from another
+version or gives another hash is refused with a message and deleted. Dying, winning the last floor, and choosing a
+new dungeon or a seed on the title delete it.
+
 ## Changing the format
 
 1. Add a function to the list in `PlayerSave.steps()`, with its own test. It gets the data of the version

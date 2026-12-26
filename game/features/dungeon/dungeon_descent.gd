@@ -11,20 +11,21 @@ var rules: Descent
 var simulation: Simulation
 ## Counts the whole run.
 var tally: RunTally
-var _seed: int
+## The seed of the whole run.
+var seed_value: int
 var _hero_id: int
 var _rooms: Array[Rect2i] = []
 
 
-func _init(seed_value: int) -> void:
-	_seed = seed_value
-	rules = Descent.new(seed_value, RULES, FLOORS)
+func _init(run_seed: int) -> void:
+	seed_value = run_seed
+	rules = Descent.new(run_seed, RULES, FLOORS)
 
 
 ## Begins the floor in `world`, with the hero wearing `worn`. Returns the id of the hero.
 func enter(world: World, worn: Array[Item]) -> int:
 	var dungeon := rules.dungeon()
-	_hero_id = DungeonRun.start(world, dungeon, rules.rules(), _seed)
+	_hero_id = DungeonRun.start(world, dungeon, rules.rules(), seed_value)
 	simulation = world.simulation
 	_rooms = dungeon.rooms
 	rules.enter(simulation, _hero_id, worn)
@@ -32,6 +33,18 @@ func enter(world: World, worn: Array[Item]) -> int:
 		tally = RunTally.new(_hero_id)
 	else:
 		tally.next_floor()
+	return _hero_id
+
+
+## Goes on with `left`, the state of floor `floor_number` of this run, in `world`. `counted` is
+## the tally of the run up to then. Returns the id of the hero.
+func resume(world: World, left: Simulation, floor_number: int, counted: RunTally) -> int:
+	rules.floor_number = floor_number
+	world.resume(left)
+	simulation = left
+	_hero_id = Outcome.HERO
+	_rooms = rules.dungeon().rooms
+	tally = counted
 	return _hero_id
 
 

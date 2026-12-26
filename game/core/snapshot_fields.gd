@@ -63,8 +63,11 @@ static func unlisted(script: Script) -> PackedStringArray:
 	var found := PackedStringArray()
 	if title in NOT_STATE:
 		return found
-	var listed := _names(SAVED, title) + _names(DERIVED, title)
 	var is_resource := ClassDB.is_parent_class(script.get_instance_base_type(), "Resource")
+	# `of` takes the exported values of a resource and reads no list.
+	var listed := _names(DERIVED, title)
+	if not is_resource:
+		listed += _names(SAVED, title)
 	for property: Dictionary in script.get_script_property_list():
 		var usage: int = property["usage"]
 		var by_itself := is_resource and usage & PROPERTY_USAGE_STORAGE != 0

@@ -5,6 +5,8 @@ extends CanvasLayer
 
 signal new_dungeon_chosen
 signal seed_chosen(seed_value: int)
+## The player wants to go on with the run of an earlier visit.
+signal kept_run_chosen
 ## The run goes on.
 signal closed
 
@@ -13,6 +15,10 @@ enum Screen { NONE, TITLE, PAUSE, OPTIONS, SEED }
 ## Where the options are kept.
 var options_path := PlayerSave.PATH
 var screen := Screen.NONE
+## Whether an earlier visit left a run: the title then offers to go on with it.
+var offers_kept_run := false
+## A key of `texts.csv` that the title says under its name, or "".
+var notice := ""
 
 var _options := GameOptions.new()
 ## The screen that the options go back to.
@@ -127,7 +133,13 @@ func _fill() -> void:
 
 func _fill_title() -> void:
 	_rows.add_text("ARPG Live", 72)
-	_rows.add_button("Continue", "CONTINUE", _play.bind(Callable()))
+	if not notice.is_empty():
+		var said := _rows.add_text(notice, 28)
+		said.name = "Notice"
+		said.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var go_on := kept_run_chosen.emit if offers_kept_run else Callable()
+	var words := "CONTINUE_RUN" if offers_kept_run else "CONTINUE"
+	_rows.add_button("Continue", words, _play.bind(go_on))
 	_rows.add_button("NewDungeon", "NEW_DUNGEON", _play.bind(new_dungeon_chosen.emit))
 	_rows.add_button("ChooseSeed", "CHOOSE_SEED", show_screen.bind(Screen.SEED))
 	_rows.add_button("Options", "OPTIONS", _open_options)
@@ -161,9 +173,11 @@ func _play(choose: Callable) -> void:
 	# A browser allows full screen only now, in a press.
 	if _options.full_screen and GameOptions.full_screen_allowed():
 		GameOptions.show_full_screen(true)
+	notice = ""
 	if choose.is_valid():
 		choose.call()
-	show_screen(Screen.NONE)
+	# A choice that failed says why, on the title.
+	show_screen(Screen.NONE if notice.is_empty() else Screen.TITLE)
 
 
 func _open_options() -> void:

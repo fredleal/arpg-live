@@ -53,6 +53,13 @@ func start(bounds: Rect2, seed_value: int = 0) -> void:
 	history.clear()
 
 
+## Goes on with a run that was begun before (`Snapshot`).
+func resume(left: Simulation) -> void:
+	start(Rect2())
+	simulation = left
+	history.tick = left.tick_count
+
+
 ## The command takes effect on the next tick. A playback ignores it.
 func send(command: SimCommand) -> void:
 	if _playback == null:

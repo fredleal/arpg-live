@@ -86,6 +86,10 @@ CHEST_READY,Tap or attack to open,Toque ou ataque para abrir
 POTION_BUTTON,Potion %d,Poção %d
 POTION_HEALS,Heals %d,Cura %d
 Healing potion,Healing potion,Poção de cura
+CONTINUE_RUN,Continue the run,Continuar a partida
+KEPT_BROKEN,The kept run is broken and was deleted.,A partida guardada está com defeito e foi apagada.
+KEPT_TOO_LONG,The kept run is too long and was deleted.,A partida guardada é longa demais e foi apagada.
+KEPT_OTHER_VERSION,The kept run is from another version and was deleted.,A partida guardada é de outra versão e foi apagada.
 HINT_WALK_TOUCH,Tap the floor to walk. Hold to keep going.,Toque no chão para andar. Segure para continuar.
 HINT_WALK_KEYS,"Walk with WASD or the arrows, or click the floor","Ande com WASD ou as setas, ou clique no chão"
 HINT_WALK_PAD,Walk with the left stick,Ande com o analógico esquerdo

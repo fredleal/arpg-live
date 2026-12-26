@@ -53,6 +53,6 @@
 | [0049](0049-rooms-with-waves.md) | A room is shut by turning the tiles around it into wall | Accepted |
 | [0050](0050-companion.md) | The companion is not an actor | Accepted |
 | [0051](0051-power-ups-after-waves.md) | A deck can offer power-ups when a wave is over | Accepted |
+| [0052](0052-run-snapshot.md) | A left run goes on from a snapshot of the whole state | Accepted |
 
 New ADRs copy the structure of an existing one: Status, Date, Context, Decision, Alternatives considered, Rationale.
-| [0052](0052-run-snapshot.md) | A left run goes on from a snapshot of the whole state | Accepted |

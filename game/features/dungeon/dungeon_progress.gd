@@ -24,6 +24,22 @@ static func open(query: String, path: String) -> DungeonProgress:
 	return progress
 
 
+## As the run that was left had it: the hero began wearing `items`, and a chosen seed keeps
+## nothing.
+static func resume(
+	run_seed: int, chosen: bool, items: Array[Item], path: String
+) -> DungeonProgress:
+	var progress := open("?seed=%d" % run_seed if chosen else "", path)
+	progress.seed_value = run_seed
+	progress.worn = items
+	return progress
+
+
+## Whether the player chose the seed, so that nothing is kept.
+func is_chosen() -> bool:
+	return _path.is_empty()
+
+
 ## Leaves the run of `seed_value` unwon: the next one comes, with the same items.
 func skip() -> void:
 	seed_value = DungeonRun.seed_after(seed_value, Outcome.Result.WON)
