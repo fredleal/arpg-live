@@ -55,3 +55,4 @@
 | [0051](0051-power-ups-after-waves.md) | A deck can offer power-ups when a wave is over | Accepted |
 
 New ADRs copy the structure of an existing one: Status, Date, Context, Decision, Alternatives considered, Rationale.
+| [0052](0052-run-snapshot.md) | A left run goes on from a snapshot of the whole state | Accepted |
