@@ -19,6 +19,9 @@ const ROWS: Array[String] = [
 const ROOM := Rect2i(3, 1, 10, 8)
 const HERO_START := Vector2(8, 5)
 
+## The run whose enemies have bodies.
+var _shown: Simulation
+
 @onready var _world: World = $World
 @onready var _view: FloorView = $FloorView
 @onready var _hero: Hero = $Hero
@@ -36,9 +39,20 @@ func _ready() -> void:
 	_hero.follow(_world, hero_id)
 	_marker.follow(_world, hero_id)
 	_view.follow(_world, hero_id)
-	($Bodies as DungeonBodies).show_run(_world, hero_id)
+	_show_bodies()
 	($WaveView as WaveView).follow(_world)
 	($CombatEffects as CombatEffects).follow(_world)
+
+
+## Opening a situation replaces the run.
+func _process(_delta: float) -> void:
+	if _world.simulation != _shown:
+		_show_bodies()
+
+
+func _show_bodies() -> void:
+	_shown = _world.simulation
+	($Bodies as DungeonBodies).show_run(_world, _orders.actor_id)
 
 
 func _plan() -> WavePlan:

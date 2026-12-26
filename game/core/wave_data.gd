@@ -56,6 +56,9 @@ static func _read_room(
 	var room := Rect2i(int(area[0]), int(area[1]), int(area[2]), int(area[3]))
 	if area[2] <= 0 or area[3] <= 0 or Rect2(room) != Rect2(area[0], area[1], area[2], area[3]):
 		check.fail(where, "'area' must be whole numbers, with a width and a height above 0")
+	# The rules go through every tile of a room, so one beyond the floor would freeze the game.
+	elif not simulation.bounds.abs().encloses(Rect2(room)):
+		check.fail(where, "'area' must be inside 'bounds'")
 	var plan := WavePlan.new()
 	plan.pause_ticks = check.integer(data, "pause_ticks", where)
 	plan.warning_ticks = check.integer(data, "warning_ticks", where)

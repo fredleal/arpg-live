@@ -66,3 +66,49 @@ func test_the_test_scene_shows_the_warnings_of_a_shut_room() -> void:
 
 	var view: WaveView = runner.scene().get_node("WaveView")
 	assert_int(view.shown()).is_equal(3)
+
+
+func test_a_room_that_reaches_beyond_the_floor_is_refused() -> void:
+	var data := Recording.of_start(_simulation)
+	data["ticks"] = 0
+	data["waves"][0]["area"] = [1, 1, 100000, 100000]
+	var check := DataCheck.new()
+
+	Recording.read(data, check)
+
+	assert_array(check.errors).contains(["waves 1: 'area' must be inside 'bounds'"])
+
+
+func test_a_run_opened_in_the_test_scene_shows_its_arrivals() -> void:
+	var runner := scene_runner("res://tests/scenes/waves.tscn")
+	var world: World = runner.scene().get_node("World")
+	world.record()
+	var data := world.recording()
+	data["ticks"] = 600
+	assert_array(world.play(data)).is_empty()
+	await runner.simulate_frames(2)
+
+	# By hand, past the warnings: a frame is not always one tick.
+	for tick in 90:
+		world.step()
+	await runner.simulate_frames(2)
+
+	assert_int(runner.scene().get_node("Bodies").get_child_count()).is_equal(3)
+
+
+func test_the_minimap_remembers_the_floor_when_a_door_changes_it() -> void:
+	var world: World = auto_free(World.new())
+	add_child(world)
+	world.start(_simulation.bounds)
+	world.simulation.floor_map = _simulation.floor_map
+	world.simulation.add_actor(ENEMY, Vector2(2.5, 2.5))
+	var minimap: Minimap = auto_free(load("res://features/minimap/minimap.tscn").instantiate())
+	add_child(minimap)
+	minimap.follow(world, 1)
+	var seen := minimap.seen
+
+	DoorRules.set_tiles(world.simulation, [Vector2i(6, 1)], FloorMap.WALL)
+	minimap.refresh()
+
+	assert_object(minimap.seen).is_same(seen)
+	assert_object(minimap.seen.map).is_same(world.simulation.floor_map)

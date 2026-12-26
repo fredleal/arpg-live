@@ -99,11 +99,11 @@ arrow <id> <x> <y> <end x> <end y>
   order `damage`, `health`, `speed`, `attack_speed`, `reach`, `armor`.
 - A run with chests has one line `chest <id> <x> <y> <opened>` for each, in order of id, after the item lines:
   its position in millimeters, and 1 once it is open, else 0. A run without chests has no such lines.
-- A run with rooms with waves ends with a line `waves <stage> <wave> <next tick> <queued>` for each room, in order
-  (stage 0 waiting, 1 shut, 2 cleared), each followed by one `warning <x> <y> <tick>` line per warning on its floor,
-  in millimeters and the tick of the arrival. A run without such rooms has no such lines.
-- Last of all, one line for each arrow in the air, in the order they were shot: the id of its archer, where it is and where
+- Then one line for each arrow in the air, in the order they were shot: the id of its archer, where it is and where
   its range ends, in millimeters.
+- A run with rooms with waves ends, after the arrow lines, with a line `waves <stage> <wave> <next tick> <queued>`
+  for each room, in order (stage 0 waiting, 1 shut, 2 cleared), each followed by one `warning <x> <y> <tick>` line per
+  warning on its floor, in millimeters and the tick of the arrival. A run without such rooms has no such lines.
 - All numbers are decimal integers, fields are separated by one space, and every line, the last one too, ends with `\n`.
 
 For example, the committed walk ends as `tick 120\nactor 1 3000 2000 100\n`.

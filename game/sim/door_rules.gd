@@ -31,9 +31,10 @@ static func around(map: FloorMap, area: Rect2i) -> Array[Vector2i]:
 ## Every way that an actor was walking is searched again.
 static func set_tiles(simulation: Simulation, tiles: Array[Vector2i], mark: String) -> void:
 	var map := simulation.floor_map
-	var rows := map.rows.duplicate()
+	var changed := FloorMap.new(map.origin, map.rows.duplicate())
 	for tile: Vector2i in tiles:
-		rows[tile.y] = rows[tile.y].substr(0, tile.x) + mark + rows[tile.y].substr(tile.x + 1)
-	simulation.floor_map = FloorMap.new(map.origin, rows)
+		changed.set_tile(tile, mark)
+	changed.base = map.floor_of()
+	simulation.floor_map = changed
 	for each: SimActor in simulation.near.living:
 		each.route.clear()
