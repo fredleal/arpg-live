@@ -97,6 +97,7 @@ func step(commands: Array[SimCommand] = []) -> void:
 	ArrowRules.fly(self)
 	for each: SimActor in _actors.values():
 		if not each.health.is_dead():
+			TargetRules.choose(self, each)
 			_act(each)
 	Loot.pick_up(self)
 	Outcome.settle(self)
