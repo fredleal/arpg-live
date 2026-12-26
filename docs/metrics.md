@@ -70,7 +70,7 @@ node tools/measure/agents.mjs > agents.md   # needs `gh`, signed in; several min
 
 One row for each finished day (UTC), from the pull requests of GitHub and their checks. The page itself says what is
 counted and which numbers cannot be known. It reads the whole history each time, with several requests for each commit
-of a pull request, and writes nothing if one of them fails. `GITHUB_REPOSITORY` names another repository.
+of a pull request (at least 4 for each), and writes nothing if one of them fails, also at GitHub's hourly limit. `GITHUB_REPOSITORY` names another repository.
 
 ## Time per tick
 

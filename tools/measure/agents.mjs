@@ -10,10 +10,9 @@ const AT_ONCE = 8;
 // A pull request from one of these branches carries the work of others, which is already counted.
 const COLLECTING = ["develop", "night", "main"];
 const FAILED = ["failure", "timed_out"];
-// The review has its own column, and the merge job is also red while a pull request waits for Fred.
-const NOT_WORK = ["review", "night-merge"];
-// Red because a part of them failed.
-const GATES = ["godot-build", "godot-quality"];
+// The review has its own column, the merge job is also red while a pull request waits for Fred, and the other two
+// only say that a part of them did not pass, also when a newer push cancelled it.
+const NOT_WORK = ["review", "night-merge", "godot-build", "godot-quality"];
 // What `scripts/review.sh` writes. A review that did not run is red too, and says something else.
 const ASKS = "The review asks for changes";
 
@@ -36,12 +35,12 @@ async function inGroups(items, read) {
 }
 
 // Every run of every commit, so that a check that passed when run again still counts.
-async function checksOf(api, root, number) {
+async function checksOf(api, root, commits) {
   const runs = new Map();
-  for (const { sha } of await all(api, `${root}/pulls/${number}/commits`)) {
+  for (const { sha } of commits) {
     for (const run of await all(api, `${root}/commits/${sha}/check-runs?filter=all`, "check_runs")) {
       const { id, name, conclusion, completed_at: completed } = run;
-      if (!runs.has(id)) runs.set(id, { id, name, commit: sha, conclusion, completed });
+      runs.set(id, { id, name, conclusion, completed });
     }
   }
   return [...runs.values()];
@@ -50,12 +49,24 @@ async function checksOf(api, root, number) {
 // The reviewer keeps one comment and rewrites it, so what it said before is only in the runs of its check.
 async function askedForChanges(api, root, number, checks) {
   const reviews = await all(api, `${root}/pulls/${number}/reviews`);
-  const times = reviews.filter((review) => review.state === "CHANGES_REQUESTED").map((review) => review.submitted_at);
+  const asked = reviews.filter((review) => review.state === "CHANGES_REQUESTED")
+    .map((review) => ({ id: review.id, time: review.submitted_at }));
   for (const run of checks.filter((check) => check.name === "review" && check.conclusion === "failure")) {
     const notes = await all(api, `${root}/check-runs/${run.id}/annotations`);
-    if (notes.some((note) => note.message.startsWith(ASKS))) times.push(run.completed);
+    if (notes.some((note) => note.message.startsWith(ASKS))) asked.push({ id: run.id, time: run.completed });
   }
-  return times;
+  return asked;
+}
+
+// A package that takes the work of `night` to `develop` has the merges of other pull requests in it.
+const bringsOthers = (commits) => commits.some(({ commit }) => commit.message.startsWith("Merge pull request #"));
+
+async function readPull(api, root, { number, created_at: opened, merged_at: merged }) {
+  const commits = await all(api, `${root}/pulls/${number}/commits`);
+  if (bringsOthers(commits)) return null;
+  const { additions, deletions } = await api(`${root}/pulls/${number}`);
+  const checks = await checksOf(api, root, commits);
+  return { opened, merged, additions, deletions, checks, askedForChanges: await askedForChanges(api, root, number, checks) };
 }
 
 export async function collect(api, repo) {
@@ -63,14 +74,8 @@ export async function collect(api, repo) {
   const owner = repo.split("/")[0];
   const listed = await all(api, `${root}/pulls?state=all&sort=created&direction=asc`);
   const counted = listed.filter((pull) => pull.user.login === owner && !COLLECTING.includes(pull.head.ref));
-  return inGroups(counted, async ({ number, created_at: opened, merged_at: merged }) => {
-    const { additions, deletions } = await api(`${root}/pulls/${number}`);
-    const checks = await checksOf(api, root, number);
-    return {
-      opened, merged, additions, deletions, checks,
-      askedForChanges: await askedForChanges(api, root, number, checks),
-    };
-  });
+  const pulls = await inGroups(counted, (pull) => readPull(api, root, pull));
+  return pulls.filter(Boolean);
 }
 
 // Days are in UTC, as GitHub writes its times.
@@ -90,13 +95,15 @@ function median(values) {
   return sorted.length ? (sorted[Math.floor(middle)] + sorted[Math.ceil(middle)]) / 2 : null;
 }
 
-// Gates are dropped per commit and day, so that a later run cannot change an earlier day.
+// Pull requests can share commits, so each run or review counts once by its id.
+function countOn(entries, day, time) {
+  return new Set(entries.filter((entry) => dayOf(entry[time]) === day).map((entry) => entry.id)).size;
+}
+
 function failedOn(pulls, day) {
-  const failed = pulls.flatMap((pull) => pull.checks).filter((check) => {
-    return FAILED.includes(check.conclusion) && dayOf(check.completed) === day && !NOT_WORK.includes(check.name);
-  });
-  const withPart = new Set(failed.filter((check) => !GATES.includes(check.name)).map((check) => check.commit));
-  return failed.filter((check) => !GATES.includes(check.name) || !withPart.has(check.commit)).length;
+  const failed = pulls.flatMap((pull) => pull.checks)
+    .filter((check) => FAILED.includes(check.conclusion) && !NOT_WORK.includes(check.name));
+  return countOn(failed, day, "completed");
 }
 
 function row(pulls, day) {
@@ -110,7 +117,7 @@ function row(pulls, day) {
     deletions: sum("deletions"),
     minutes: median(merged.map((pull) => (Date.parse(pull.merged) - Date.parse(pull.opened)) / 60000)),
     failed: failedOn(pulls, day),
-    changes: pulls.flatMap((pull) => pull.askedForChanges).filter((time) => dayOf(time) === day).length,
+    changes: countOn(pulls.flatMap((pull) => pull.askedForChanges), day, "time"),
   };
 }
 
@@ -127,9 +134,10 @@ function duration(minutes) {
 }
 
 const NOTES = `Days are in UTC, and today is left out until it is over. Counted are the pull requests of the owner of the
-repository, without those from \`develop\`, \`night\` or \`main\`, which repeat the work of others. Lines and the median
-time from open to merge are of the pull requests merged that day. Failed checks leave out \`review\` and
-\`night-merge\`, and a gate such as \`godot-quality\` when its part is counted.
+repository, without those that repeat the work of others: from \`develop\`, \`night\` or \`main\`, or with the
+merge of another pull request among their commits. Lines and the median
+time from open to merge are of the pull requests merged that day. Failed checks leave out \`review\`,
+\`night-merge\` and the gates \`godot-build\` and \`godot-quality\`, which only repeat their parts.
 
 What cannot be known from GitHub, or is not exact:
 
@@ -137,6 +145,8 @@ What cannot be known from GitHub, or is not exact:
 - Whether an agent or a person wrote a pull request: the agents use the account of the owner.
 - Checks that failed on the computer of an agent, before its push.
 - Defects that no check and no review found.
+- What the reviewer agent asked for before 2026-12-24, when its check stayed green: those days show too few.
+- A job that GitHub cancelled, also for taking too long, is not counted as failed.
 - Commits that a force push removed, and their checks. GitHub also drops checks after a time, and lists at most
   250 commits of a pull request.
 - A review by a person that was dismissed later.`;
