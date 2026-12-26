@@ -36,8 +36,8 @@ tool is required.
 | Folder | What is in it |
 | --- | --- |
 | `game/sim/` | The rules and the state of the game, without graphics |
-| `game/features/` | What is seen: room, camera, characters, menus |
-| `game/core/` | What connects the two |
+| `game/features/` | What is seen and heard: room, camera, characters, menus, sound; and the robots that test the rules |
+| `game/core/` | What connects the two, and the save and the recordings |
 | `game/tests/` | Unit tests and the test scenes |
 
 The scripts in `game/tests/unit/` show errors in the editor until the test tool is downloaded. The game runs without

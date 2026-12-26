@@ -23,8 +23,6 @@ var notice := ""
 var _options := GameOptions.new()
 ## The screen that the options go back to.
 var _options_from := Screen.TITLE
-## Keeps the buttons of the options screen working.
-var _options_rows: OptionsRows
 ## What had the focus in the game, such as the end message.
 var _focus_before: Control
 var _tab := TabWatch.new()
@@ -128,8 +126,7 @@ func _fill() -> void:
 		Screen.PAUSE:
 			_fill_pause()
 		Screen.OPTIONS:
-			_options_rows = OptionsRows.new(_options, options_path, show_screen.bind(screen))
-			_options_rows.fill(_rows, back)
+			_fill_options()
 		Screen.SEED:
 			_fill_seed()
 
@@ -137,8 +134,9 @@ func _fill() -> void:
 func _fill_title() -> void:
 	_rows.add_text("ARPG Live", 72)
 	if not notice.is_empty():
-		_rows.add_text(notice, 28).name = "Notice"
-		(_rows.get_node("Notice") as Label).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		var said := _rows.add_text(notice, 28)
+		said.name = "Notice"
+		said.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var go_on := kept_run_chosen.emit if offers_kept_run else Callable()
 	var words := "CONTINUE_RUN" if offers_kept_run else "CONTINUE"
 	_rows.add_button("Continue", words, _play.bind(go_on))
@@ -152,6 +150,15 @@ func _fill_pause() -> void:
 	_rows.add_button("Resume", "RESUME", show_screen.bind(Screen.NONE))
 	_rows.add_button("Options", "OPTIONS", _open_options)
 	_rows.add_button("Title", "TO_TITLE", show_screen.bind(Screen.TITLE))
+
+
+func _fill_options() -> void:
+	_rows.add_text("OPTIONS", 56)
+	_rows.add_text(tr("VOLUME") % _options.volume)
+	var grid := OptionGrid.new(_options, options_path)
+	grid.changed.connect(_keep)
+	_rows.add_child(grid)
+	_rows.add_button("Back", "BACK", back)
 
 
 func _fill_seed() -> void:
@@ -176,3 +183,9 @@ func _play(choose: Callable) -> void:
 func _open_options() -> void:
 	_options_from = screen
 	show_screen(Screen.OPTIONS)
+
+
+func _keep() -> void:
+	_options.keep(options_path)
+	_options.apply(_options.address_query)
+	show_screen(screen)

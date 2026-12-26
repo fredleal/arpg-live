@@ -3,15 +3,20 @@ extends Node
 ## Keeps the run of the published game when the player leaves the page, and deletes it when the
 ## run ends or another one is chosen on the title.
 
+## The player chose to go on with a kept run that can: `go_on` puts it into the world.
+signal chosen(left: KeptRun)
+
 ## Where the run is kept, set before the keeper enters the tree.
 var path := ""
 
 var _world: World
-## The run that `begin` got. No other one is kept, such as an opened situation.
-var _own: Simulation
-var _hero_id: int
+## The run that `begin` or `go_on` got. No other one is kept, such as an opened situation.
+var _descent: DungeonDescent
 var _chosen := false
 var _worn: Array[Item] = []
+## The floor of `_descent` that `_places` is of, and the tiles the hero was on there.
+var _floor: Simulation
+var _places: Dictionary[Vector2, bool] = {}
 ## Whether what is kept is the run of now.
 var _is_kept := false
 var _tab := TabWatch.new()
@@ -34,35 +39,30 @@ func _exit_tree() -> void:
 
 
 func _notification(what: int) -> void:
-	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED]:
-		keep()
-	elif what == NOTIFICATION_WM_CLOSE_REQUEST:
+	var left := [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED]
+	if what in left or what == NOTIFICATION_WM_CLOSE_REQUEST:
 		keep()
 
 
-## Records the run that the world has just started. Call it before its first tick.
-func begin(hero_id: int, chosen_seed: bool, worn: Array[Item]) -> void:
-	_world.record()
-	_own = _world.simulation
-	_hero_id = hero_id
+## Follows the run of `descent`, which has just begun with a hero wearing `worn`.
+func begin(descent: DungeonDescent, chosen_seed: bool, worn: Array[Item]) -> void:
+	_descent = descent
 	_chosen = chosen_seed
 	_worn = worn.duplicate()
+	_floor = null
 	_is_kept = false
 
 
 ## A run that has not begun, or is over, is not kept: what was kept before stays.
 func keep() -> void:
-	if _world.simulation != _own or _own.tick_count == 0:
+	if _descent == null or _world.simulation != _descent.simulation:
 		return
-	if Outcome.of(_own, _hero_id) != Outcome.Result.ONGOING:
+	var run := _descent.simulation
+	var fresh := run.tick_count == 0 and _descent.rules.floor_number == 1
+	if fresh or Outcome.of(run, Outcome.HERO) != Outcome.Result.ONGOING:
 		return
-	var text := KeptRun.write(_world.recording(), StateHash.of(_own), _chosen, _worn)
-	KeptStore.write(path, text)
+	KeptStore.write(path, _as_kept().write())
 	_is_kept = true
-
-
-func kept() -> KeptRun:
-	return KeptRun.read(KeptStore.read(path))
 
 
 func drop() -> void:
@@ -70,23 +70,47 @@ func drop() -> void:
 	_is_kept = false
 
 
-## Brings the run of the world, just begun as `kept_run` began, to where it was left, and counts
-## it in `tally`. Returns the tiles the hero was on, or nothing when the state is not the same.
-func go_on(kept_run: KeptRun, tally: RunTally) -> Array:
-	var tiles := {}
-	var seen := func() -> void:
-		tally.add_tick(_world.simulation)
-		tiles[_world.simulation.actor(_hero_id).position.floor()] = true
-	_world.catch_up(kept_run.commands, kept_run.ticks, seen)
-	_is_kept = StateHash.of(_world.simulation) == kept_run.state_hash
-	return tiles.keys() if _is_kept else []
+## Puts `left` into the world as the run of `descent`. Returns the id of the hero.
+func go_on(descent: DungeonDescent, left: KeptRun) -> int:
+	begin(descent, left.chosen, left.worn)
+	var hero_id := descent.resume(_world, left.simulation, left.floor_number, left.tally)
+	_floor = left.simulation
+	_places.clear()
+	for place in left.places:
+		_places[place] = true
+	_is_kept = true
+	return hero_id
 
 
 ## Makes the title of `menu` offer the kept run, and drops it when another run is chosen there.
 func offer(menu: GameMenu) -> void:
 	menu.offers_kept_run = not KeptStore.read(path).is_empty()
+	menu.kept_run_chosen.connect(_open.bind(menu))
 	menu.new_dungeon_chosen.connect(_replace.bind(menu))
 	menu.seed_chosen.connect(func(_seed: int) -> void: _replace(menu))
+
+
+func _as_kept() -> KeptRun:
+	var run := KeptRun.new()
+	run.seed_value = _descent.seed_value
+	run.chosen = _chosen
+	run.worn = _worn
+	run.floor_number = _descent.rules.floor_number
+	run.tally = _descent.tally
+	run.places.assign(_places.keys())
+	run.simulation = _descent.simulation
+	return run
+
+
+## A run that cannot go on is deleted, and the title says why.
+func _open(menu: GameMenu) -> void:
+	menu.offers_kept_run = false
+	var left := KeptRun.read(KeptStore.read(path))
+	if left.refusal.is_empty():
+		chosen.emit(left)
+		return
+	menu.notice = left.refusal
+	drop()
 
 
 func _replace(menu: GameMenu) -> void:
@@ -95,6 +119,13 @@ func _replace(menu: GameMenu) -> void:
 
 
 func _on_tick(_events: Array[SimEvent]) -> void:
-	if _is_kept and _world.simulation == _own:
-		if Outcome.of(_own, _hero_id) != Outcome.Result.ONGOING:
-			drop()
+	if _descent == null or _world.simulation != _descent.simulation:
+		return
+	if _floor != _descent.simulation:
+		_floor = _descent.simulation
+		_places.clear()
+	_places[_floor.actor(Outcome.HERO).position.floor() + Vector2.ONE / 2] = true
+	# A floor that is won and leads down is not the end of the run.
+	var over := Outcome.of(_floor, Outcome.HERO) != Outcome.Result.ONGOING
+	if _is_kept and over and not _descent.leads_down(_floor):
+		drop()

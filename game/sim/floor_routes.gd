@@ -22,6 +22,11 @@ func _init(map: FloorMap) -> void:
 	paths = PathFinder.new(map)
 
 
+## Whether these are the ways of that floor.
+func is_of(map: FloorMap) -> bool:
+	return map == _map
+
+
 ## The closest point to `to` that can be walked to from the floor point `from`.
 func reachable(from: Vector2, to: Vector2) -> Vector2:
 	var part := _part_of(from)

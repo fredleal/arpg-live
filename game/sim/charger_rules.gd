@@ -59,7 +59,7 @@ static func _strike_along(simulation: Simulation, charger: SimActor, from: Vecto
 			continue
 		if simulation.sees(at, each.position):
 			charger.charge.struck.append(each.id)
-			StrikeRules.damage(simulation, charger.id, each, charger.attack)
+			StrikeRules.damage(simulation, charger, each, charger.attack)
 
 
 ## The end of a run: the cooldown counts from here, and it does not stay inside a body.
@@ -90,7 +90,6 @@ static func _lane_end(simulation: Simulation, charger: SimActor, full: Vector2) 
 
 
 static func _is_open(simulation: Simulation, charger: SimActor, to: Vector2) -> bool:
-	var room := charger.room.grow(Simulation.ARRIVAL_TOLERANCE)
-	if charger.room.has_area() and not room.has_point(to):
+	if not charger.is_in_room(to):
 		return false
 	return simulation.inside_bounds(to) == to and simulation.sees(charger.position, to)

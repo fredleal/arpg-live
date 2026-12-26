@@ -43,5 +43,16 @@
 | [0039](0039-charger.md) | A charger: a prepared attack that is a run | Accepted |
 | [0040](0040-guarded-exit.md) | The exit can have a guard | Accepted |
 | [0041](0041-blow.md) | A blow all around is a command with its own preparation and cooldown | Accepted |
+| [0042](0042-gray-shader-in-test-scenes.md) | A test scene shows the game in gray with a screen shader | Accepted |
+| [0043](0043-sides.md) | An actor can have a side, and one place says who is a friend | Accepted |
+| [0044](0044-actors-that-seek.md) | An actor can choose its own prey, the nearest enemy it notices | Accepted |
+| [0045](0045-living-actors-and-arrivals.md) | The tick goes only through the living, and an arrival waits a tick | Accepted |
+| [0046](0046-abilities-as-a-list.md) | The abilities of an actor are a list, and a new way of hunting is one class and one data file | Accepted |
+| [0047](0047-element-reactions.md) | Elements leave marks, and a finisher sets off their reaction | Accepted |
+| [0048](0048-power-ups.md) | Power-ups are offered by the rules, and the run stands still for the choice | Accepted |
+| [0049](0049-rooms-with-waves.md) | A room is shut by turning the tiles around it into wall | Accepted |
+| [0050](0050-companion.md) | The companion is not an actor | Accepted |
+| [0051](0051-power-ups-after-waves.md) | A deck can offer power-ups when a wave is over | Accepted |
+| [0052](0052-run-snapshot.md) | A left run goes on from a snapshot of the whole state | Accepted |
 
 New ADRs copy the structure of an existing one: Status, Date, Context, Decision, Alternatives considered, Rationale.

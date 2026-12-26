@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="ReactionTable" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://sim/reaction.gd" id="1"]
+[ext_resource type="Script" path="res://sim/reaction_table.gd" id="2"]
+
+[sub_resource type="Resource" id="freeze"]
+script = ExtResource("1")
+first = 1
+second = 1
+effect = 0
+ticks = 90
+
+[sub_resource type="Resource" id="jump"]
+script = ExtResource("1")
+first = 1
+second = 2
+effect = 1
+reach = 3.0
+damage = 12
+
+[sub_resource type="Resource" id="blind"]
+script = ExtResource("1")
+first = 1
+second = 3
+effect = 2
+ticks = 180
+reach = 2.5
+
+[sub_resource type="Resource" id="stun"]
+script = ExtResource("1")
+first = 2
+second = 2
+effect = 3
+ticks = 90
+
+[sub_resource type="Resource" id="explode"]
+script = ExtResource("1")
+first = 2
+second = 3
+effect = 4
+reach = 2.5
+damage = 25
+
+[sub_resource type="Resource" id="burn"]
+script = ExtResource("1")
+first = 3
+second = 3
+effect = 5
+ticks = 180
+damage = 6
+every_ticks = 30
+
+[resource]
+script = ExtResource("2")
+mark_ticks = 180
+boss_limit_ticks = 45
+reactions = Array[ExtResource("1")]([SubResource("freeze"), SubResource("jump"), SubResource("blind"), SubResource("stun"), SubResource("explode"), SubResource("burn")])

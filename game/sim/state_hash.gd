@@ -16,14 +16,40 @@ static func text(simulation: Simulation) -> String:
 	for each: SimActor in simulation.actors():
 		if each.memory != SimActor.Memory.NONE:
 			lines += _memory_line(each)
-	lines += _charges(simulation) + _potions(simulation) + _dashes(simulation)
-	var items := _items(simulation) + _chests(simulation)
-	return lines + _blows(simulation) + items + _arrows(simulation)
+	lines += (
+		_targets(simulation) + _charges(simulation) + _potions(simulation) + _dashes(simulation)
+	)
+	var items := _items(simulation) + _chests(simulation) + _companion(simulation)
+	var skills := _blows(simulation) + _elements(simulation) + _power_ups(simulation)
+	lines += skills + items + _arrows(simulation)
+	return lines + _waves(simulation)
 
 
 ## SHA-256 of `text`, as 64 lowercase hexadecimal digits.
 static func of(simulation: Simulation) -> String:
 	return text(simulation).sha256_text()
+
+
+## Nothing in a run without a companion, for the same reason as `_items`.
+static func _companion(simulation: Simulation) -> String:
+	var companion := simulation.companion
+	if companion == null:
+		return ""
+	var at := [_millimeters(companion.position.x), _millimeters(companion.position.y)]
+	var lines := "companion %d %d %d\n" % (at + [companion.last_attack_tick])
+	for each: SimActor in simulation.actors():
+		if each.shield > 0:
+			lines += "shield %d %d\n" % [each.id, each.shield]
+	return lines
+
+
+## Only for an actor that seeks and has chosen, so that other runs keep their hash.
+static func _targets(simulation: Simulation) -> String:
+	var lines := ""
+	for each: SimActor in simulation.actors():
+		if each.stats.seeks and each.prey != 0:
+			lines += "chooses %d %d\n" % [each.id, each.prey]
+	return lines
 
 
 ## Nothing in a run in which nobody runs or is stunned, for the same reason as `_items`.
@@ -69,6 +95,56 @@ static func _blows(simulation: Simulation) -> String:
 	for each: SimActor in simulation.actors():
 		if each.blow_strike != 0 or simulation.tick_count < each.blow_ready:
 			lines += "blow %d %d %d\n" % [each.id, each.blow_strike, each.blow_ready]
+	return lines
+
+
+## Nothing in a run without an offer, for the same reason as `_items`.
+static func _power_ups(simulation: Simulation) -> String:
+	var lines := ""
+	for number: int in simulation.power_ups.offered:
+		lines += "offered %d\n" % number
+	for number: int in simulation.power_ups.taken:
+		lines += "power %d\n" % number
+	return lines
+
+
+## Only for living actors and for what has not run out, so that runs without elements keep their
+## hash.
+static func _elements(simulation: Simulation) -> String:
+	var lines := ""
+	for each: SimActor in simulation.actors():
+		if not each.health.is_dead():
+			lines += _element_lines(each, simulation.tick_count)
+	return lines
+
+
+static func _element_lines(actor: SimActor, tick: int) -> String:
+	var state := actor.elements
+	var lines := ""
+	if tick < state.mark_until:
+		var element: String = ElementState.Element.find_key(state.mark)
+		lines += "mark %d %s %d\n" % [actor.id, element.to_lower(), state.mark_until]
+	var lasting := {"frozen": state.frozen_until, "shocked": state.shocked_until}
+	lasting["blind"] = state.blind_until
+	for word: String in lasting:
+		if tick < lasting[word]:
+			lines += "%s %d %d\n" % [word, actor.id, lasting[word]]
+	if state.burn != null:
+		var values := [actor.id, state.burn.damage, state.burn.every_ticks, state.burn_next]
+		lines += "burn %d %d %d %d %d %d\n" % (values + [state.burn_until, state.burn_by])
+	return lines
+
+
+## Nothing in a run without rooms with waves, for the same reason as `_items`.
+static func _waves(simulation: Simulation) -> String:
+	var lines := ""
+	for arena: Arena in simulation.waves.arenas:
+		var values := [arena.stage, arena.wave, arena.next_wave_tick, arena.queue.size()]
+		lines += "waves %d %d %d %d\n" % values
+		for warning: Dictionary in arena.warnings:
+			var at: Vector2 = warning["at"]
+			var place := [_millimeters(at.x), _millimeters(at.y), warning["due"]]
+			lines += "warning %d %d %d\n" % place
 	return lines
 
 

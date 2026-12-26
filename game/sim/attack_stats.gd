@@ -21,3 +21,5 @@ extends Resource
 @export var charge_speed: float
 ## Ticks a charge that a wall ends leaves the attacker stunned.
 @export var stun_ticks: int
+## The mark a hit leaves, or that a finisher reacts with (`ElementRules`).
+@export var element: ElementState.Element

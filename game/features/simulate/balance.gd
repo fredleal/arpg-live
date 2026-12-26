@@ -28,6 +28,8 @@ func _wins(seeds: Array, rules: DungeonRules) -> int:
 	for seed_value: int in seeds:
 		var dungeon := DungeonPlay.careful(seed_value)
 		dungeon.rules = rules
+		# One whole dungeon: the floors would replace the kinds that the table changes.
+		dungeon.floors = null
 		dungeon.checked = false
 		won += int(dungeon.play()["outcome"] == Outcome.Result.WON)
 	return won

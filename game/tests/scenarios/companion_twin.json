@@ -1,0 +1,125 @@
+{
+ "name": "With the twin card the companion also hits the next nearest enemy",
+ "seed": 1,
+ "bounds": [
+  -10,
+  -10,
+  20,
+  20
+ ],
+ "ticks": 3,
+ "actors": [
+  {
+   "position": [
+    0,
+    0
+   ],
+   "speed": 6,
+   "max_health": 100,
+   "detection": 0,
+   "attack": {
+    "damage": 0,
+    "reach": 0,
+    "cooldown_ticks": 0
+   },
+   "blow": {
+    "damage": 4,
+    "reach": 5,
+    "cooldown_ticks": 10,
+    "element": "fire"
+   }
+  },
+  {
+   "position": [
+    3,
+    0
+   ],
+   "speed": 6,
+   "max_health": 100,
+   "detection": 0,
+   "attack": {
+    "damage": 0,
+    "reach": 0,
+    "cooldown_ticks": 0
+   }
+  },
+  {
+   "position": [
+    0,
+    4
+   ],
+   "speed": 6,
+   "max_health": 100,
+   "detection": 0,
+   "attack": {
+    "damage": 0,
+    "reach": 0,
+    "cooldown_ticks": 0
+   }
+  }
+ ],
+ "companion": {
+  "speed": 7,
+  "stay": 1.5,
+  "leash": 10,
+  "attack": {
+   "damage": 3,
+   "reach": 6,
+   "cooldown_ticks": 1,
+   "element": "water"
+  }
+ },
+ "power_ups": {
+  "offer_ticks": [
+   1
+  ],
+  "table": [
+   {
+    "name": "twin",
+    "effect": "twin"
+   }
+  ]
+ },
+ "reactions": {
+  "mark_ticks": 180,
+  "boss_limit_ticks": 45,
+  "table": [
+   {
+    "of": [
+     "fire",
+     "fire"
+    ],
+    "effect": "burn",
+    "ticks": 90,
+    "damage": 1,
+    "every_ticks": 30
+   }
+  ]
+ },
+ "commands": [
+  {
+   "tick": 2,
+   "actor": 1,
+   "choose": 1
+  }
+ ],
+ "expect": [
+  {
+   "tick": 2,
+   "events": [
+    {
+     "kind": "hit",
+     "actor": 0,
+     "target": 2,
+     "damage": 3
+    },
+    {
+     "kind": "hit",
+     "actor": 0,
+     "target": 3,
+     "damage": 3
+    }
+   ]
+  }
+ ]
+}

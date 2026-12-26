@@ -1,0 +1,37 @@
+{
+	"name": "No more enemies of a room live at once than its limit",
+	"seed": 1,
+	"bounds": [0, 0, 11, 7],
+	"ticks": 300,
+	"developer": true,
+	"floor": [
+		"###########",
+		"###......##",
+		"###......##",
+		"..........#",
+		"###......##",
+		"###......##",
+		"###########"
+	],
+	"actors": [
+		{"position": [1.5, 3.5], "speed": 6, "max_health": 100, "detection": 0, "body_radius": 0.4, "attack": {"damage": 20, "reach": 1.5, "cooldown_ticks": 20}}
+	],
+	"waves": [
+		{"area": [3, 1, 6, 5], "waves": [[{"speed": 0, "max_health": 10, "detection": 20, "body_radius": 0.4, "attack": {"damage": 1, "reach": 1, "cooldown_ticks": 30}}, {"speed": 0, "max_health": 10, "detection": 20, "body_radius": 0.4, "attack": {"damage": 1, "reach": 1, "cooldown_ticks": 30}}, {"speed": 0, "max_health": 10, "detection": 20, "body_radius": 0.4, "attack": {"damage": 1, "reach": 1, "cooldown_ticks": 30}}]], "pause_ticks": 30, "warning_ticks": 30, "min_distance": 2.5, "max_alive": 2, "margin": 1}
+	],
+	"win": "waves",
+	"commands": [
+		{"tick": 1, "actor": 1, "move": [6.5, 3.5]},
+		{"tick": 100, "actor": 2, "kill": true},
+		{"tick": 200, "actor": 3, "kill": true},
+		{"tick": 200, "actor": 4, "kill": true}
+	],
+	"expect": [
+		{"tick": 90, "living": 3},
+		{"tick": 101, "living": 2},
+		{"tick": 160, "living": 3},
+		{"tick": 199, "outcome": "ongoing"},
+		{"tick": 300, "living": 1},
+		{"tick": 300, "outcome": "won"}
+	]
+}

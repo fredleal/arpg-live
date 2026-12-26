@@ -17,6 +17,7 @@ var _words := ItemText.new()
 func follow(world: World, hero_id: int) -> void:
 	_world = world
 	_hero_id = hero_id
+	NodePool.free_all(_floor.get_children())
 	refresh()
 
 

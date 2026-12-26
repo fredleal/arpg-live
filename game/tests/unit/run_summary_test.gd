@@ -37,8 +37,8 @@ func test_a_win_shows_the_new_best_and_a_tap_still_goes_on() -> void:
 	await scene.simulate_frames(2)
 	var world: World = scene.find_child("World")
 	world.allows_developer = true
-	scene.scene().start(1)
-	var exit := DungeonGenerator.generate(scene.scene().RULES, 1).exit
+	scene.scene().start(1, 3)
+	var exit := world.simulation.exit_point
 
 	world.send(SimCommand.kill(world.simulation.exit_guard))
 	world.send(SimCommand.teleport(1, exit))

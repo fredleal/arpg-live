@@ -1,0 +1,98 @@
+{
+  "name": "A seeker turns to an enemy it sees when a wall hides its target",
+  "seed": 1,
+  "bounds": [
+    0,
+    0,
+    10,
+    6
+  ],
+  "developer": true,
+  "floor": [
+    "......#...",
+    "......#...",
+    "......#...",
+    "..........",
+    "..........",
+    ".........."
+  ],
+  "ticks": 6,
+  "actors": [
+    {
+      "position": [
+        1,
+        1
+      ],
+      "speed": 6,
+      "max_health": 10,
+      "detection": 20,
+      "side": 1,
+      "attack": {
+        "damage": 4,
+        "reach": 1,
+        "cooldown_ticks": 30
+      },
+      "seeks": true
+    },
+    {
+      "position": [
+        4,
+        1
+      ],
+      "speed": 6,
+      "max_health": 10,
+      "detection": 0,
+      "side": 2,
+      "attack": {
+        "damage": 4,
+        "reach": 1,
+        "cooldown_ticks": 30
+      }
+    },
+    {
+      "position": [
+        1,
+        5
+      ],
+      "speed": 6,
+      "max_health": 10,
+      "detection": 0,
+      "side": 2,
+      "attack": {
+        "damage": 4,
+        "reach": 1,
+        "cooldown_ticks": 30
+      }
+    }
+  ],
+  "commands": [
+    {
+      "tick": 6,
+      "actor": 2,
+      "teleport": [
+        8,
+        1
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "tick": 5,
+      "actor": 1,
+      "position": [
+        1.5,
+        1
+      ],
+      "order": "attack"
+    },
+    {
+      "tick": 6,
+      "actor": 1,
+      "position": [
+        1.4876,
+        1.0992
+      ],
+      "order": "attack"
+    }
+  ]
+}

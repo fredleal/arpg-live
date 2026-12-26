@@ -29,12 +29,12 @@ func test_a_win_is_there_after_a_reload() -> void:
 
 
 func test_a_new_hero_is_dressed_with_the_kept_items_at_full_health() -> void:
-	var progress := DungeonProgress.open("", "")
-	progress.worn = [load("res://features/loot/padded_coat.tres")]
-	var hero := SimActor.new(1, DungeonRun.HERO_STATS, Vector2.ZERO)
+	var world: World = auto_free(World.new())
+	var coat: Item = load("res://features/loot/padded_coat.tres")
 
-	progress.dress(hero)
+	var hero_id := DungeonDescent.new(1).enter(world, [coat])
 
+	var hero := world.simulation.actor(hero_id)
 	assert_int(hero.health.current).is_equal(hero.health.maximum)
 	assert_int(hero.health.maximum).is_greater(DungeonRun.HERO_STATS.max_health)
 

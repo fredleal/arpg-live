@@ -40,8 +40,13 @@ var memory := Memory.NONE
 var seen_at: Vector2
 ## Takes hits without losing health. Only a developer command turns it on.
 var invincible := false
+## Takes damage before the health does. Healing above full health builds it (`HealerRules`).
+var shield: int
 ## A developer command added it: no scene set it up, so no scene draws it.
 var added := false
+## The first tick on which it acts. Above 0 only for one that arrived during the run
+## (`ArrivalRules`).
+var first_tick: int
 var last_attack_tick: int
 ## Its last dash, or null before the first one.
 var dash: Dash
@@ -63,6 +68,9 @@ var strike_tick: int
 var charge: Charge
 ## At most one item of each kind.
 var worn: Dictionary[Item.Kind, Item] = {}
+## What changes its numbers: what is worn, and what was added during the run.
+var modifiers := Modifiers.new()
+var elements := ElementState.new()
 ## How many potions it carries, and of which one (`Potions`).
 var potions: int
 var potion: Item
@@ -82,9 +90,7 @@ func _init(actor_id: int, actor_stats: ActorStats, start: Vector2) -> void:
 	attack = stats.attack
 	health = Health.new(stats.max_health)
 	# The first attack does not wait.
-	for each: AttackStats in [stats.attack, stats.heal]:
-		if each != null:
-			last_attack_tick = mini(last_attack_tick, -each.cooldown_ticks)
+	last_attack_tick = -stats.first_wait()
 
 
 ## Whether a dash is under way on that tick.
@@ -92,8 +98,7 @@ func is_dashing(tick: int) -> bool:
 	return dash != null and tick <= dash.end
 
 
-## Drops the order and what it was doing for it: the walk, the search, the preparation and the
-## charge.
+## Drops the order and all done for it: the walk, the search, the preparation and the charge.
 func halt() -> void:
 	order = Order.NONE
 	memory = Memory.NONE
@@ -104,20 +109,22 @@ func halt() -> void:
 	turn = 0
 
 
+## Whether it may be at `at`: the edge of its room counts, and without a room it goes anywhere.
+func is_in_room(at: Vector2) -> bool:
+	return not room.has_area() or room.grow(Simulation.ARRIVAL_TOLERANCE).has_point(at)
+
+
 ## Brings it back into its room. Without one it goes anywhere.
 func stay_in_room() -> void:
 	if room.has_area():
 		position = position.clamp(room.position, room.end)
 
 
-## Meters per second, with what is worn.
+## Meters per second, with its modifiers.
 func speed() -> float:
-	if worn.is_empty():
+	if modifiers.is_empty():
 		return stats.speed * haste()
-	var total := stats.speed
-	for item: Item in worn.values():
-		total += item.total(Item.Stat.SPEED)
-	return maxf(total, 0.0) * haste()
+	return maxf(modifiers.apply(Item.Stat.SPEED, stats.speed), 0.0) * haste()
 
 
 ## Whether it has a haste and less than half of its health.
@@ -134,44 +141,48 @@ func cooldown() -> int:
 	return cooldown_of(attack)
 
 
-## Ticks from one use of `used` to the next, with haste and what is worn.
+## Ticks from one use of `used` to the next, with haste and its modifiers.
 func cooldown_of(used: AttackStats) -> int:
-	var faster := 1.0 + worn_total(Item.Stat.ATTACK_SPEED) / 100.0
+	var faster := modifiers.apply(Item.Stat.ATTACK_SPEED, 1.0, 100.0)
 	return roundi(used.cooldown_ticks / (haste() * faster))
 
 
-## Meters that `used` hits from, with what is worn.
+## Meters that `used` hits from, with its modifiers.
 func reach(used: AttackStats) -> float:
-	return used.reach + worn_total(Item.Stat.REACH)
+	return modifiers.apply(Item.Stat.REACH, used.reach)
 
 
-## Of one hit of `used`, with what is worn.
+## Of one hit of `used`, with its modifiers.
 func damage(used: AttackStats) -> int:
-	if worn.is_empty():
+	if modifiers.is_empty():
 		return used.damage
-	return maxi(used.damage + int(worn_total(Item.Stat.DAMAGE)), 0)
+	return maxi(int(modifiers.apply(Item.Stat.DAMAGE, used.damage)), 0)
 
 
 ## What is left of a hit of `amount` after the armor: a hit that does anything does at least 1.
 func taken(amount: int) -> int:
 	if amount <= 0:
 		return amount
-	return maxi(amount - int(worn_total(Item.Stat.ARMOR)), 1)
+	return maxi(amount - int(modifiers.apply(Item.Stat.ARMOR, 0.0)), 1)
 
 
-## What all worn items together give of `stat`.
-func worn_total(stat: Item.Stat) -> float:
-	var total := 0.0
-	for item: Item in worn.values():
-		total += item.total(stat)
-	return total
+func add_modifier(modifier: Modifier) -> void:
+	modifiers.add(modifier)
+	_update_maximum_health()
+
+
+## Takes away one that `add_modifier` was given.
+func take_modifier(modifier: Modifier) -> void:
+	modifiers.take(modifier)
+	_update_maximum_health()
 
 
 ## Returns what it wore of that kind, or null.
 func wear(item: Item) -> Item:
 	var old: Item = worn.get(item.kind)
 	worn[item.kind] = item
-	health.set_maximum(maxi(stats.max_health + int(worn_total(Item.Stat.HEALTH)), 1))
+	modifiers.set_items(worn.values())
+	_update_maximum_health()
 	return old
 
 
@@ -182,3 +193,8 @@ func worn_items() -> Array[Item]:
 		if worn.has(kind):
 			items.append(worn[kind])
 	return items
+
+
+func _update_maximum_health() -> void:
+	var maximum := int(modifiers.apply(Item.Stat.HEALTH, stats.max_health))
+	health.set_maximum(maxi(maximum, 1))

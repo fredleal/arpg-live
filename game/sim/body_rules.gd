@@ -75,8 +75,11 @@ static func is_free(body: SimActor, at: Vector2, others: Array[SimActor]) -> boo
 	return true
 
 
-## Whether two actors would both be clear of all the others after they trade places.
+## Whether two actors would both stay in their rooms and be clear of all the others after they trade
+## places. A room would pull one that left it back, onto the other.
 static func _can_swap(simulation: Simulation, walker: SimActor, blocker: SimActor) -> bool:
+	if not (walker.is_in_room(blocker.position) and blocker.is_in_room(walker.position)):
+		return false
 	var around_blocker := obstacles(simulation, walker, blocker.position, 0.0)
 	var around_walker := obstacles(simulation, blocker, walker.position, 0.0)
 	around_blocker.erase(blocker)

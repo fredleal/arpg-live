@@ -36,6 +36,10 @@ func _ready() -> void:
 	_effects.follow(_world)
 	_loot.follow(_world, HERO_ID)
 	_chests.follow(_world, HERO_ID)
+	($WaveView as WaveView).follow(_world)
+	var companion := CompanionView.new()
+	add_child(companion)
+	companion.follow(_world)
 	_hud.restart_requested.connect(func() -> void: open(_text))
 	open(FileAccess.get_file_as_string(DEFAULT_RECORDING))
 	if OS.has_feature("web"):
@@ -154,7 +158,7 @@ func _show_fight(actors: Array[SimActor]) -> void:
 		_hud.show_result(Outcome.of(_world.simulation, HERO_ID))
 
 
-## The page calls `replayOpen(text)` and then `replayStep(ticks, seconds)`, once per picture.
+## The page calls `replayOpen(text)` and then `replayStep(ticks)`, once per picture.
 func _listen_to_the_page() -> void:
 	var window := JavaScriptBridge.get_interface("window")
 	_page_calls = [
@@ -166,7 +170,7 @@ func _listen_to_the_page() -> void:
 
 
 func _open_for_page(arguments: Array) -> void:
-	# The page decides when the run advances, and with it whatever a tween moves.
+	# The page decides when the run advances, so nothing may move by real time.
 	_world.paused = true
 	Engine.time_scale = 0.0
 	var errors := open(str(arguments[0]))
@@ -176,8 +180,6 @@ func _open_for_page(arguments: Array) -> void:
 
 
 func _step_for_page(arguments: Array) -> void:
-	for tween in get_tree().get_processed_tweens():
-		tween.custom_step(float(arguments[1]))
 	advance(int(arguments[0]))
 	_answer_page()
 

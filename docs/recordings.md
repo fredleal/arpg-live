@@ -7,13 +7,15 @@ and plays a recording back, stopping after its last tick.
 ## Format
 
 One JSON object with the run part of a scenario (`seed`, `bounds`, `actors`, `commands`: see `docs/scenarios.md`)
-and `ticks`: how many ticks the run lasted, at 60 per second. All five keys are required, `floor`, `exit`, `chests` and `developer` are optional, and no
+and `ticks`: how many ticks the run lasted, at 60 per second. All five keys are required, `floor`, `exit`, `chests`, `developer`, `loot_seed`, `waves` and `win` are optional, and no
 command may come after the last tick. `ticks` is from 0 to **216000** (one hour), in scenarios too; a longer run is
 refused. The replay refuses a text over 32 million characters, and a copied situation one over 4 million. The limits of the other numbers are in `docs/scenarios.md`. `game/tests/recordings/hero_walk.json` is an example.
 
 To replay it, start the run, then for each tick from 1 to `ticks` give the simulation the commands of that tick and
 advance one tick.
 
+- An actor with a side has it as `side`, also in an `add` command (`docs/scenarios.md`). The state hash does not
+  hold it: it never changes.
 - A recording starts at tick 0: the format cannot describe a run already in progress.
 - An actor without an attack is written with `damage`, `reach` and `cooldown_ticks` at 0, and all
   zeros means no attack.
@@ -68,7 +70,10 @@ tick <tick count>
 exit <x> <y> <radius>
 actor <id> <x> <y> <health>
 sees <id> <x> <y>
+chooses <id> <prey id>
 runs <id> <end x> <end y>
+companion <x> <y> <last attack tick>
+shield <id> <amount>
 arrow <id> <x> <y> <end x> <end y>
 ```
 
@@ -80,6 +85,7 @@ arrow <id> <x> <y> <end x> <end y>
 - After all the `actor` lines, one line for each hunter that remembers its prey (only on a floor with walls), in order
   of id: `sees` while it notices it, `seeks` while it walks to where it last saw it (`docs/scenarios.md`). `x` and
   `y` are that place, in millimeters.
+- After those, one line `chooses <id> <prey id>` for each actor with `seeks` that has chosen a prey, in order of id.
 - After those, one line for each charger that runs or is stunned, in order of id: `runs` with the end of its lane in
   millimeters, or `stunned <id> <tick>` with the tick its stun is over. A run without either has no such lines.
 - After those, one line `potions <id> <number>` for each actor that carries potions, in order of id. An actor that
@@ -88,6 +94,11 @@ arrow <id> <x> <y> <end x> <end y>
   the last tick on which blows miss, and the first on which a new dash is allowed.
 - After those, `blow <id> <strike tick> <ready tick>` for each blow all around that is being prepared or cooling
   down, in order of actor: the tick it lands, 0 once it has, and the first on which a new one is allowed.
+- After those, for each living actor, in order of actor, what of this has not run out: `mark <id> <element> <tick>`,
+  `frozen <id> <tick>`, `shocked <id> <tick>` (stunned by a reaction), `blind <id> <tick>`, each with the first tick
+  on which it is over, and `burn <id> <damage> <every> <next tick> <last tick> <by>`. A run without elements has none.
+- After those, `offered <number>` for each power-up card offered now, in the order drawn, and `power <number>` for each
+  one taken, in the order taken. A run without an offer has none.
 - A run with items has more lines after all of those: `worn <id> <kind> <name>` for each worn item, in order of actor,
   then weapon, armor and charm; then `item <x> <y> <kind> <name>` for each item on the floor, in the order they
   got there. `kind` is as in
@@ -95,8 +106,13 @@ arrow <id> <x> <y> <end x> <end y>
   order `damage`, `health`, `speed`, `attack_speed`, `reach`, `armor`.
 - A run with chests has one line `chest <id> <x> <y> <opened>` for each, in order of id, after the item lines:
   its position in millimeters, and 1 once it is open, else 0. A run without chests has no such lines.
-- Last of all, one line for each arrow in the air, in the order they were shot: the id of its archer, where it is and where
+- A run with a companion then has `companion <x> <y> <tick>`: its position in millimeters and the tick of its last
+  attack or heal, and one `shield <id> <amount>` line for each actor with a shield, in order of actor.
+- Then one line for each arrow in the air, in the order they were shot: the id of its archer, where it is and where
   its range ends, in millimeters.
+- A run with rooms with waves ends, after the arrow lines, with a line `waves <stage> <wave> <next tick> <queued>`
+  for each room, in order (stage 0 waiting, 1 shut, 2 cleared), each followed by one `warning <x> <y> <tick>` line per
+  warning on its floor, in millimeters and the tick of the arrival. A run without such rooms has no such lines.
 - All numbers are decimal integers, fields are separated by one space, and every line, the last one too, ends with `\n`.
 
 For example, the committed walk ends as `tick 120\nactor 1 3000 2000 100\n`.

@@ -53,6 +53,13 @@ func start(bounds: Rect2, seed_value: int = 0) -> void:
 	history.clear()
 
 
+## Goes on with a run that was begun before (`Snapshot`).
+func resume(left: Simulation) -> void:
+	start(Rect2())
+	simulation = left
+	history.tick = left.tick_count
+
+
 ## The command takes effect on the next tick. A playback ignores it.
 func send(command: SimCommand) -> void:
 	if _playback == null:
@@ -96,7 +103,9 @@ func play(data: Dictionary) -> PackedStringArray:
 func open(data: Dictionary) -> PackedStringArray:
 	var check := DataCheck.new()
 	var run := Recording.read(data, check)
-	var drawn := simulation.actors().filter(func(each: SimActor) -> bool: return not each.added)
+	var drawn := simulation.actors().filter(
+		func(each: SimActor) -> bool: return not each.added and each.first_tick == 0
+	)
 	var count := run.simulation.actors().size()
 	var fits := drawn.is_empty() or count == drawn.size() or (opens_any_run and count > 0)
 	if check.errors.is_empty() and not fits:
@@ -140,25 +149,15 @@ func step() -> void:
 	ticked.emit(simulation.events)
 
 
-## Runs a live run on to tick `ticks`, with the commands that `run` has for each one. It tells no
-## view: `seen` is called after each tick, for what has to count them.
-func catch_up(run: RunData, ticks: int, seen: Callable) -> void:
-	while simulation.tick_count < ticks:
-		_commands = []
-		_commands.assign(run.commands_at(simulation.tick_count + 1))
-		history.tick = simulation.tick_count + 1
-		_step_live()
-		history.add_tick(simulation.tick_count, simulation.events, simulation.ignored)
-		seen.call()
-
-
 func _step_live() -> void:
 	# A build with the developer panel can copy the situation at any moment.
 	if allows_developer and _record.is_empty():
 		record()
 	var commands := _commands
 	_commands = []
-	if not _record.is_empty():
-		for command in commands:
-			Recording.add_command(_record, simulation.tick_count + 1, command)
+	var before := simulation.tick_count
 	simulation.step(commands)
+	# While a power-up is chosen no tick goes by, and all that was asked has been ignored.
+	if not _record.is_empty() and simulation.tick_count > before:
+		for command in commands:
+			Recording.add_command(_record, simulation.tick_count, command)

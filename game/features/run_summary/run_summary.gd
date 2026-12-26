@@ -20,10 +20,10 @@ func _ready() -> void:
 	_copy.pressed.connect(_copy_link)
 
 
-## Shows nothing while the run goes on. Otherwise fills it once, when the run ends, with the best
-## time that `times_path` keeps, unless that is "".
-func show_end(
-	tally: RunTally, result: Outcome.Result, seed_value: int, times_path: String, is_new: bool
+## Call it with the state of the run: it is filled once, when the run ends. `times_path` is where
+## the best times are kept, or "" when they are not.
+func follow(
+	result: Outcome.Result, tally: RunTally, seed_value: int, times_path: String, is_new: bool
 ) -> void:
 	if result == Outcome.Result.ONGOING:
 		hide()

@@ -5,6 +5,7 @@ extends RefCounted
 var _lengths: Array[int] = []
 var _won_lengths: Array[int] = []
 var _lost := 0
+var _lost_on_floor := {}
 var _killed_by := {}
 var _stopped_seeds: Array[int] = []
 var _health_left_won: Array[int] = []
@@ -64,6 +65,8 @@ func add(seed_value: int, result: Dictionary) -> void:
 		_health_left_won.append(result.get("health_left", 0))
 	elif result["outcome"] == Outcome.Result.LOST:
 		_lost += 1
+		var floor_number: int = result.get("floor", 1)
+		_lost_on_floor[floor_number] = _lost_on_floor.get(floor_number, 0) + 1
 		var killer: String = result["killer"]
 		_killed_by[killer] = _killed_by.get(killer, 0) + 1
 	else:
@@ -76,6 +79,7 @@ func summary() -> Dictionary:
 		"dungeons": _lengths.size(),
 		"won": _won_lengths.size(),
 		"lost": _lost,
+		"lost_on_floor": _lost_on_floor.duplicate(),
 		"killed_by": _killed_by.duplicate(),
 		"stopped_seeds": _stopped_seeds.duplicate(),
 		"shortest_ticks": _lengths.min() if not _lengths.is_empty() else 0,

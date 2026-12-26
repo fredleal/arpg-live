@@ -35,7 +35,7 @@ func copy() -> void:
 		message.text = problem
 		return
 	var scene := world.owner.scene_file_path.get_file().get_basename() if world.owner else ""
-	var about := {"version": GameVersion.commit(), "scene": scene}
+	var about := {"version": BuildVersion.commit(), "scene": scene}
 	about["events"] = world.history.events()
 	about["errors"] = world.history.errors()
 	_hand_over(Situation.write(recording, world.simulation, about))

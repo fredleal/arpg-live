@@ -152,3 +152,21 @@ func _minimap(world: World) -> Minimap:
 	add_child(map)
 	map.follow(world, 1)
 	return map
+
+
+func test_each_thing_on_the_map_has_its_own_shape() -> void:
+	var world := _world()
+	world.simulation.add_chest(Vector2(2.5, 0.5), PackedInt32Array(), DropTable.new())
+	world.simulation.add_chest(Vector2(3.5, 0.5), PackedInt32Array(), DropTable.new())
+	world.simulation.chests[1].opened = true
+	var map := _minimap(world)
+	map.exit = Vector2(4.5, 0.5)
+	map.refresh()
+
+	var shapes := {}
+	for mark: MapMark in map.find_children("*", "MapMark", true, false):
+		if mark.visible:
+			shapes[mark.shape] = true
+
+	# The hero, the exit, a shut chest and an opened one.
+	assert_int(shapes.size()).is_equal(4)

@@ -1,10 +1,9 @@
 class_name Simulation
 extends RefCounted
-## The game without its looks: takes commands, advances one tick, gives back state and events.
-## Actors act in the order they were added.
+## The game without its looks: commands in, one tick, state and events out. Actors act in order.
 
 const TICKS_PER_SECOND := 60
-## Meters. Absorbs float rounding, so that a move does not take one extra tick to arrive.
+## Meters. Absorbs float rounding, so that a move takes no extra tick to arrive.
 const ARRIVAL_TOLERANCE := 0.0001
 
 var tick_count: int = 0
@@ -22,18 +21,21 @@ var winner: int  # Actor id of who has won for good, or 0 (`Outcome.settle`).
 var rng: Rng
 ## What happened in the last tick.
 var events: Array[SimEvent] = []
-## The arrows in the air, in the order they were shot.
-var arrows: Array[Arrow] = []
+var arrows: Array[Arrow] = []  # In the air, in the order they were shot.
 ## The commands the last tick ignored, each as `command` and `reason` (`CommandRules`).
 var ignored: Array[Dictionary] = []
 ## What lies on the floor, in the order it got there.
 var floor_items: Array[FloorItem] = []
-## Who is near a point. It holds every actor.
+## Who has not died yet, and who of them is near a point.
 var near := NearBodies.new()
 ## How many items have got to the floor: the id of the last one (`Loot.lay`).
 var items_laid: int
 ## In the order of their ids.
 var chests: Array[Chest] = []
+var waves := WaveRun.new()
+var reactions: ReactionTable  # Without it elements do nothing (`ElementRules`).
+var companion: SimActor  # Not one of the actors (`CompanionRules`). Null without one.
+var power_ups := PowerUpState.new()  # Empty without a deck (`PowerUpRules`).
 
 var _actors: Dictionary[int, SimActor] = {}
 var _routes: FloorRoutes
@@ -87,28 +89,30 @@ func keep_in(actor_id: int, area: Rect2) -> void:
 
 ## Advances exactly one tick.
 func step(commands: Array[SimCommand] = []) -> void:
-	tick_count += 1
 	events = []
 	ignored = []
+	if PowerUpRules.stands_still(self, commands):
+		return
+	tick_count += 1
 	if _routes != null:
 		_routes.new_tick()
 	for command: SimCommand in commands:
 		_obey(command)
 	ArrowRules.fly(self)
-	for each: SimActor in _actors.values():
-		if not each.health.is_dead():
+	CompanionRules.act(self)
+	for each: SimActor in near.living:
+		if not each.health.is_dead() and each.first_tick <= tick_count:
+			TargetRules.choose(self, each)
 			_act(each)
+	WaveRules.step(self)
 	Loot.pick_up(self)
 	Outcome.settle(self)
+	PowerUpRules.after_tick(self)
 
 
-## The actors this one can attack: the others that are alive, in the order they were added.
+## The actors this one can attack: the living others that are not its allies, in the order added.
 func targets_of(attacker_id: int) -> Array[SimActor]:
-	var targets: Array[SimActor] = []
-	for each: SimActor in _actors.values():
-		if each.id != attacker_id and not each.health.is_dead():
-			targets.append(each)
-	return targets
+	return AttackRules.targets_of(self, actor(attacker_id))
 
 
 ## The nearest point of the walkable area.
@@ -123,18 +127,19 @@ func sees(from: Vector2, to: Vector2) -> bool:
 	return floor_map == null or FloorSight.is_clear(floor_map, from, to)
 
 
-## The ways around walls. Null when all of the bounds is floor.
+## The ways around walls. Null when all of the bounds is floor. A door changes the floor.
 func routes() -> FloorRoutes:
-	if _routes == null and floor_map != null:
+	if floor_map != null and (_routes == null or not _routes.is_of(floor_map)):
 		_routes = FloorRoutes.new(floor_map)
 	return _routes
 
 
-## Ends every order about an actor that has no health left. `step` calls it, and developer commands.
+## Ends every order about an actor without health left: `step` calls it, and developer commands.
 func die(dead: SimActor) -> void:
 	dead.halt()
 	dead.dash = null
-	for each: SimActor in _actors.values():
+	near.remove(dead)
+	for each: SimActor in near.living:
 		if each.preparing == dead.id:
 			each.preparing = 0
 		if each.order == SimActor.Order.ATTACK and each.order_target == dead.id:
@@ -148,13 +153,15 @@ func _obey(command: SimCommand) -> void:
 	if not reason.is_empty():
 		ignored.append({"command": command, "reason": reason})
 		return
-	if Potions.obeys(self, command):
+	if PowerUpRules.obeys(self, command) or Potions.obeys(self, command):
 		return
 	OrderRules.obey(self, command)
 
 
 ## What one living actor does in one tick.
 func _act(each: SimActor) -> void:
+	if ElementRules.suffer(self, each):
+		return
 	if each.is_dashing(tick_count):
 		DashRules.step(self, each)
 		return
@@ -170,9 +177,7 @@ func _act(each: SimActor) -> void:
 	if each.prey != 0 and not left:
 		HuntRules.decide(self, each)
 	if each.order == SimActor.Order.MOVE:
-		Walking.step(self, each, each.order_point)
-		if each.position == each.order_point:
-			each.order = SimActor.Order.NONE
+		Walking.follow(self, each)
 	elif each.order == SimActor.Order.ATTACK:
 		_fight(each, _actors[each.order_target])
 	elif each.order == SimActor.Order.TAKE:

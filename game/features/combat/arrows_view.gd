@@ -9,6 +9,8 @@ const HEIGHT := 0.9
 var world: World
 
 var _drawn: Array[Node3D] = []
+## The run whose arrows the nodes were made for.
+var _run: Simulation
 
 
 func _process(_delta: float) -> void:
@@ -16,6 +18,10 @@ func _process(_delta: float) -> void:
 
 
 func refresh() -> void:
+	if _run != world.simulation:
+		_run = world.simulation
+		NodePool.free_all(_drawn)
+		_drawn.clear()
 	var arrows := world.simulation.arrows
 	while _drawn.size() < arrows.size():
 		var node: Node3D = ARROW.instantiate()

@@ -3,8 +3,11 @@ extends GdUnitTestSuite
 ## The nearest floor of a point in a wall: the same as by looking at every tile, and quick enough
 ## for a crowd that broken data puts in the walls of a large floor.
 
-## Looking at every tile takes over 20 s, and the search about 1 s on a slow machine of CI.
-const MAX_MSEC := 5000
+## In yardsticks: about four times what the search takes, so a ten times slower one fails.
+## Looking at every tile takes hundreds.
+const MAX_IN_WALLS := 20.0
+## The same for points far from the floor.
+const MAX_FAR := 10.0
 
 
 ## It was 23 ms for each actor on the largest floor: half a minute for a crowd.
@@ -14,12 +17,14 @@ func test_a_crowd_in_the_walls_of_a_large_floor_is_read_quickly() -> void:
 		rows.append(".".repeat(RunData.MAX_FLOOR_SIDE))
 	rows[0] = "#" + rows[0].substr(1)
 	var map := FloorMap.new(Vector2i.ZERO, rows)
-	var start := Time.get_ticks_msec()
+	var before := Yardstick.usec()
+	var start := Time.get_ticks_usec()
 
 	for each in RunData.MAX_ACTORS:
 		map.nearest(Vector2(-5, -5))
 
-	assert_int(Time.get_ticks_msec() - start).is_less(MAX_MSEC)
+	var usec := Time.get_ticks_usec() - start
+	assert_float(Yardstick.count(usec, before)).is_less(MAX_IN_WALLS)
 
 
 ## Rows that get nearer one after the other, and rows without floor, cost as little as any.
@@ -30,7 +35,8 @@ func test_a_crowd_far_from_a_large_floor_is_read_quickly() -> void:
 		all.append(".".repeat(RunData.MAX_FLOOR_SIDE))
 		last.append("#".repeat(RunData.MAX_FLOOR_SIDE))
 	last[-1] = all[0]
-	var start := Time.get_ticks_msec()
+	var before := Yardstick.usec()
+	var start := Time.get_ticks_usec()
 
 	for rows: PackedStringArray in [all, last]:
 		var map := FloorMap.new(Vector2i.ZERO, rows)
@@ -38,7 +44,8 @@ func test_a_crowd_far_from_a_large_floor_is_read_quickly() -> void:
 			map.nearest(Vector2(100, 100000))
 			map.nearest(Vector2(-100000, -5))
 
-	assert_int(Time.get_ticks_msec() - start).is_less(MAX_MSEC)
+	var usec := Time.get_ticks_usec() - start
+	assert_float(Yardstick.count(usec, before)).is_less(MAX_FAR)
 
 
 func test_the_nearest_floor_is_the_same_as_by_looking_at_every_tile() -> void:

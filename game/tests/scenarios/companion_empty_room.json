@@ -1,0 +1,73 @@
+{
+ "name": "In a room without enemies a companion only follows the hero",
+ "seed": 1,
+ "bounds": [
+  -10,
+  -10,
+  20,
+  20
+ ],
+ "ticks": 120,
+ "actors": [
+  {
+   "position": [
+    0,
+    0
+   ],
+   "speed": 6,
+   "max_health": 100,
+   "detection": 0,
+   "attack": {
+    "damage": 0,
+    "reach": 0,
+    "cooldown_ticks": 0
+   }
+  }
+ ],
+ "companion": {
+  "speed": 7,
+  "stay": 1.5,
+  "leash": 10,
+  "hits_all": true,
+  "attack": {
+   "damage": 2,
+   "reach": 2.5,
+   "cooldown_ticks": 40,
+   "element": "lightning"
+  }
+ },
+ "commands": [
+  {
+   "tick": 1,
+   "actor": 1,
+   "move": [
+    5,
+    0
+   ]
+  }
+ ],
+ "expect": [
+  {
+   "tick": 1,
+   "events": []
+  },
+  {
+   "tick": 1,
+   "companion": [
+    0,
+    0
+   ]
+  },
+  {
+   "tick": 60,
+   "events": []
+  },
+  {
+   "tick": 120,
+   "companion": [
+    3.617,
+    0
+   ]
+  }
+ ]
+}

@@ -3,6 +3,13 @@ extends RefCounted
 ## How an actor walks in one tick, straight or around walls, and where it can get to.
 
 
+## One tick of a move order, which ends on arrival.
+static func follow(simulation: Simulation, walker: SimActor) -> void:
+	step(simulation, walker, walker.order_point)
+	if walker.position == walker.order_point:
+		walker.order = SimActor.Order.NONE
+
+
 static func step(simulation: Simulation, walker: SimActor, to: Vector2) -> void:
 	var distance := walker.speed() / Simulation.TICKS_PER_SECOND
 	var map := simulation.floor_map

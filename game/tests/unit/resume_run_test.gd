@@ -1,28 +1,17 @@
-extends GdUnitTestSuite
+extends "res://tests/unit/resume_run_suite.gd"
 ## Leaving the published game keeps the run, and the title goes on with it (`RunKeeper`).
-
-const GAME := "res://features/dungeon/dungeon_game.tscn"
-
-var _path: String
-
-
-func before_test() -> void:
-	var folder := create_temp_dir("resume_run")
-	_path = folder.path_join("player.json")
-	DirAccess.remove_absolute(_path)
-	DirAccess.remove_absolute(_kept_path())
-
-
-func after_test() -> void:
-	get_tree().paused = false
 
 
 func test_a_run_that_was_left_goes_on_with_the_same_state() -> void:
 	var game := _open()
 	_play(game, 240)
-	var hash := StateHash.of(_world(game).simulation)
+	var left := _world(game).simulation
+	var hash := StateHash.of(left)
 	var dealt: int = game._tally.dealt
 	_leave(game)
+	for tick in 300:
+		_world(game).step()
+	var later := StateHash.of(left)
 	await _close(game)
 
 	var next := _open()
@@ -33,6 +22,9 @@ func test_a_run_that_was_left_goes_on_with_the_same_state() -> void:
 	assert_str(StateHash.of(_world(next).simulation)).is_equal(hash)
 	assert_int(next._tally.ticks).is_equal(240)
 	assert_int(next._tally.dealt).is_equal(dealt)
+	for tick in 300:
+		_world(next).step()
+	assert_str(StateHash.of(_world(next).simulation)).is_equal(later)
 	await get_tree().process_frame
 
 
@@ -55,15 +47,43 @@ func test_a_run_that_goes_on_can_be_left_again() -> void:
 	await get_tree().process_frame
 
 
+func test_a_run_on_a_lower_floor_goes_on_there() -> void:
+	var game := _open()
+	game.start(1, 2)
+	_play(game, 120)
+	var hash := StateHash.of(_world(game).simulation)
+	_leave(game)
+	await _close(game)
+
+	var next := _open()
+	_button(next, "Continue").pressed.emit()
+
+	assert_str(StateHash.of(_world(next).simulation)).is_equal(hash)
+	assert_str((next.get_node("Hud/Floor") as Label).text).contains("2")
+	await get_tree().process_frame
+
+
+func test_winning_a_floor_that_leads_down_keeps_the_run() -> void:
+	var game := _open()
+	_play(game, 30)
+	_leave(game)
+
+	_win(game)
+
+	assert_bool(FileAccess.file_exists(_kept_path())).is_true()
+	await get_tree().process_frame
+
+
 # gdlint: disable=unused-argument
 func test_a_bad_kept_run_is_refused_and_the_game_starts_normally(
 	key: String,
 	value: Variant,
 	message: String,
 	test_parameters := [
-		["commands", "H4sIbroken", "KEPT_BROKEN"],
+		["state", "bm90IGEgc3RhdGU=", "KEPT_BROKEN"],
 		["hash", "0000", "KEPT_BROKEN"],
-		["ticks", 216001, "KEPT_TOO_LONG"],
+		["tally", {"ticks": 216001}, "KEPT_TOO_LONG"],
+		["floor", 9, "KEPT_BROKEN"],
 		["version", "another", "KEPT_OTHER_VERSION"],
 	]
 ) -> void:
@@ -107,16 +127,12 @@ func test_dying_deletes_the_kept_run() -> void:
 
 func test_winning_deletes_the_kept_run() -> void:
 	var game := _open()
+	game.start(1, DungeonDescent.FLOORS.count())
 	_play(game, 30)
 	_leave(game)
-	var simulation := _world(game).simulation
-	for each: SimActor in simulation.actors():
-		if each.id != 1:
-			_world(game).send(SimCommand.kill(each.id))
-	_world(game).send(SimCommand.teleport(1, simulation.exit_point))
-	_world(game).step()
 
-	assert_int(Outcome.of(simulation, 1)).is_equal(Outcome.Result.WON)
+	_win(game)
+
 	assert_bool(FileAccess.file_exists(_kept_path())).is_false()
 	await get_tree().process_frame
 
@@ -146,48 +162,3 @@ func test_a_run_that_has_not_begun_does_not_replace_the_kept_one() -> void:
 
 	assert_str(FileAccess.get_file_as_string(_kept_path())).is_equal(before)
 	await get_tree().process_frame
-
-
-## What a scene removed is freed with the next frame, so that goes by first.
-func _close(game: Node) -> void:
-	await get_tree().process_frame
-	game.free()
-
-
-func _kept_path() -> String:
-	return _path.get_base_dir().path_join("kept_run.json")
-
-
-func _open() -> Node:
-	get_tree().paused = false
-	var game: Node = auto_free((load(GAME) as PackedScene).instantiate())
-	game.save_path = _path
-	add_child(game)
-	return game
-
-
-## The hero walks to the closest enemy and fights it, one tick at a time, without waiting.
-func _play(game: Node, ticks: int) -> void:
-	var world := _world(game)
-	_menu(game).show_screen(GameMenu.Screen.NONE)
-	var simulation := world.simulation
-	var enemy := simulation.actors()[1]
-	world.send(SimCommand.attack(1, enemy.id))
-	for tick in ticks:
-		world.step()
-
-
-func _leave(game: Node) -> void:
-	game.get_node("RunKeeper").notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
-
-
-func _world(game: Node) -> World:
-	return game.get_node("World")
-
-
-func _menu(game: Node) -> GameMenu:
-	return game.get_node("Menu")
-
-
-func _button(game: Node, button_name: String) -> Button:
-	return _menu(game).find_child(button_name, true, false)

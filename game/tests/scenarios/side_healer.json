@@ -1,0 +1,15 @@
+{
+	"name": "A healer on the side of the hero heals the hero, not an enemy that hunts the same prey",
+	"seed": 1,
+	"bounds": [-10, -10, 20, 20],
+	"ticks": 3,
+	"actors": [
+		{"position": [0, 0], "speed": 6, "detection": 0, "max_health": 10, "attack": {"damage": 0, "reach": 0, "cooldown_ticks": 0}, "side": 1},
+		{"position": [2, 0], "speed": 6, "detection": 20, "max_health": 10, "side": 1, "attack": {"damage": 0, "reach": 0, "cooldown_ticks": 0}, "heal": {"damage": 0, "reach": 4, "cooldown_ticks": 600, "prepare_ticks": 1, "healing": 3}, "hunts": 3},
+		{"position": [8, 0], "speed": 6, "detection": 0, "max_health": 10, "attack": {"damage": 5, "reach": 10, "cooldown_ticks": 600}}
+	],
+	"commands": [{"tick": 1, "actor": 3, "attack": 1}],
+	"expect": [
+		{"tick": 3, "actor": 1, "health": 8}
+	]
+}

@@ -1,13 +1,13 @@
 class_name KeptRun
 extends RefCounted
-## A run of the published game that was left before its end, as text: how it began and the
-## player's commands. The format is in `docs/save.md`.
+## A run of the published game that was left before its end, as text. The format is in
+## `docs/save.md`.
 
 const KEYS: Array[String] = [
-	"format", "version", "seed", "chosen", "worn", "ticks", "hash", "commands"
+	"format", "version", "seed", "chosen", "worn", "floor", "tally", "places", "hash", "state"
 ]
 const FORMAT := 1
-## Characters. The commands are packed, so a run of one hour is far shorter.
+## Characters. A state is some tens of thousands.
 const MAX_TEXT := 4_000_000
 
 ## Empty when the run can go on. Otherwise the key of `texts.csv` that says why not.
@@ -17,24 +17,30 @@ var seed_value := 0
 var chosen := false
 ## What the hero wore when the run began.
 var worn: Array[Item] = []
-var ticks := 0
-var state_hash := ""
-var commands: RunData
+var floor_number := 1
+var tally := RunTally.new(Outcome.HERO)
+## The tiles of the floor the hero has been on, for the minimap.
+var places: Array[Vector2] = []
+## The state of the floor that was left.
+var simulation: Simulation
 
 
-## `recording` is what `World.recording` gives, and `end_hash` the hash of its last tick.
-static func write(
-	recording: Dictionary, end_hash: String, chosen_seed: bool, start_worn: Array[Item]
-) -> String:
+## The text of this run, with the state that `simulation` has now.
+func write() -> String:
+	var tiles: Array[float] = []
+	for place in places:
+		tiles.append_array([place.x, place.y])
 	var data := {
 		"format": FORMAT,
-		"version": GameVersion.commit(),
-		"seed": recording["seed"],
-		"chosen": chosen_seed,
-		"worn": LootData.write_worn(start_worn),
-		"ticks": recording["ticks"],
-		"hash": end_hash,
-		"commands": CommandPack.pack(recording["commands"]),
+		"version": BuildVersion.commit(),
+		"seed": seed_value,
+		"chosen": chosen,
+		"worn": LootData.write_worn(worn),
+		"floor": floor_number,
+		"tally": tally.write(),
+		"places": tiles,
+		"hash": StateHash.of(simulation),
+		"state": Marshalls.raw_to_base64(Snapshot.take(simulation)),
 	}
 	return JSON.stringify(data)
 
@@ -57,10 +63,11 @@ static func read(text: String) -> KeptRun:
 
 ## Before the parts are read: another version may have other ones.
 static func _refusal_of(data: Dictionary) -> String:
-	if str(data.get("version")) != GameVersion.commit():
+	if str(data.get("version")) != BuildVersion.commit():
 		return "KEPT_OTHER_VERSION"
-	var length: Variant = data.get("ticks")
-	if length is float and length > RunData.MAX_TICKS:
+	var counted: Variant = data.get("tally")
+	var ticks: Variant = counted.get("ticks") if counted is Dictionary else null
+	if ticks is float and ticks > RunData.MAX_TICKS:
 		return "KEPT_TOO_LONG"
 	return ""
 
@@ -73,11 +80,23 @@ func _read_parts(data: Dictionary) -> void:
 	seed_value = check.integer(data, "seed", "kept run")
 	chosen = check.boolean(data, "chosen", "kept run")
 	worn = LootData.read_worn(check.list(data, "worn", "kept run"), "worn", check)
-	ticks = RunData.read_ticks(data, "kept run", check)
-	state_hash = str(data.get("hash"))
-	# A run without actors: only its commands are wanted.
-	var run_part := {"seed": 0, "bounds": [0, 0, 1, 1], "actors": []}
-	run_part["commands"] = data.get("commands")
-	commands = RunData.read(run_part, check)
-	if not check.errors.is_empty():
+	floor_number = check.integer(data, "floor", "kept run")
+	if floor_number < 1 or floor_number > DungeonDescent.FLOORS.count():
+		check.fail("kept run", "no such floor")
+	_read_counted(data, check)
+	if check.errors.is_empty():
+		simulation = Snapshot.restore(Marshalls.base64_to_raw(str(data["state"])))
+	if simulation == null or StateHash.of(simulation) != str(data["hash"]):
 		refusal = "KEPT_BROKEN"
+
+
+func _read_counted(data: Dictionary, check: DataCheck) -> void:
+	var counted: Variant = data.get("tally")
+	if counted is Dictionary:
+		tally.read(counted)
+	else:
+		check.fail("kept run", "'tally' must be an object")
+	var tiles := check.list(data, "places", "kept run")
+	for index in range(0, tiles.size() - 1, 2):
+		if tiles[index] is float and tiles[index + 1] is float:
+			places.append(Vector2(tiles[index], tiles[index + 1]))

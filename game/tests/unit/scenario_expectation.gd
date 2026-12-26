@@ -6,7 +6,9 @@ extends RefCounted
 ## Meters.
 const TOLERANCE := 0.001
 ## What an actor expectation can check.
-const CHECKS: Array[String] = ["position", "health", "order", "max_health", "wears", "potions"]
+const CHECKS: Array[String] = [
+	"position", "health", "order", "max_health", "wears", "potions", "shield"
+]
 ## What an expectation can have besides its tick.
 const OPTIONAL_KEYS: Array[String] = [
 	"actor",
@@ -18,7 +20,11 @@ const OPTIONAL_KEYS: Array[String] = [
 	"max_health",
 	"wears",
 	"floor",
-	"potions"
+	"potions",
+	"shield",
+	"companion",
+	"living",
+	"offer"
 ]
 ## In the order of `Outcome.Result`.
 const OUTCOMES: Array[String] = ["ongoing", "won", "lost"]
@@ -47,10 +53,12 @@ static func read(value: Variant, where: String, check: DataCheck) -> ScenarioExp
 			check.fail(where, "has 'events' or an actor, not both")
 		for event: Variant in check.list(data, "events", where):
 			expectation._events.append(_read_event(event, where, check))
-	elif data.has("floor"):
+	elif data.has("offer"):
 		if data.keys().size() > 2:
-			check.fail(where, "has 'floor' or an actor, not both")
-		ScenarioFloor.check_list(data, where, check)
+			check.fail(where, "has 'offer' or an actor, not both")
+		check.list(data, "offer", where)
+	elif data.has("floor") or data.has("living") or data.has("companion"):
+		ScenarioRun.check_data(data, where, check)
 	elif data.has("outcome"):
 		expectation._read_outcome(where, check)
 	else:
@@ -62,8 +70,8 @@ static func read(value: Variant, where: String, check: DataCheck) -> ScenarioExp
 func differences(simulation: Simulation) -> PackedStringArray:
 	if _data.has("events"):
 		return _event_differences(simulation)
-	if _data.has("floor"):
-		return ScenarioFloor.differences(_data["floor"], simulation)
+	if _data.has("floor") or _data.has("living") or _data.has("offer") or _data.has("companion"):
+		return ScenarioRun.differences(_data, simulation)
 	if _data.has("outcome"):
 		return _outcome_differences(simulation)
 	var actor := simulation.actor(_actor)
@@ -93,6 +101,8 @@ func _gear_differences(actor: SimActor) -> PackedStringArray:
 		found.append(message % [_actor, "wears", _data["wears"], titles])
 	if _data.has("potions") and actor.potions != _data["potions"]:
 		found.append(message % [_actor, "potions", _data["potions"], actor.potions])
+	if _data.has("shield") and actor.shield != _data["shield"]:
+		found.append(message % [_actor, "shield", _data["shield"], actor.shield])
 	return found
 
 
@@ -130,6 +140,8 @@ func _outcome_differences(simulation: Simulation) -> PackedStringArray:
 ## This and `_event_differences` build the keys in the same order, so that the texts compare.
 static func _read_event(value: Variant, where: String, check: DataCheck) -> Dictionary:
 	var kind: String = str(value.get("kind")) if value is Dictionary else ""
+	if kind == "reaction":
+		return _read_reaction(value, where, check)
 	var amount: String = AMOUNTS.get(kind, "")
 	# A preparation, a swap and a find name a target and no amount.
 	var has_target := amount != "" or kind in ["prepare", "swap", "find"]
@@ -150,6 +162,15 @@ static func _read_event(value: Variant, where: String, check: DataCheck) -> Dict
 	return event
 
 
+static func _read_reaction(value: Dictionary, where: String, check: DataCheck) -> Dictionary:
+	var keys := ["kind", "actor", "target", "reaction"]
+	var data := check.object(value, where + " event", keys)
+	var event := {"kind": "reaction", "actor": check.integer(data, "actor", where)}
+	event["target"] = check.integer(data, "target", where)
+	event["reaction"] = str(data.get("reaction"))
+	return event
+
+
 func _event_differences(simulation: Simulation) -> PackedStringArray:
 	var happened: Array[Dictionary] = []
 	for event: SimEvent in simulation.events:
@@ -162,6 +183,8 @@ func _event_differences(simulation: Simulation) -> PackedStringArray:
 			told["damage"] = event.damage
 		elif event.kind == SimEvent.Kind.HEAL:
 			told["healing"] = event.healing
+		elif event.kind == SimEvent.Kind.REACTION:
+			told["reaction"] = event.reaction.effect_name()
 		happened.append(told)
 	if str(happened) == str(_events):
 		return []

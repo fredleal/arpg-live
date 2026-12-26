@@ -37,13 +37,14 @@ the run never reaches, an empty `expect`, or a folder without scenarios is a fai
 
 To see the moment, paste the same text in "Open situation", in the scene that `situation.scene` names.
 
-## Run: `seed`, `bounds`, `floor`, `exit`, `actors`, `chests`, `commands`, `developer`
+## Run: `seed`, `bounds`, `floor`, `exit`, `actors`, `chests`, `commands`, `developer`, `loot_seed`, `reactions`, `power_ups`, `waves`, `win`, `companion`
 
 A recording is this part plus `ticks` (`docs/recordings.md`).
 
 - Limits, for scenarios and recordings: at most **1000** actors, with the added ones, and **216000** commands. A
   packed list of commands unpacks to at most 16 MB. Only the first 100 problems of a text are reported.
 - `seed`: whole number for the random source.
+- `loot_seed` (optional, `seed` without it): whole number that the loot is drawn from. The lower floors of a run have their own.
 - `bounds`: `[x, y, width, height]` of the walkable area, in meters; width and height above 0. Positions are `[x, y]` on the ground plane.
 - `floor` (optional): walls inside the bounds, as tiles of 1 meter (ADR 0022). Without it all of the bounds is floor.
   A list of texts, one per row of tiles from the lowest `y`, each with one tile per character from the lowest `x`:
@@ -78,18 +79,32 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
   Like other points, an exit in a wall or outside the bounds becomes the nearest point of the floor.
   With `guard` (optional: the id of an actor other than the hero) the exit is shut while that actor lives: the hero
   does not win there until it dies, and then also wins if it already stands within the radius (ADR 0040).
+- `waves` (optional, needs `floor`): rooms that shut and release waves of enemies (ADR 0049), each as `{"area":
+  [x, y, width, height], "waves": [[enemy, ...], ...], "pause_ticks", "warning_ticks", "min_distance", "max_alive",
+  "margin"}`, all required. `area` is in whole tiles; an `enemy` is written as an actor without `position`, `hunts`,
+  `room` and `wears`, and hunts the hero.
+  - The room shuts once the hero is `margin` meters or more inside its edges and no body touches a floor tile next
+    to it. Those tiles are wall until the last enemy of the last wave is dead.
+  - The first wave starts at once, each later one `pause_ticks` after the one before is dead.
+  - A warning lies on the middle of a floor tile drawn from `Rng`, at least `min_distance` meters from the hero, and
+    the enemy arrives there `warning_ticks` later. When the hero is then closer than that, or there is no room, a
+    new warning is put down.
+  - At most `max_alive` enemies of the room live or are warned of at once.
+  - While a room has waves to come, killing every enemy does not win a run.
+- `win` (optional): `"waves"` wins the run by living through the waves of all rooms, instead of by the exit.
 - `actors`: in the order they act. An actor's id is its place in the list, from 1. A starting position outside the
   floor is moved to the nearest point of it.
   - `position`, `speed` (meters per second), `max_health` (whole number), `detection` (meters).
   - `attack`: `damage` (whole number), `reach` (meters), `cooldown_ticks` (whole number) and, optional,
     `prepare_ticks` (whole number, 0 without it), `arrow_speed` and `charge_speed` (meters per second, 0 without them)
-    and `stun_ticks` (whole number, 0 without it).
+    and `stun_ticks` (whole number, 0 without it), and `element` (`"water"`, `"lightning"` or `"fire"`, none without
+    it, see "Elements").
   - `volley` (optional): a second attack, written as `attack`, which makes a hunter a boss. It uses the volley when
     it is ready, sees its prey in reach of it, and the prey is out of reach of `attack` or the last prepared attack
     was `attack`. Otherwise it uses `attack`.
   - `heal` (optional): makes a hunter a healer. Written as `attack`, plus `healing` (whole number above 0): the health
     it gives its target, up to the maximum. Its `damage` and `arrow_speed` are 0, and `healing` is allowed only here.
-    Its friends are the living actors that hunt the same prey, not itself.
+    Its friends are the living actors on its side (see `side`), not itself.
     - It walks into `reach` of a friend that is hurt and prepares (a `prepare` event), then heals it (a `heal` event). It
       chooses the friend that lost the most health, of those it sees within `reach`, or else within `detection`. The
       first in the list wins a tie. It does this also while it does not notice its prey, as long as that one lives.
@@ -111,7 +126,7 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
   - `blow` (optional): an attack that only hits, written as `attack`, without `arrow_speed` and `directions`: what a
     `blow` command does (ADR 0041). Without it the actor cannot strike all around.
     - The actor stands for `prepare_ticks`, keeping its order, and then every enemy in `reach` that no wall hides is
-      hit once, in the order of the actors: a `blow` event, then the `hit` events. A dashing enemy is missed.
+      hit once (no friend, see `side`), in the order of the actors: a `blow` event, then the `hit` events. A dashing enemy is missed.
     - The next blow is allowed `cooldown_ticks` after this one lands. A dash gives it up, at no cooldown.
   - `haste` (optional, never negative, 0 without it): below half of its maximum health the actor walks this many times
     as fast, and each `cooldown_ticks` is divided by it. Preparations stay as long.
@@ -127,15 +142,14 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
     attacker, cancels the preparation.
   - An attack with `arrow_speed` above 0 shoots an arrow where it would hit. The arrow is aimed at where the target
     is at that tick and flies straight, from the next tick on, as far as `reach`. It hits the first living actor that
-    comes within 0.4 m of its line with no wall between, except the archer and the actors that hunt the same prey as
-    the archer. It ends at that hit, at a wall, at the bounds or at the end of its range. Arrows fly after the
+    comes within 0.4 m of its line with no wall between, except the archer and its friends (see `side`). It ends at that hit, at a wall, at the bounds or at the end of its range. Arrows fly after the
     commands of a tick and before the actors act, in the order they were shot, also when their archer is dead.
   - An attack with `charge_speed` above 0 is a charge (ADR 0039). It needs `prepare_ticks` above 0, and has no
     `arrow_speed` or `healing`; only it may have `stun_ticks`. When the preparation begins, its lane is set: from the
     attacker toward the target, as far as `reach`, cut where the floor or the `room` of the attacker ends. When the
     preparation ends, hit or miss, the attacker runs along the lane from the next tick on, and does nothing else.
     - It passes through bodies. Each living actor whose center it comes within the sum of the two body radii (at least
-      0.4 m), with no wall between, takes the damage once, except those that hunt the same prey as the attacker.
+      0.4 m), with no wall between, takes the damage once, except the friends of the attacker (see `side`).
     - A dashing actor is missed, as by blows and arrows.
     - At the end of the lane the cooldown counts, and the attacker takes the nearest free spot when it is in a body.
     - A lane that was cut short ends in a `stun` event: for `stun_ticks` ticks the attacker does nothing.
@@ -146,12 +160,25 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
     more than 0.05 meters. A step that would come closer goes along the side of the body in the way, or else does not
     happen; a `move` that ends inside a body ends beside it, and so does a hunter's search. Where a walker cannot get around, as in a one-tile
     corridor, it trades places with the body (a `swap` event) if that shortens its way there, around walls: a commanded
-    walker with a `move` order (a search too) with anybody, a hunter chasing its prey only with an actor that has no order, and nobody with one preparing an attack.
+    walker with a `move` order (a search too) with anybody, a hunter chasing its prey only with an actor that has no order, and nobody with one preparing an attack. No trade takes either of the two out of its `room`.
     A new or teleported actor whose spot is taken gets a free one nearby. Where there is no room, bodies start
     overlapped and never get closer. An attack with a `reach` shorter than the two radii never gets there.
   - `keep_distance` (optional, meters, 0 without it): a hunter that notices its prey closer than this steps away
     from it instead of attacking. When the step would take it less than half a step farther, it attacks.
   - `hunts` (optional): id of another actor. This actor then gives itself its orders.
+  - `seeks` (optional, `true` or `false`, `false` without it): this actor chooses its own prey, and so gives itself
+    its orders, as with `hunts`. A `hunts` beside it is only its first prey.
+    - It chooses before it acts: the nearest living actor that is not on its own `side` (with no side, anybody else)
+      that it notices, which means within `detection`, in sight and inside its `room`. The first in the list wins a tie.
+    - It keeps that prey while it notices it, also when another comes closer, and while it prepares an attack.
+    - When it notices nobody, it keeps the last one, and does as a hunter of that one: it searches behind a wall, and
+      stands once the prey is out of `detection` or dead. Before its first prey it only obeys commands.
+  - `side` (optional, whole number, never negative; 0, as without it, is no side): who the actor fights with. Two actors are friends when both have the same
+    side. When one of them has none, they are friends when they hunt the same prey. Arrows, blows and charges pass
+    friends by, and a healer heals only friends.
+    - Friends with the same side are not targets of each other either: an attack order on one is ignored, a hunter does
+      not go for one it hunts, and they do not count as enemies left for the `outcome`. Friends only by their prey can
+      still be ordered to attack each other.
   - `wears` (optional): the items it has at the start, as a list like the `items` of `drops` without `weight`, at
     most one of each kind. It starts at full health, with what they add.
   - `picks_up` (optional, `true` or `false`, `false` without it): the actor picks items up (see "Items").
@@ -165,6 +192,7 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
 - `developer` (optional, `true` or `false`, `false` without it): whether the simulation obeys developer commands.
 - `commands` (may be empty, or one packed string, see `docs/recordings.md`): `tick` (from 1), `actor`, and exactly one of `move` (`[x, y]`), `attack` (actor id),
   `dash` (`[x, y]`, a direction of any length; `[0, 0]` is taken as `[1, 0]`), `blow` (`true`),
+  `choose` (card number, see "Power-ups"),
   `take` (item id, see "Items"), `open` (chest id, see "Chests"), `drink` (`true`, see "Potions") or a developer command. Ids of actors that do not exist are allowed. Commands of the same tick apply in the order listed.
 
 ### Developer commands
@@ -177,6 +205,78 @@ Ignored unless `developer` is `true`. Those about a dead actor, or one that does
 - `teleport` (`[x, y]`): moves at once, to the nearest point inside the bounds, and cancels the order.
 - `add`: an actor written as in `actors`, without `room`, with the next id. It acts from this tick on. A `hunts` that names no other
   actor is ignored. This command has no `actor`.
+
+## Elements
+
+`reactions` of the run (optional; without it elements do nothing) is the table:
+`{"mark_ticks": 180, "boss_limit_ticks": 45, "table": [{"of": ["water", "water"], "effect": "freeze", "ticks": 90}]}`.
+Each entry has `of`, two elements in either order (one entry per pair at most), `effect`, and what that effect uses of
+`ticks`, `reach` (meters), `damage` and `every_ticks`, never negative and 0 without them.
+
+- A hit of an attack with an `element` leaves that mark on its target for `mark_ticks` ticks, the tick of the hit
+  included. A newer mark replaces the older one. A missed or dashed attack leaves none.
+- A `blow` with an `element` finishes: a marked actor it hits loses the mark, and the reaction of the two elements
+  goes off, after all the hits of the blow, with a `reaction` event. A blow leaves no mark, and without an `element`,
+  or without an entry for the two, the mark stays.
+- A reaction reaches the enemies of the striker within `reach` of the marked actor that no wall hides from it.
+  - `freeze` and `stun`: the marked actor does nothing for `ticks` ticks, counting the tick of the blow. It gives up
+    what it was preparing (a blow too), ends its dash, whose cooldown stays, and the run of a charge, and ignores
+    `dash` and `blow` commands (orders are kept, and `drink` and developer commands are obeyed). The wall stun of a
+    charger goes on.
+  - `blind` (steam): for `ticks` ticks, every actor reached notices, attacks and heals nobody. It gives up what it
+    was preparing (a blow too) and ignores `blow` commands. It only finishes a walk, a dash or the run of a charge.
+    An actor that `seeks` chooses no new prey while blind, frozen or stunned.
+  - `jump`: `damage` to every actor reached but the marked one. `explode`: to the marked one too. Dashes miss both.
+  - `burn`: `damage` to the marked actor every `every_ticks` ticks (at least 1), for `ticks` ticks. A newer burn
+    replaces the older one. With `every_ticks` above `ticks` it never bites.
+- Damage of a reaction is its `damage`, less armor. Worn weapons add nothing to it.
+- A boss (an actor with `volley`) is frozen, stunned or blind for at most `boss_limit_ticks`, and while it is frozen
+  or stunned a new freeze or stun does nothing. The same for blindness.
+- A boss that goes home loses its mark and everything a reaction left.
+
+## Companion
+
+`companion` of the run (optional) is the one companion of the hero, actor 1 (ADR 0050):
+`{"speed": 7, "stay": 1.5, "leash": 10, "attack": {"damage": 3, "reach": 6, "cooldown_ticks": 20}}`, with `attack`
+written as that of an actor, and optional `position` (that of the hero without it), `hits_all` (`true` or `false`,
+`false` without it) and `shield_limit` (whole number, 0 without it).
+
+- It is not an actor: nothing targets it, hits it or is blocked by it, and it does not count for the `outcome`. It
+  has no health. In events its id is **0**.
+- It acts after the arrows and before the actors, while the hero lives. Farther than `leash` meters from the hero it
+  jumps to where the hero is. Else, farther than `stay`, it walks toward it, around walls.
+- When its cooldown is over it attacks the nearest enemy of the hero within `reach` that it sees (the first in the
+  list wins a tie), or with `hits_all` each of them. It hits at once and leaves the mark of its `element`. A dashing
+  enemy is missed. The cooldown does not start without an enemy in reach. `prepare_ticks` and `arrow_speed` do nothing.
+- Of the power-ups, `kindle`, `trail` and `twin` count it as a companion.
+- Without a way to the hero, such as out of a room that shut, it jumps to the hero.
+- With `healing` above 0 it instead heals the hero, within `reach` and in sight, while the hero is hurt or its
+  shield is below `shield_limit`. What the health does not take adds to the shield, up to `shield_limit`.
+- A shield takes damage before the health does, after armor. The `damage` of a `hit` is what the health lost.
+- A `blow` adds the whole shield to the damage of every enemy it hits, and the shield is then gone. A blow that hits
+  nobody keeps it.
+
+## Power-ups
+
+`power_ups` of the run (optional) is `{"offer_ticks": [600], "table": [{"name": "kindle", "effect": "kindle"}]}`.
+Cards are named by their place in `table`, from 1. Actor 1 is the hero, and its companions are the other actors on its
+`side`.
+
+- At the end of each tick of `offer_ticks`, while the outcome of the hero is `ongoing`, up to three different cards
+  that were not taken yet are drawn from the run's random source.
+- With `"after_waves": true`, such an offer is also made when a wave of a room is over and another one of that room is
+  to come.
+- While cards are offered no tick goes by. A `{"actor": 1, "choose": 4}` command takes an offered card; it belongs to
+  the next tick, which then runs, with the commands listed after it. Every other command, and a card that was not
+  offered, is ignored.
+- A taken card lasts until the run ends. `effect` is one of:
+  - `stat`: adds `amount` to `stat` of the hero (`damage`, `health`, `speed`, `attack_speed`, `reach` or `armor`), or
+    multiplies it with `"multiply": true`, as a modifier.
+  - `kindle`: a mark that a companion leaves is fire.
+  - `spread`: each reaction of a blow of the hero also goes off on the nearest other enemy within `reach` of its target.
+  - `trail`: a dash of the hero marks the enemies within `reach` of it, on every step, with the element of the first
+    companion whose attack has one.
+  - `twin`: a companion whose attack is allowed also attacks the nearest other enemy it reaches. Heals are not doubled.
 
 ## Items
 
@@ -225,13 +325,17 @@ Ignored unless `developer` is `true`. Those about a dead actor, or one that does
 - `ticks`: how many ticks to run, at 60 per second, from 0 to 216000.
 - `expect` (not empty): each entry has a `tick` from 0 to `ticks` and is checked after that tick ran; tick 0 is the
   start. It has one of:
-  - `actor` and at least one of `position`, `health`, `max_health`, `potions` (the number carried), `order` (`"none"`, `"move"`, `"attack"`, `"take"` or
+  - `actor` and at least one of `position`, `health`, `max_health`, `potions` (the number carried), `shield`, `order` (`"none"`, `"move"`, `"attack"`, `"take"` or
     `"open"`) or `wears` (the names of its items, weapon first, then armor and charm);
+  - `companion`: where the companion is, as `[x, y]`;
+  - `living`: how many actors have not died, the hero too;
+  - `offer`: the cards offered now, as their numbers in the order drawn; `[]` means none;
   - `floor`: all the items on the floor, as `{"item": <name>, "position": [x, y]}`, in the order they got there;
   - `events`: everything that happened in that tick, in order; `[]` means nothing. An event is
     `{"kind": "blow", "actor"}`, `{"kind": "hit", "actor", "target", "damage"}`, `{"kind": "prepare", "actor", "target"}`,
     `{"kind": "heal", "actor", "target", "healing"}` (what the target really got back, above 0),
-    `{"kind": "death", "actor"}`, `{"kind": "stun", "actor"}`, `{"kind": "swap", "actor", "target"}` or
+    `{"kind": "death", "actor"}`,
+    `{"kind": "reaction", "actor", "target", "reaction"}` (the effect, such as `"freeze"`), `{"kind": "stun", "actor"}`, `{"kind": "swap", "actor", "target"}` or
     `{"kind": "find", "actor", "target"}` (the id of the item, worn for the first time: taking back one that was
     left behind in a swap is no find);
   - `outcome`: `"ongoing"`, `"won"` or `"lost"`, for actor 1 as the hero.

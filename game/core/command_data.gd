@@ -15,7 +15,8 @@ const KINDS: Array[String] = [
 	"teleport",
 	"add",
 	"drink",
-	"blow"
+	"blow",
+	"choose"
 ]
 ## The commands that are written as `true`.
 const FLAGS: Dictionary[SimCommand.Kind, String] = {
@@ -51,6 +52,8 @@ static func write(command: SimCommand) -> Dictionary:
 			data[FLAGS[command.kind]] = true
 		SimCommand.Kind.DASH:
 			data["dash"] = point
+		SimCommand.Kind.CHOOSE:
+			data["choose"] = command.target
 		SimCommand.Kind.INVINCIBLE:
 			data["invincible"] = command.on
 		SimCommand.Kind.TELEPORT:
@@ -73,10 +76,13 @@ static func _read_order(
 	match kind:
 		"move":
 			return SimCommand.move(actor, check.point(data, kind, where))
-		"attack":
-			return SimCommand.attack(actor, check.integer(data, kind, where))
-		"take", "open":
-			var make := SimCommand.take if kind == "take" else SimCommand.open
+		"attack", "take", "open", "choose":
+			var make: Callable = {
+				"attack": SimCommand.attack,
+				"take": SimCommand.take,
+				"open": SimCommand.open,
+				"choose": SimCommand.choose,
+			}[kind]
 			return make.call(actor, check.integer(data, kind, where))
 		"dash", "teleport":
 			return _read_pointed(kind, actor, data, where, check)

@@ -35,6 +35,14 @@ func _process(_delta: float) -> void:
 		light_from(Vector2(hero.position.x, hero.position.z))
 
 
+## Puts up the torches of a floor, or none without a `map`.
+func show_floor(map: FloorMap, rooms: Array[Rect2i], seed_value: int) -> void:
+	var torches: Array[Vector3] = []
+	if map:
+		torches = TorchPlan.of(map, rooms, seed_value)
+	show_torches(torches)
+
+
 ## `torches` are the places of their flames, as `TorchPlan` gives them.
 func show_torches(torches: Array[Vector3]) -> void:
 	_torches = torches

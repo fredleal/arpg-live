@@ -14,6 +14,8 @@ const KIND_OF: Dictionary[SimEvent.Kind, SoundMaker.Kind] = {
 
 ## Tests use another file, so that they keep the choice of the player.
 var choice_path := SoundChoice.PATH
+## Whether winning this fight ends nothing, as on a floor with another one below: no sound of a win.
+var goes_on := false
 
 var _world: World
 var _hero_id: int
@@ -77,8 +79,10 @@ func _hear(events: Array[SimEvent]) -> void:
 			kinds[KIND_OF[event.kind]] = true
 	var result := Outcome.of(_world.simulation, _hero_id)
 	if not _over and result != Outcome.Result.ONGOING:
-		var won := result == Outcome.Result.WON
-		kinds[SoundMaker.Kind.WIN if won else SoundMaker.Kind.LOSE] = true
+		if result == Outcome.Result.LOST:
+			kinds[SoundMaker.Kind.LOSE] = true
+		elif not goes_on:
+			kinds[SoundMaker.Kind.WIN] = true
 	_over = result != Outcome.Result.ONGOING
 	_hear_exit(kinds)
 	for kind in kinds:
