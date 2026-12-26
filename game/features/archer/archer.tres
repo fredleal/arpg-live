@@ -6,10 +6,10 @@
 
 [sub_resource type="Resource" id="attack"]
 script = ExtResource("2_attack")
-damage = 8
+damage = 15
 reach = 9.0
 cooldown_ticks = 90
-arrow_speed = 10.0
+arrow_speed = 13.0
 
 [resource]
 script = ExtResource("1_actor")

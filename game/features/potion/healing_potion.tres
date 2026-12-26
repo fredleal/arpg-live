@@ -6,5 +6,5 @@
 script = ExtResource("1_item")
 title = "Healing potion"
 kind = 3
-heals = 40
+heals = 33
 carry = 3
