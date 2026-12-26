@@ -63,10 +63,13 @@ func _write(path: String) -> Error:
 		"worn": LootData.write_worn(worn),
 		"best_times": best_times,
 	}
-	file.store_string(JSON.stringify(data, "  ", false, true) + "\n")
-	var error := file.get_error()
+	var text := JSON.stringify(data, "  ", false, true) + "\n"
+	file.store_string(text)
 	file.close()
-	return DirAccess.rename_absolute(path + ".new", path) if error == OK else error
+	# A full disk can fail only at the close, which tells nothing: read it back.
+	if FileAccess.get_file_as_string(path + ".new") != text:
+		return ERR_FILE_CANT_WRITE
+	return DirAccess.rename_absolute(path + ".new", path)
 
 
 ## Changes one option in the file and leaves the rest of it as it is.
