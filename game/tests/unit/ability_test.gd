@@ -52,6 +52,21 @@ func test_setting_an_ability_of_a_copy_leaves_the_original() -> void:
 	assert_object(original.volley).is_not_null()
 
 
+func test_a_deeper_floor_scales_an_ability_and_keeps_its_class() -> void:
+	var own := load("res://tests/abilities/aimed_volley_ability.gd")
+	var volley: VolleyAbility = own.new()
+	volley.attack = AttackStats.new()
+	volley.attack.damage = 10
+	var stats := _stats()
+	stats.abilities = [volley]
+
+	var deeper := FloorRules.scaled(stats, 100, 200)
+
+	assert_object(deeper.abilities[0].get_script()).is_same(own)
+	assert_int(deeper.volley.damage).is_equal(20)
+	assert_int(stats.volley.damage).is_equal(10)
+
+
 func _stats() -> ActorStats:
 	var stats := ActorStats.new()
 	stats.speed = 3.0

@@ -19,6 +19,12 @@ func tends(_simulation: Simulation, _hunter: SimActor) -> bool:
 	return false
 
 
+## The same ability with this much of its damage, for a floor (`FloorRules`). One that hits
+## returns a copy of itself.
+func scaled(_damage_percent: int) -> Ability:
+	return self
+
+
 ## Ticks that its first use does not wait for.
 func first_wait() -> int:
 	return 0
