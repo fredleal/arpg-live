@@ -69,19 +69,15 @@ static func _fight(simulation: Simulation, companion: SimActor, hero: SimActor) 
 		_hit(simulation, companion, foe)
 
 
-## The nearest one, and with the twin card the next nearest too. The first added wins a tie.
+## The nearest one, and with the twin card the next nearest too.
 static func _chosen(
 	simulation: Simulation, from: Vector2, foes: Array[SimActor]
 ) -> Array[SimActor]:
-	var twin := PowerUpRules.card_of(simulation, PowerUp.Effect.TWIN) != null
-	var chosen: Array[SimActor] = []
-	while not foes.is_empty() and chosen.size() < (2 if twin else 1):
-		var next := foes[0]
-		for each: SimActor in foes:
-			if from.distance_squared_to(each.position) < from.distance_squared_to(next.position):
-				next = each
-		foes.erase(next)
-		chosen.append(next)
+	var chosen: Array[SimActor] = [PowerUpRules.nearest(foes, from, [])]
+	if PowerUpRules.card_of(simulation, PowerUp.Effect.TWIN) != null:
+		var next := PowerUpRules.nearest(foes, from, chosen)
+		if next != null:
+			chosen.append(next)
 	return chosen
 
 

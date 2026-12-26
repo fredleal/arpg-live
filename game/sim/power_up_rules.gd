@@ -110,7 +110,7 @@ static func spread(
 	var reached: Array = reacting.keys()
 	for target: SimActor in reacting:
 		var near := BlowRules.enemies_near(simulation, striker, target.position, card.reach)
-		var next := _nearest(near, target.position, reached)
+		var next := nearest(near, target.position, reached)
 		if next != null:
 			reached.append(next)
 			ElementRules.set_off(simulation, striker, next, reacting[target])
@@ -134,7 +134,7 @@ static func second_strike(simulation: Simulation, attacker: SimActor, first: Sim
 		return
 	var reach := attacker.reach(attacker.attack)
 	var near := BlowRules.enemies_near(simulation, attacker, attacker.position, reach)
-	var next := _nearest(near, attacker.position, [first])
+	var next := nearest(near, attacker.position, [first])
 	if next != null:
 		StrikeRules.use(simulation, attacker, next)
 
@@ -151,8 +151,9 @@ static func _companion_element(simulation: Simulation) -> ElementState.Element:
 	return ElementState.Element.NONE
 
 
-## The first in the list wins a tie. Returns null when there is none.
-static func _nearest(actors: Array[SimActor], from: Vector2, without: Array) -> SimActor:
+## The nearest of `actors` to `from` that is not in `without`. The first in the list wins a tie.
+## Returns null when there is none.
+static func nearest(actors: Array[SimActor], from: Vector2, without: Array) -> SimActor:
 	var best: SimActor = null
 	for each: SimActor in actors:
 		if without.has(each):
