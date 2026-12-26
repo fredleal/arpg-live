@@ -39,6 +39,14 @@ export function compareScreens(before, after) {
   return result;
 }
 
+// What `compareScreens` found, as one line for each scene that does not look like its approved picture. `text` is
+// the share of changed pixels, which compare.mjs adds.
+export const failures = (result) => [
+  ...result.changed.map(({ scene, text }) => `${scene} changed (${text})`),
+  ...result.new.map((scene) => `${scene} has no approved picture`),
+  ...result.gone.map((scene) => `${scene} was not pictured`),
+];
+
 const blank = (width, height) => ({ width, height, data: new Uint8Array(width * height * 4).fill(255) });
 
 // Half the width and height, each pixel the average of four.

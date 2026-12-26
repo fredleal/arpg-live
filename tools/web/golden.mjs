@@ -7,7 +7,7 @@ import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { PNG } from "pngjs";
 import { SHAPES } from "./build.mjs";
-import { half } from "./screen-diff.mjs";
+import { failures, half } from "./screen-diff.mjs";
 
 export function shrinkFolder(fromDir, toDir) {
   for (const { folder } of SHAPES) {
@@ -21,12 +21,6 @@ export function shrinkFolder(fromDir, toDir) {
     }
   }
 }
-
-export const failures = (result) => [
-  ...result.changed.map(({ scene, text }) => `${scene} changed (${text})`),
-  ...result.new.map((scene) => `${scene} has no approved picture`),
-  ...result.gone.map((scene) => `${scene} was not pictured`),
-];
 
 function check(resultFile) {
   const found = failures(JSON.parse(readFileSync(resultFile, "utf8")));
