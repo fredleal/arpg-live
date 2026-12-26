@@ -32,6 +32,8 @@ func follow(world: World, hero_id: int) -> void:
 	_world = world
 	_hero_id = hero_id
 	seen = null
+	NodePool.free_all(_chests)
+	_chests.clear()
 	refresh()
 
 

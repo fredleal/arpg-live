@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/scenes/save_notice.gd" id="1_test"]
+[ext_resource type="PackedScene" path="res://features/save_notice/save_notice.tscn" id="2_notice"]
+
+[node name="SaveNoticeScene" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1_test")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.08, 0.09, 0.13, 1)
+
+[node name="SaveNotice" parent="." instance=ExtResource("2_notice")]

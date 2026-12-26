@@ -101,3 +101,7 @@ at the same time widen the spread and can hide a small change.
 The developer panel shows the time per frame and per tick on the device where the game runs, for the last 5 seconds,
 with the same average and 95th percentile. A frame is the time from one frame to the next, so vsync keeps it at the
 screen's refresh time or more. A browser may round its clock, which makes very short ticks show as 0.
+
+The test scene `crowd` (`?scene=crowd`) measures a crowd instead: 20, 50, 100 or 200 enemies in the fight of
+`task bench`, with hits that take health, so that numbers and health bars are drawn. One tap picks the size. After
+10 seconds, the first not counted, it shows the frame times and copies them as text.
