@@ -29,11 +29,17 @@ static func of_start(simulation: Simulation) -> Dictionary:
 		data["loot_seed"] = simulation.rng.seeded_with()
 	if simulation.allows_developer:
 		data["developer"] = true
+	_write_rules(simulation, data)
+	return data
+
+
+## The rules that only some runs have, so that the others are written as before.
+static func _write_rules(simulation: Simulation, data: Dictionary) -> void:
+	WaveData.write_into(simulation.waves, data)
 	if simulation.reactions != null:
 		data["reactions"] = ReactionData.write(simulation.reactions)
 	if simulation.power_ups.deck != null:
 		data["power_ups"] = PowerUpData.write(simulation.power_ups.deck)
-	return data
 
 
 static func add_command(data: Dictionary, tick: int, command: SimCommand) -> void:

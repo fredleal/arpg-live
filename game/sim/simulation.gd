@@ -1,10 +1,9 @@
 class_name Simulation
 extends RefCounted
-## The game without its looks: takes commands, advances one tick, gives back state and events.
-## Actors act in the order they were added.
+## The game without its looks: commands in, one tick, state and events out. Actors act in order.
 
 const TICKS_PER_SECOND := 60
-## Meters. Absorbs float rounding, so that a move does not take one extra tick to arrive.
+## Meters. Absorbs float rounding, so that a move takes no extra tick to arrive.
 const ARRIVAL_TOLERANCE := 0.0001
 
 var tick_count: int = 0
@@ -22,8 +21,7 @@ var winner: int  # Actor id of who has won for good, or 0 (`Outcome.settle`).
 var rng: Rng
 ## What happened in the last tick.
 var events: Array[SimEvent] = []
-## The arrows in the air, in the order they were shot.
-var arrows: Array[Arrow] = []
+var arrows: Array[Arrow] = []  # In the air, in the order they were shot.
 ## The commands the last tick ignored, each as `command` and `reason` (`CommandRules`).
 var ignored: Array[Dictionary] = []
 ## What lies on the floor, in the order it got there.
@@ -34,6 +32,7 @@ var near := NearBodies.new()
 var items_laid: int
 ## In the order of their ids.
 var chests: Array[Chest] = []
+var waves := WaveRun.new()
 var reactions: ReactionTable  # Without it elements do nothing (`ElementRules`).
 var power_ups := PowerUpState.new()  # Empty without a deck (`PowerUpRules`).
 
@@ -103,6 +102,7 @@ func step(commands: Array[SimCommand] = []) -> void:
 		if not each.health.is_dead() and each.first_tick <= tick_count:
 			TargetRules.choose(self, each)
 			_act(each)
+	WaveRules.step(self)
 	Loot.pick_up(self)
 	Outcome.settle(self)
 	PowerUpRules.after_tick(self)
@@ -125,14 +125,14 @@ func sees(from: Vector2, to: Vector2) -> bool:
 	return floor_map == null or FloorSight.is_clear(floor_map, from, to)
 
 
-## The ways around walls. Null when all of the bounds is floor.
+## The ways around walls. Null when all of the bounds is floor. A door changes the floor.
 func routes() -> FloorRoutes:
-	if _routes == null and floor_map != null:
+	if floor_map != null and (_routes == null or not _routes.is_of(floor_map)):
 		_routes = FloorRoutes.new(floor_map)
 	return _routes
 
 
-## Ends every order about an actor that has no health left. `step` calls it, and developer commands.
+## Ends every order about an actor without health left: `step` calls it, and developer commands.
 func die(dead: SimActor) -> void:
 	dead.halt()
 	dead.dash = null

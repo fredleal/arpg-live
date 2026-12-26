@@ -19,6 +19,7 @@ const OPTIONAL_KEYS: Array[String] = [
 	"wears",
 	"floor",
 	"potions",
+	"living",
 	"offer"
 ]
 ## In the order of `Outcome.Result`.
@@ -52,10 +53,8 @@ static func read(value: Variant, where: String, check: DataCheck) -> ScenarioExp
 		if data.keys().size() > 2:
 			check.fail(where, "has 'offer' or an actor, not both")
 		check.list(data, "offer", where)
-	elif data.has("floor"):
-		if data.keys().size() > 2:
-			check.fail(where, "has 'floor' or an actor, not both")
-		ScenarioFloor.check_list(data, where, check)
+	elif data.has("floor") or data.has("living"):
+		ScenarioRun.check_data(data, where, check)
 	elif data.has("outcome"):
 		expectation._read_outcome(where, check)
 	else:
@@ -67,13 +66,8 @@ static func read(value: Variant, where: String, check: DataCheck) -> ScenarioExp
 func differences(simulation: Simulation) -> PackedStringArray:
 	if _data.has("events"):
 		return _event_differences(simulation)
-	if _data.has("offer"):
-		var offered := simulation.power_ups.offered
-		var wanted: Array = _data["offer"].map(func(each: Variant) -> int: return int(each))
-		var message := "offer: expected %s, got %s"
-		return [] if wanted == Array(offered) else [message % [wanted, offered]]
-	if _data.has("floor"):
-		return ScenarioFloor.differences(_data["floor"], simulation)
+	if _data.has("floor") or _data.has("living") or _data.has("offer"):
+		return ScenarioRun.differences(_data, simulation)
 	if _data.has("outcome"):
 		return _outcome_differences(simulation)
 	var actor := simulation.actor(_actor)

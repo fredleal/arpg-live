@@ -50,5 +50,6 @@
 | [0046](0046-abilities-as-a-list.md) | The abilities of an actor are a list, and a new way of hunting is one class and one data file | Accepted |
 | [0047](0047-element-reactions.md) | Elements leave marks, and a finisher sets off their reaction | Accepted |
 | [0048](0048-power-ups.md) | Power-ups are offered by the rules, and the run stands still for the choice | Accepted |
+| [0049](0049-rooms-with-waves.md) | A room is shut by turning the tiles around it into wall | Accepted |
 
 New ADRs copy the structure of an existing one: Status, Date, Context, Decision, Alternatives considered, Rationale.
