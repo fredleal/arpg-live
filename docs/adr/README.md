@@ -45,6 +45,7 @@
 | [0041](0041-blow.md) | A blow all around is a command with its own preparation and cooldown | Accepted |
 | [0042](0042-gray-shader-in-test-scenes.md) | A test scene shows the game in gray with a screen shader | Accepted |
 | [0043](0043-sides.md) | An actor can have a side, and one place says who is a friend | Accepted |
+| [0045](0045-living-actors-and-arrivals.md) | The tick goes only through the living, and an arrival waits a tick | Accepted |
 | [0044](0044-actors-that-seek.md) | An actor can choose its own prey, the nearest enemy it notices | Accepted |
 
 New ADRs copy the structure of an existing one: Status, Date, Context, Decision, Alternatives considered, Rationale.

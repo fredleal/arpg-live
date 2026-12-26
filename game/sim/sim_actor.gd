@@ -42,6 +42,9 @@ var seen_at: Vector2
 var invincible := false
 ## A developer command added it: no scene set it up, so no scene draws it.
 var added := false
+## The first tick on which it acts. Above 0 only for one that arrived during the run
+## (`ArrivalRules`).
+var first_tick: int
 var last_attack_tick: int
 ## Its last dash, or null before the first one.
 var dash: Dash

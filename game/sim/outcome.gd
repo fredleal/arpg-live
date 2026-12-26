@@ -37,7 +37,7 @@ static func settle(simulation: Simulation) -> void:
 	var hero := simulation.actor(HERO)
 	if simulation.winner != 0 or hero == null:
 		return
-	if simulation.exit_radius <= 0 and simulation.actors().size() < 2:
+	if simulation.exit_radius <= 0 and simulation.actor(2) == null:
 		return
 	if of(simulation, HERO) == Result.WON:
 		simulation.winner = HERO
