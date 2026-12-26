@@ -12,3 +12,16 @@ static func broken(simulation: Simulation) -> Dictionary:
 		if each.room.has_area() and not room.has_point(each.position):
 			return {"actor": each.id, "rule": "nobody leaves its room"}
 	return {}
+
+
+## A boss gives its attack up when its living prey is not in its room (`BossRules`): takes those
+## out of `due`, which has the attacks that are prepared, by actor.
+static func forget_given_up(simulation: Simulation, due: Dictionary[int, Vector3i]) -> void:
+	for id: int in due.keys():
+		var boss := simulation.actor(id)
+		if boss.prey == 0 or not boss.room.has_area():
+			continue
+		var prey := simulation.actor(boss.prey)
+		var room := boss.room.grow(Simulation.ARRIVAL_TOLERANCE)
+		if not prey.health.is_dead() and not room.has_point(prey.position):
+			due.erase(id)
