@@ -10,8 +10,8 @@ task golden:accept     # the change is on purpose: then commit tools/web/golden
 size: about 800 KB together. Git keeps every old version, so accept only real changes and add a scene only if it shows
 something that the eight do not.
 
-On a pull request, the `golden` job takes new pictures and compares them. One different pixel fails it, and so the
-required check `godot-build`. The log names each scene, and the artifact `golden` has one picture per changed scene
+On a pull request, the `golden` job takes new pictures and compares them. One different pixel of the half-size pictures
+fails it, and so the required check `godot-build`; a very small difference can round away. The log names each scene, and the artifact `golden` has one picture per changed scene
 with before, after and the difference (changed pixels in magenta). A red `golden` job also means no preview: it
 comes, with its pictures of the changes ([screens.md](screens.md)), once the new look is accepted.
 

@@ -12,7 +12,7 @@ if (shapes.length === 0) throw new Error(`Unknown screen shape: ${process.argv[5
 const site = await openBuild(buildDir);
 
 async function capture(scene, { folder, viewport }) {
-  const { page, context, logs } = await site.openPage(viewport, sceneQuery(scene));
+  const { page, context, logs } = await site.openPage(viewport, sceneQuery(scene), "en-US");
   try {
     await waitForProbe({ page, logs });
     await page.screenshot({ path: join(screenshotDir, folder, `${scene}.png`) });

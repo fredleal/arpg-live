@@ -16,6 +16,10 @@ approved="$root/tools/web/golden"
 source "$(dirname "$0")/probe-copy.sh"
 
 [[ "$mode" == check || "$mode" == accept ]] || { echo "Usage: $0 check|accept" >&2; exit 2; }
+for scene in "${scenes[@]}"; do
+  # The game shows its list of scenes for a name it does not know, so a picture would still be taken.
+  [ -f "game/tests/scenes/$scene.tscn" ] || { echo "::error::There is no test scene $scene: change the list in $0" >&2; exit 1; }
+done
 rm -rf "$out"
 mkdir -p "$out/work"
 copy_game "$out/work"
