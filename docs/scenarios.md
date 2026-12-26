@@ -37,7 +37,7 @@ the run never reaches, an empty `expect`, or a folder without scenarios is a fai
 
 To see the moment, paste the same text in "Open situation", in the scene that `situation.scene` names.
 
-## Run: `seed`, `bounds`, `floor`, `exit`, `actors`, `chests`, `commands`, `developer`, `loot_seed`
+## Run: `seed`, `bounds`, `floor`, `exit`, `actors`, `chests`, `commands`, `developer`, `loot_seed`, `waves`, `win`
 
 A recording is this part plus `ticks` (`docs/recordings.md`).
 
@@ -79,6 +79,19 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
   Like other points, an exit in a wall or outside the bounds becomes the nearest point of the floor.
   With `guard` (optional: the id of an actor other than the hero) the exit is shut while that actor lives: the hero
   does not win there until it dies, and then also wins if it already stands within the radius (ADR 0040).
+- `waves` (optional, needs `floor`): rooms that shut and release waves of enemies (ADR 0046), each as `{"area":
+  [x, y, width, height], "waves": [[enemy, ...], ...], "pause_ticks", "warning_ticks", "min_distance", "max_alive",
+  "margin"}`, all required. `area` is in whole tiles; an `enemy` is written as an actor without `position`, `hunts`,
+  `room` and `wears`, and hunts the hero.
+  - The room shuts once the hero is `margin` meters or more inside its edges and no body touches a floor tile next
+    to it. Those tiles are wall until the last enemy of the last wave is dead.
+  - The first wave starts at once, each later one `pause_ticks` after the one before is dead.
+  - A warning lies on the middle of a floor tile drawn from `Rng`, at least `min_distance` meters from the hero, and
+    the enemy arrives there `warning_ticks` later. When the hero is then closer than that, or there is no room, a
+    new warning is put down.
+  - At most `max_alive` enemies of the room live or are warned of at once.
+  - While a room has waves to come, killing every enemy does not win a run.
+- `win` (optional): `"waves"` wins the run by living through the waves of all rooms, instead of by the exit.
 - `actors`: in the order they act. An actor's id is its place in the list, from 1. A starting position outside the
   floor is moved to the nearest point of it.
   - `position`, `speed` (meters per second), `max_health` (whole number), `detection` (meters).
@@ -240,6 +253,7 @@ Ignored unless `developer` is `true`. Those about a dead actor, or one that does
   start. It has one of:
   - `actor` and at least one of `position`, `health`, `max_health`, `potions` (the number carried), `order` (`"none"`, `"move"`, `"attack"`, `"take"` or
     `"open"`) or `wears` (the names of its items, weapon first, then armor and charm);
+  - `living`: how many actors have not died, the hero too;
   - `floor`: all the items on the floor, as `{"item": <name>, "position": [x, y]}`, in the order they got there;
   - `events`: everything that happened in that tick, in order; `[]` means nothing. An event is
     `{"kind": "blow", "actor"}`, `{"kind": "hit", "actor", "target", "damage"}`, `{"kind": "prepare", "actor", "target"}`,

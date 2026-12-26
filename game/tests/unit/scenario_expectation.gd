@@ -18,7 +18,8 @@ const OPTIONAL_KEYS: Array[String] = [
 	"max_health",
 	"wears",
 	"floor",
-	"potions"
+	"potions",
+	"living"
 ]
 ## In the order of `Outcome.Result`.
 const OUTCOMES: Array[String] = ["ongoing", "won", "lost"]
@@ -51,6 +52,10 @@ static func read(value: Variant, where: String, check: DataCheck) -> ScenarioExp
 		if data.keys().size() > 2:
 			check.fail(where, "has 'floor' or an actor, not both")
 		ScenarioFloor.check_list(data, where, check)
+	elif data.has("living"):
+		if data.keys().size() > 2:
+			check.fail(where, "has 'living' or an actor, not both")
+		check.integer(data, "living", where)
 	elif data.has("outcome"):
 		expectation._read_outcome(where, check)
 	else:
@@ -62,8 +67,8 @@ static func read(value: Variant, where: String, check: DataCheck) -> ScenarioExp
 func differences(simulation: Simulation) -> PackedStringArray:
 	if _data.has("events"):
 		return _event_differences(simulation)
-	if _data.has("floor"):
-		return ScenarioFloor.differences(_data["floor"], simulation)
+	if _data.has("floor") or _data.has("living"):
+		return _run_differences(simulation)
 	if _data.has("outcome"):
 		return _outcome_differences(simulation)
 	var actor := simulation.actor(_actor)
@@ -80,6 +85,17 @@ func differences(simulation: Simulation) -> PackedStringArray:
 		found.append(message % [_actor, "order", _data["order"], order])
 	found.append_array(_gear_differences(actor))
 	return found
+
+
+## What is expected of the whole run rather than of one actor: its items on the floor, or how many
+## have not died.
+func _run_differences(simulation: Simulation) -> PackedStringArray:
+	if _data.has("floor"):
+		return ScenarioFloor.differences(_data["floor"], simulation)
+	var living := simulation.near.living.size()
+	if living == int(_data["living"]):
+		return []
+	return ["living: expected %d, got %d" % [_data["living"], living]]
 
 
 ## What it has besides its position, health and order.

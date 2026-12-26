@@ -7,7 +7,7 @@ and plays a recording back, stopping after its last tick.
 ## Format
 
 One JSON object with the run part of a scenario (`seed`, `bounds`, `actors`, `commands`: see `docs/scenarios.md`)
-and `ticks`: how many ticks the run lasted, at 60 per second. All five keys are required, `floor`, `exit`, `chests`, `developer` and `loot_seed` are optional, and no
+and `ticks`: how many ticks the run lasted, at 60 per second. All five keys are required, `floor`, `exit`, `chests`, `developer`, `loot_seed`, `waves` and `win` are optional, and no
 command may come after the last tick. `ticks` is from 0 to **216000** (one hour), in scenarios too; a longer run is
 refused. The replay refuses a text over 32 million characters, and a copied situation one over 4 million. The limits of the other numbers are in `docs/scenarios.md`. `game/tests/recordings/hero_walk.json` is an example.
 
@@ -99,6 +99,9 @@ arrow <id> <x> <y> <end x> <end y>
   order `damage`, `health`, `speed`, `attack_speed`, `reach`, `armor`.
 - A run with chests has one line `chest <id> <x> <y> <opened>` for each, in order of id, after the item lines:
   its position in millimeters, and 1 once it is open, else 0. A run without chests has no such lines.
+- A run with rooms with waves ends with a line `waves <stage> <wave> <next tick> <queued>` for each room, in order
+  (stage 0 waiting, 1 shut, 2 cleared), each followed by one `warning <x> <y> <tick>` line per warning on its floor,
+  in millimeters and the tick of the arrival. A run without such rooms has no such lines.
 - Last of all, one line for each arrow in the air, in the order they were shot: the id of its archer, where it is and where
   its range ends, in millimeters.
 - All numbers are decimal integers, fields are separated by one space, and every line, the last one too, ends with `\n`.

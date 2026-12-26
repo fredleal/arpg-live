@@ -20,7 +20,7 @@ static func text(simulation: Simulation) -> String:
 		_targets(simulation) + _charges(simulation) + _potions(simulation) + _dashes(simulation)
 	)
 	var items := _items(simulation) + _chests(simulation)
-	return lines + _blows(simulation) + items + _arrows(simulation)
+	return lines + _blows(simulation) + items + _arrows(simulation) + _waves(simulation)
 
 
 ## SHA-256 of `text`, as 64 lowercase hexadecimal digits.
@@ -80,6 +80,19 @@ static func _blows(simulation: Simulation) -> String:
 	for each: SimActor in simulation.actors():
 		if each.blow_strike != 0 or simulation.tick_count < each.blow_ready:
 			lines += "blow %d %d %d\n" % [each.id, each.blow_strike, each.blow_ready]
+	return lines
+
+
+## Nothing in a run without rooms with waves, for the same reason as `_items`.
+static func _waves(simulation: Simulation) -> String:
+	var lines := ""
+	for arena: Arena in simulation.waves.arenas:
+		var values := [arena.stage, arena.wave, arena.next_wave_tick, arena.queue.size()]
+		lines += "waves %d %d %d %d\n" % values
+		for warning: Dictionary in arena.warnings:
+			var at: Vector2 = warning["at"]
+			var place := [_millimeters(at.x), _millimeters(at.y), warning["due"]]
+			lines += "warning %d %d %d\n" % place
 	return lines
 
 

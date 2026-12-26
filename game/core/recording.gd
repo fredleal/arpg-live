@@ -24,6 +24,7 @@ static func of_start(simulation: Simulation) -> Dictionary:
 			data["exit"]["guard"] = simulation.exit_guard
 	if not simulation.chests.is_empty():
 		data["chests"] = simulation.chests.map(ChestData.write)
+	WaveData.write_into(simulation.waves, data)
 	# Left out when it is the seed, so that older recordings are written as before.
 	if simulation.rng.seeded_with() != simulation.seed_value:
 		data["loot_seed"] = simulation.rng.seeded_with()
