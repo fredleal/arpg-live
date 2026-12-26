@@ -11,6 +11,15 @@ const KIND_OF: Dictionary[SimEvent.Kind, SoundMaker.Kind] = {
 	SimEvent.Kind.DEATH: SoundMaker.Kind.DEATH,
 	SimEvent.Kind.HEAL: SoundMaker.Kind.HEAL,
 }
+## By `Reaction.Effect`.
+const KIND_OF_REACTION: Array[SoundMaker.Kind] = [
+	SoundMaker.Kind.FREEZE,
+	SoundMaker.Kind.JUMP,
+	SoundMaker.Kind.STEAM,
+	SoundMaker.Kind.STUNNED,
+	SoundMaker.Kind.EXPLODE,
+	SoundMaker.Kind.BURN,
+]
 
 ## Tests use another file, so that they keep the choice of the player.
 var choice_path := SoundChoice.PATH
@@ -71,12 +80,24 @@ func play(kind: SoundMaker.Kind) -> void:
 	started.emit(kind)
 
 
-func _hear(events: Array[SimEvent]) -> void:
-	# A set: many events of one kind in a tick are one sound.
+## What the events of one tick sound like, as a set: many of one kind are one sound. One reaction
+## is heard instead of the hits of its tick, so that all together stay under full volume.
+static func kinds_of(events: Array[SimEvent]) -> Dictionary[SoundMaker.Kind, bool]:
 	var kinds: Dictionary[SoundMaker.Kind, bool] = {}
+	var reaction: Reaction = null
 	for event: SimEvent in events:
 		if KIND_OF.has(event.kind):
 			kinds[KIND_OF[event.kind]] = true
+		elif event.kind == SimEvent.Kind.REACTION and reaction == null:
+			reaction = event.reaction
+	if reaction != null:
+		kinds.erase(SoundMaker.Kind.HIT)
+		kinds[KIND_OF_REACTION[reaction.effect]] = true
+	return kinds
+
+
+func _hear(events: Array[SimEvent]) -> void:
+	var kinds := kinds_of(events)
 	var result := Outcome.of(_world.simulation, _hero_id)
 	if not _over and result != Outcome.Result.ONGOING:
 		if result == Outcome.Result.LOST:

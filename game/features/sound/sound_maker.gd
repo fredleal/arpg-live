@@ -1,11 +1,25 @@
 class_name SoundMaker
 ## Makes the sounds of a fight from numbers, so that no sound file enters the project.
 
-enum Kind { HIT, PREPARE, DEATH, WIN, LOSE, HEAL, OPEN }
+enum Kind {
+	HIT,
+	PREPARE,
+	DEATH,
+	WIN,
+	LOSE,
+	HEAL,
+	OPEN,
+	FREEZE,
+	JUMP,
+	STEAM,
+	STUNNED,
+	EXPLODE,
+	BURN,
+}
 
 ## The loudest a sample of each kind gets, of full volume. A fight plays at most one of each, and
-## it is won or lost, and the exit opens instead of a death. So together they never pass full
-## volume.
+## it is won or lost, the exit opens instead of a death, and one reaction is heard instead of the
+## hits. So together they never pass full volume.
 const PEAKS: Dictionary[Kind, float] = {
 	Kind.HIT: 0.25,
 	Kind.PREPARE: 0.15,
@@ -14,6 +28,12 @@ const PEAKS: Dictionary[Kind, float] = {
 	Kind.LOSE: 0.3,
 	Kind.HEAL: 0.09,
 	Kind.OPEN: 0.2,
+	Kind.FREEZE: 0.2,
+	Kind.JUMP: 0.2,
+	Kind.STEAM: 0.2,
+	Kind.STUNNED: 0.2,
+	Kind.EXPLODE: 0.25,
+	Kind.BURN: 0.2,
 }
 ## Samples per second.
 const RATE := 22050
@@ -29,6 +49,13 @@ const NOTES: Dictionary[Kind, Array] = {
 	Kind.HEAL: [[660.0, 660.0, 0.08, 0.0], [880.0, 990.0, 0.22, 0.0]],
 	Kind.WIN: [[523.0, 523.0, 0.12, 0.0], [659.0, 659.0, 0.12, 0.0], [784.0, 784.0, 0.35, 0.0]],
 	Kind.LOSE: [[392.0, 392.0, 0.18, 0.0], [311.0, 311.0, 0.18, 0.0], [196.0, 185.0, 0.45, 0.0]],
+	# Glass, a zap, a hiss, a wobble, a boom and a crackle.
+	Kind.FREEZE: [[1760.0, 1568.0, 0.07, 0.1], [2349.0, 2093.0, 0.25, 0.05]],
+	Kind.JUMP: [[300.0, 1800.0, 0.07, 0.3], [1500.0, 500.0, 0.05, 0.3], [700.0, 2200.0, 0.09, 0.3]],
+	Kind.STEAM: [[900.0, 400.0, 0.5, 0.95]],
+	Kind.STUNNED: [[440.0, 330.0, 0.1, 0.0], [440.0, 330.0, 0.1, 0.0], [440.0, 220.0, 0.2, 0.0]],
+	Kind.EXPLODE: [[140.0, 35.0, 0.5, 0.7]],
+	Kind.BURN: [[120.0, 240.0, 0.1, 0.8], [200.0, 90.0, 0.08, 0.6], [150.0, 320.0, 0.25, 0.8]],
 }
 
 
