@@ -29,6 +29,8 @@ static func of_start(simulation: Simulation) -> Dictionary:
 		data["loot_seed"] = simulation.rng.seeded_with()
 	if simulation.allows_developer:
 		data["developer"] = true
+	if simulation.reactions != null:
+		data["reactions"] = ReactionData.write(simulation.reactions)
 	return data
 
 
