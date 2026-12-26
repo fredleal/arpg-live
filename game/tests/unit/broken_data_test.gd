@@ -4,34 +4,61 @@ extends GdUnitTestSuite
 ## open or are refused with a message, quickly and without an error. A failure names its seed.
 
 const FOLDERS: Array[String] = ["res://tests/recordings/", "res://tests/scenarios/"]
-const CASES := 5000
-## A freeze takes much longer. A machine of CI is about three times slower than a computer at home.
-const MAX_USEC := 3_000_000
+const CASES_PER_FILE := 36
+## In yardsticks. A freeze guard with wide room: the slowest cases take about 3, and a freeze
+## takes much longer.
+const MAX_CASE := 40.0
+## The average case takes about 0.016, so this leaves five times as much and still fails loading
+## that got ten times slower.
+const MAX_AVERAGE := 0.08
 const MAX_PROBLEMS := 10
+
+var _problems := PackedStringArray()
+var _opened := 0
+var _total_usec := 0
+var _yardstick := 0
 
 
 func test_broken_texts_open_or_are_refused_and_what_opens_runs() -> void:
 	var good := _good_texts()
+	var cases := BrokenDataCases.of(PackedStringArray(good.keys()), CASES_PER_FILE)
 	var history := RunLog.new()
 	var capture := ErrorCapture.new(history)
-	var problems := PackedStringArray()
-	var opened := 0
+	var first_yardstick := Yardstick.usec()
+	_yardstick = first_yardstick
 	OS.add_logger(capture)
-	for seed_value in range(1, CASES + 1):
-		var text := DataMutator.new(seed_value).broken(good[seed_value % good.size()])
-		var start := Time.get_ticks_usec()
-		var result := _try(text)
-		var usec := Time.get_ticks_usec() - start
-		opened += int(result.is_empty())
-		var problem := _problem(result, usec, history)
-		if problem and problems.size() < MAX_PROBLEMS:
-			problems.append("seed %d: %s" % [seed_value, problem])
+	for case: Array in cases:
+		_run_case(case, good[case[0]], history)
 		history.clear()
 	OS.remove_logger(capture)
 
-	print("broken data: %d texts read, %d opened" % [CASES, opened])
-	assert_str("\n".join(problems)).is_empty()
-	assert_int(opened).is_between(CASES / 20, CASES - CASES / 20)
+	print("broken data: %d texts read, %d opened" % [cases.size(), _opened])
+	assert_str("\n".join(_problems)).is_empty()
+	assert_int(_opened).is_between(cases.size() / 20, cases.size() - cases.size() / 20)
+	var average := Yardstick.count(float(_total_usec) / cases.size(), first_yardstick)
+	assert_float(average).is_less(MAX_AVERAGE)
+
+
+func _run_case(case: Array, good: String, history: RunLog) -> void:
+	var text := DataMutator.new(case[1]).broken(good)
+	var start := Time.get_ticks_usec()
+	var result := _try(text)
+	var usec := Time.get_ticks_usec() - start
+	_total_usec += usec
+	_opened += int(result.is_empty())
+	var problem := _slow(usec)
+	if not problem:
+		problem = _problem(result, history)
+	if problem and _problems.size() < MAX_PROBLEMS:
+		_problems.append("%s seed %d: %s" % [case[0], case[1], problem])
+
+
+## Only a case that looks slow is worth another yardstick: the computer may be busy now.
+func _slow(usec: int) -> String:
+	if usec <= MAX_CASE * _yardstick:
+		return ""
+	_yardstick = Yardstick.usec()
+	return "" if usec <= MAX_CASE * _yardstick else "took %d ms" % (usec / 1000)
 
 
 ## Reads a text as "Open situation" and as the replay do, and runs what opens for 60 ticks.
@@ -50,23 +77,21 @@ func _try(text: String) -> PackedStringArray:
 	return check.errors
 
 
-func _problem(refused: PackedStringArray, usec: int, history: RunLog) -> String:
+func _problem(refused: PackedStringArray, history: RunLog) -> String:
 	if history.error_count() > 0:
 		return "printed " + " | ".join(history.errors().slice(0, 2))
-	if usec > MAX_USEC:
-		return "took %d ms" % (usec / 1000)
 	if not refused.is_empty() and refused[0].strip_edges().is_empty():
 		return "refused without a message"
 	return ""
 
 
-## The files as recordings: a scenario loses its name and what it expects.
-func _good_texts() -> PackedStringArray:
-	var texts := PackedStringArray()
+## The files as recordings, by path: a scenario loses its name and what it expects.
+func _good_texts() -> Dictionary:
+	var texts := {}
 	for folder in FOLDERS:
 		for file in DirAccess.get_files_at(folder):
 			if file.get_extension() == "json":
-				texts.append(_as_recording(FileAccess.get_file_as_string(folder + file)))
+				texts[folder + file] = _as_recording(FileAccess.get_file_as_string(folder + file))
 	return texts
 
 

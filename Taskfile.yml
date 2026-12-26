@@ -95,10 +95,14 @@ tasks:
     desc: Run the unit tests headless
     deps: [import]
     cmds:
+      # Each run has its own user://, so that two runs at once do not delete each other's files.
+      # Godot takes it from XDG_DATA_HOME on Linux and from HOME on macOS.
       # The unreachable debugger keeps a script error from opening an interactive prompt.
-      - >-
-        godot --headless --path {{.GAME}} -s -d --remote-debug tcp://127.0.0.1:0
-        res://addons/gdUnit4/bin/GdUnitCmdTool.gd --ignoreHeadlessMode -a res://tests/unit
+      - |
+        own=$(mktemp -d)
+        trap 'rm -rf "$own"' EXIT
+        HOME="$own" XDG_DATA_HOME="$own" godot --headless --path {{.GAME}} -s -d --remote-debug tcp://127.0.0.1:0 \
+          res://addons/gdUnit4/bin/GdUnitCmdTool.gd --ignoreHeadlessMode -a res://tests/unit
       - task: test:tools
 
   simulate:
