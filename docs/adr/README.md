@@ -46,5 +46,6 @@
 | [0042](0042-gray-shader-in-test-scenes.md) | A test scene shows the game in gray with a screen shader | Accepted |
 | [0043](0043-sides.md) | An actor can have a side, and one place says who is a friend | Accepted |
 | [0044](0044-actors-that-seek.md) | An actor can choose its own prey, the nearest enemy it notices | Accepted |
+| [0046](0046-abilities-as-a-list.md) | The abilities of an actor are a list, and a new way of hunting is one class and one data file | Accepted |
 
 New ADRs copy the structure of an existing one: Status, Date, Context, Decision, Alternatives considered, Rationale.
