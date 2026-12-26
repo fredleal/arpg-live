@@ -54,7 +54,7 @@ static func _strike(simulation: Simulation, striker: SimActor) -> void:
 		var reaction := ElementRules.take_mark(simulation, target, used.element)
 		if reaction != null:
 			reacting[target] = reaction
-		StrikeRules.damage(simulation, striker.id, target, used, shield)
+		StrikeRules.damage(simulation, striker, target, used, shield)
 		striker.shield = 0
 	for target: SimActor in reacting:
 		ElementRules.set_off(simulation, striker, target, reacting[target])

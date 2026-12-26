@@ -64,7 +64,7 @@ static func _advance(simulation: Simulation, arrow: Arrow) -> bool:
 	var next := arrow.position.move_toward(arrow.end, step)
 	var struck := _first_in_way(simulation, arrow, next)
 	if struck != null:
-		StrikeRules.damage(simulation, arrow.shooter, struck, arrow.attack)
+		StrikeRules.damage(simulation, simulation.actor(arrow.shooter), struck, arrow.attack)
 		return false
 	var walled := not simulation.sees(arrow.position, next)
 	var outside := next != next.clamp(simulation.bounds.position, simulation.bounds.end)

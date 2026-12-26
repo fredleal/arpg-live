@@ -12,6 +12,8 @@ const SHOT_TICKS := 6
 const COLOR := Color(0.55, 1.0, 0.9)
 
 var _world: World
+## Opening a situation or a new fight replaces the run of the world.
+var _run: Simulation
 var _body := Node3D.new()
 var _ring: MeshInstance3D
 var _shown: CompanionStats
@@ -40,6 +42,7 @@ func follow(world: World) -> void:
 func _process(_delta: float) -> void:
 	if _world == null:
 		return
+	_forget_old_run()
 	var companion := _world.simulation.companion
 	_body.visible = companion != null
 	_ring.visible = false
@@ -78,6 +81,7 @@ func _build(stats: CompanionStats) -> void:
 
 
 func _show_hits(events: Array[SimEvent]) -> void:
+	_forget_old_run()
 	var simulation := _world.simulation
 	for event: SimEvent in events:
 		if event.actor != CompanionRules.ID or simulation.companion == null:
@@ -102,6 +106,16 @@ func _fade() -> void:
 		if _world.clock() >= _shots[line]:
 			_shots.erase(line)
 			line.queue_free()
+
+
+## The clock of a new run starts over, so the lines of the old one would stay for long.
+func _forget_old_run() -> void:
+	if _run == _world.simulation:
+		return
+	_run = _world.simulation
+	for line: Node3D in _shots:
+		line.queue_free()
+	_shots.clear()
 
 
 func _add(mesh: Mesh, at: Vector3) -> void:

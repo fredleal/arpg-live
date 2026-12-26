@@ -128,13 +128,11 @@ static func leave_trail(simulation: Simulation, dasher: SimActor) -> void:
 
 ## The companion that attacked `first` also attacks the nearest other enemy it reaches.
 static func second_strike(simulation: Simulation, attacker: SimActor, first: SimActor) -> void:
-	if card_of(simulation, PowerUp.Effect.TWIN) == null or attacker.attack.healing > 0:
-		return
-	if not is_companion(simulation, attacker):
+	if attacker.attack.healing > 0 or not is_companion(simulation, attacker):
 		return
 	var reach := attacker.reach(attacker.attack)
 	var near := BlowRules.enemies_near(simulation, attacker, attacker.position, reach)
-	var next := nearest(near, attacker.position, [first])
+	var next := second_target(simulation, near, attacker.position, first)
 	if next != null:
 		StrikeRules.use(simulation, attacker, next)
 
@@ -149,6 +147,15 @@ static func _companion_element(simulation: Simulation) -> ElementState.Element:
 		if is_companion(simulation, each) and attack.element != ElementState.Element.NONE:
 			return element_of(simulation, each, attack.element)
 	return ElementState.Element.NONE
+
+
+## Whom the twin card adds to an attack on `first`: the nearest other one of `foes`, or null.
+static func second_target(
+	simulation: Simulation, foes: Array[SimActor], from: Vector2, first: SimActor
+) -> SimActor:
+	if card_of(simulation, PowerUp.Effect.TWIN) == null:
+		return null
+	return nearest(foes, from, [first])
 
 
 ## The nearest of `actors` to `from` that is not in `without`. The first in the list wins a tie.

@@ -66,24 +66,16 @@ static func _fight(simulation: Simulation, companion: SimActor, hero: SimActor) 
 		foes = _chosen(simulation, companion.position, foes)
 	companion.last_attack_tick = simulation.tick_count
 	for foe: SimActor in foes:
-		_hit(simulation, companion, foe)
+		StrikeRules.land(simulation, companion, foe)
 
 
 ## The nearest one, and with the twin card the next nearest too.
 static func _chosen(
 	simulation: Simulation, from: Vector2, foes: Array[SimActor]
 ) -> Array[SimActor]:
-	var chosen: Array[SimActor] = [PowerUpRules.nearest(foes, from, [])]
-	if PowerUpRules.card_of(simulation, PowerUp.Effect.TWIN) != null:
-		var next := PowerUpRules.nearest(foes, from, chosen)
-		if next != null:
-			chosen.append(next)
+	var first := PowerUpRules.nearest(foes, from, [])
+	var chosen: Array[SimActor] = [first]
+	var second := PowerUpRules.second_target(simulation, foes, from, first)
+	if second != null:
+		chosen.append(second)
 	return chosen
-
-
-static func _hit(simulation: Simulation, companion: SimActor, foe: SimActor) -> void:
-	if foe.is_dashing(simulation.tick_count):
-		return
-	var element := PowerUpRules.element_of(simulation, companion, companion.attack.element)
-	ElementRules.mark(simulation, foe, element)
-	StrikeRules.hurt(simulation, ID, foe, companion.damage(companion.attack))
