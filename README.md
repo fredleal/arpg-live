@@ -58,7 +58,7 @@ The dates and numbers here are from the [log of the project](docs/HANDOFF.md#6-l
 - **Previews ran out.** The free hosting plan allows
   [100 deployments a day](docs/adr/0012-pr-previews-on-vercel.md). Previews are now published only when the game
   changed.
-- **A blank screen on the first visit.** The stock web export did not start for a new visitor. A
+- **A blank screen on the first visit.** On GitHub Pages, the web export with threads did not start for a new visitor. A
   [small script fixes it](docs/adr/0011-web-deployment-pages-cross-origin-isolation.md), and CI checks that the
   build boots.
 
