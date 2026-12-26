@@ -8,9 +8,9 @@ const FLOORS: RunFloors = DungeonDescent.FLOORS
 ## and the yardstick is one alone, so it takes about 0.1: about four times that, so that a ten times
 ## slower one fails.
 const LIMIT_PER_DUNGEON := 0.4
-## The same for making and checking one, which bounds the whole check. It takes about 0.2, half of
-## it the check, so a ten times slower fault check fails too.
-const LIMIT_PER_CHECK := 0.7
+## The same for the fault check alone, so that the time to make one cannot hide a slower check. It
+## takes 0.04 to 0.08: a ten times slower one takes 0.4 or more.
+const LIMIT_PER_FAULT_CHECK := 0.3
 
 
 func _init() -> void:
@@ -69,11 +69,11 @@ func _fast_enough(found: Array[Dictionary], yardstick: int) -> bool:
 	var dungeons := float(found.size() * FLOORS.count())
 	var after := Yardstick.usec()
 	var yardsticks := Yardstick.count(making / dungeons, yardstick, after)
-	var whole := Yardstick.count(checking / dungeons, yardstick, after)
+	var faults := Yardstick.count((checking - making) / dungeons, yardstick, after)
 	var milliseconds := making / 1000.0 / dungeons
 	print("Making a dungeon took %.2f ms on average, %.3f yardsticks" % [milliseconds, yardsticks])
-	print("Making and checking one took %.3f yardsticks on average" % whole)
-	return yardsticks < LIMIT_PER_DUNGEON and whole < LIMIT_PER_CHECK
+	print("Checking one for faults took %.3f yardsticks on average" % faults)
+	return yardsticks < LIMIT_PER_DUNGEON and faults < LIMIT_PER_FAULT_CHECK
 
 
 ## The `faults` of every floor of the run of `seed_value`, the `usec` it took to make them and the
