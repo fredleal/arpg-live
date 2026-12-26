@@ -103,7 +103,8 @@ static func _document(situation: Dictionary, recording: Dictionary, commands: St
 	var parts := PackedStringArray()
 	parts.append('"situation": ' + JSON.stringify(situation, "  ", false))
 	parts.append('"name": "A copied situation"')
-	var keys := ["seed", "loot_seed", "bounds", "floor", "exit", "chests", "developer", "ticks"]
+	var keys := ["seed", "loot_seed", "bounds", "floor", "exit", "chests", "developer"]
+	keys += ["reactions", "ticks"]
 	for key: String in keys:
 		if recording.has(key):
 			parts.append('"%s": %s' % [key, JSON.stringify(recording[key], "", false, true)])

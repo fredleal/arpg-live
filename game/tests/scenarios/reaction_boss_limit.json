@@ -1,0 +1,24 @@
+{
+	"name": "A boss is frozen no longer than the limit, also when it is frozen again meanwhile",
+	"seed": 1,
+	"bounds": [-10, -10, 20, 20],
+	"ticks": 46,
+	"reactions": {"mark_ticks": 120, "boss_limit_ticks": 30, "table": [{"of": ["water", "water"], "effect": "freeze", "ticks": 200}]},
+	"actors": [
+		{"position": [0, 0], "speed": 0, "max_health": 100, "detection": 0, "side": 1, "attack": {"damage": 0, "reach": 0, "cooldown_ticks": 0}, "blow": {"damage": 10, "reach": 2, "cooldown_ticks": 10, "prepare_ticks": 10, "element": "water"}},
+		{"position": [1, -1], "speed": 0, "max_health": 100, "detection": 0, "side": 1, "attack": {"damage": 1, "reach": 5, "cooldown_ticks": 10, "element": "water"}},
+		{"position": [1, 0], "speed": 0.6, "max_health": 100, "detection": 20, "side": 2, "attack": {"damage": 0, "reach": 0, "cooldown_ticks": 0}, "volley": {"damage": 0, "reach": 0, "cooldown_ticks": 0}}
+	],
+	"commands": [
+		{"tick": 1, "actor": 2, "attack": 3},
+		{"tick": 1, "actor": 3, "move": [1, 5]},
+		{"tick": 5, "actor": 1, "blow": true},
+		{"tick": 27, "actor": 1, "blow": true}
+	],
+	"expect": [
+		{"tick": 15, "actor": 3, "position": [1, 0.14]},
+		{"tick": 37, "events": [{"kind": "blow", "actor": 1}, {"kind": "hit", "actor": 1, "target": 3, "damage": 10}, {"kind": "reaction", "actor": 1, "target": 3, "reaction": "freeze"}]},
+		{"tick": 44, "actor": 3, "position": [1, 0.14]},
+		{"tick": 45, "actor": 3, "position": [1, 0.15]}
+	]
+}

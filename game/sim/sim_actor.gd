@@ -68,6 +68,7 @@ var charge: Charge
 var worn: Dictionary[Item.Kind, Item] = {}
 ## What changes its numbers: what is worn, and what was added during the run.
 var modifiers := Modifiers.new()
+var elements := ElementState.new()
 ## How many potions it carries, and of which one (`Potions`).
 var potions: int
 var potion: Item
@@ -95,8 +96,7 @@ func is_dashing(tick: int) -> bool:
 	return dash != null and tick <= dash.end
 
 
-## Drops the order and what it was doing for it: the walk, the search, the preparation and the
-## charge.
+## Drops the order and all done for it: the walk, the search, the preparation and the charge.
 func halt() -> void:
 	order = Order.NONE
 	memory = Memory.NONE

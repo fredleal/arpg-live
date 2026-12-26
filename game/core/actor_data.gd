@@ -19,9 +19,9 @@ const OPTIONAL_KEYS: Array[String] = [
 	"side",
 	"seeks",
 ]
-## A longer dash or one that lasts more is a mistake in the data.
-const MAX_DASH_METERS := 100.0
-const MAX_DASH_TICKS := 600
+const ATTACK_OPTIONAL: Array[String] = [
+	"prepare_ticks", "arrow_speed", "directions", "healing", "charge_speed", "stun_ticks", "element"
+]
 
 
 static func read_stats(data: Dictionary, where: String, check: DataCheck) -> ActorStats:
@@ -42,7 +42,7 @@ static func read_stats(data: Dictionary, where: String, check: DataCheck) -> Act
 	if data.has("blow"):
 		stats.blow = _read_blow(data["blow"], where, check)
 	if data.has("dash"):
-		stats.dash = _read_dash(data["dash"], where + " dash", check)
+		stats.dash = DashData.read(data["dash"], where + " dash", check)
 	for key: String in ["speed", "detection", "body_radius", "keep_distance", "haste", "side"]:
 		check.at_least(data, key, 0, where)
 	check.at_least(data, "max_health", 1, where)
@@ -64,10 +64,7 @@ static func _read_attack(
 	value: Variant, where: String, name: String, check: DataCheck
 ) -> AttackStats:
 	var data := check.object(
-		value,
-		where + " " + name,
-		["damage", "reach", "cooldown_ticks"],
-		["prepare_ticks", "arrow_speed", "directions", "healing", "charge_speed", "stun_ticks"]
+		value, where + " " + name, ["damage", "reach", "cooldown_ticks"], ATTACK_OPTIONAL
 	)
 	var attack := AttackStats.new()
 	attack.damage = check.integer(data, "damage", where)
@@ -77,9 +74,9 @@ static func _read_attack(
 	attack.prepare_ticks = check.integer(data, "prepare_ticks", where)
 	attack.arrow_speed = check.number(data, "arrow_speed", where)
 	attack.directions = check.integer(data, "directions", where)
-	# Only a heal gives health, and it does nothing else.
 	attack.healing = check.integer(data, "healing", where)
 	_read_charge(attack, data, where, check)
+	attack.element = ReactionData.read_element(data, where, check)
 	for key: String in data:
 		check.at_least(data, key, 0, where)
 	_check_directions(attack, where, check)
@@ -116,25 +113,6 @@ static func _read_charge(
 		check.fail(where, "'charge_speed' needs 'prepare_ticks', and no 'arrow_speed' or 'healing'")
 	if not runs and attack.stun_ticks > 0:
 		check.fail(where, "'stun_ticks' needs 'charge_speed'")
-
-
-static func _read_dash(value: Variant, where: String, check: DataCheck) -> DashStats:
-	var data := check.object(value, where, ["distance", "ticks", "cooldown_ticks"])
-	var dash := DashStats.new()
-	dash.distance = check.number(data, "distance", where)
-	dash.ticks = check.integer(data, "ticks", where)
-	dash.cooldown_ticks = check.integer(data, "cooldown_ticks", where)
-	check.at_least(data, "distance", 0, where)
-	check.at_least(data, "ticks", 1, where)
-	check.at_least(data, "cooldown_ticks", 0, where)
-	if dash.distance > MAX_DASH_METERS or dash.ticks > MAX_DASH_TICKS:
-		var message := "'distance' is at most %d and 'ticks' at most %d"
-		check.fail(where, message % [MAX_DASH_METERS, MAX_DASH_TICKS])
-	return dash
-
-
-static func _dash_data(dash: DashStats) -> Dictionary:
-	return {"distance": dash.distance, "ticks": dash.ticks, "cooldown_ticks": dash.cooldown_ticks}
 
 
 ## A `prey` of 0 means that the actor hunts nobody.
@@ -174,7 +152,7 @@ static func _write_extras(stats: ActorStats, data: Dictionary) -> void:
 	if stats.drops != null:
 		data["drops"] = LootData.write_drops(stats.drops)
 	if stats.dash != null:
-		data["dash"] = _dash_data(stats.dash)
+		data["dash"] = DashData.write(stats.dash)
 	if stats.blow != null:
 		data["blow"] = _attack_data(stats.blow)
 
@@ -197,4 +175,6 @@ static func _attack_data(attack: AttackStats) -> Dictionary:
 	if attack.charge_speed > 0.0:
 		data["charge_speed"] = attack.charge_speed
 		data["stun_ticks"] = attack.stun_ticks
+	if attack.element != ElementState.Element.NONE:
+		data["element"] = ReactionData.element_name(attack.element)
 	return data
