@@ -12,8 +12,8 @@ something that the eight do not.
 
 On a pull request, the `golden` job takes new pictures and compares them. One different pixel fails it, and so the
 required check `godot-build`. The log names each scene, and the artifact `golden` has one picture per changed scene
-with before, after and the difference (changed pixels in magenta). The preview comment shows the changes too
-([screens.md](screens.md)).
+with before, after and the difference (changed pixels in magenta). A red `golden` job also means no preview: it
+comes, with its pictures of the changes ([screens.md](screens.md)), once the new look is accepted.
 
 The pictures are taken as in `task screens`: one tick per frame, paused 30 ticks after the scene opens, and drawn
 without a graphics card, so the same commit gives the same pixels.

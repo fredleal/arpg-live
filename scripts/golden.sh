@@ -19,10 +19,7 @@ source "$(dirname "$0")/probe-copy.sh"
 rm -rf "$out"
 mkdir -p "$out/work"
 copy_game "$out/work"
-add_probe "$out/work/game" "$root/tools/measure/probe.gd"
-panel "$out/work/game" 1
-export_web "$out/work/game" "$out/work/web"
-fix_fps "$out/work/web"
+build_pictured "$out/work" "$root"
 node tools/web/screens.mjs "$out/work/web" game/tests/scenes "$out/full" "" "${scenes[@]}"
 node tools/web/golden.mjs shrink "$out/full" "$out/pictures"
 
