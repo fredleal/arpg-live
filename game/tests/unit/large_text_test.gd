@@ -1,0 +1,83 @@
+extends GdUnitTestSuite
+## The larger text of the options: it is kept, it enlarges the text, and nothing is cut on wide and
+## upright screens.
+
+const GAME: PackedScene = preload("res://features/dungeon/dungeon_game.tscn")
+## In units of the game: a wide screen, an upright one and a tall phone.
+const SCREENS: Array[Vector2] = [Vector2(1280, 720), Vector2(720, 1280), Vector2(720, 1558)]
+
+
+func after_test() -> void:
+	get_tree().paused = false
+	TextSize.apply(get_tree(), false)
+	TranslationServer.set_locale("en")
+
+
+func test_the_choice_is_kept_and_enlarges_the_text() -> void:
+	var path := create_temp_dir("large_text").path_join("player.json")
+	var options := GameOptions.new()
+	options.large_text = true
+	options.keep(path)
+	var before := _label(20)
+
+	GameOptions.load_from(path).apply("")
+	var after := _label(20)
+	var title := _label(72)
+
+	assert_int(before.get_theme_font_size("font_size")).is_equal(25)
+	assert_int(after.get_theme_font_size("font_size")).is_equal(25)
+	assert_int(title.get_theme_font_size("font_size")).is_equal(72)
+	GameOptions.new().apply("")
+	assert_int(after.get_theme_font_size("font_size")).is_equal(20)
+
+
+func test_nothing_of_the_menu_or_the_end_is_cut_with_larger_text() -> void:
+	TextSize.apply(get_tree(), true)
+	for language: String in ["en", "pt"]:
+		TranslationServer.set_locale(language)
+		for screen: Vector2 in SCREENS:
+			var game := await _game_on(screen)
+			var menu: GameMenu = game.get_node("Menu")
+			for shown: GameMenu.Screen in [1, 2, 3, 4]:
+				menu.show_screen(shown)
+				await _assert_inside(menu, screen)
+			menu.show_screen(GameMenu.Screen.NONE)
+			var summary: RunSummary = game.find_child("Summary", true, false)
+			var tally := RunTally.new(1)
+			tally.killer = "healer"
+			summary.present(tally, false, 2000000000, 123456, false)
+			await _assert_inside(summary, screen)
+
+
+func _label(size: int) -> Label:
+	var label: Label = auto_free(Label.new())
+	label.add_theme_font_size_override("font_size", size)
+	add_child(label)
+	return label
+
+
+func _assert_inside(parent: Node, screen: Vector2) -> void:
+	await get_tree().process_frame
+	await get_tree().process_frame
+	for each: Control in parent.find_children("*", "Control", true, false):
+		if (each is Button or each is Label) and each.is_visible_in_tree():
+			(
+				assert_bool(Rect2(Vector2.ZERO, screen).encloses(each.get_global_rect()))
+				. override_failure_message(
+					"%s is cut at %s: %s" % [each.name, screen, each.get_global_rect()]
+				)
+				. is_true()
+			)
+
+
+func _game_on(screen: Vector2) -> Node:
+	var viewport: SubViewport = auto_free(SubViewport.new())
+	viewport.size = Vector2i(screen)
+	add_child(viewport)
+	var game := GAME.instantiate()
+	game.shows_title = false
+	game.save_path = create_temp_dir("large_text").path_join("none.json")
+	viewport.add_child(game)
+	await get_tree().process_frame
+	TextSize.apply(get_tree(), true)
+	return game

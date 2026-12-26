@@ -62,6 +62,12 @@ func test_no_control_overlaps_another_or_leaves_the_screen() -> void:
 				)
 
 
+func test_nothing_overlaps_with_larger_text() -> void:
+	TextSize.apply(get_tree(), true)
+	await test_no_control_overlaps_another_or_leaves_the_screen()
+	TextSize.apply(get_tree(), false)
+
+
 func test_touch_targets_are_large_enough_on_the_smallest_phone() -> void:
 	var smallest := SMALLEST_TARGET * SHORT_SIDE / SMALLEST_PHONE
 	var rects := _rects_of(await _game_on(SCREENS[0]))
