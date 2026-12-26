@@ -52,6 +52,8 @@ func test_two_taps_begin_a_run_and_its_end_leads_back_to_the_choice() -> void:
 
 	world.simulation.actor(1).health.apply_damage(Trial.HERO_HEALTH)
 	await runner.simulate_frames(3)
+	assert_object(game.find_child("Again", true, false)).is_null()
+	await await_millis(800)
 	var again: Button = game.find_child("Again", true, false)
 	assert_bool(again.has_focus()).is_true()
 	again.pressed.emit()
