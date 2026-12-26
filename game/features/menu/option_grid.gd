@@ -1,12 +1,15 @@
 class_name OptionGrid
 extends GridContainer
-## The buttons of the options screen, in two columns on a wide screen and in one on an upright one,
-## so that they fit also with larger text.
+## The buttons of the options screen, in two columns where they fit side by side and else in one,
+## with lower buttons on a short screen.
 
 ## An option is another now.
 signal changed
 
 const VOLUME_STEP := 10
+## Screens lower than this have no room for one column of full buttons.
+const SHORT_SCREEN := 800.0
+const LOW_BUTTON := 64.0
 
 var _options: GameOptions
 
@@ -31,7 +34,13 @@ func _ready() -> void:
 
 func _arrange() -> void:
 	var screen := get_viewport().get_visible_rect().size
-	columns = 2 if screen.x > screen.y else 1
+	columns = 2
+	# Longer texts make the buttons wider, so the grid tells what it needs.
+	if get_combined_minimum_size().x > screen.x:
+		columns = 1
+	var low := columns == 1 and screen.y < SHORT_SCREEN
+	for button: Button in get_children():
+		button.custom_minimum_size.y = LOW_BUTTON if low else MenuRows.BUTTON_SIZE.y
 
 
 func _add(button_name: String, text: String, pressed: Callable) -> void:

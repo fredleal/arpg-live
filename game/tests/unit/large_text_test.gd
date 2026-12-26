@@ -3,8 +3,16 @@ extends GdUnitTestSuite
 ## upright screens.
 
 const GAME: PackedScene = preload("res://features/dungeon/dungeon_game.tscn")
-## In units of the game: a wide screen, an upright one and a tall phone.
-const SCREENS: Array[Vector2] = [Vector2(1280, 720), Vector2(720, 1280), Vector2(720, 1558)]
+## In units of the game: a wide screen, an upright one, a tall phone, a 4:3 tablet, a 5:4 monitor
+## and a square window.
+const SCREENS: Array[Vector2] = [
+	Vector2(1280, 720),
+	Vector2(720, 1280),
+	Vector2(720, 1558),
+	Vector2(960, 720),
+	Vector2(900, 720),
+	Vector2(720, 720),
+]
 
 
 func after_test() -> void:
@@ -32,11 +40,18 @@ func test_the_choice_is_kept_and_enlarges_the_text() -> void:
 
 
 func test_nothing_of_the_menu_or_the_end_is_cut_with_larger_text() -> void:
-	TextSize.apply(get_tree(), true)
+	await _assert_nothing_cut(true)
+
+
+func test_nothing_of_the_menu_or_the_end_is_cut_with_normal_text() -> void:
+	await _assert_nothing_cut(false)
+
+
+func _assert_nothing_cut(large: bool) -> void:
 	for language: String in ["en", "pt"]:
 		TranslationServer.set_locale(language)
 		for screen: Vector2 in SCREENS:
-			var game := await _game_on(screen)
+			var game := await _game_on(screen, large)
 			var menu: GameMenu = game.get_node("Menu")
 			for shown: GameMenu.Screen in [1, 2, 3, 4]:
 				menu.show_screen(shown)
@@ -70,7 +85,7 @@ func _assert_inside(parent: Node, screen: Vector2) -> void:
 			)
 
 
-func _game_on(screen: Vector2) -> Node:
+func _game_on(screen: Vector2, large: bool) -> Node:
 	var viewport: SubViewport = auto_free(SubViewport.new())
 	viewport.size = Vector2i(screen)
 	add_child(viewport)
@@ -79,5 +94,5 @@ func _game_on(screen: Vector2) -> Node:
 	game.save_path = create_temp_dir("large_text").path_join("none.json")
 	viewport.add_child(game)
 	await get_tree().process_frame
-	TextSize.apply(get_tree(), true)
+	TextSize.apply(get_tree(), large)
 	return game
