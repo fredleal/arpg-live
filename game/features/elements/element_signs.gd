@@ -28,6 +28,8 @@ var world: World
 func _ready() -> void:
 	# After the camera has moved, as the health bars.
 	process_priority = 1
+	# Painted while the scene loads, not at the first mark of a fight.
+	ElementIcons.atlas()
 
 
 func _process(_delta: float) -> void:

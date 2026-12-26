@@ -101,6 +101,19 @@ func test_every_kind_has_one_voice_and_all_together_stay_under_full_volume() -> 
 	)
 
 
+func test_the_hit_and_the_reactions_share_one_voice_so_that_they_never_add_up() -> void:
+	for kind in FightSounds.KIND_OF_REACTION:
+		assert_object(_sounds.voice(kind)).is_same(_sounds.voice(SoundMaker.Kind.HIT))
+
+
+func test_a_hit_does_not_cut_off_a_reaction_that_is_still_heard() -> void:
+	_sounds.play(SoundMaker.Kind.EXPLODE)
+	_sounds.play(SoundMaker.Kind.HIT)
+	_sounds.play(SoundMaker.Kind.FREEZE)
+
+	assert_array(_played).contains_exactly([SoundMaker.Kind.EXPLODE, SoundMaker.Kind.FREEZE])
+
+
 func test_listening_does_not_change_the_fight() -> void:
 	_world.send(SimCommand.attack(_hero, _enemy))
 	for tick in 10:

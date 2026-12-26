@@ -18,8 +18,8 @@ enum Kind {
 }
 
 ## The loudest a sample of each kind gets, of full volume. A fight plays at most one of each, and
-## it is won or lost, the exit opens instead of a death, and one reaction is heard instead of the
-## hits. So together they never pass full volume.
+## it is won or lost, the exit opens instead of a death, and the reactions share the player of the
+## hit, so that one of them is heard instead of it. So together they never pass full volume.
 const PEAKS: Dictionary[Kind, float] = {
 	Kind.HIT: 0.25,
 	Kind.PREPARE: 0.15,
