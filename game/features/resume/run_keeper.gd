@@ -19,6 +19,8 @@ var _floor: Simulation
 var _places: Dictionary[Vector2, bool] = {}
 ## Whether what is kept is the run of now.
 var _is_kept := false
+## The menu that offers the kept run, or null before `offer`.
+var _menu: GameMenu
 var _tab := TabWatch.new()
 
 
@@ -84,6 +86,7 @@ func go_on(descent: DungeonDescent, left: KeptRun) -> int:
 
 ## Makes the title of `menu` offer the kept run, and drops it when another run is chosen there.
 func offer(menu: GameMenu) -> void:
+	_menu = menu
 	menu.offers_kept_run = not KeptStore.read(path).is_empty()
 	menu.kept_run_chosen.connect(_open.bind(menu))
 	menu.new_dungeon_chosen.connect(_replace.bind(menu))
@@ -121,6 +124,9 @@ func _replace(menu: GameMenu) -> void:
 func _on_tick(_events: Array[SimEvent]) -> void:
 	if _descent == null or _world.simulation != _descent.simulation:
 		return
+	# From now on "Continue" on the title means this run, not an older kept one.
+	if _menu:
+		_menu.offers_kept_run = false
 	if _floor != _descent.simulation:
 		_floor = _descent.simulation
 		_places.clear()

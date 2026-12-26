@@ -150,6 +150,21 @@ func test_a_new_dungeon_drops_the_kept_run() -> void:
 	await get_tree().process_frame
 
 
+func test_the_title_of_a_run_in_play_does_not_offer_an_older_kept_one() -> void:
+	var game := _open()
+	_play(game, 30)
+	_leave(game)
+	await _close(game)
+
+	var next := _open()
+	# As with `?seed=`, which skips the title: the new run is played with the kept one still there.
+	_play(next, 30)
+	_menu(next).show_screen(GameMenu.Screen.TITLE)
+
+	assert_str(_button(next, "Continue").text).is_equal("CONTINUE")
+	await get_tree().process_frame
+
+
 func test_a_run_that_has_not_begun_does_not_replace_the_kept_one() -> void:
 	var game := _open()
 	_play(game, 30)
