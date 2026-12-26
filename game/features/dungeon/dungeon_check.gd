@@ -4,10 +4,13 @@ extends SceneTree
 
 const RULES: DungeonRules = DungeonDescent.RULES
 const FLOORS: RunFloors = DungeonDescent.FLOORS
-## Every floor of 10,000 seeds takes about 50 s on 4 processors.
-const LIMIT_SECONDS := 120.0
-## The most that making one dungeon may take, on average, on a processor that all of them share.
-const LIMIT_MS_PER_DUNGEON := 20.0
+## The most that making one dungeon may take on average, in yardsticks. All processors work at once
+## and the yardstick is one alone, so it takes about 0.1: about four times that, so that a ten times
+## slower one fails.
+const LIMIT_PER_DUNGEON := 0.4
+## The same for making and checking one, which bounds the whole check. It takes about 0.2, half of
+## it the check, so a ten times slower fault check fails too.
+const LIMIT_PER_CHECK := 0.7
 
 
 func _init() -> void:
@@ -33,6 +36,7 @@ func _problem() -> String:
 
 
 func _check(count: int) -> bool:
+	var yardstick := Yardstick.usec()
 	var started := Time.get_ticks_msec()
 	var found: Array[Dictionary] = []
 	found.resize(count)
@@ -40,21 +44,42 @@ func _check(count: int) -> bool:
 	var group := WorkerThreadPool.add_group_task(check, count, -1, true)
 	WorkerThreadPool.wait_for_group_task_completion(group)
 	var seconds := (Time.get_ticks_msec() - started) / 1000.0
+	print("Checked %d seeds in %.1f s" % [count, seconds])
+	var fast := _fast_enough(found, yardstick)
+	return _faultless(found) and fast
+
+
+## Prints the faults of each seed.
+func _faultless(found: Array[Dictionary]) -> bool:
 	var failed := 0
-	var making := 0
-	for index in count:
-		making += found[index]["usec"]
+	for index in found.size():
 		if not found[index]["faults"].is_empty():
 			failed += 1
 			printerr("Seed %d: %s" % [index + 1, ", ".join(found[index]["faults"])])
-	var milliseconds := making / 1000.0 / (count * FLOORS.count())
-	print("Checked %d seeds in %.1f s: %d with faults" % [count, seconds, failed])
-	print("Making a dungeon took %.2f ms on average" % milliseconds)
-	return failed == 0 and seconds < LIMIT_SECONDS and milliseconds < LIMIT_MS_PER_DUNGEON
+	print("%d seeds with faults" % failed)
+	return failed == 0
 
 
-## The `faults` of every floor of the run of `seed_value`, and the `usec` it took to make them.
+func _fast_enough(found: Array[Dictionary], yardstick: int) -> bool:
+	var making := 0
+	var checking := 0
+	for run in found:
+		making += run["usec"]
+		checking += run["whole_usec"]
+	var dungeons := float(found.size() * FLOORS.count())
+	var after := Yardstick.usec()
+	var yardsticks := Yardstick.count(making / dungeons, yardstick, after)
+	var whole := Yardstick.count(checking / dungeons, yardstick, after)
+	var milliseconds := making / 1000.0 / dungeons
+	print("Making a dungeon took %.2f ms on average, %.3f yardsticks" % [milliseconds, yardsticks])
+	print("Making and checking one took %.3f yardsticks on average" % whole)
+	return yardsticks < LIMIT_PER_DUNGEON and whole < LIMIT_PER_CHECK
+
+
+## The `faults` of every floor of the run of `seed_value`, the `usec` it took to make them and the
+## `whole_usec` with the check.
 func _check_run(seed_value: int) -> Dictionary:
+	var started := Time.get_ticks_usec()
 	var faults := PackedStringArray()
 	var making := 0
 	for floor_number in range(1, FLOORS.count() + 1):
@@ -63,4 +88,5 @@ func _check_run(seed_value: int) -> Dictionary:
 		making += Time.get_ticks_usec() - before
 		for fault: String in DungeonFaults.of(FLOORS.rules(RULES, floor_number), dungeon):
 			faults.append("floor %d: %s" % [floor_number, fault])
-	return {"faults": faults, "usec": making}
+	var whole := Time.get_ticks_usec() - started
+	return {"faults": faults, "usec": making, "whole_usec": whole}
