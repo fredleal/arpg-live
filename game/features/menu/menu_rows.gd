@@ -37,6 +37,8 @@ static func add_to(parent: Node, button_name: String, text: String, pressed: Cal
 	button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	button.add_theme_font_size_override("font_size", 36)
 	button.add_theme_stylebox_override("focus", SELECTED)
-	button.pressed.connect(pressed)
+	# Without one, the caller watches the button itself, such as with `DeafTime`.
+	if pressed.is_valid():
+		button.pressed.connect(pressed)
 	parent.add_child(button)
 	return button

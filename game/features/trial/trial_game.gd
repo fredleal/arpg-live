@@ -2,8 +2,6 @@ extends Node
 ## The companion prototype: one tap for the companion, one for the element of the hero, the run,
 ## and then how it went with a button to play again.
 
-## A player still attacking would not read the end, so its button comes a moment later.
-const DEAF_SECONDS := 0.5
 const RUN: PackedScene = preload("res://features/trial/trial_run.tscn")
 const COMPANIONS: Array[String] = ["fairy", "robot", "healer"]
 const ELEMENTS: Array[String] = ["water", "lightning", "fire"]
@@ -55,7 +53,8 @@ func _show_end(result: Outcome.Result, ticks: int, reactions: int) -> void:
 	_open("YOU_WON" if result == Outcome.Result.WON else "YOU_LOST")
 	_rows.add_text(tr("RUN_TIME") % RunText.time(ticks))
 	_rows.add_text(tr("TRIAL_REACTIONS") % reactions)
-	await get_tree().create_timer(DEAF_SECONDS).timeout
+	# A player still attacking would not read the end, so its button comes a moment later.
+	await get_tree().create_timer(DeafTime.SECONDS).timeout
 	_rows.add_button("Again", "TRIAL_AGAIN", choose_companion)
 	_focus_first()
 

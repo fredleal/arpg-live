@@ -48,7 +48,7 @@ func test_the_end_message_is_selected_and_restarts_with_a_key_or_a_button() -> v
 		hud.set_process(false)
 		device.call()
 		assert_int(restarts.size()).is_equal(0)
-		hud.advance(FightHud.DEAF_SECONDS)
+		hud.advance(DeafTime.SECONDS)
 		device.call()
 		assert_int(restarts.size()).is_equal(1)
 
