@@ -10,6 +10,8 @@ const OWN_TARGET := "own target"
 const FRIENDLY_TARGET := "friendly target"
 const HELD := "held"
 const BLIND := "blind"
+const CHOOSING := "choosing a power-up"
+const NOT_OFFERED := "not offered"
 const NO_ATTACK := "no attack"
 const DEVELOPER_OFF := "developer commands off"
 const NO_PICKUP := "no pickup"
@@ -43,11 +45,15 @@ const REASONS: Array[String] = [
 	FRIENDLY_TARGET,
 	HELD,
 	BLIND,
+	CHOOSING,
+	NOT_OFFERED,
 ]
 
 
 ## The reason to ignore the command, or an empty text when the simulation obeys it.
 static func why_ignored(simulation: Simulation, command: SimCommand) -> String:
+	if command.kind == SimCommand.Kind.CHOOSE or PowerUpRules.is_waiting(simulation):
+		return PowerUpRules.why_ignored(simulation, command)
 	var played := [SimCommand.Kind.ORDER, SimCommand.Kind.DASH, SimCommand.Kind.DRINK]
 	if command.kind not in played + [SimCommand.Kind.BLOW]:
 		if not simulation.allows_developer:
@@ -55,10 +61,8 @@ static func why_ignored(simulation: Simulation, command: SimCommand) -> String:
 		if command.kind == SimCommand.Kind.ADD_ACTOR:
 			return ""
 	var subject := simulation.actor(command.actor)
-	if subject == null:
-		return UNKNOWN_ACTOR
-	if subject.health.is_dead():
-		return DEAD_ACTOR
+	if subject == null or subject.health.is_dead():
+		return UNKNOWN_ACTOR if subject == null else DEAD_ACTOR
 	if command.kind == SimCommand.Kind.DRINK:
 		return _why_no_drink(subject)
 	return _why_no_order(simulation, subject, command)

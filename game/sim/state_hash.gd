@@ -20,8 +20,9 @@ static func text(simulation: Simulation) -> String:
 		_targets(simulation) + _charges(simulation) + _potions(simulation) + _dashes(simulation)
 	)
 	var items := _items(simulation) + _chests(simulation)
-	lines += _blows(simulation) + _elements(simulation) + items
-	return lines + _arrows(simulation) + _waves(simulation)
+	var skills := _blows(simulation) + _elements(simulation) + _power_ups(simulation)
+	lines += skills + items + _arrows(simulation)
+	return lines + _waves(simulation)
 
 
 ## SHA-256 of `text`, as 64 lowercase hexadecimal digits.
@@ -81,6 +82,16 @@ static func _blows(simulation: Simulation) -> String:
 	for each: SimActor in simulation.actors():
 		if each.blow_strike != 0 or simulation.tick_count < each.blow_ready:
 			lines += "blow %d %d %d\n" % [each.id, each.blow_strike, each.blow_ready]
+	return lines
+
+
+## Nothing in a run without an offer, for the same reason as `_items`.
+static func _power_ups(simulation: Simulation) -> String:
+	var lines := ""
+	for number: int in simulation.power_ups.offered:
+		lines += "offered %d\n" % number
+	for number: int in simulation.power_ups.taken:
+		lines += "power %d\n" % number
 	return lines
 
 

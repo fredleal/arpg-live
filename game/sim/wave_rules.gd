@@ -1,6 +1,6 @@
 class_name WaveRules
 extends RefCounted
-## Rooms that shut behind the hero and send waves of enemies until all are dead (ADR 0048).
+## Rooms that shut behind the hero and send waves of enemies until all are dead (ADR 0049).
 
 
 ## One tick of every room, after the actors have acted.

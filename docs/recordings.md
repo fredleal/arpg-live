@@ -95,6 +95,8 @@ arrow <id> <x> <y> <end x> <end y>
 - After those, for each living actor, in order of actor, what of this has not run out: `mark <id> <element> <tick>`,
   `frozen <id> <tick>`, `shocked <id> <tick>` (stunned by a reaction), `blind <id> <tick>`, each with the first tick
   on which it is over, and `burn <id> <damage> <every> <next tick> <last tick> <by>`. A run without elements has none.
+- After those, `offered <number>` for each power-up card offered now, in the order drawn, and `power <number>` for each
+  one taken, in the order taken. A run without an offer has none.
 - A run with items has more lines after all of those: `worn <id> <kind> <name>` for each worn item, in order of actor,
   then weapon, armor and charm; then `item <x> <y> <kind> <name>` for each item on the floor, in the order they
   got there. `kind` is as in
