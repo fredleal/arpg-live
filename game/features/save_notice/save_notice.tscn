@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://features/save_notice/save_notice.gd" id="1_notice"]
+
+[sub_resource type="StyleBoxFlat" id="back"]
+content_margin_left = 16.0
+content_margin_top = 8.0
+content_margin_right = 16.0
+content_margin_bottom = 8.0
+bg_color = Color(0.08, 0.09, 0.13, 1)
+
+[node name="SaveNotice" type="CanvasLayer"]
+process_mode = 3
+layer = 10
+script = ExtResource("1_notice")
+
+[node name="Box" type="MarginContainer" parent="."]
+visible = false
+offset_top = 8.0
+anchor_right = 1.0
+offset_bottom = 8.0
+grow_vertical = 1
+mouse_filter = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_right = 24
+
+[node name="Panel" type="PanelContainer" parent="Box"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("back")
+
+[node name="Text" type="Label" parent="Box/Panel"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+horizontal_alignment = 1
+autowrap_mode = 3

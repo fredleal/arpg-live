@@ -4,8 +4,13 @@ extends RefCounted
 ## keeps across reloads. The format is in `docs/save.md`.
 
 const PATH := "user://player.json"
+## Far above any real save; a longer file is refused unread, so that reading stays quick.
+const MAX_BYTES := 1_000_000
 ## One key for each part. A missing one starts empty.
 const PARTS: Array[String] = ["options", "last_seed", "dungeons_won", "worn", "best_times"]
+
+## Refused files that could not be moved beside. They are never written over.
+static var _unmoved: Array[String] = []
 
 ## The name of each option and its value: true or false, a number or a text.
 var options := {}
@@ -25,17 +30,29 @@ static func load_file(path: String = PATH) -> PlayerSave:
 	if not FileAccess.file_exists(path):
 		return PlayerSave.new()
 	var check := DataCheck.new()
-	var save := _parse(FileAccess.get_file_as_string(path), check)
+	var save := _parse(_read_text(path, check), check)
 	if check.errors.is_empty():
 		return save
 	var empty := PlayerSave.new()
 	empty.set_aside = _move_beside(path)
+	if empty.set_aside.is_empty():
+		_unmoved.append(path)
+	SaveNews.add(SaveNews.SET_ASIDE)
 	push_warning("The saved data was set aside. %s" % "; ".join(check.errors))
 	return empty
 
 
+## A failure is also news for the player.
 func save_file(path: String = PATH) -> Error:
-	var file := FileAccess.open(path, FileAccess.WRITE)
+	var error := ERR_FILE_CANT_WRITE if _unmoved.has(path) else _write(path)
+	if error != OK:
+		SaveNews.add(SaveNews.NOT_KEPT)
+	return error
+
+
+## Writes beside first: a full storage then leaves the old save whole.
+func _write(path: String) -> Error:
+	var file := FileAccess.open(path + ".new", FileAccess.WRITE)
 	if file == null:
 		return FileAccess.get_open_error()
 	var data := {
@@ -46,8 +63,13 @@ func save_file(path: String = PATH) -> Error:
 		"worn": LootData.write_worn(worn),
 		"best_times": best_times,
 	}
-	file.store_string(JSON.stringify(data, "  ", false, true) + "\n")
-	return file.get_error()
+	var text := JSON.stringify(data, "  ", false, true) + "\n"
+	file.store_string(text)
+	file.close()
+	# A full disk can fail only at the close, which tells nothing: read it back.
+	if FileAccess.get_file_as_string(path + ".new") != text:
+		return ERR_FILE_CANT_WRITE
+	return DirAccess.rename_absolute(path + ".new", path)
 
 
 ## Changes one option in the file and leaves the rest of it as it is.
@@ -105,13 +127,26 @@ static func upgrade(data: Dictionary, all_steps: Array[Callable]) -> Dictionary:
 	return result
 
 
+## The text of the file, or "" for one that is too large. Bytes that are no text print nothing.
+static func _read_text(path: String, check: DataCheck) -> String:
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null or file.get_length() > MAX_BYTES:
+		check.fail("save", "cannot be opened or is too large")
+		return ""
+	var printing := Engine.print_error_messages
+	Engine.print_error_messages = false
+	var text := file.get_buffer(file.get_length()).get_string_from_utf8()
+	Engine.print_error_messages = printing
+	return text
+
+
 static func _parse(text: String, check: DataCheck) -> PlayerSave:
-	# Unlike `JSON.parse_string`, this prints no error for a broken text.
-	var json := JSON.new()
-	if json.parse(text) != OK or not json.data is Dictionary:
+	# A broken text prints no error.
+	var data: Variant = DataCheck.parse_json(text)
+	# The engine writes some characters in a way that it cannot read, such as a vertical tab.
+	if not data is Dictionary or DataCheck.parse_json(JSON.stringify(data)) == null:
 		check.fail("save", "is not a JSON object")
 		return null
-	var data: Dictionary = json.data
 	var version := check.integer(data, "version", "save")
 	if version < 1 or version > newest(steps()):
 		check.fail("save", "version %d is unknown" % version)
