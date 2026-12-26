@@ -1,0 +1,33 @@
+class_name TextSize
+## The larger text of the options: every label and button writes larger, also those made later.
+## Only the text grows, not the buttons of a fight: there is no room for larger ones upright.
+
+const SCALE := 1.25
+## Text of this size and larger, such as a title, stays: it is already large.
+const LARGE_ALREADY := 40
+## Where a control keeps its own size.
+const META := &"normal_font_size"
+
+static var _large := false
+
+
+static func apply(tree: SceneTree, large: bool) -> void:
+	_large = large
+	if not tree.node_added.is_connected(_resize):
+		tree.node_added.connect(_resize)
+	for each: Node in tree.root.find_children("*", "Control", true, false):
+		_resize(each)
+
+
+static func _resize(node: Node) -> void:
+	if not (node is Label or node is Button):
+		return
+	var control: Control = node
+	if not (_large or control.has_meta(META)):
+		return
+	if not control.has_meta(META):
+		control.set_meta(META, control.get_theme_font_size("font_size"))
+	var normal: int = control.get_meta(META)
+	var grows := _large and normal < LARGE_ALREADY
+	var size := roundi(normal * SCALE) if grows else normal
+	control.add_theme_font_size_override("font_size", size)

@@ -17,6 +17,6 @@ static func keep(done_set: int, path: String) -> void:
 
 
 ## The button of the options that shows all hints again.
-static func add_button(rows: MenuRows, path: String) -> void:
-	var button := rows.add_button("Hints", "SHOW_HINTS", keep.bind(0, path))
+static func add_button(parent: Node, path: String) -> void:
+	var button := MenuRows.add_to(parent, "Hints", "SHOW_HINTS", keep.bind(0, path))
 	button.pressed.connect(button.set_text.bind("HINTS_AGAIN"))

@@ -10,8 +10,6 @@ signal closed
 
 enum Screen { NONE, TITLE, PAUSE, OPTIONS, SEED }
 
-const VOLUME_STEP := 10
-
 ## Where the options are kept.
 var options_path := PlayerSave.PATH
 var screen := Screen.NONE
@@ -145,13 +143,9 @@ func _fill_pause() -> void:
 func _fill_options() -> void:
 	_rows.add_text("OPTIONS", 56)
 	_rows.add_text(tr("VOLUME") % _options.volume)
-	_rows.add_button("Quieter", "QUIETER", _change_volume.bind(-VOLUME_STEP))
-	_rows.add_button("Louder", "LOUDER", _change_volume.bind(VOLUME_STEP))
-	_rows.add_button("Language", "LANGUAGE", _change_language)
-	if GameOptions.full_screen_allowed():
-		var state := "FULL_SCREEN_ON" if _options.full_screen else "FULL_SCREEN_OFF"
-		_rows.add_button("FullScreen", state, _change_full_screen)
-	HintMemory.add_button(_rows, options_path)
+	var grid := OptionGrid.new(_options, options_path)
+	grid.changed.connect(_keep)
+	_rows.add_child(grid)
 	_rows.add_button("Back", "BACK", back)
 
 
@@ -175,22 +169,6 @@ func _play(choose: Callable) -> void:
 func _open_options() -> void:
 	_options_from = screen
 	show_screen(Screen.OPTIONS)
-
-
-func _change_volume(by: int) -> void:
-	_options.volume = clampi(_options.volume + by, 0, 100)
-	_keep()
-
-
-func _change_language() -> void:
-	_options.change_language()
-	_keep()
-
-
-func _change_full_screen() -> void:
-	_options.full_screen = not _options.full_screen
-	GameOptions.show_full_screen(_options.full_screen)
-	_keep()
 
 
 func _keep() -> void:

@@ -74,6 +74,8 @@ LANGUAGE,Language: English,Idioma: Português
 FULL_SCREEN_ON,Full screen: on,Tela cheia: ligada
 FULL_SCREEN_OFF,Full screen: off,Tela cheia: desligada
 BACK,Back,Voltar
+TEXT_NORMAL,Text size: normal,Tamanho do texto: normal
+TEXT_LARGE,Text size: large,Tamanho do texto: grande
 START,Start,Começar
 PAUSE_SIGN,II,II
 Keen blade,Keen blade,Lâmina afiada
