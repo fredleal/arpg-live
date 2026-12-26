@@ -78,7 +78,7 @@ static func is_free(body: SimActor, at: Vector2, others: Array[SimActor]) -> boo
 ## Whether two actors would both stay in their rooms and be clear of all the others after they trade
 ## places. A room would pull one that left it back, onto the other.
 static func _can_swap(simulation: Simulation, walker: SimActor, blocker: SimActor) -> bool:
-	if not (_has_room_for(walker, blocker.position) and _has_room_for(blocker, walker.position)):
+	if not (walker.is_in_room(blocker.position) and blocker.is_in_room(walker.position)):
 		return false
 	var around_blocker := obstacles(simulation, walker, blocker.position, 0.0)
 	var around_walker := obstacles(simulation, blocker, walker.position, 0.0)
@@ -88,11 +88,6 @@ static func _can_swap(simulation: Simulation, walker: SimActor, blocker: SimActo
 		is_free(walker, blocker.position, around_blocker)
 		and is_free(blocker, walker.position, around_walker)
 	)
-
-
-static func _has_room_for(body: SimActor, at: Vector2) -> bool:
-	var room := body.room.grow(Simulation.ARRIVAL_TOLERANCE)
-	return not body.room.has_area() or room.has_point(at)
 
 
 ## The nearest living body that a step to `at` would overlap too much. A step that does not come

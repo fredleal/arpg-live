@@ -90,7 +90,6 @@ static func _lane_end(simulation: Simulation, charger: SimActor, full: Vector2) 
 
 
 static func _is_open(simulation: Simulation, charger: SimActor, to: Vector2) -> bool:
-	var room := charger.room.grow(Simulation.ARRIVAL_TOLERANCE)
-	if charger.room.has_area() and not room.has_point(to):
+	if not charger.is_in_room(to):
 		return false
 	return simulation.inside_bounds(to) == to and simulation.sees(charger.position, to)
