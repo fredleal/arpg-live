@@ -6,6 +6,8 @@ extends DungeonViews
 var save_path := PlayerSave.PATH
 ## Whether the published game begins on its title. Other tests of the game turn it off.
 var shows_title := true
+## What the address says after the `?`. A browser gives it, and tests set it.
+var address_query := ""
 
 var _progress: DungeonProgress
 ## The class that the address asks for, and the one of the run that is played.
@@ -25,7 +27,7 @@ var _keeper: RunKeeper
 
 
 func _ready() -> void:
-	var query := BrowserAddress.new().query() if OS.has_feature("web") else ""
+	var query := BrowserAddress.new().query() if OS.has_feature("web") else address_query
 	_world.opens_any_run = true
 	_world.ticked.connect(_on_tick)
 	_orders.world = _world
@@ -101,8 +103,9 @@ func _set_up_menu(query: String) -> void:
 	_menu.closed.connect(_action.release)
 	_keeper.chosen.connect(_on_kept_run)
 	_keeper.offer(_menu)
-	if shows_title and GameMenu.begins_on_title(query, _menu.offers_kept_run):
-		_menu.show_screen(GameMenu.Screen.TITLE)
+	var first := LinkQuestion.first_screen(query, _menu.offers_kept_run)
+	if shows_title and first != GameMenu.Screen.NONE:
+		_menu.show_screen(first)
 
 
 func _on_kept_run(kept: KeptRun) -> void:

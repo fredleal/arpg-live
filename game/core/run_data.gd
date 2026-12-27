@@ -146,7 +146,7 @@ func _read_actors(actors: Array, check: DataCheck) -> void:
 	var places: Array[Vector2] = []
 	for index in actors.size():
 		var where := "actor %d" % (index + 1)
-		var data := check.object(actors[index], where, ActorData.KEYS, ActorData.OPTIONAL_KEYS)
+		var data := check.object(actors[index], where, ActorData.KEYS, ActorData.RUN_KEYS)
 		read.append(data)
 		kinds.append(ActorData.read_stats(data, where, check))
 		places.append(check.point(data, "position", where))
@@ -166,8 +166,8 @@ func _read_actors(actors: Array, check: DataCheck) -> void:
 ## What an actor that was added has besides its stats and place.
 func _read_extras(id: int, data: Dictionary, check: DataCheck, hunts: Dictionary[int, int]) -> void:
 	var where := "actor %d" % id
-	for item: Item in ActorData.read_worn(data, where, check):
-		simulation.actor(id).wear(item)
+	for item: Item in ActorData.read_brought(data, where, check):
+		Loot.give(simulation.actor(id), item)
 	if data.has("room"):
 		_read_room(id, data, where, check)
 	if data.has("hunts"):

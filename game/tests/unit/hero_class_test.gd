@@ -110,6 +110,15 @@ func test_the_published_game_plays_the_warrior_with_its_sword() -> void:
 	assert_bool((game.get_node("Quick/Layer/Button") as Control).visible).is_true()
 
 
+func test_a_class_link_does_not_replace_a_kept_run_unasked() -> void:
+	var screens := {
+		"?class=rogue": GameMenu.Screen.TITLE, "?class=rogue&seed=3": GameMenu.Screen.LINK
+	}
+	for query: String in screens:
+		assert_int(LinkQuestion.first_screen(query, true)).is_equal(screens[query])
+		assert_int(LinkQuestion.first_screen(query, false)).is_equal(GameMenu.Screen.NONE)
+
+
 func _kept(simulation: Simulation) -> KeptRun:
 	var run := KeptRun.new()
 	run.simulation = simulation

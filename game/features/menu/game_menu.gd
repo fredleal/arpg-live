@@ -7,10 +7,12 @@ signal new_dungeon_chosen
 signal seed_chosen(seed_value: int)
 ## The player wants to go on with the run of an earlier visit.
 signal kept_run_chosen
+## The player wants the seed of the link, and with it the end of the kept run.
+signal link_seed_chosen
 ## The run goes on.
 signal closed
 
-enum Screen { NONE, TITLE, PAUSE, OPTIONS, SEED }
+enum Screen { NONE, TITLE, PAUSE, OPTIONS, SEED, LINK }
 
 ## Where the options are kept.
 var options_path := PlayerSave.PATH
@@ -66,14 +68,6 @@ static func skips_title(address_query: String) -> bool:
 		func(key: String) -> bool:
 			return not BrowserAddress.parameter(address_query, key).is_empty()
 	)
-
-
-## A `?class=` link alone must not replace a kept run unasked, so the title offers it first.
-static func begins_on_title(address_query: String, is_kept: bool) -> bool:
-	var class_alone := ["seed", "scene"].all(
-		func(key: String) -> bool: return BrowserAddress.parameter(address_query, key).is_empty()
-	)
-	return not skips_title(address_query) or (is_kept and class_alone)
 
 
 ## Reads the kept options and applies them.
@@ -137,6 +131,8 @@ func _fill() -> void:
 			_fill_options()
 		Screen.SEED:
 			_fill_seed()
+		Screen.LINK:
+			_fill_link()
 
 
 func _fill_title() -> void:
@@ -174,6 +170,11 @@ func _fill_seed() -> void:
 	pad.chosen.connect(func(value: int) -> void: _play(seed_chosen.emit.bind(value)))
 	_rows.add_child(pad)
 	_rows.add_button("Back", "BACK", back)
+
+
+func _fill_link() -> void:
+	var go_on := _play.bind(kept_run_chosen.emit)
+	_rows.add_child(LinkQuestion.new(go_on, _play.bind(link_seed_chosen.emit)))
 
 
 ## Leaves the title for a run, after `choose` has set it up.
