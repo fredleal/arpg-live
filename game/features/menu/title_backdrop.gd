@@ -65,9 +65,8 @@ func light_at() -> Vector3:
 
 
 func _build(view: SubViewport) -> void:
-	for block: Array in BLOCKS:
-		_add_block(view, block[0], block[1], STONE)
-	_add_block(view, Vector3(0, 1.8, -1.6), Vector3(2.8, 3.8, 0.2), DARK)
+	view.add_child(_joined(BLOCKS, STONE))
+	view.add_child(_joined([[Vector3(0, 1.8, -1.6), Vector3(2.8, 3.8, 0.2)]], DARK))
 	var camera := Camera3D.new()
 	camera.fov = 55.0
 	camera.position = Vector3(0, 2.0, 6.0)
@@ -83,13 +82,16 @@ func _build(view: SubViewport) -> void:
 	view.add_child(_light)
 
 
-static func _add_block(view: SubViewport, at: Vector3, size: Vector3, color: Color) -> void:
+## The blocks of one colour as one mesh, which is drawn at once.
+static func _joined(blocks: Array, color: Color) -> MeshInstance3D:
+	var tool := SurfaceTool.new()
 	var box := BoxMesh.new()
-	box.size = size
+	for block: Array in blocks:
+		box.size = block[1]
+		tool.append_from(box, 0, Transform3D(Basis.IDENTITY, block[0]))
 	var material := StandardMaterial3D.new()
 	material.albedo_color = color
-	box.material = material
-	var block := MeshInstance3D.new()
-	block.mesh = box
-	block.position = at
-	view.add_child(block)
+	tool.set_material(material)
+	var mesh := MeshInstance3D.new()
+	mesh.mesh = tool.commit()
+	return mesh
