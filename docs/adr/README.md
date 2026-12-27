@@ -63,3 +63,4 @@
 | [0058](0058-attack-on-the-move.md) | The hero attacks while it walks | Accepted |
 
 New ADRs copy the structure of an existing one: Status, Date, Context, Decision, Alternatives considered, Rationale.
+| [0060](0060-skill-bar.md) | Four skills on a bar | Accepted |

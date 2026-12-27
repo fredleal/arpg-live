@@ -24,6 +24,10 @@ const CONTROLS: PackedStringArray = [
 	"Dash/Layer/Button",
 	"Blow/Layer/Button",
 	"FightSounds/Buttons/Sound",
+	"Skills/Skill1",
+	"Skills/Skill2",
+	"Skills/Skill3",
+	"Skills/Skill4",
 	"Box",
 	"LootView/Hud/Panel",
 ]

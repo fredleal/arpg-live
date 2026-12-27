@@ -4,7 +4,7 @@ extends RefCounted
 
 const KEYS: Array[String] = ["position", "speed", "max_health", "detection", "attack"]
 ## At the start of a run only: an enemy of a wave carries nothing.
-const RUN_KEYS: Array[String] = OPTIONAL_KEYS + ["carries"]
+const RUN_KEYS: Array[String] = OPTIONAL_KEYS + ["carries", "open_skills", "filled"]
 const OPTIONAL_KEYS: Array[String] = [
 	"hunts",
 	"body_radius",
@@ -20,6 +20,8 @@ const OPTIONAL_KEYS: Array[String] = [
 	"blow",
 	"quick",
 	"abilities",
+	"skills",
+	"hit_refund_ticks",
 	"side",
 	"seeks",
 ]
@@ -71,9 +73,11 @@ static func read_stats(data: Dictionary, where: String, check: DataCheck) -> Act
 	return stats
 
 
-## What the actor wears and carries at the start.
-static func read_brought(data: Dictionary, where: String, check: DataCheck) -> Array[Item]:
-	return LootData.read_brought(data, where, check)
+## What the actor wears and carries at the start, and the locks and charge of its skills.
+static func read_start(actor: SimActor, data: Dictionary, where: String, check: DataCheck) -> void:
+	for item: Item in LootData.read_brought(data, where, check):
+		Loot.give(actor, item)
+	AbilityData.read_state(actor, data, where, check)
 
 
 static func read_attack(
@@ -113,13 +117,6 @@ static func _read_shape(
 	ArcData.read_into(attack, data, where, check)
 	StrideData.read_into(attack, data, where, name, check)
 	AbilityData.read_shape(attack, data, where, name, check)
-
-
-static func _check_directions(attack: AttackStats, where: String, check: DataCheck) -> void:
-	if attack.directions > 0 and ArrowRules.AROUND.size() % attack.directions != 0:
-		check.fail(where, "'directions' must be 0, 1, 2, 4 or 8")
-	if attack.directions > 1 and (attack.arrow_speed <= 0.0 or attack.prepare_ticks <= 0):
-		check.fail(where, "'directions' above 1 needs 'arrow_speed' and 'prepare_ticks'")
 
 
 ## A `prey` of 0 means that the actor hunts nobody.
@@ -166,6 +163,7 @@ static func _write_extras(stats: ActorStats, data: Dictionary) -> void:
 		data["quick"] = attack_data(stats.quick)
 	if not AbilityData.named(stats).is_empty():
 		data["abilities"] = AbilityData.named(stats)
+	AbilityData.write_bar(stats, data)
 
 
 ## An actor without an attack, such as a training target, is written with all zeros.

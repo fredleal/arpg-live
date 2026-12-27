@@ -38,6 +38,7 @@ static func damage(
 		var element := PowerUpRules.element_of(simulation, attacker, used.element)
 		ElementRules.mark(simulation, target, element)
 	hurt(simulation, attacker.id, target, attacker.damage(used) + extra)
+	SkillRules.refund(simulation, attacker, used)
 
 
 ## `amount` less the armor comes off the shield and then the health of `target`, on the account of

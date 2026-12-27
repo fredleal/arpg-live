@@ -7,9 +7,9 @@ static func obey(simulation: Simulation, command: SimCommand) -> void:
 	match command.kind:
 		SimCommand.Kind.ORDER:
 			_give(simulation, command)
-		SimCommand.Kind.USE:
+		SimCommand.Kind.USE, SimCommand.Kind.SKILL:
 			var user := simulation.actor(command.actor)
-			user.stats.command(command.skill).use(simulation, user, command)
+			user.stats.used_by(command).use(simulation, user, command)
 		_:
 			DeveloperCommands.apply(simulation, command)
 

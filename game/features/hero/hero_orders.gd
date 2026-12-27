@@ -60,6 +60,11 @@ func quick() -> void:
 	world.send(SimCommand.quick(actor_id))
 
 
+## The skill in `slot` of the bar, from 1. What the hero was doing goes on.
+func skill(slot: int) -> void:
+	world.send(SimCommand.skill_at(actor_id, slot))
+
+
 ## A blow at an aim, which only a spell has.
 func cast(point: Vector2) -> void:
 	world.send(SimCommand.cast(actor_id, point.snapped(PRECISION)))

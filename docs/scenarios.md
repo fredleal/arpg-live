@@ -152,6 +152,11 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
       goes on. For `walk_ticks` ticks after a hit the actor walks at `walk_percent`.
     - With `step` (meters) a hit takes a short step toward its target. Walls, the room and bodies stop it. It does not
       end where an enemy's preparation, charge or arrow would hit, unless the actor walks a `move` toward that side.
+  - `skills` (optional): the skills of the bar from slot 1, by name as in `abilities` (ADR 0060). `skill` uses the one of a
+    slot and `use` the one of a name. `hit_refund_ticks` (optional) is what each swing of the basic `attack` that lands
+    takes off their cooldowns, once a tick. A skill without a clock fills with defeated enemies, and says so with a
+    `full` event. `open_skills` and `filled` (optional, only at the start of a run) are how many slots are open and
+    how many enemies it has filled with.
   - `abilities` (optional): the names of the other abilities it can use on command (ADR 0059), each the name of a file
     in `res://features/abilities/` or `res://tests/abilities/`. No path comes from data.
   - `quick` (optional): the second ability, written as `attack`, with exactly one of `arc_degrees` and `line_width`
@@ -235,6 +240,7 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
 - `developer` (optional, `true` or `false`, `false` without it): whether the simulation obeys developer commands.
 - `commands` (may be empty, or one packed string, see `docs/recordings.md`): `tick` (from 1), `actor`, and exactly one of `move` (`[x, y]`), `attack` (actor id),
   `dash` (`[x, y]`, a direction of any length; `[0, 0]` is taken as `[1, 0]`), `blow` (`true`, or `[x, y]` as the aim of a spell), `quick` (`true`),
+  `skill` (the slot of a skill, from 1, with an optional `at` as for `use`),
   `use` (the name of another ability, see `abilities`, with an optional `at` of `[x, y]` as its aim),
   `choose` (card number, see "Power-ups"),
   `take` (item id, see "Items"), `open` (chest id, see "Chests"), `drink` (`true`, see "Potions") or a developer command. Ids of actors that do not exist are allowed. Commands of the same tick apply in the order listed.
