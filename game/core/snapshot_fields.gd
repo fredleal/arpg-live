@@ -7,8 +7,9 @@ extends RefCounted
 const SAVED: Dictionary[String, String] = {
 	"Simulation":
 	(
-		"tick_count seed_value bounds floor_map exit_point exit_radius exit_guard close_attackers "
-		+ "allows_developer winner rng arrows floor_items items_laid chests waves reactions "
+		"tick_count seed_value hero_class bounds floor_map exit_point "
+		+ "exit_radius exit_guard close_attackers allows_developer winner rng arrows floor_items "
+		+ "items_laid chests waves reactions "
 		+ "companion power_ups rewards _actors"
 	),
 	"SimActor":
