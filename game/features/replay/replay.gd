@@ -14,6 +14,9 @@ const TAIL_TICKS := 60
 const FLOOR_VIEW := Vector2(18, 13)
 const DEFAULT_RECORDING := "res://tests/recordings/prototype_win.json"
 
+## The recording it opens with.
+@export_file("*.json") var opens := DEFAULT_RECORDING
+
 var _bodies: Dictionary[int, Node3D] = {}
 var _ticks := 0
 ## The recording on the screen, to start it again.
@@ -41,7 +44,7 @@ func _ready() -> void:
 	add_child(companion)
 	companion.follow(_world)
 	_hud.restart_requested.connect(func() -> void: open(_text))
-	open(FileAccess.get_file_as_string(DEFAULT_RECORDING))
+	open(FileAccess.get_file_as_string(opens))
 	if OS.has_feature("web"):
 		_listen_to_the_page()
 
@@ -128,9 +131,17 @@ func _add_body(actor_id: int) -> void:
 		var hero: Hero = HERO.instantiate()
 		add_child(hero)
 		hero.follow(_world, actor_id)
+		_dress(hero)
 		_bodies[actor_id] = hero
 	else:
 		_bodies[actor_id] = Enemy.add_to(self, _world, actor_id)
+
+
+## As the class of the run looks. The warrior is how the hero already looks.
+func _dress(hero: Hero) -> void:
+	var name := _world.simulation.hero_class
+	if not name.is_empty() and name != HeroClasses.WARRIOR:
+		hero.dress(HeroClasses.named(name).look)
 
 
 func _refresh_body(actor_id: int) -> void:

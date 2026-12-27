@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="Weapon" format=3]
+
+[ext_resource type="Script" path="res://sim/weapon.gd" id="weapon"]
+[ext_resource type="Script" path="res://sim/attack_stats.gd" id="attack"]
+
+[sub_resource type="Resource" id="basic"]
+script = ExtResource("attack")
+damage = 8
+reach = 7.0
+cooldown_ticks = 24
+arrow_speed = 18.0
+walk_percent = 70
+walk_ticks = 10
+
+[sub_resource type="Resource" id="heavy"]
+script = ExtResource("attack")
+damage = 24
+reach = 10.0
+cooldown_ticks = 30
+arrow_speed = 30.0
+pierce = -1
+line_width = 0.8
+walk_percent = 60
+hold_ticks = 36
+
+[resource]
+script = ExtResource("weapon")
+title = "WEAPON_BOW"
+attack = SubResource("basic")
+heavy = SubResource("heavy")

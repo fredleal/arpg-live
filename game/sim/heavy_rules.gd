@@ -78,6 +78,16 @@ static func _strike(simulation: Simulation, holder: SimActor, way: Vector2) -> v
 	var event := SimEvent.new(SimEvent.Kind.HEAVY, holder.id)
 	event.at = way
 	simulation.events.append(event)
+	# One with a speed is an arrow that flies down the line, and hits as it gets there.
+	if used.arrow_speed > 0.0:
+		ArrowRules.shoot(simulation, holder, used, [way] as Array[Vector2])
+		return
+	_break(simulation, holder, used, way)
+
+
+static func _break(
+	simulation: Simulation, holder: SimActor, used: AttackStats, way: Vector2
+) -> void:
 	var targets := reached(simulation, holder, way)
 	for target: SimActor in targets:
 		if not target.is_dashing(simulation.tick_count):

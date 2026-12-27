@@ -1,0 +1,94 @@
+{
+	"name": "A leap jumps 5 m back, where nothing hits, and shoots 3 arrows forward",
+	"seed": 1,
+	"bounds": [
+		-20,
+		-20,
+		40,
+		40
+	],
+	"ticks": 60,
+	"actors": [
+		{
+			"position": [
+				0,
+				0
+			],
+			"speed": 4,
+			"max_health": 75,
+			"detection": 0,
+			"attack": {
+				"damage": 0,
+				"reach": 0,
+				"cooldown_ticks": 0
+			},
+			"skills": [
+				"vault"
+			]
+		},
+		{
+			"position": [
+				4,
+				0
+			],
+			"speed": 0,
+			"max_health": 100,
+			"detection": 0,
+			"attack": {
+				"damage": 0,
+				"reach": 0,
+				"cooldown_ticks": 0
+			}
+		},
+		{
+			"position": [
+				1,
+				0
+			],
+			"speed": 0,
+			"max_health": 100,
+			"detection": 0,
+			"attack": {
+				"damage": 9,
+				"reach": 6,
+				"cooldown_ticks": 600
+			}
+		}
+	],
+	"commands": [
+		{
+			"tick": 1,
+			"actor": 1,
+			"skill": 1,
+			"at": [
+				4,
+				0
+			]
+		},
+		{
+			"tick": 2,
+			"actor": 3,
+			"attack": 1
+		}
+	],
+	"expect": [
+		{
+			"tick": 10,
+			"actor": 1,
+			"health": 75
+		},
+		{
+			"tick": 25,
+			"actor": 1,
+			"position": [
+				-5,
+				0
+			]
+		},
+		{
+			"tick": 60,
+			"actor": 3,
+			"health": 70
+		}
+	]
+}

@@ -19,6 +19,10 @@ enum Kind {
 	HEAVY_READY,
 	HEAVY,
 	FULL,
+	SNARE,
+	VOLLEY,
+	LEAP,
+	RAIN,
 }
 
 var kind: Kind
@@ -31,9 +35,12 @@ var actor: int
 var target: int
 ## Only for a hit.
 var damage: int
+## Only for a hit of an attack: which one.
+var used: AttackStats
 ## Only for a heal: the health that the target got back.
 var healing: int
-## Only for a burst: where it was. For a quick or a charged one: its direction, of length 1.
+## Where a burst, a snare or a rain was. For a volley or a leap: its direction.
+## For a quick or a charged one: its direction, of length 1.
 var at: Vector2
 ## Only for a reaction: what it is.
 var reaction: Reaction

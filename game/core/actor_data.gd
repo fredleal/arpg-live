@@ -38,6 +38,8 @@ const ATTACK_OPTIONAL: Array[String] = [
 	"element",
 	"arc_degrees",
 	"burst_radius",
+	"pierce",
+	"pierce_health",
 	"line_width",
 	"push",
 	"push_health",
@@ -99,10 +101,9 @@ static func read_attack(
 	attack.healing = check.integer(data, "healing", where)
 	ChargeData.read_into(attack, data, where, check)
 	_read_shape(attack, data, where, name, check)
-	attack.burst_radius = check.number(data, "burst_radius", where)
 	attack.element = ReactionData.read_element(data, where, check)
 	for key: String in data:
-		check.at_least(data, key, 0, where)
+		check.at_least(data, key, -int(key == "pierce"), where)
 	ArcData.check_directions(attack, where, check)
 	if name != "blow" and attack.burst_radius > 0.0 and attack.arrow_speed <= 0.0:
 		check.fail(where, "'burst_radius' needs 'arrow_speed', except in 'blow'")

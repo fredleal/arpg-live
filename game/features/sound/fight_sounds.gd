@@ -5,16 +5,6 @@ extends Node
 ## A sound began. Nothing begins while the sound is off.
 signal started(kind: SoundMaker.Kind)
 
-const KIND_OF: Dictionary[SimEvent.Kind, SoundMaker.Kind] = {
-	SimEvent.Kind.HIT: SoundMaker.Kind.HIT,
-	SimEvent.Kind.PREPARE: SoundMaker.Kind.PREPARE,
-	SimEvent.Kind.DEATH: SoundMaker.Kind.DEATH,
-	SimEvent.Kind.HEAL: SoundMaker.Kind.HEAL,
-	SimEvent.Kind.HEAVY_RAISE: SoundMaker.Kind.HEAVY_RAISE,
-	SimEvent.Kind.HEAVY_READY: SoundMaker.Kind.HEAVY_READY,
-}
-## These use the player of the heal, so that they never add up with it nor cut off a warning.
-const ON_THE_HEAL_VOICE: Array = [SoundMaker.Kind.HEAVY_RAISE, SoundMaker.Kind.HEAVY_READY]
 ## By `Reaction.Effect`.
 const KIND_OF_REACTION: Array[SoundMaker.Kind] = [
 	SoundMaker.Kind.FREEZE,
@@ -25,7 +15,17 @@ const KIND_OF_REACTION: Array[SoundMaker.Kind] = [
 	SoundMaker.Kind.BURN,
 ]
 
-## The hit on a group has these, and like the reactions is heard instead of the hits.
+## These use the player of the heal, so that they never add up with it nor cut off a warning.
+const ON_THE_HEAL_VOICE: Array = [
+	SoundMaker.Kind.HEAVY_RAISE,
+	SoundMaker.Kind.HEAVY_READY,
+	SoundMaker.Kind.SNARE,
+	SoundMaker.Kind.VOLLEY,
+	SoundMaker.Kind.LEAP,
+	SoundMaker.Kind.RAIN,
+]
+
+## The reactions and the hit on a group are heard instead of the hits.
 const ON_THE_HIT_VOICE: Array[SoundMaker.Kind] = [
 	SoundMaker.Kind.FREEZE,
 	SoundMaker.Kind.JUMP,
@@ -41,7 +41,7 @@ const ON_THE_HIT_VOICE: Array[SoundMaker.Kind] = [
 const ALONE_DB := -3.0
 const PER_MORE_DB := 1.0
 
-## Tests use another file, so that they keep the choice of the player.
+## Tests use another file, to keep the choice of the player.
 var choice_path := SoundChoice.PATH
 ## Whether winning this fight ends nothing, as on a floor with another one below: no sound of a win.
 var goes_on := false
@@ -51,9 +51,8 @@ var _hero_id: int
 var _over := false
 var _shut := false
 var _on := true
-## One player per kind, so that a sound that comes again starts over instead of adding up. The
-## reactions and hits on a group use the player of the hit: they last longer than a tick and must
-## not add up with it.
+## One player per kind, so that a sound that comes again starts over instead of adding up. Some
+## kinds use the player of another (`ON_THE_HIT_VOICE`, `ON_THE_HEAL_VOICE`).
 var _voices: Dictionary[SoundMaker.Kind, AudioStreamPlayer] = {}
 var _streams: Dictionary[SoundMaker.Kind, AudioStreamWAV] = {}
 
@@ -132,8 +131,9 @@ static func kinds_of(events: Array[SimEvent]) -> Dictionary[SoundMaker.Kind, int
 	var kinds: Dictionary[SoundMaker.Kind, int] = {}
 	var reaction: Reaction = null
 	for event: SimEvent in events:
-		if KIND_OF.has(event.kind):
-			kinds[KIND_OF[event.kind]] = kinds.get(KIND_OF[event.kind], 0) + 1
+		if SoundEvents.KIND_OF.has(event.kind):
+			var heard := SoundEvents.KIND_OF[event.kind]
+			kinds[heard] = kinds.get(heard, 0) + 1
 		elif event.kind == SimEvent.Kind.REACTION and reaction == null:
 			reaction = event.reaction
 	if reaction != null:

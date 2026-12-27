@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="HeroClass" format=3]
+
+[ext_resource type="Script" path="res://features/classes/hero_class.gd" id="1_class"]
+[ext_resource type="Resource" path="res://features/hero/archer_hero.tres" id="2_stats"]
+[ext_resource type="Resource" path="res://features/classes/weapons/bow.tres" id="3_weapon"]
+[ext_resource type="Resource" path="res://features/hero/looks/archer.tres" id="4_look"]
+
+[resource]
+script = ExtResource("1_class")
+names = Dictionary[String, String]({
+"en": "Archer",
+"pt": "Arqueiro"
+})
+stats = ExtResource("2_stats")
+weapon = ExtResource("3_weapon")
+skills = Array[String](["snare", "fan", "vault", "rain"])
+about = Dictionary[String, String]({
+"en": "Keeps them far away and never stands still.",
+"pt": "Mantém todos longe e nunca fica parado."
+})
+difficulty = 2
+look = ExtResource("4_look")

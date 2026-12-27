@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="RainSkill" format=3]
+
+[ext_resource type="Script" path="res://sim/rain_skill.gd" id="skill"]
+[ext_resource type="Script" path="res://sim/attack_stats.gd" id="attack"]
+
+[sub_resource type="Resource" id="attack"]
+script = ExtResource("attack")
+damage = 8
+reach = 8.0
+
+[resource]
+script = ExtResource("skill")
+title = "rain"
+attack = SubResource("attack")
+kills = 25
+radius = 2.5
+lasting_ticks = 180
+every_ticks = 30

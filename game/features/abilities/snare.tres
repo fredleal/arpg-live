@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="SnareSkill" format=3]
+
+[ext_resource type="Script" path="res://sim/snare_skill.gd" id="skill"]
+[ext_resource type="Script" path="res://sim/attack_stats.gd" id="attack"]
+
+[sub_resource type="Resource" id="attack"]
+script = ExtResource("attack")
+reach = 7.0
+cooldown_ticks = 180
+
+[resource]
+script = ExtResource("skill")
+title = "snare"
+attack = SubResource("attack")
+radius = 3.0
+hold_ticks = 90

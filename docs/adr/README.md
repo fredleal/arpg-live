@@ -64,5 +64,6 @@
 | [0060](0060-charged-attack.md) | Holding the basic attack makes a charged one | Accepted |
 | [0061](0061-skill-bar.md) | Four skills on a bar | Accepted |
 | [0062](0062-class-weapons.md) | A worn weapon can carry its own basic attack | Accepted |
+| [0063](0063-archer-skills.md) | The archer's arrows and skills | Accepted |
 
 New ADRs copy the structure of an existing one: Status, Date, Context, Decision, Alternatives considered, Rationale.

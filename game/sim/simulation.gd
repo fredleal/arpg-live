@@ -99,6 +99,7 @@ func step(commands: Array[SimCommand] = []) -> void:
 	for command: SimCommand in commands:
 		_obey(command)
 	ArrowRules.fly(self)
+	RainRules.fall(self)
 	CompanionRules.act(self)
 	for each: SimActor in near.living:
 		if not each.health.is_dead() and each.first_tick <= tick_count:
@@ -165,6 +166,8 @@ func _obey(command: SimCommand) -> void:
 func _act(each: SimActor) -> void:
 	if ElementRules.suffer(self, each):
 		each.held_since = 0
+		return
+	if tick_count < each.snared_until:
 		return
 	for ability: CommandAbility in each.stats.commands():
 		if ability.goes_on(self, each):

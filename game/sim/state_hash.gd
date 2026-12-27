@@ -103,6 +103,11 @@ static func _bar(simulation: Simulation) -> String:
 			lines += "filled %d %d\n" % [each.id, each.filled]
 		if each.open_skills < each.stats.skills.size():
 			lines += "open %d %d\n" % [each.id, each.open_skills]
+		if simulation.tick_count < each.snared_until:
+			lines += "snared %d %d\n" % [each.id, each.snared_until]
+		if each.rain != null:
+			var at := [millimeters(each.rain.at.x), millimeters(each.rain.at.y), each.rain.until]
+			lines += "rain %d %d %d %d\n" % ([each.id] + at)
 	return lines
 
 
@@ -156,6 +161,8 @@ static func _arrows(simulation: Simulation) -> String:
 		var at := [millimeters(arrow.position.x), millimeters(arrow.position.y)]
 		var to := [millimeters(arrow.end.x), millimeters(arrow.end.y)]
 		lines += "arrow %d %d %d %d %d\n" % ([arrow.shooter] + at + to)
+		for id: int in arrow.struck:
+			lines += "through %d\n" % id
 	return lines
 
 

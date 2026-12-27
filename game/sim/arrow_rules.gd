@@ -30,6 +30,22 @@ static func launch(simulation: Simulation, archer: SimActor, target: SimActor) -
 		simulation.arrows.append(Arrow.new(archer.id, archer.attack, archer.position, end))
 
 
+## One arrow of `used` in each direction of `ways`, from where the archer stands, as far as it
+## reaches.
+static func shoot(
+	simulation: Simulation, archer: SimActor, used: AttackStats, directions: Array[Vector2]
+) -> void:
+	for way: Vector2 in directions:
+		var end := archer.position + way * archer.reach(used)
+		simulation.arrows.append(Arrow.new(archer.id, used, archer.position, end))
+
+
+## `way` turned by `turn`, which holds the cosine and the sine of an angle: the simulation uses no
+## trigonometry.
+static func turned(way: Vector2, turn: Vector2) -> Vector2:
+	return Vector2(way.x * turn.x - way.y * turn.y, way.x * turn.y + way.y * turn.x)
+
+
 ## The direction from one point to another. On top of each other there is none, and any one will do.
 static func toward(from: Vector2, to: Vector2) -> Vector2:
 	var way := from.direction_to(to)
@@ -40,9 +56,7 @@ static func toward(from: Vector2, to: Vector2) -> Vector2:
 static func ways(aim: Vector2, count: int) -> Array[Vector2]:
 	var found: Array[Vector2] = []
 	for index in maxi(count, 1):
-		var turn := AROUND[index * AROUND.size() / maxi(count, 1)]
-		var x := aim.x * turn.x - aim.y * turn.y
-		found.append(Vector2(x, aim.x * turn.y + aim.y * turn.x))
+		found.append(turned(aim, AROUND[index * AROUND.size() / maxi(count, 1)]))
 	return found
 
 
@@ -62,22 +76,40 @@ static func fly(simulation: Simulation) -> void:
 static func _advance(simulation: Simulation, arrow: Arrow) -> bool:
 	var step := arrow.attack.arrow_speed / Simulation.TICKS_PER_SECOND
 	var next := arrow.position.move_toward(arrow.end, step)
-	var struck := _first_in_way(simulation, arrow, next)
-	var bursts := arrow.attack.burst_radius > 0.0
-	if struck != null:
-		if bursts:
-			SpellRules.burst(simulation, arrow, struck.position)
-		else:
-			StrikeRules.damage(simulation, simulation.actor(arrow.shooter), struck, arrow.attack)
+	if _stops_at_someone(simulation, arrow, next):
 		return false
 	var walled := not simulation.sees(arrow.position, next)
 	var outside := next != next.clamp(simulation.bounds.position, simulation.bounds.end)
 	var flies := not walled and not outside and next != arrow.end
 	# Behind a wall there is nothing to hit: it bursts on the near side.
-	if bursts and not flies:
+	if arrow.attack.burst_radius > 0.0 and not flies:
 		SpellRules.burst(simulation, arrow, arrow.position if walled or outside else next)
 	arrow.position = next
 	return flies
+
+
+## Hits whoever this step touches, the nearest first, until one of them stops the arrow. True
+## when one did.
+static func _stops_at_someone(simulation: Simulation, arrow: Arrow, next: Vector2) -> bool:
+	var struck := _first_in_way(simulation, arrow, next)
+	while struck != null:
+		if arrow.attack.burst_radius > 0.0:
+			SpellRules.burst(simulation, arrow, struck.position)
+			return true
+		StrikeRules.damage(simulation, simulation.actor(arrow.shooter), struck, arrow.attack)
+		if not _goes_through(arrow, struck):
+			return true
+		arrow.struck.append(struck.id)
+		struck = _first_in_way(simulation, arrow, next)
+	return false
+
+
+static func _goes_through(arrow: Arrow, struck: SimActor) -> bool:
+	var used := arrow.attack
+	if used.pierce < 0:
+		return true
+	var weak := struck.stats.max_health <= used.pierce_health
+	return weak and arrow.struck.size() < used.pierce
 
 
 ## The first actor that this step of the arrow touches, with no wall between, or null.
@@ -87,7 +119,7 @@ static func _first_in_way(simulation: Simulation, arrow: Arrow, next: Vector2) -
 	var way := arrow.position.direction_to(next)
 	for each: SimActor in simulation.targets_of(arrow.shooter):
 		var allied := AttackRules.same_side(simulation.actor(arrow.shooter), each)
-		if allied or each.is_dashing(simulation.tick_count):
+		if allied or each.id in arrow.struck or each.is_dashing(simulation.tick_count):
 			continue
 		var reached := along(arrow.position, next, each.position)
 		var passes := each.position.distance_to(arrow.position + way * reached)

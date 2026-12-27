@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://tests/scenes/replay.tscn" id="1_replay"]
+
+[node name="ArcherSkills" instance=ExtResource("1_replay")]
+opens = "res://tests/recordings/archer_rain.json"

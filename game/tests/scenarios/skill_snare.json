@@ -1,0 +1,171 @@
+{
+	"name": "A snare pulls every enemy within 3 m to its centre and holds them for 1.5 s, but not a boss",
+	"seed": 1,
+	"bounds": [
+		-20,
+		-20,
+		40,
+		40
+	],
+	"ticks": 121,
+	"actors": [
+		{
+			"position": [
+				0,
+				0
+			],
+			"speed": 4,
+			"max_health": 75,
+			"detection": 0,
+			"attack": {
+				"damage": 0,
+				"reach": 0,
+				"cooldown_ticks": 0
+			},
+			"skills": [
+				"snare"
+			]
+		},
+		{
+			"position": [
+				5,
+				2
+			],
+			"speed": 3,
+			"max_health": 100,
+			"detection": 0,
+			"attack": {
+				"damage": 0,
+				"reach": 0,
+				"cooldown_ticks": 0
+			}
+		},
+		{
+			"position": [
+				5,
+				-2
+			],
+			"speed": 3,
+			"max_health": 100,
+			"detection": 0,
+			"attack": {
+				"damage": 0,
+				"reach": 0,
+				"cooldown_ticks": 0
+			}
+		},
+		{
+			"position": [
+				7,
+				0
+			],
+			"speed": 3,
+			"max_health": 100,
+			"detection": 0,
+			"attack": {
+				"damage": 0,
+				"reach": 0,
+				"cooldown_ticks": 0
+			},
+			"volley": {
+				"damage": 1,
+				"reach": 9,
+				"cooldown_ticks": 600,
+				"arrow_speed": 5,
+				"directions": 8,
+				"prepare_ticks": 30
+			}
+		},
+		{
+			"position": [
+				11,
+				0
+			],
+			"speed": 0,
+			"max_health": 100,
+			"detection": 0,
+			"attack": {
+				"damage": 0,
+				"reach": 0,
+				"cooldown_ticks": 0
+			}
+		}
+	],
+	"commands": [
+		{
+			"tick": 1,
+			"actor": 1,
+			"skill": 1,
+			"at": [
+				5,
+				0
+			]
+		},
+		{
+			"tick": 30,
+			"actor": 2,
+			"move": [
+				5,
+				8
+			]
+		},
+		{
+			"tick": 30,
+			"actor": 4,
+			"move": [
+				7,
+				8
+			]
+		}
+	],
+	"expect": [
+		{
+			"tick": 2,
+			"actor": 2,
+			"position": [
+				5,
+				0
+			]
+		},
+		{
+			"tick": 2,
+			"actor": 4,
+			"position": [
+				7,
+				0
+			]
+		},
+		{
+			"tick": 2,
+			"actor": 5,
+			"position": [
+				11,
+				0
+			]
+		},
+		{
+			"tick": 90,
+			"actor": 2,
+			"position": [
+				5,
+				0
+			]
+		},
+		{
+			"tick": 60,
+			"actor": 4,
+			"position": [
+				7,
+				1.55
+			]
+		},
+		{
+			"tick": 121,
+			"actor": 2,
+			"position": [
+				5,
+				1.55
+			]
+		}
+	]
+}

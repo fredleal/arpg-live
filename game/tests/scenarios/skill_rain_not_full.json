@@ -1,0 +1,91 @@
+{
+	"name": "A rain of arrows needs 25 defeated enemies",
+	"seed": 1,
+	"bounds": [
+		-20,
+		-20,
+		40,
+		40
+	],
+	"ticks": 200,
+	"actors": [
+		{
+			"position": [
+				0,
+				0
+			],
+			"speed": 4,
+			"max_health": 75,
+			"detection": 0,
+			"attack": {
+				"damage": 0,
+				"reach": 0,
+				"cooldown_ticks": 0
+			},
+			"skills": [
+				"rain"
+			],
+			"filled": 24
+		},
+		{
+			"position": [
+				6,
+				0
+			],
+			"speed": 0,
+			"max_health": 100,
+			"detection": 0,
+			"attack": {
+				"damage": 0,
+				"reach": 0,
+				"cooldown_ticks": 0
+			}
+		},
+		{
+			"position": [
+				7,
+				1
+			],
+			"speed": 0,
+			"max_health": 100,
+			"detection": 0,
+			"attack": {
+				"damage": 0,
+				"reach": 0,
+				"cooldown_ticks": 0
+			}
+		},
+		{
+			"position": [
+				12,
+				0
+			],
+			"speed": 0,
+			"max_health": 100,
+			"detection": 0,
+			"attack": {
+				"damage": 0,
+				"reach": 0,
+				"cooldown_ticks": 0
+			}
+		}
+	],
+	"commands": [
+		{
+			"tick": 1,
+			"actor": 1,
+			"skill": 1,
+			"at": [
+				6,
+				0
+			]
+		}
+	],
+	"expect": [
+		{
+			"tick": 200,
+			"actor": 2,
+			"health": 100
+		}
+	]
+}

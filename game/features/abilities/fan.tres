@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ShotSkill" format=3]
+
+[ext_resource type="Script" path="res://sim/shot_skill.gd" id="skill"]
+[ext_resource type="Script" path="res://sim/attack_stats.gd" id="attack"]
+
+[sub_resource type="Resource" id="attack"]
+script = ExtResource("attack")
+damage = 12
+reach = 8.0
+cooldown_ticks = 360
+arrow_speed = 18.0
+pierce = 1
+pierce_health = 40
+
+[resource]
+script = ExtResource("skill")
+title = "fan"
+attack = SubResource("attack")
+turns = Array[Vector2]([Vector2(1, 0), Vector2(0.984808, 0.173648), Vector2(0.984808, -0.173648), Vector2(0.939693, 0.34202), Vector2(0.939693, -0.34202), Vector2(0.866025, 0.5), Vector2(0.866025, -0.5)])
