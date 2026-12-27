@@ -7,6 +7,12 @@ extends CanvasLayer
 const HOLD := 1.0
 ## The option of `PlayerSave` that says the player was told.
 const OPTION := "wide_tip_done"
+## In screen units. The tip ends this far above the bottom, over the buttons of the fight.
+const ABOVE_BOTTOM := 328.0
+## Where the tip starts on a screen too short for that: under the buttons and the health on top.
+const UNDER_TOP := 208.0
+## How far under the middle of the screen the hero reaches.
+const HERO_REACH := 60.0
 
 @export var world: World
 @export var orders: HeroOrders
@@ -17,6 +23,7 @@ var path := ""
 ## Only a screen that is touched can be turned in the hand.
 var touch := DisplayServer.is_touchscreen_available()
 
+var _screen := Vector2.ZERO
 var _upright := false
 var _seen := false
 ## The player was told: read once, when first needed.
@@ -44,6 +51,8 @@ func _process(_delta: float) -> void:
 		_tell()
 	_open = _open and _upright and not _is_over()
 	_tip.visible = _open
+	if _open:
+		_place()
 
 
 ## A screen of this size is on. A turn is a change between taller than wide and not.
@@ -53,6 +62,7 @@ func see(screen: Vector2) -> void:
 		_turned()
 	if not upright:
 		close_tip()
+	_screen = screen
 	_upright = upright
 	_seen = true
 
@@ -68,6 +78,14 @@ func close_tip() -> void:
 
 func _look() -> void:
 	see(get_viewport().get_visible_rect().size)
+
+
+## Low on the screen, or on top where it would lie over the hero in the middle.
+func _place() -> void:
+	# A wrapped text is first as tall as a narrow box made it: it has to shrink again.
+	_tip.size.y = _tip.get_combined_minimum_size().y
+	var low := _screen.y - ABOVE_BOTTOM - _tip.size.y
+	_tip.position.y = low if low > _screen.y / 2.0 + HERO_REACH else UNDER_TOP
 
 
 func _turned() -> void:

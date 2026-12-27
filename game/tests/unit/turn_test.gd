@@ -104,6 +104,27 @@ func test_a_later_visit_is_not_told_again() -> void:
 	assert_bool(guard.tip_is_shown()).is_false()
 
 
+func test_the_tip_leaves_the_hero_in_the_middle_free() -> void:
+	var scene := await _open()
+	var guard: TurnGuard = scene.find_child("TurnGuard")
+	var tip: Control = guard.get_node("Tip")
+	# As wide as on a phone, so that the text wraps as it does there.
+	tip.anchor_right = 0.0
+	tip.offset_right = 720 - 24
+	# A small phone with the bars of its browser, and a phone in full screen.
+	for height: float in [1226.0, 1560.0]:
+		guard.see(Vector2(720, height))
+		await scene.simulate_frames(3)
+
+		var area := tip.get_global_rect()
+		var free := area.end.y < height / 2 - 60 or area.position.y > height / 2 + 40
+		assert_bool(free).override_failure_message("%s of %d" % [area, height]).is_true()
+		assert_float(area.end.y).is_less(height - 300)
+		# Where there is room it stays low, within reach of a thumb.
+		if height > 1500:
+			assert_float(area.end.y).is_equal_approx(height - 328, 1.0)
+
+
 func test_a_wide_run_and_a_screen_without_touch_say_nothing() -> void:
 	var scene := await _open()
 	var guard: TurnGuard = scene.find_child("TurnGuard")

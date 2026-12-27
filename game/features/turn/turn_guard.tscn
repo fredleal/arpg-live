@@ -19,14 +19,10 @@ script = ExtResource("1_turn")
 
 [node name="Tip" type="PanelContainer" parent="."]
 visible = false
-anchor_top = 1.0
 anchor_right = 1.0
-anchor_bottom = 1.0
 offset_left = 24.0
-offset_top = -328.0
+offset_top = 208.0
 offset_right = -24.0
-offset_bottom = -328.0
-grow_vertical = 0
 theme_override_styles/panel = SubResource("shade")
 
 [node name="Rows" type="VBoxContainer" parent="Tip"]
