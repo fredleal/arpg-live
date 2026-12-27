@@ -58,12 +58,21 @@ func _assert_nothing_cut(large: bool) -> void:
 			for shown: GameMenu.Screen in [1, 2, 3, 4] + about:
 				menu.show_screen(shown)
 				await _assert_inside(menu, screen)
+			await _assert_choice_inside(menu, screen)
 			menu.show_screen(GameMenu.Screen.NONE)
 			var summary: RunSummary = game.find_child("Summary", true, false)
 			var tally := RunTally.new(1)
 			tally.killer = "healer"
 			summary.present(tally, false, 2000000000, 123456, false)
 			await _assert_inside(summary, screen)
+
+
+## With the extra line of a new dungeon, which makes the choice of class highest.
+func _assert_choice_inside(menu: GameMenu, screen: Vector2) -> void:
+	menu.show_screen(GameMenu.Screen.CHOICE)
+	await _assert_inside(menu, screen)
+	(menu.find_child("NewDungeon", true, false) as Button).pressed.emit()
+	await _assert_inside(menu, screen)
 
 
 func _label(size: int) -> Label:
