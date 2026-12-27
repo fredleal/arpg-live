@@ -10,9 +10,7 @@ const OLD_COPY := "res://tests/recordings/copied_situation"
 const GOES_ON := 300
 ## When the one card of this test is offered: the deck of the prototype offers none.
 const OFFER_TICK := 60
-const LIMIT := 6000
-## Not every run has everything at once, so a few are tried.
-const SEEDS := 10
+const LIMIT := 3000
 
 
 func test_every_part_a_recording_can_have_is_in_the_text() -> void:
@@ -28,13 +26,11 @@ func test_every_part_a_recording_can_have_is_in_the_text() -> void:
 
 func test_waves_marks_a_power_up_and_each_weapon_open_again_and_go_on_the_same() -> void:
 	for weapon: Weapon in Weapons.all():
-		var robot: TrialRobot
-		var world: World
-		for seed_value in range(1, SEEDS + 1):
-			robot = TrialRobot.new(seed_value)
-			world = _played_until_it_has_everything(weapon, seed_value, robot)
-			if _has_everything(world.simulation):
-				break
+		var robot := TrialRobot.new(1)
+		var world := _trial(weapon, 1)
+		_jump_into_the_shut_room(world)
+		while not _has_everything(world.simulation) and world.simulation.tick_count < LIMIT:
+			_play([world], robot)
 		assert_bool(_has_everything(world.simulation)).is_true()
 		var opened: World = auto_free(World.new())
 		opened.allows_developer = true
@@ -69,6 +65,23 @@ func test_a_companion_run_draws_the_enemies_of_a_situation_from_another_run() ->
 	assert_int(drawn.size()).is_equal(into.simulation.actors().size() - 1)
 
 
+func test_a_situation_without_an_exit_takes_the_exit_marker_away() -> void:
+	var run := _run(1)
+	var world: World = run.get_node("World")
+	var without: World = auto_free(World.new())
+	without.allows_developer = true
+	without.start(Trial.bounds())
+	without.simulation.add_actor(Trial.HERO, Vector2.ONE)
+	CompanionRules.join(without.simulation, FAIRY, Vector2.ONE)
+	without.record()
+
+	assert_array(Array(world.open(_copied(without)))).is_empty()
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+	assert_bool((run.get_node("ExitMarker") as Node3D).visible).is_false()
+
+
 func test_a_situation_copied_before_still_opens() -> void:
 	var check := DataCheck.new()
 	var situation := Situation.read(FileAccess.get_file_as_string(OLD_COPY + ".json"), check)
@@ -81,11 +94,11 @@ func test_a_situation_copied_before_still_opens() -> void:
 	assert_str(StateHash.of(world.simulation)).is_equal(expected)
 
 
-func _played_until_it_has_everything(weapon: Weapon, seed_value: int, robot: TrialRobot) -> World:
-	var world := _trial(weapon, seed_value)
-	while not _has_everything(world.simulation) and world.simulation.tick_count < LIMIT:
-		_play([world], robot)
-	return world
+## With developer commands, which are recorded as any other, so that the test need not walk there.
+func _jump_into_the_shut_room(world: World) -> void:
+	var middle := Rect2(world.simulation.waves.arenas[0].area).get_center()
+	world.send(SimCommand.invincible(Outcome.HERO, true))
+	world.send(SimCommand.teleport(Outcome.HERO, middle))
 
 
 ## A recorded run of the prototype, without a scene.

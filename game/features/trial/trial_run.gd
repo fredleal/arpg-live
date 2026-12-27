@@ -59,7 +59,8 @@ func _process(_delta: float) -> void:
 	_hud.show_health(hero.health, boss, "BOSS_HEALTH")
 	# A sign for a shut exit would only be noise until the boss is met.
 	var shut := Outcome.is_shut(_world.simulation)
-	_exit.visible = boss != null or not shut
+	# A pasted situation may have no exit at all.
+	_exit.visible = _shown.exit_radius > 0 and (boss != null or not shut)
 	_exit.show_shut(shut)
 
 
