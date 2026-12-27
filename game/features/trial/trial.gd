@@ -37,9 +37,11 @@ static func set_up(
 	TrialFloor.fill(simulation, dungeon, hero)
 
 
-## A healer leaves no mark and attacks nobody, so the cards about that would do nothing.
+## A healer leaves no mark and attacks nobody, so the cards about that, and about the reactions of
+## marks, would do nothing.
 static func _serves_a_healer(card: PowerUp) -> bool:
-	var effects := [PowerUp.Effect.KINDLE, PowerUp.Effect.TRAIL, PowerUp.Effect.TWIN]
+	var effects := [PowerUp.Effect.KINDLE, PowerUp.Effect.SPREAD]
+	effects += [PowerUp.Effect.TRAIL, PowerUp.Effect.TWIN]
 	return card.effect not in effects
 
 
