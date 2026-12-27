@@ -15,12 +15,16 @@ const BLOW_AT := 2
 
 ## The commands for the next tick: none while nothing has to change.
 static func commands(simulation: Simulation) -> Array[SimCommand]:
-	var found := _orders(simulation)
+	return _orders(simulation) + drinks(simulation)
+
+
+## A drink when the hero is badly hurt and has a potion, otherwise nothing.
+static func drinks(simulation: Simulation) -> Array[SimCommand]:
 	var hero := simulation.actor(HERO)
 	var low := hero.health.current * DRINK_BELOW < hero.health.maximum
 	if low and hero.potions > 0 and not hero.health.is_dead():
-		found.append(SimCommand.drink(HERO))
-	return found
+		return [SimCommand.drink(HERO)]
+	return []
 
 
 ## None while the order of the hero is still the right one.

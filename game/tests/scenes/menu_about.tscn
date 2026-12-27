@@ -5,6 +5,6 @@
 
 [node name="Menuabout" type="Node"]
 script = ExtResource("1_scene")
-screen = 5
+screen = 6
 
 [node name="Menu" parent="." instance=ExtResource("2_menu")]

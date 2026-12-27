@@ -86,6 +86,7 @@ func test_focus_leaves_the_licenses_only_at_an_end() -> void:
 	await await_idle_frame()
 	var list: LicenseList = menu.find_child("Licenses", true, false)
 
+	assert_bool(list.draw_focus_border).is_true()
 	assert_bool(list.keeps(-1.0)).is_false()
 	assert_bool(list.keeps(1.0)).is_true()
 

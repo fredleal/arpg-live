@@ -38,6 +38,30 @@ static func _check_weights(table: DropTable, where: String, check: DataCheck) ->
 		check.fail(where, "the weights must add up to at most %d" % MAX_WEIGHTS)
 
 
+## What an actor has at the start: what it `wears` and the potions it `carries`.
+static func read_brought(data: Dictionary, where: String, check: DataCheck) -> Array[Item]:
+	var items: Array[Item] = []
+	if data.has("wears"):
+		items = read_worn(check.list(data, "wears", where), where + " wears", check)
+	if data.has("carries"):
+		var carried := check.list(data, "carries", where)
+		items.append_array(_read_carried(carried, where + " carries", check))
+	return items
+
+
+static func _read_carried(values: Array, where: String, check: DataCheck) -> Array[Item]:
+	var items: Array[Item] = []
+	for value: Variant in values:
+		var data := check.object(value, where, ["name", "kind"], OPTIONAL)
+		var item := _read_item(data, where, check)
+		if item.kind != Item.Kind.POTION:
+			check.fail(where, "only potions are carried")
+		elif values.size() > item.carry:
+			check.fail(where, "more potions than 'carry' allows")
+		items.append(item)
+	return items
+
+
 ## A list of worn items, at most one of each kind, and no potion.
 static func read_worn(values: Array, where: String, check: DataCheck) -> Array[Item]:
 	var items: Array[Item] = []

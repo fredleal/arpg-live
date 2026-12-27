@@ -37,7 +37,7 @@ the run never reaches, an empty `expect`, or a folder without scenarios is a fai
 
 To see the moment, paste the same text in "Open situation", in the scene that `situation.scene` names.
 
-## Run: `seed`, `bounds`, `floor`, `exit`, `actors`, `chests`, `commands`, `developer`, `loot_seed`, `reactions`, `power_ups`, `waves`, `win`, `companion`, `rewards`
+## Run: `seed`, `bounds`, `floor`, `exit`, `actors`, `chests`, `commands`, `developer`, `loot_seed`, `reactions`, `power_ups`, `waves`, `win`, `companion`, `rewards`, `close_attackers`
 
 A recording is this part plus `ticks` (`docs/recordings.md`).
 
@@ -91,12 +91,18 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
     new warning is put down.
   - At most `max_alive` enemies of the room live or are warned of at once.
   - While a room has waves to come, killing every enemy does not win a run.
+- `close_attackers` (optional, whole number, never negative; 0, as without it, is no limit): at most this many
+  close attacks are prepared against one prey at once. A close attack has `prepare_ticks` and no `arrow_speed`,
+  `charge_speed` or `healing`. A hunter with one and no other ability goes for its prey only when its cooldown is over
+  and it is among the nearest such hunters for the turns that are free (ties go to the first in the list; farther
+  than 6 m it just comes closer while a turn is free). Else it waits 2.6 m from the prey, on a side that follows from
+  its id, and walks around the prey to get there. A hunter never trades places with its prey then.
 - `win` (optional): `"waves"` wins the run by living through the waves of all rooms, instead of by the exit.
 - `actors`: in the order they act. An actor's id is its place in the list, from 1. A starting position outside the
   floor is moved to the nearest point of it.
   - `position`, `speed` (meters per second), `max_health` (whole number), `detection` (meters).
   - `attack`: `damage` (whole number), `reach` (meters), `cooldown_ticks` (whole number) and, optional,
-    `prepare_ticks` (whole number, 0 without it), `arrow_speed` and `charge_speed` (meters per second, 0 without them)
+    `prepare_ticks` (whole number, 0 without it), `arrow_speed` and `charge_speed` (meters per second, 0 without them), `recover_ticks`, `locks_aim`
     and `stun_ticks` (whole number, 0 without it), `arc_degrees` and `burst_radius` (see below), and `element` (`"water"`, `"lightning"` or `"fire"`, none without
     it, see "Elements").
   - An attack with `arc_degrees` (60, 90, 120, 180 or 240; 0, as without it, is none) hits everyone in an arc
@@ -137,6 +143,15 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
     - The actor stands for `prepare_ticks`, keeping its order, and then every enemy in `reach` that no wall hides is
       hit once (no friend, see `side`), in the order of the actors: a `blow` event, then the `hit` events. A dashing enemy is missed.
     - The next blow is allowed `cooldown_ticks` after this one lands. A dash gives it up, at no cooldown.
+  - `walk_percent` (0 to 100; 0, as without it, stands), only in `attack` and `blow` (ADR 0058): the percent of its
+    speed the actor walks at while the attack is under way.
+    - A `blow` with it keeps a `move` going while it is prepared.
+    - An `attack` with it has no `prepare_ticks` and goes on by itself, whatever the order: once the cooldown is over,
+      it hits the enemy the actor chose while that one is in reach and in sight, else the nearest such one. An attack
+      order chooses its target; one given during a `move`, on a target that can be hit now, only chooses, and the walk
+      goes on. For `walk_ticks` ticks after a hit the actor walks at `walk_percent`.
+    - With `step` (meters) a hit takes a short step toward its target. Walls, the room and bodies stop it. It does not
+      end where an enemy's preparation, charge or arrow would hit, unless the actor walks a `move` toward that side.
   - `quick` (optional): the second ability, written as `attack`, with exactly one of `arc_degrees` and `line_width`
     (meters across a line in front of the actor), and optional `push` (meters); no arrow, burst, `directions` or
     `prepare_ticks`. It is what a `quick` command does (ADR 0056). It aims itself at the nearest enemy in `reach`
@@ -161,6 +176,10 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
     then hits only if the target is still in reach, with no wall between; `cooldown_ticks` counts from that tick, hit or miss. Orders that
     arrive meanwhile are obeyed afterwards. The death of the attacker or of the target, or a `teleport` of the
     attacker, cancels the preparation.
+  - `recover_ticks` (optional, needs `prepare_ticks`): after the preparation ends, hit or miss, the attacker stands
+    for that many ticks more.
+  - `locks_aim` (optional, `true` or `false`, needs `prepare_ticks`): the arrow flies along the direction to the
+    target when the preparation began, also when the target is out of reach at its end.
   - An attack with `arrow_speed` above 0 shoots an arrow where it would hit. The arrow is aimed at where the target
     is at that tick and flies straight, from the next tick on, as far as `reach`. It hits the first living actor that
     comes within 0.4 m of its line with no wall between, except the archer and its friends (see `side`). It ends at that hit, at a wall, at the bounds or at the end of its range. Arrows fly after the
@@ -202,6 +221,7 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
       still be ordered to attack each other.
   - `wears` (optional): the items it has at the start, as a list like the `items` of `drops` without `weight`, at
     most one of each kind. It starts at full health, with what they add.
+  - `carries` (optional): the potions it has at the start, one entry each, written as in `wears`. At most `carry`.
   - `picks_up` (optional, `true` or `false`, `false` without it): the actor picks items up (see "Items").
   - `drops` (optional): what it may drop when it dies, as `{"nothing": 4, "items": [...]}`. Each item has `weight`,
     `name`, `kind` (`"weapon"`, `"armor"`, `"charm"` or `"potion"`) and, optional, what it adds: `damage`, `max_health` (whole
@@ -338,6 +358,7 @@ and while an offer is open. One room is rewarded a tick. A dead hero gets nothin
   and `carry` the most that an actor can carry, both whole numbers above 0. It is never worn.
 - An actor with `picks_up` takes it by walking over it, or with a `take` order, while it carries fewer than `carry`.
   Otherwise it stays on the floor.
+- The hero takes its potions down to the next floor of a run. A new run starts without them.
 - A `drink` command uses one potion up and gives back `heals` health, up to the maximum, at once. It is not an order:
   the actor goes on with what it does. With no potion, or with full health, it is ignored.
 

@@ -7,13 +7,13 @@ extends RefCounted
 const SAVED: Dictionary[String, String] = {
 	"Simulation":
 	(
-		"tick_count seed_value bounds floor_map exit_point exit_radius exit_guard "
+		"tick_count seed_value bounds floor_map exit_point exit_radius exit_guard close_attackers "
 		+ "allows_developer winner rng arrows floor_items items_laid chests waves reactions "
 		+ "companion power_ups rewards _actors"
 	),
 	"SimActor":
 	(
-		"id position home room stats health order order_point order_target route route_tile "
+		"id position home room stats health order order_point order_target chosen route route_tile "
 		+ "turn prey memory seen_at invincible shield added first_tick last_attack_tick dash "
 		+ "blow_strike blow_at blow_ready quick_ready attack prepared aim preparing strike_tick "
 		+ "charge worn modifiers elements potions potion"

@@ -22,7 +22,7 @@ static func text(simulation: Simulation) -> String:
 	var items := _items(simulation) + _chests(simulation) + _companion(simulation)
 	var skills := _blows(simulation) + ElementHash.lines(simulation) + _power_ups(simulation)
 	lines += skills + items + _arrows(simulation)
-	return lines + _waves(simulation) + RewardRules.hashed(simulation)
+	return lines + _waves(simulation) + RewardRules.hashed(simulation) + _turns(simulation)
 
 
 ## SHA-256 of `text`, as 64 lowercase hexadecimal digits.
@@ -49,6 +49,8 @@ static func _targets(simulation: Simulation) -> String:
 	for each: SimActor in simulation.actors():
 		if each.stats.seeks and each.prey != 0:
 			lines += "chooses %d %d\n" % [each.id, each.prey]
+		if each.chosen != 0:
+			lines += "chosen %d %d\n" % [each.id, each.chosen]
 	return lines
 
 
@@ -168,6 +170,22 @@ static func _arrows(simulation: Simulation) -> String:
 		var at := [_millimeters(arrow.position.x), _millimeters(arrow.position.y)]
 		var to := [_millimeters(arrow.end.x), _millimeters(arrow.end.y)]
 		lines += "arrow %d %d %d %d %d\n" % ([arrow.shooter] + at + to)
+	return lines
+
+
+## Nothing in a run without turns, for the same reason as `_items`.
+static func _turns(simulation: Simulation) -> String:
+	if simulation.close_attackers == 0:
+		return ""
+	var lines := "turns %d\n" % simulation.close_attackers
+	for each: SimActor in simulation.actors():
+		if each.preparing != 0:
+			var aim := [_millimeters(each.aim.x), _millimeters(each.aim.y)]
+			lines += (
+				"prepares %d %d %d %d %d\n" % ([each.id, each.preparing, each.strike_tick] + aim)
+			)
+		if PrepareRules.recovers(each, simulation.tick_count):
+			lines += "recovers %d %d\n" % [each.id, each.last_attack_tick]
 	return lines
 
 

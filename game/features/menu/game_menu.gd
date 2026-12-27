@@ -7,10 +7,12 @@ signal new_dungeon_chosen
 signal seed_chosen(seed_value: int)
 ## The player wants to go on with the run of an earlier visit.
 signal kept_run_chosen
+## The player wants the seed of the link, and with it the end of the kept run.
+signal link_seed_chosen
 ## The run goes on.
 signal closed
 
-enum Screen { NONE, TITLE, PAUSE, OPTIONS, SEED, ABOUT }
+enum Screen { NONE, TITLE, PAUSE, OPTIONS, SEED, LINK, ABOUT }
 
 ## Where the options are kept.
 var options_path := PlayerSave.PATH
@@ -131,7 +133,13 @@ func _fill() -> void:
 		Screen.OPTIONS:
 			_fill_options()
 		Screen.SEED:
-			_fill_seed()
+			var pad := SeedPad.new(_rows.add_text(""))
+			pad.chosen.connect(func(value: int) -> void: _play(seed_chosen.emit.bind(value)))
+			_rows.add_child(pad)
+			_rows.add_button("Back", "BACK", back)
+		Screen.LINK:
+			var go_on := _play.bind(kept_run_chosen.emit)
+			_rows.add_child(LinkQuestion.new(go_on, _play.bind(link_seed_chosen.emit)))
 		Screen.ABOUT:
 			AboutPage.fill(_rows, back)
 
@@ -164,13 +172,6 @@ func _fill_options() -> void:
 	grid.changed.connect(_keep)
 	_rows.add_child(grid)
 	AboutPage.add_last_row(_rows, back, show_screen.bind(Screen.ABOUT))
-
-
-func _fill_seed() -> void:
-	var pad := SeedPad.new(_rows.add_text(""))
-	pad.chosen.connect(func(value: int) -> void: _play(seed_chosen.emit.bind(value)))
-	_rows.add_child(pad)
-	_rows.add_button("Back", "BACK", back)
 
 
 ## Leaves the title for a run, after `choose` has set it up.

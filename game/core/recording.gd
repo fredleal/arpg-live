@@ -37,6 +37,7 @@ static func of_start(simulation: Simulation) -> Dictionary:
 static func _write_rules(simulation: Simulation, data: Dictionary) -> void:
 	WaveData.write_into(simulation.waves, data)
 	RewardData.write_into(simulation.rewards, data)
+	TurnData.write_into(simulation, data)
 	if simulation.reactions != null:
 		data["reactions"] = ReactionData.write(simulation.reactions)
 	if simulation.companion != null:
@@ -91,4 +92,6 @@ static func _actor_data(actor: SimActor) -> Dictionary:
 		data["room"] = [room.position.x, room.position.y, room.size.x, room.size.y]
 	if not actor.worn.is_empty():
 		data["wears"] = LootData.write_worn(actor.worn_items())
+	if actor.potions > 0:
+		data["carries"] = LootData.write_worn(Potions.carried(actor))
 	return data

@@ -12,6 +12,7 @@ func test_each_scene_opens_its_screen() -> void:
 		"pause": GameMenu.Screen.PAUSE,
 		"options": GameMenu.Screen.OPTIONS,
 		"seed": GameMenu.Screen.SEED,
+		"link": GameMenu.Screen.LINK,
 		"about": GameMenu.Screen.ABOUT,
 	}
 	for name: String in screens:

@@ -13,6 +13,7 @@ func _init() -> void:
 	horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	focus_mode = Control.FOCUS_ALL
 	add_theme_stylebox_override("focus", MenuRows.SELECTED)
+	draw_focus_border = true
 	var column := VBoxContainer.new()
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	column.add_theme_constant_override("separation", 32)

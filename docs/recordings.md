@@ -7,7 +7,7 @@ and plays a recording back, stopping after its last tick.
 ## Format
 
 One JSON object with the run part of a scenario (`seed`, `bounds`, `actors`, `commands`: see `docs/scenarios.md`)
-and `ticks`: how many ticks the run lasted, at 60 per second. All five keys are required, `floor`, `exit`, `chests`, `developer`, `loot_seed`, `waves`, `win` and `rewards` are optional, and no
+and `ticks`: how many ticks the run lasted, at 60 per second. All five keys are required, `floor`, `exit`, `chests`, `developer`, `loot_seed`, `waves`, `win`, `rewards` and `close_attackers` are optional, and no
 command may come after the last tick. `ticks` is from 0 to **216000** (one hour), in scenarios too; a longer run is
 refused. The replay refuses a text over 32 million characters, and a copied situation one over 4 million. The limits of the other numbers are in `docs/scenarios.md`. `game/tests/recordings/hero_walk.json` is an example.
 
@@ -86,6 +86,8 @@ arrow <id> <x> <y> <end x> <end y>
   of id: `sees` while it notices it, `seeks` while it walks to where it last saw it (`docs/scenarios.md`). `x` and
   `y` are that place, in millimeters.
 - After those, one line `chooses <id> <prey id>` for each actor with `seeks` that has chosen a prey, in order of id.
+- After those, one line `chosen <id> <enemy id>` for each actor that has chosen an enemy for its attack on the move
+  (`walk_percent`), in order of id, each right after the `chooses` line of its actor.
 - After those, one line for each charger that runs or is stunned, in order of id: `runs` with the end of its lane in
   millimeters, or `stunned <id> <tick>` with the tick its stun is over. A run without either has no such lines.
 - After those, one line `potions <id> <number>` for each actor that carries potions, in order of id. An actor that

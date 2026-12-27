@@ -24,7 +24,32 @@ func test_a_time_is_kept_only_when_it_is_the_best_of_its_seed() -> void:
 	assert_bool(PlayerSave.keep_time(path, 4, 500)).is_true()
 	assert_bool(PlayerSave.keep_time(path, 5, 900)).is_true()
 
-	assert_dict(PlayerSave.load_file(path).best_times).is_equal({4: 500, 5: 900})
+	assert_dict(PlayerSave.load_file(path).run_times).is_equal({4: 500, 5: 900})
+
+
+func test_an_old_save_keeps_its_times_and_the_first_whole_run_is_a_new_best() -> void:
+	var path := _save('{"version": 4, "best_times": {"4": 600}}')
+
+	assert_bool(PlayerSave.keep_time(path, 4, 1800)).is_true()
+
+	_assert_times(path, {4: 600}, {4: 1800})
+
+
+func test_a_new_save_has_no_old_times() -> void:
+	var path := _empty_path()
+
+	assert_bool(PlayerSave.keep_time(path, 4, 1800)).is_true()
+
+	_assert_times(path, {}, {4: 1800})
+
+
+func test_with_both_only_whole_runs_are_compared() -> void:
+	var path := _save('{"version": 5, "best_times": {"4": 600}, "run_times": {"4": 1800}}')
+
+	assert_bool(PlayerSave.keep_time(path, 4, 1900)).is_false()
+	assert_bool(PlayerSave.keep_time(path, 4, 1700)).is_true()
+
+	_assert_times(path, {4: 600}, {4: 1700})
 
 
 func test_without_a_path_no_time_is_kept() -> void:
@@ -48,7 +73,7 @@ func test_a_win_shows_the_new_best_and_a_tap_still_goes_on() -> void:
 	var summary: RunSummary = scene.find_child("Summary")
 	assert_bool(summary.visible).is_true()
 	assert_bool((summary.find_child("Best") as Label).visible).is_true()
-	assert_bool(PlayerSave.load_file(path).best_times.has(1)).is_true()
+	assert_bool(PlayerSave.load_file(path).run_times.has(1)).is_true()
 	assert_int(PlayerSave.load_file(path).last_seed).is_equal(2)
 	(scene.scene().get_node("Hud") as FightHud).restart_requested.emit()
 	await scene.simulate_frames(2)
@@ -70,7 +95,20 @@ func test_a_loss_has_no_best_time() -> void:
 	var summary: RunSummary = scene.find_child("Summary")
 	assert_bool(summary.visible).is_true()
 	assert_bool((summary.find_child("Best") as Label).visible).is_false()
-	assert_dict(PlayerSave.load_file(path).best_times).is_empty()
+	assert_dict(PlayerSave.load_file(path).run_times).is_empty()
+
+
+func _assert_times(path: String, old: Dictionary, whole: Dictionary) -> void:
+	var save := PlayerSave.load_file(path)
+	assert_str(save.set_aside).is_empty()
+	assert_dict(save.best_times).is_equal(old)
+	assert_dict(save.run_times).is_equal(whole)
+
+
+func _save(text: String) -> String:
+	var path := _empty_path()
+	FileAccess.open(path, FileAccess.WRITE).store_string(text)
+	return path
 
 
 func _empty_path() -> String:

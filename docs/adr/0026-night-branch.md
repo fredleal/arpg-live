@@ -19,6 +19,10 @@ merges it.
   and the tests on that result, and pushes exactly that.
 - A pull request that changes the rules of the pipeline is never merged by it: it would judge itself.
   The job runs the script and the `Taskfile.yml` of `night`, not those of the pull request.
+- The same holds for what accepts a result (`docs/growth/`, the approved pictures) and for the code that decides the
+  speed gate and the golden pictures (since issue #331). Only Fred accepts a heavier game or a new look. The paths
+  are `own_rules` in `scripts/night.sh`.
+- `task night:retry` starts a `metrics` job again that stopped without a verdict of the speed gate, once.
 - Each pull request is a merge commit, so that one can be undone alone.
 
 ## Alternatives considered
