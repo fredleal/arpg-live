@@ -23,7 +23,7 @@ const AROUND: Array[Vector2] = [
 ## the aim. Each flies as far as the reach of the attack.
 static func launch(simulation: Simulation, archer: SimActor, target: SimActor) -> void:
 	var count := archer.attack.directions
-	var aimed := count <= 1
+	var aimed := count <= 1 and not archer.attack.locks_aim
 	var aim := toward(archer.position, target.position) if aimed else archer.aim
 	for way: Vector2 in ways(aim, count):
 		var end := archer.position + way * archer.reach(archer.attack)

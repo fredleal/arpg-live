@@ -3,11 +3,11 @@
 [ext_resource type="Script" path="res://sim/wave.gd" id="1"]
 [ext_resource type="Script" path="res://sim/wave_plan.gd" id="2"]
 [ext_resource type="Script" path="res://sim/actor_stats.gd" id="3"]
-[ext_resource type="Resource" path="res://features/archer/archer.tres" id="a"]
+[ext_resource type="Resource" path="res://features/trial/trial_archer.tres" id="a"]
 [ext_resource type="Resource" path="res://features/brute/brute.tres" id="b"]
 [ext_resource type="Resource" path="res://features/charger/charger.tres" id="c"]
-[ext_resource type="Resource" path="res://features/enemy/enemy.tres" id="g"]
-[ext_resource type="Resource" path="res://features/healer/healer.tres" id="h"]
+[ext_resource type="Resource" path="res://features/trial/trial_enemy.tres" id="g"]
+[ext_resource type="Resource" path="res://features/trial/trial_healer.tres" id="h"]
 
 [sub_resource type="Resource" id="wave1"]
 script = ExtResource("1")

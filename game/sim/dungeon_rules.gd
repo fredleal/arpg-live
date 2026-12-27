@@ -37,6 +37,8 @@ extends Resource
 ## Of 100 rooms off every shortest way to the exit, how many get a chest.
 @export var chest_percent: int
 @export var chest_drops: DropTable
+## Close attacks that enemies prepare against the hero at once, or 0 for any number (`CloseTurns`).
+@export var close_attackers: int
 
 
 func cell_side() -> int:
