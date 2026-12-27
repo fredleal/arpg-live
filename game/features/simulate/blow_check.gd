@@ -1,16 +1,20 @@
 class_name BlowCheck
 extends RefCounted
-## For `FightCheck`: the rules of a blow all around, which hits many at once and has its own
-## cooldown.
+## For `FightCheck`: the rules of a blow all around and of a charged attack, which hit many at once
+## and have their own cooldown.
 
-## For each actor: the tick its last blow landed, and whom that blow hit.
+## For each actor and each of its two attacks, as `[id, attack]`: the tick the last one landed.
+var _last: Dictionary = {}
+## For each actor: the tick its last strike landed, and whom that strike hit.
 var _ticks: Dictionary[int, int] = {}
 var _hit: Dictionary[int, Dictionary] = {}
+## For each actor: the attack of that strike.
+var _used: Dictionary[int, AttackStats] = {}
 
 
 ## Whether the event is a blow, or a hit of one that landed in this tick.
 func takes(simulation: Simulation, event: SimEvent) -> bool:
-	if event.kind == SimEvent.Kind.BLOW:
+	if event.kind in [SimEvent.Kind.BLOW, SimEvent.Kind.HEAVY]:
 		return true
 	return event.kind == SimEvent.Kind.HIT and _ticks.get(event.actor) == simulation.tick_count
 
@@ -19,7 +23,9 @@ func takes(simulation: Simulation, event: SimEvent) -> bool:
 func broken_by(simulation: Simulation, event: SimEvent, before: Dictionary[int, Vector2]) -> String:
 	var striker := simulation.actor(event.actor)
 	if event.kind == SimEvent.Kind.BLOW:
-		return _broken_by_start(simulation, striker)
+		return _broken_by_start(simulation, striker, striker.stats.blow, "blow after cooldown")
+	if event.kind == SimEvent.Kind.HEAVY:
+		return _broken_by_start(simulation, striker, striker.stats.heavy, "charged after cooldown")
 	if _hit[striker.id].has(event.target):
 		return "a blow hits each once"
 	_hit[striker.id][event.target] = true
@@ -27,18 +33,29 @@ func broken_by(simulation: Simulation, event: SimEvent, before: Dictionary[int, 
 	var at := before[event.target]
 	if event.target < event.actor:
 		at = simulation.actor(event.target).position
-	var reach := FightAttacks.reach(striker, striker.stats.blow) + Simulation.ARRIVAL_TOLERANCE
-	if striker.position.distance_to(at) > reach:
+	if striker.position.distance_to(at) > _farthest(striker, _used[striker.id]):
 		return "hit within reach"
 	return "" if simulation.sees(striker.position, at) else "no blow through a wall"
 
 
-func _broken_by_start(simulation: Simulation, striker: SimActor) -> String:
-	var blow := striker.stats.blow
-	var wait := maxi(FightAttacks.cooldown(striker, blow), 1) + blow.prepare_ticks
+func _broken_by_start(
+	simulation: Simulation, striker: SimActor, used: AttackStats, rule: String
+) -> String:
+	var before_it := used.prepare_ticks + used.hold_ticks
+	var wait := maxi(FightAttacks.cooldown(striker, used), 1) + before_it
 	var now := simulation.tick_count
-	if now - _ticks.get(striker.id, -wait) < wait:
-		return "blow after cooldown"
+	if now - _last.get([striker.id, used], -wait) < wait:
+		return rule
+	_last[[striker.id, used]] = now
 	_ticks[striker.id] = now
+	_used[striker.id] = used
 	_hit[striker.id] = {}
 	return ""
+
+
+## Meters from the striker that a hit can be: a line also reaches its corners, and may have pushed
+## its target already.
+static func _farthest(striker: SimActor, used: AttackStats) -> float:
+	var reach := FightAttacks.reach(striker, used)
+	var corner := Vector2(reach, used.line_width / 2.0).length()
+	return corner + used.push + Simulation.ARRIVAL_TOLERANCE

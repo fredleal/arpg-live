@@ -89,6 +89,10 @@ func test_every_kind_has_one_voice_and_all_together_stay_under_full_volume() -> 
 			assert_float(SoundMaker.PEAKS[kind]).is_less_equal(
 				SoundMaker.PEAKS[SoundMaker.Kind.HIT]
 			)
+		elif kind in FightSounds.ON_THE_HEAL_VOICE:
+			assert_float(SoundMaker.PEAKS[kind]).is_less_equal(
+				SoundMaker.PEAKS[SoundMaker.Kind.HEAL]
+			)
 		elif kind != SoundMaker.Kind.LOSE and kind != SoundMaker.Kind.OPEN:
 			loudest += SoundMaker.PEAKS[kind]
 

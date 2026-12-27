@@ -17,12 +17,14 @@ enum Kind {
 	BURN,
 	GROUP,
 	CRUSH,
+	HEAVY_RAISE,
+	HEAVY_READY,
 }
 
 ## The loudest a sample of each kind gets, of full volume. A fight plays at most one of each, and
 ## it is won or lost, the exit opens instead of a death, and the reactions and hits on a group
-## share the player of the hit, so that one of them is heard instead of it. So together they never
-## pass full volume.
+## share the player of the hit, so that one of them is heard instead of it. The charged attack of
+## the hero shares the player of the heal. So together they never pass full volume.
 const PEAKS: Dictionary[Kind, float] = {
 	Kind.HIT: 0.25,
 	Kind.PREPARE: 0.15,
@@ -39,6 +41,8 @@ const PEAKS: Dictionary[Kind, float] = {
 	Kind.BURN: 0.2,
 	Kind.GROUP: 0.25,
 	Kind.CRUSH: 0.25,
+	Kind.HEAVY_RAISE: 0.08,
+	Kind.HEAVY_READY: 0.09,
 }
 ## Samples per second.
 const RATE := 22050
@@ -48,6 +52,9 @@ const NOISE_SEED := 1
 ## The notes of each kind, one after another: from hertz, to hertz, seconds, share of noise.
 const NOTES: Dictionary[Kind, Array] = {
 	Kind.HIT: [[190.0, 70.0, 0.09, 0.6]],
+	# A low tone that rises for as long as it is held up, and two bright notes when it is ready.
+	Kind.HEAVY_RAISE: [[110.0, 330.0, 0.6, 0.15]],
+	Kind.HEAVY_READY: [[988.0, 988.0, 0.07, 0.0], [1319.0, 1319.0, 0.2, 0.0]],
 	Kind.GROUP: [[130.0, 45.0, 0.16, 0.5]],
 	Kind.CRUSH: [[95.0, 30.0, 0.26, 0.5]],
 	Kind.PREPARE: [[220.0, 660.0, 0.3, 0.0]],

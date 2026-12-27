@@ -1,0 +1,106 @@
+{
+ "name": "Let go sooner, there is no charged attack and the attack order makes the normal one",
+ "seed": 1,
+ "bounds": [
+  -10,
+  -10,
+  20,
+  20
+ ],
+ "ticks": 36,
+ "actors": [
+  {
+   "position": [
+    0,
+    0
+   ],
+   "speed": 6,
+   "max_health": 100,
+   "detection": 0,
+   "side": 1,
+   "attack": {
+    "damage": 14,
+    "reach": 2,
+    "cooldown_ticks": 30
+   },
+   "heavy": {
+    "damage": 42,
+    "reach": 6,
+    "cooldown_ticks": 30,
+    "hold_ticks": 36,
+    "walk_percent": 60,
+    "line_width": 1.5,
+    "push": 1.5,
+    "push_health": 60
+   }
+  },
+  {
+   "position": [
+    1.5,
+    0
+   ],
+   "speed": 0,
+   "max_health": 100,
+   "detection": 0,
+   "side": 2,
+   "attack": {
+    "damage": 0,
+    "reach": 0,
+    "cooldown_ticks": 0
+   }
+  },
+  {
+   "position": [
+    5,
+    0
+   ],
+   "speed": 0,
+   "max_health": 100,
+   "detection": 0,
+   "side": 2,
+   "attack": {
+    "damage": 0,
+    "reach": 0,
+    "cooldown_ticks": 0
+   }
+  }
+ ],
+ "commands": [
+  {
+   "tick": 1,
+   "actor": 1,
+   "heavy": true
+  },
+  {
+   "tick": 36,
+   "actor": 1,
+   "heavy": [
+    1,
+    0
+   ]
+  },
+  {
+   "tick": 36,
+   "actor": 1,
+   "attack": 2
+  }
+ ],
+ "expect": [
+  {
+   "tick": 36,
+   "events": [
+    {
+     "kind": "hit",
+     "actor": 1,
+     "target": 2,
+     "damage": 14
+    }
+   ]
+  },
+  {
+   "tick": 36,
+   "actor": 3,
+   "health": 100
+  }
+ ]
+}

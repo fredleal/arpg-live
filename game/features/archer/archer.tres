@@ -9,6 +9,8 @@ script = ExtResource("2_attack")
 damage = 15
 reach = 9.0
 cooldown_ticks = 90
+prepare_ticks = 36
+locks_aim = true
 arrow_speed = 13.0
 
 [resource]

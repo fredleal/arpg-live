@@ -14,16 +14,18 @@ var _by_kind := {}
 
 ## Run `n` uses the seed `first_seed + n`. The dungeons are played at the same time, each on its
 ## own, and summed up in the order of their seeds up to the first broken rule. Then `failure` also
-## has the `recording`.
+## has the `recording`. `walking` takes the `WalkingRobot` for the careful one.
 static func run(
-	first_seed: int, runs: int, careful := false, hero_class: HeroClass = null
+	first_seed: int, runs: int, careful := false, hero_class: HeroClass = null, walking := false
 ) -> Dictionary:
 	if hero_class == null:
 		hero_class = HeroClasses.named(HeroClasses.WARRIOR)
 	var total := DungeonReport.new()
 	var failure := {}
 	var hashes := ""
-	var play := _play_careful if careful else _play_all
+	var play := _play_all
+	if careful:
+		play = _play_careful.bind(DungeonPlay.walking if walking else DungeonPlay.careful)
 	var played: Array[Dictionary] = play.call(first_seed, runs, hero_class)
 	for index in played.size():
 		var result: Dictionary = played[index]["result"]
@@ -52,10 +54,12 @@ static func _play_all(first_seed: int, runs: int, hero_class: HeroClass) -> Arra
 
 ## The same with the `CarefulRobot`, one after the other and without checking the rules: without the
 ## checks, threads get in each other's way and take longer than this.
-static func _play_careful(first_seed: int, runs: int, hero_class: HeroClass) -> Array[Dictionary]:
+static func _play_careful(
+	first_seed: int, runs: int, hero_class: HeroClass, begin: Callable
+) -> Array[Dictionary]:
 	var played: Array[Dictionary] = []
 	for index in runs:
-		var dungeon := DungeonPlay.careful(first_seed + index, hero_class)
+		var dungeon: DungeonPlay = begin.call(first_seed + index, hero_class)
 		dungeon.checked = false
 		played.append({"result": dungeon.play(), "recording": dungeon.recording})
 	return played

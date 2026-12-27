@@ -1,19 +1,18 @@
 extends "res://features/dungeon/dungeon_game.gd"
 ## A fight in the dungeon: the hero walks to the nearest enemy, and the scene pauses soon after the
-## first hit on the hero. Tap to go on.
+## first hit, on whoever it lands. Tap to go on.
 
-## One minute. It stops the search if nothing ever hits the hero.
+## One minute. It stops the search if nobody is ever hit.
 const MAX_WAY_TICKS := 3600
 ## Ticks after the first hit, so that the fight is under way.
-const TICKS_AFTER_HIT := 45
+const TICKS_AFTER_HIT := 12
 
 
 func _ready() -> void:
 	super()
 	_orders.attack(_nearest_enemy().id)
-	var health := _world.simulation.actor(_hero_id).health
 	for tick in MAX_WAY_TICKS:
-		if health.current < health.maximum:
+		if _world.simulation.actors().any(_is_hurt):
 			break
 		_world.step()
 	for tick in TICKS_AFTER_HIT:
@@ -35,3 +34,7 @@ func _nearest_enemy() -> SimActor:
 		if distance < hero.position.distance_squared_to(nearest.position):
 			nearest = each
 	return nearest
+
+
+func _is_hurt(actor: SimActor) -> bool:
+	return actor.health.current < actor.health.maximum
