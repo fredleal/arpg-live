@@ -27,6 +27,7 @@
 [ext_resource type="PackedScene" path="res://features/dash/dash.tscn" id="30_dash"]
 [ext_resource type="PackedScene" path="res://features/blow/blow.tscn" id="31_blow"]
 [ext_resource type="PackedScene" path="res://features/quick/dungeon_quick.tscn" id="34_quick"]
+[ext_resource type="PackedScene" path="res://features/heavy/heavy.tscn" id="35_heavy"]
 
 [ext_resource type="PackedScene" path="res://features/potion/potion_button.tscn" id="26_potion"]
 
@@ -67,17 +68,19 @@ avoid = [NodePath("../Hud/Shake"), NodePath("../Minimap/Box"), NodePath("../Dash
 [node name="HeroOrders" type="Node" parent="."]
 script = ExtResource("8_orders")
 
-[node name="PointerMove" type="Node" parent="." node_paths=PackedStringArray("camera", "orders", "floor_view")]
+[node name="PointerMove" type="Node" parent="." node_paths=PackedStringArray("camera", "orders", "floor_view", "heavy")]
 script = ExtResource("9_pointer")
 camera = NodePath("../IsoCamera")
 orders = NodePath("../HeroOrders")
 floor_view = NodePath("../FloorView")
+heavy = NodePath("../Heavy")
 
-[node name="ActionMove" type="Node" parent="." node_paths=PackedStringArray("camera", "orders", "hero")]
+[node name="ActionMove" type="Node" parent="." node_paths=PackedStringArray("camera", "orders", "hero", "heavy")]
 script = ExtResource("21_action")
 camera = NodePath("../IsoCamera")
 orders = NodePath("../HeroOrders")
 hero = NodePath("../Hero")
+heavy = NodePath("../Heavy")
 
 [node name="IsoCamera" parent="." node_paths=PackedStringArray("target") instance=ExtResource("5_camera")]
 process_mode = 3
@@ -160,6 +163,12 @@ orders = NodePath("../HeroOrders")
 
 [node name="Quick" parent="." node_paths=PackedStringArray("orders") instance=ExtResource("34_quick")]
 orders = NodePath("../HeroOrders")
+
+[node name="Heavy" parent="." node_paths=PackedStringArray("orders", "effects", "hero", "action") instance=ExtResource("35_heavy")]
+orders = NodePath("../HeroOrders")
+effects = NodePath("../CombatEffects")
+hero = NodePath("../Hero")
+action = NodePath("../ActionMove")
 
 [node name="Hints" parent="." node_paths=PackedStringArray("orders", "camera", "avoid") instance=ExtResource("32_hints")]
 orders = NodePath("../HeroOrders")

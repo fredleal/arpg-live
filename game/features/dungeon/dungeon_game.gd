@@ -101,6 +101,7 @@ func _set_up_menu(query: String) -> void:
 	# A press held since before the pause is over.
 	_menu.closed.connect(_pointer.release)
 	_menu.closed.connect(_action.release)
+	_menu.closed.connect(($Heavy as HeroHeavy).release)
 	_keeper.chosen.connect(_on_kept_run)
 	_keeper.offer(_menu)
 	var first := LinkQuestion.first_screen(query, _menu.offers_kept_run)

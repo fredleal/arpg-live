@@ -27,9 +27,21 @@ reach = 1.9
 cooldown_ticks = 90
 line_width = 0.9
 
+[sub_resource type="Resource" id="heavy"]
+script = ExtResource("2_attack")
+damage = 42
+reach = 6.0
+cooldown_ticks = 30
+walk_percent = 60
+hold_ticks = 36
+line_width = 1.5
+push = 1.5
+push_health = 60
+
 [resource]
 script = ExtResource("1_weapon")
 title = "WEAPON_SWORD"
 attack = SubResource("attack")
 strong = SubResource("strong")
 quick = SubResource("quick")
+heavy = SubResource("heavy")

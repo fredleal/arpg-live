@@ -31,10 +31,14 @@ extends Resource
 ## Meters around the place where it bursts: every enemy there that no wall hides is hurt. An arrow
 ## bursts where it stops, and a strong attack is then a spell at an aim (`SpellRules`). 0 is none.
 @export var burst_radius: float
-## Meters across the line in front of the attacker that a quick one hits all of (`QuickRules`).
+## Meters across the line in front of the attacker that a quick or a charged one hits all of.
 @export var line_width: float
-## Meters a quick one pushes whoever it hits away (`QuickRules`).
+## Meters a quick or a charged one pushes whoever it hits away.
 @export var push: float
+## A charged one pushes only those with at most this much full health (`HeavyRules`).
+@export var push_health: int
+## Ticks it is held up until letting go makes it (`HeavyRules`).
+@export var hold_ticks: int
 ## Percent of its speed the actor walks at while this attack is under way (ADR 0058). For an attack,
 ## above 0 also lets it go on by itself while the actor walks. 0 means it stands for it.
 @export var walk_percent: int

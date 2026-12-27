@@ -37,6 +37,8 @@ static func only_chooses(simulation: Simulation, walker: SimActor, target: SimAc
 static func pace(simulation: Simulation, walker: SimActor) -> float:
 	if walker.blow_strike != 0:
 		return walker.stats.blow.walk_percent / 100.0
+	if walker.held_since != 0:
+		return walker.stats.heavy.walk_percent / 100.0
 	if not strides(walker) or walker.last_attack_tick <= 0:
 		return 1.0
 	var since := simulation.tick_count - walker.last_attack_tick

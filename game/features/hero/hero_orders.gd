@@ -60,6 +60,16 @@ func quick() -> void:
 	world.send(SimCommand.quick(actor_id))
 
 
+## Raises the weapon of the charged attack. Not counted in `given`: a held direction goes on.
+func raise() -> void:
+	world.send(SimCommand.heavy(actor_id))
+
+
+## Lets the charged attack go toward `way`.
+func let_go(way: Vector2) -> void:
+	world.send(SimCommand.let_go(actor_id, way.snapped(PRECISION)))
+
+
 ## A blow at an aim, which only a spell has.
 func cast(point: Vector2) -> void:
 	world.send(SimCommand.cast(actor_id, point.snapped(PRECISION)))

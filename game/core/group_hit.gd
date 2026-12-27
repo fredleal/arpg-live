@@ -1,8 +1,8 @@
 class_name GroupHit
 extends RefCounted
 ## Tells from the events of one tick how many enemies one hit of the hero reached, for what is seen
-## and heard of it. A hit comes with a swing, a blow, a quick one or a burst: burns that bite many
-## in the same tick are not one hit.
+## and heard of it. A hit comes with a swing, a blow, a quick one, a charged one or a burst: burns
+## that bite many in the same tick are not one hit.
 
 const GROUP: GroupHitData = preload("res://core/group_hit.tres")
 const CRUSH: GroupHitData = preload("res://core/crush_hit.tres")
@@ -11,6 +11,7 @@ const STRIKES: Array[SimEvent.Kind] = [
 	SimEvent.Kind.BLOW,
 	SimEvent.Kind.QUICK,
 	SimEvent.Kind.BURST,
+	SimEvent.Kind.HEAVY,
 ]
 
 

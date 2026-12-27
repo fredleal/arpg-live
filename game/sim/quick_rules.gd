@@ -19,7 +19,7 @@ static func use(simulation: Simulation, striker: SimActor) -> void:
 	BlowRules.finish_on(simulation, striker, used, targets)
 	if used.push > 0.0:
 		for target: SimActor in targets:
-			_push(simulation, striker, target, used.push)
+			push_away(simulation, striker, target, used.push)
 
 
 ## The direction of length 1 to the nearest enemy whose mark it can finish, or else to the nearest
@@ -48,13 +48,18 @@ static func reached(simulation: Simulation, striker: SimActor, way: Vector2) -> 
 			var offset := each.position - striker.position
 			if used.arc_degrees > 0:
 				return ArcRules.is_inside(offset, way, used.arc_degrees)
-			return offset.dot(way) >= 0.0 and absf(offset.cross(way)) <= used.line_width / 2.0
+			return in_line(offset, way, used.line_width)
 	)
+
+
+## Whether `offset` from the striker is ahead, in a line `width` meters across toward `way`.
+static func in_line(offset: Vector2, way: Vector2, width: float) -> bool:
+	return offset.dot(way) >= 0.0 and absf(offset.cross(way)) <= width / 2.0
 
 
 ## Straight away from the striker. A boss stays where it is, and so does one that dashes, and a
 ## charger that aims or runs: its lane was checked for walls from where it stands.
-static func _push(
+static func push_away(
 	simulation: Simulation, striker: SimActor, target: SimActor, meters: float
 ) -> void:
 	var aims := target.charge != null and target.charge.phase == Charge.Phase.AIM

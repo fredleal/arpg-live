@@ -9,7 +9,7 @@ const HERO := 1
 const DRINK_BELOW := 3
 ## Meters. About as far as an enemy notices the hero.
 const SIGHT := 8.0
-## It strikes all around when at least this many enemies are in reach.
+## It strikes all around, or along a line, when at least this many enemies are in reach.
 const BLOW_AT := 2
 
 
@@ -32,8 +32,9 @@ static func _orders(simulation: Simulation) -> Array[SimCommand]:
 	var hero := simulation.actor(HERO)
 	if hero.health.is_dead():
 		return []
-	if _strikes_all_around(simulation, hero):
-		return [SimCommand.blow(HERO)]
+	var group := _at_a_group(simulation, hero)
+	if not group.is_empty() or hero.held_since != 0:
+		return group
 	# An attack goes on until the target is dead, so that the robot does not change its mind.
 	if hero.order == SimActor.Order.ATTACK:
 		return []
@@ -43,6 +44,32 @@ static func _orders(simulation: Simulation) -> Array[SimCommand]:
 	if hero.order == SimActor.Order.MOVE:
 		return []
 	return [SimCommand.move(HERO, simulation.exit_point)]
+
+
+## The blow or else the charged attack, when one is ready and would hit a group.
+static func _at_a_group(simulation: Simulation, hero: SimActor) -> Array[SimCommand]:
+	if hero.held_since != 0:
+		return _lets_go(simulation, hero)
+	if _strikes_all_around(simulation, hero):
+		return [SimCommand.blow(HERO)]
+	if _breaks_a_line(simulation, hero):
+		return [SimCommand.heavy(HERO)]
+	return []
+
+
+## Lets the charged attack go once it is ready, toward the nearest enemy.
+static func _lets_go(simulation: Simulation, hero: SimActor) -> Array[SimCommand]:
+	if not HeavyRules.is_full(simulation, hero):
+		return []
+	return [SimCommand.let_go(HERO, Vector2.ZERO)]
+
+
+## Whether the charged attack is ready and its line would hit at least two.
+static func _breaks_a_line(simulation: Simulation, hero: SimActor) -> bool:
+	if not CommandRules.why_ignored(simulation, SimCommand.heavy(HERO)).is_empty():
+		return false
+	var way := HeavyRules.aim(simulation, hero, Vector2.ZERO)
+	return HeavyRules.reached(simulation, hero, way).size() >= BLOW_AT
 
 
 ## Whether the blow is ready and would hit at least two.

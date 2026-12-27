@@ -25,6 +25,8 @@ const NO_QUICK := "no quick ability"
 const QUICK_NOT_READY := "quick ability not ready"
 const NO_SKILL := "no such ability"
 const SKILL_NOT_READY := "ability not ready"
+const NO_HEAVY := "no charged attack"
+const HEAVY_NOT_READY := "charged attack not ready"
 const UNKNOWN_CHEST := "unknown chest"
 const OPEN_CHEST := "open chest"
 const NO_POTION := "no potion"
@@ -57,9 +59,13 @@ const REASONS: Array[String] = [
 	QUICK_NOT_READY,
 	NO_SKILL,
 	SKILL_NOT_READY,
+	NO_HEAVY,
+	HEAVY_NOT_READY,
 ]
 ## Why an actor without the ability ignores its command; `NO_SKILL` for any other name.
-const MISSING: Dictionary[String, String] = {"dash": NO_DASH, "blow": NO_BLOW, "quick": NO_QUICK}
+const MISSING: Dictionary[String, String] = {
+	"dash": NO_DASH, "blow": NO_BLOW, "quick": NO_QUICK, "heavy": NO_HEAVY
+}
 
 
 ## The reason to ignore the command, or an empty text when the simulation obeys it.

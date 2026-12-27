@@ -67,6 +67,16 @@ var quick: AttackStats:
 		made.attack = value
 		_put(command("quick"), made if value != null else null)
 
+## The charged attack of its weapon (`HeavyAbility`), or null without one.
+var heavy: AttackStats:
+	get:
+		var found := command("heavy") as HeavyAbility
+		return null if found == null else found.attack
+	set(value):
+		var made := HeavyAbility.new()
+		made.attack = value
+		_put(command("heavy"), made if value != null else null)
+
 ## Its way out (`DashAbility`), or null for the actors that cannot dash.
 var dash: DashStats:
 	get:
