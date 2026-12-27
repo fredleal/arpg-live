@@ -142,7 +142,8 @@ func test_a_shot_is_seen_on_the_tick_the_arrow_leaves() -> void:
 	auto_free(archer)
 	_world.send(SimCommand.attack(id, _id))
 
-	_world.step()
+	for tick in stats.attack.prepare_ticks + 1:
+		_world.step()
 	archer.refresh()
 
 	# The hero is toward -X, and a bow kicks back.
