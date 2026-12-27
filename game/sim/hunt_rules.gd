@@ -27,7 +27,9 @@ static func decide(simulation: Simulation, hunter: SimActor) -> void:
 
 static func _chase(simulation: Simulation, hunter: SimActor, prey: SimActor) -> void:
 	# Without abilities it fights: it keeps its distance, if it has one, and goes for its prey.
-	if hunter.stats.abilities.is_empty():
+	if CloseTurns.waits(simulation, hunter, prey):
+		CloseTurns.wait(simulation, hunter, prey)
+	elif hunter.stats.abilities.is_empty():
 		ArcherRules.decide(simulation, hunter, prey)
 	else:
 		hunter.stats.abilities[0].decide(simulation, hunter, prey)

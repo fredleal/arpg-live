@@ -140,6 +140,9 @@ static func _may_trade(
 		return false
 	if blocker.position.distance_to(goal) < apart(walker, blocker):
 		return false
+	# Where enemies take turns, one that waits walks around its prey and never trades with it.
+	if simulation.close_attackers > 0 and blocker.id == walker.prey:
+		return false
 	if walker.order == SimActor.Order.ATTACK:
 		if blocker.order != SimActor.Order.NONE or blocker.id == walker.order_target:
 			return false

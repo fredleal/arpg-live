@@ -29,6 +29,7 @@ static func set_up(
 		var cards := simulation.power_ups.deck.cards.filter(_serves_a_healer)
 		simulation.power_ups.deck.cards = cards
 	simulation.rewards.heal_percent = HEAL_PERCENT
+	simulation.close_attackers = TrialFloor.RULES.close_attackers
 	simulation.exit_point = dungeon.exit
 	simulation.exit_radius = DungeonRun.EXIT_RADIUS
 	var hero := simulation.add_actor(_hero(element, weapon), dungeon.start)
