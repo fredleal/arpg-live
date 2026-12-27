@@ -23,7 +23,7 @@ func full_wait(user: SimActor) -> int:
 
 
 func why_ignored(simulation: Simulation, user: SimActor, command: SimCommand) -> String:
-	if user.blow_strike != 0 or user.is_dashing(simulation.tick_count) or user.filled < kills:
+	if is_busy(simulation, user) or user.filled < kills:
 		return CommandRules.SKILL_NOT_READY
 	return super(simulation, user, command)
 

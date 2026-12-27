@@ -32,6 +32,11 @@ func full_wait(_user: SimActor) -> int:
 	return 0
 
 
+## Whether a blow being prepared or a dash keeps the actor from using one that strikes.
+static func is_busy(simulation: Simulation, user: SimActor) -> bool:
+	return user.blow_strike != 0 or user.is_dashing(simulation.tick_count)
+
+
 ## Why a command that is otherwise fine is ignored, or an empty text when it is obeyed. Without
 ## state of its own an ability waits on `SimActor.ready_at`.
 func why_ignored(simulation: Simulation, user: SimActor, _command: SimCommand) -> String:

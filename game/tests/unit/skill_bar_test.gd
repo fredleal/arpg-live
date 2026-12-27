@@ -27,16 +27,46 @@ func test_the_bar_shows_cooling_ready_and_locked_skills() -> void:
 		assert_float(minf(button.size.x, button.size.y)).is_greater_equal(SMALLEST_TARGET)
 
 
-func test_a_key_uses_the_skill_of_its_slot() -> void:
+func test_the_key_and_the_gamepad_button_of_each_slot_use_its_skill() -> void:
 	var runner := scene_runner(SCENE)
 	await runner.simulate_frames(2)
-	var world: World = runner.scene().get_node("World")
 	var bar: HeroSkills = runner.scene().get_node("Skills")
+	var pad: Array[InputEvent] = [
+		_button(JOY_BUTTON_B),
+		_trigger(),
+		_button(JOY_BUTTON_LEFT_STICK),
+		_button(JOY_BUTTON_RIGHT_STICK)
+	]
 
-	bar.use(2)
+	for slot in range(1, 5):
+		var key := InputEventKey.new()
+		key.keycode = KEY_0 + slot
+		key.pressed = true
+		assert_bool(key.is_action_pressed("skill_%d" % slot)).is_true()
+		assert_bool(pad[slot - 1].is_action_pressed("skill_%d" % slot)).is_true()
+
+	var second := InputEventKey.new()
+	second.keycode = KEY_2
+	second.pressed = true
+	bar._unhandled_input(second)
+	var world: World = runner.scene().get_node("World")
 	world.step()
 
 	assert_bool(world.simulation.actor(1).ready_at.has("test_two")).is_true()
+
+
+func _button(index: JoyButton) -> InputEventJoypadButton:
+	var event := InputEventJoypadButton.new()
+	event.button_index = index
+	event.pressed = true
+	return event
+
+
+func _trigger() -> InputEventJoypadMotion:
+	var event := InputEventJoypadMotion.new()
+	event.axis = JOY_AXIS_TRIGGER_LEFT
+	event.axis_value = 1.0
+	return event
 
 
 func test_the_first_run_opens_two_and_later_ones_all_four() -> void:

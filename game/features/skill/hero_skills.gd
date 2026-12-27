@@ -26,6 +26,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	for slot in range(1, get_child_count() + 1):
 		if event.is_action_pressed("skill_%d" % slot):
 			use(slot)
+			# B is also the way back of a test scene.
+			get_viewport().set_input_as_handled()
 
 
 func _process(_delta: float) -> void:
