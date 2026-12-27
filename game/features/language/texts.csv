@@ -162,6 +162,8 @@ REPOSITORY,Source code,Código-fonte
 REPORT_PROBLEM,Report a problem,Relatar um problema
 STAT_ARC,arc,de arco
 STAT_BURST,blast,de explosão
+STAT_LUNGE,lunge,de avanço
+STAT_ARROW_SPEED,arrow speed,de velocidade da flecha
 CHANGES_ATTACK,changes the attack,muda o ataque
 Crescent axe,Crescent axe,Machado crescente
 Ash bow,Ash bow,Arco de freixo

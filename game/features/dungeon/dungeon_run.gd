@@ -51,7 +51,7 @@ static func fill(
 	if hero_class == null:
 		hero_class = HeroClasses.named(HeroClasses.WARRIOR)
 	simulation.hero_class = hero_class.id()
-	rules = ClassWeapons.of(hero_class.id()).applied_to(rules)
+	rules = ClassLoot.of(hero_class.id()).applied_to(rules)
 	simulation.floor_map = dungeon.floor_map()
 	simulation.exit_point = dungeon.exit
 	simulation.exit_radius = EXIT_RADIUS

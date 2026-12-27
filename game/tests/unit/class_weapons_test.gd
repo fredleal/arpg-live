@@ -10,7 +10,7 @@ const CHEST_DROPS: DropTable = preload("res://features/chest/chest_drops.tres")
 
 func test_each_class_has_two_weapons_of_numbers_and_one_that_changes_the_attack() -> void:
 	for id: String in CLASSES:
-		var all := ClassWeapons.of(id).all()
+		var all := ClassLoot.of(id).all()
 
 		assert_int(all.size()).is_equal(3)
 		var changing := all.filter(func(each: Item) -> bool: return each.attack != null)
@@ -24,7 +24,7 @@ func test_each_class_has_two_weapons_of_numbers_and_one_that_changes_the_attack(
 
 func test_what_drops_in_many_runs_is_of_the_class() -> void:
 	for id: String in CLASSES:
-		var weapons := ClassWeapons.of(id)
+		var weapons := ClassLoot.of(id)
 		var own := weapons.all().map(func(each: Item) -> String: return each.title)
 		var seen := {}
 		var rng := Rng.new(1)
@@ -38,7 +38,7 @@ func test_what_drops_in_many_runs_is_of_the_class() -> void:
 
 
 func test_a_weapon_is_as_likely_as_before() -> void:
-	var table := ClassWeapons.of("warrior").found_in(ENEMY_DROPS)
+	var table := ClassLoot.of("warrior").found_in(ENEMY_DROPS)
 
 	for kind: Item.Kind in Item.Kind.values():
 		assert_float(_share(table, kind)).is_equal_approx(_share(ENEMY_DROPS, kind), 0.001)
@@ -46,7 +46,7 @@ func test_a_weapon_is_as_likely_as_before() -> void:
 
 
 func test_a_class_without_weapons_gets_none() -> void:
-	var table := ClassWeapons.of("../warrior").found_in(ENEMY_DROPS)
+	var table := ClassLoot.of("../warrior").found_in(ENEMY_DROPS)
 
 	assert_float(_share(table, Item.Kind.WEAPON)).is_equal(0.0)
 	assert_int(table.total_weight()).is_equal(ENEMY_DROPS.total_weight())

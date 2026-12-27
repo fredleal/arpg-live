@@ -72,13 +72,13 @@ static func _numbers(item: Item) -> Array[float]:
 	return numbers
 
 
-## One for each `Item.Stat` and then for each of `ATTACK_PARTS`.
+## One for each `Item.Stat`, then the arc, the blast, the lunge and the speed of arrows.
 static func _changes(found: Item, worn: Item, base: AttackStats) -> Array[float]:
 	var changes := _numbers(found)
 	var old := _numbers(worn)
 	for index in changes.size():
 		changes[index] -= old[index]
-	changes.append_array([0.0, 0.0])
+	changes.append_array([0.0, 0.0, 0.0, 0.0])
 	if base != null and found.kind == Item.Kind.WEAPON:
 		_add_attack_changes(changes, found, worn, base)
 	return changes
@@ -95,6 +95,8 @@ static func _add_attack_changes(
 	changes[Item.Stat.ATTACK_SPEED] = roundf(faster)
 	changes[Item.Stat.size()] = new.arc_degrees - old.arc_degrees
 	changes[Item.Stat.size() + 1] = new.burst_radius - old.burst_radius
+	changes[Item.Stat.size() + 2] = new.step - old.step
+	changes[Item.Stat.size() + 3] = new.arrow_speed - old.arrow_speed
 
 
 ## Percent of hits in the same time, against `base` without any bonus.
@@ -115,7 +117,7 @@ func _list(numbers: Array[float]) -> String:
 func _part(index: int, value: float) -> String:
 	var stats: Array[String] = [tr("STAT_DAMAGE"), tr("STAT_HEALTH"), tr("STAT_SPEED")]
 	stats.append_array([tr("STAT_ATTACK_SPEED"), tr("STAT_REACH"), tr("STAT_ARMOR")])
-	stats.append_array([tr("STAT_ARC"), tr("STAT_BURST")])
+	stats.append_array([tr("STAT_ARC"), tr("STAT_BURST"), tr("STAT_LUNGE"), tr("STAT_ARROW_SPEED")])
 	var sign_text := "+" if value > 0.0 else ""
 	var units: Dictionary[int, String] = {Item.Stat.ATTACK_SPEED: "%", Item.Stat.size(): "°"}
 	return "%s%s%s %s" % [sign_text, _number(value), units.get(index, ""), stats[index]]

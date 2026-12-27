@@ -3,6 +3,7 @@ extends GdUnitTestSuite
 
 const HERO_STATS: ActorStats = preload("res://features/hero/hero.tres")
 const AXE: Item = preload("res://features/loot/weapons/crescent_axe.tres")
+const CLASS_SWORD: Weapon = preload("res://features/weapons/sword.tres")
 const SWORD: Item = preload("res://features/loot/rusty_sword.tres")
 
 var _words := ItemText.new()
@@ -51,6 +52,16 @@ func test_the_comparison_shows_each_change_with_its_sign_and_colour() -> void:
 	assert_str(text).contains("[color=#%s]-" % ItemText.WORSE_COLOR.to_html(false))
 	assert_str(_plain(text)).starts_with("Mixed: ")
 	assert_str(_plain(text)).contains("° arc")
+
+
+func test_the_comparison_tells_of_a_lost_lunge_and_of_arrow_speed() -> void:
+	var bow: Item = load("res://features/loot/weapons/thorn_bow.tres")
+
+	var axe := _plain(_words.comparison(AXE, SWORD, CLASS_SWORD.attack))
+	var arrows := _plain(_words.comparison(bow, null, AttackStats.new()))
+
+	assert_str(axe).contains("lunge")
+	assert_str(arrows).contains("+14 arrow speed")
 
 
 func test_a_weapon_that_changes_the_attack_is_compared_with_the_attack_of_the_class() -> void:

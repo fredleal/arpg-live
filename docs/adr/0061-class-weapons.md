@@ -1,4 +1,4 @@
-# 0060: A worn weapon can carry its own basic attack
+# 0061: A worn weapon can carry its own basic attack
 
 Status: Accepted
 Date: 2026-12-27

@@ -1,22 +1,12 @@
 class_name ClassWeapons
 extends Resource
-## The weapons that drop for one class of hero, so that a new class is data. Its file name is the
-## name of the class. A table that drops any weapon drops one of these in its place.
-
-const FOLDER := "res://features/loot/classes/"
+## The weapons that drop for one class of hero, so that a new class is data. A table that drops
+## any weapon drops one of these in its place.
 
 ## What enemies can drop.
 @export var found: Array[Item] = []
 ## What chests can give.
 @export var chest: Array[Item] = []
-
-
-## Without a file the class has no weapons, and none drops for it.
-static func of(class_id: String) -> ClassWeapons:
-	# Looked up in the list, so that a name can never lead to another file.
-	if ResourceLoader.list_directory(FOLDER).has(class_id + ".tres"):
-		return load(FOLDER + class_id + ".tres")
-	return ClassWeapons.new()
 
 
 ## Each weapon of the class once.

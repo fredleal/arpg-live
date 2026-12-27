@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="ClassWeapons" format=3]
 
-[ext_resource type="Script" path="res://features/loot/class_weapons.gd" id="script"]
+[ext_resource type="Script" path="res://sim/class_weapons.gd" id="script"]
 [ext_resource type="Script" path="res://sim/item.gd" id="item"]
 [ext_resource type="Resource" path="res://features/loot/weapons/charred_wand.tres" id="charred_wand"]
 [ext_resource type="Resource" path="res://features/loot/weapons/bell_rod.tres" id="bell_rod"]
