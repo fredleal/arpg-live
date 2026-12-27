@@ -11,7 +11,7 @@ the queue fills up, issues that depend on another one wait, and pull requests th
 ## Decision
 
 Agents branch from `night` and open their pull requests into it. The job `night-merge` merges one when the build, the
-tests and the review passed. Later, one pull request from `night` into `develop` is reviewed as a whole, and Fred
+tests and the review passed (and, since issue #226, the speed gate of `docs/metrics.md`). Later, one pull request from `night` into `develop` is reviewed as a whole, and Fred
 merges it.
 
 - CI merges, never an agent. The job only knows the branch `night`. The rulesets keep `develop` and `main` closed to it.
