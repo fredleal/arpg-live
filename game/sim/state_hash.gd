@@ -20,7 +20,7 @@ static func text(simulation: Simulation) -> String:
 		if each.memory != SimActor.Memory.NONE:
 			lines += _memory_line(each)
 	lines += _targets(simulation) + _charges(simulation) + _potions(simulation)
-	lines += _abilities(simulation)
+	lines += _abilities(simulation) + _bar(simulation)
 	var items := _items(simulation) + _chests(simulation) + _companion(simulation)
 	var skills := ElementHash.lines(simulation) + _power_ups(simulation)
 	lines += skills + items + _arrows(simulation)
@@ -92,6 +92,17 @@ static func _abilities(simulation: Simulation) -> String:
 			for ability: CommandAbility in each.stats.commands():
 				if (ability.rank() == 0) == dashes:
 					lines += ability.hash_lines(simulation, each)
+	return lines
+
+
+## The charge and the locks of the skills. Nothing while empty and all open, as for `_items`.
+static func _bar(simulation: Simulation) -> String:
+	var lines := ""
+	for each: SimActor in simulation.actors():
+		if each.filled > 0:
+			lines += "filled %d %d\n" % [each.id, each.filled]
+		if each.open_skills < each.stats.skills.size():
+			lines += "open %d %d\n" % [each.id, each.open_skills]
 	return lines
 
 

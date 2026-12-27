@@ -67,7 +67,7 @@ func test_a_run_from_a_link_that_was_lost_leaves_nothing_to_offer() -> void:
 	_lose(next)
 	await _close(next)
 
-	assert_str(_button(_open(), "Continue").text).is_equal("CONTINUE")
+	assert_object(_button(_open(), "Continue")).is_null()
 	await get_tree().process_frame
 
 
@@ -81,7 +81,7 @@ func test_a_run_from_a_link_that_was_won_leaves_nothing_to_offer() -> void:
 	_win(next)
 	await _close(next)
 
-	assert_str(_button(_open(), "Continue").text).is_equal("CONTINUE")
+	assert_object(_button(_open(), "Continue")).is_null()
 	await get_tree().process_frame
 
 

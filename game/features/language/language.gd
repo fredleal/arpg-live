@@ -11,6 +11,11 @@ func _ready() -> void:
 		choose(BrowserAddress.new().query())
 
 
+## The language whose texts are shown: any other one of a browser shows the English texts.
+static func shown() -> String:
+	return "pt" if TranslationServer.get_locale().begins_with("pt") else "en"
+
+
 static func choose(address_query: String) -> void:
 	var asked := BrowserAddress.parameter(address_query, "lang")
 	if asked in CHOICES:

@@ -1,0 +1,17 @@
+{
+  "reason": "The bar has four buttons, and each one is 7 draw calls: a circle, a ring, an icon and the key under it. A dungeon goes from about 70 to 100. That is the same amount in every scene with the bar, and it does not grow with the enemies.",
+  "metrics": [
+    "drawing.boss_exit.draw_calls",
+    "drawing.chest.draw_calls",
+    "drawing.dungeon_fight.draw_calls",
+    "drawing.dungeon_walk.draw_calls",
+    "drawing.film.draw_calls",
+    "drawing.floor_1.draw_calls",
+    "drawing.floor_2.draw_calls",
+    "drawing.floor_3.draw_calls",
+    "drawing.kept_run.draw_calls",
+    "drawing.looks.draw_calls",
+    "drawing.minimap.draw_calls",
+    "drawing.turn.draw_calls"
+  ]
+}

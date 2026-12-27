@@ -162,3 +162,8 @@ ABOUT,About,Sobre
 VERSION,Version %s (%s),Versão %s (%s)
 REPOSITORY,Source code,Código-fonte
 REPORT_PROBLEM,Report a problem,Relatar um problema
+PLAY,Play,Jogar
+CHOOSE_CLASS,Who will you be?,Quem você vai ser?
+HEALTH_BAR,Health,Vida
+REACH_BAR,Reach,Alcance
+DIFFICULTY_BAR,Difficulty,Dificuldade

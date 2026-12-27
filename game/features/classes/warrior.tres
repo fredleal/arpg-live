@@ -14,4 +14,9 @@ names = Dictionary[String, String]({
 stats = ExtResource("2_stats")
 weapon = ExtResource("3_weapon")
 skills = Array[String](["blow", "quick", "dash"])
+about = Dictionary[String, String]({
+"en": "Stands in the middle of them and cuts them down.",
+"pt": "Fica no meio deles e derruba um por um."
+})
+difficulty = 1
 look = ExtResource("4_look")

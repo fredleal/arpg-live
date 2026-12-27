@@ -39,6 +39,8 @@ func _init(hero: Hero, worn_look: HeroLook) -> void:
 		_part("ArmLeft").mesh = look.other_arm
 	if look:
 		_own_arm = _part(look.weapon_arm).mesh if look.pose else hero.sword_arm
+		# Also without an actor, as on the choice of class.
+		_part(look.weapon_arm).mesh = _own_arm
 		_add_mark()
 
 

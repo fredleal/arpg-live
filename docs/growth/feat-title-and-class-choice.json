@@ -1,0 +1,4 @@
+{
+  "reason": "The title has a small 3D scene behind it: a door of about 10 boxes with a moving light, each box one draw call. It is only on the title and its pages, never in a fight, and the whole title stays under 45 draw calls.",
+  "metrics": ["drawing.menu_seed.draw_calls", "drawing.menu_title.draw_calls"]
+}

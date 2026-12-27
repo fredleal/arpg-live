@@ -10,8 +10,7 @@ var shows_title := true
 var address_query := ""
 
 var _progress: DungeonProgress
-## The class that the address asks for, and the one of the run that is played.
-var _asked_class: HeroClass
+## The class of the run that is played.
 var _class: HeroClass
 ## The run that `start` began, until it is won: no other run counts, such as an opened situation.
 var _own: Simulation
@@ -37,8 +36,7 @@ func _ready() -> void:
 	var published := _is_published()
 	_set_up_light(query)
 	_times_path = save_path if published else ""
-	_asked_class = HeroClasses.in_query(query)
-	_class = _asked_class
+	_class = HeroClasses.in_query(query)
 	($Hints as Hints).path = _times_path
 	($TurnGuard as TurnGuard).path = _times_path
 	_progress = DungeonProgress.open(query, _times_path)
@@ -74,9 +72,11 @@ func _process(_delta: float) -> void:
 ## begin further down.
 func start(seed_value: int, floor_number: int = 1) -> void:
 	_progress.seed_value = seed_value
+	_menu_runs("")
 	_descent = DungeonDescent.new(seed_value, _class)
 	_descent.rules.floor_number = floor_number
 	_show_floor(_descent.enter(_world, _progress.worn))
+	SkillLocks.lock_first_run(_times_path, _world.simulation.actor(_hero_id))
 	if _keeper:
 		_keeper.begin(_descent, _progress.is_chosen(), _progress.worn)
 
@@ -100,6 +100,10 @@ func _show_floor(hero_id: int) -> void:
 func _set_up_menu(query: String) -> void:
 	_menu.options_path = save_path
 	_menu.apply_options(query)
+	if not BrowserAddress.parameter(query, "class").is_empty():
+		_menu.last_class = _class.id()
+	_menu.class_chosen.connect(_on_class_chosen)
+	_menu.play_chosen.connect(_on_play.bind(query))
 	_menu.new_dungeon_chosen.connect(_on_new_dungeon)
 	_menu.seed_chosen.connect(_on_seed_chosen)
 	# A press held since before the pause is over.
@@ -119,20 +123,34 @@ func _on_kept_run(kept: KeptRun) -> void:
 	_show_floor(_keeper.go_on(_descent, kept))
 	($Heavy as HeroHeavy).drop_left_over()
 	_class = _descent.hero_class
+	_menu_runs(_class.id())
 	_minimap.remember(kept.places)
+
+
+func _on_class_chosen(id: String) -> void:
+	_class = HeroClasses.named(id)
+
+
+func _on_play(query: String) -> void:
+	_progress = DungeonProgress.open(query, save_path)
+	start(_progress.seed_value)
+
+
+## What the title offers to go on with. The test scenes made of the game have no menu.
+func _menu_runs(id: String) -> void:
+	if is_instance_valid(_menu) and _keeper:
+		_menu.running_class = id
 
 
 func _on_new_dungeon() -> void:
 	_progress = DungeonProgress.open("", save_path)
 	_progress.skip()
-	_class = _asked_class
 	start(_progress.seed_value)
 
 
 ## As `?seed=` does: the kept progress is neither read nor written.
 func _on_seed_chosen(seed_value: int) -> void:
 	_progress = DungeonProgress.open("?seed=%d" % seed_value, save_path)
-	_class = _asked_class
 	start(_progress.seed_value)
 
 
@@ -144,16 +162,26 @@ func _on_restart_requested() -> void:
 ## The hero stays at the exit: an enemy must not kill the winner.
 func _on_tick(_events: Array[SimEvent]) -> void:
 	_tally.add_tick(_world.simulation)
-	if Outcome.of(_world.simulation, _hero_id) == Outcome.Result.WON:
+	var result := Outcome.of(_world.simulation, _hero_id)
+	var goes_on := result == Outcome.Result.ONGOING or _descent.leads_down(_world.simulation)
+	_menu_runs(_class.id() if goes_on else "")
+	if result == Outcome.Result.WON:
 		_world.paused = true
 		if _descent.leads_down(_world.simulation):
 			# Later: the run of the world must not change while it ticks.
 			_descend.call_deferred()
-		elif _world.simulation == _own:
-			_own = null
-			_progress.win(_world.simulation.actor(_hero_id))
-			var seed_value := _world.simulation.seed_value
-			_new_best = PlayerSave.keep_time(_times_path, seed_value, _tally.ticks)
+			return
+	if result != Outcome.Result.ONGOING and _world.simulation == _own:
+		_end_own_run(result)
+
+
+func _end_own_run(result: Outcome.Result) -> void:
+	_own = null
+	SkillLocks.end_run(_times_path)
+	if result == Outcome.Result.WON:
+		_progress.win(_world.simulation.actor(_hero_id))
+		var seed_value := _world.simulation.seed_value
+		_new_best = PlayerSave.keep_time(_times_path, seed_value, _tally.ticks)
 
 
 func _show_state() -> void:

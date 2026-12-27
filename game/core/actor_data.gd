@@ -4,7 +4,7 @@ extends RefCounted
 
 const KEYS: Array[String] = ["position", "speed", "max_health", "detection", "attack"]
 ## At the start of a run only: an enemy of a wave carries nothing.
-const RUN_KEYS: Array[String] = OPTIONAL_KEYS + ["carries"]
+const RUN_KEYS: Array[String] = OPTIONAL_KEYS + ["carries", "open_skills", "filled"]
 const OPTIONAL_KEYS: Array[String] = [
 	"hunts",
 	"body_radius",
@@ -21,6 +21,8 @@ const OPTIONAL_KEYS: Array[String] = [
 	"quick",
 	"heavy",
 	"abilities",
+	"skills",
+	"hit_refund_ticks",
 	"side",
 	"seeks",
 ]
@@ -74,9 +76,11 @@ static func read_stats(data: Dictionary, where: String, check: DataCheck) -> Act
 	return stats
 
 
-## What the actor wears and carries at the start.
-static func read_brought(data: Dictionary, where: String, check: DataCheck) -> Array[Item]:
-	return LootData.read_brought(data, where, check)
+## What the actor wears and carries at the start, and the locks and charge of its skills.
+static func read_start(actor: SimActor, data: Dictionary, where: String, check: DataCheck) -> void:
+	for item: Item in LootData.read_brought(data, where, check):
+		Loot.give(actor, item)
+	AbilityData.read_state(actor, data, where, check)
 
 
 static func read_attack(
@@ -162,8 +166,7 @@ static func _write_extras(stats: ActorStats, data: Dictionary) -> void:
 		data["quick"] = attack_data(stats.quick)
 	if stats.heavy != null:
 		data["heavy"] = attack_data(stats.heavy)
-	if not AbilityData.named(stats).is_empty():
-		data["abilities"] = AbilityData.named(stats)
+	AbilityData.write_named(stats, data)
 
 
 ## An actor without an attack, such as a training target, is written with all zeros.
