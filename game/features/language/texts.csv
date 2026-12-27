@@ -137,3 +137,9 @@ TRIAL_LIGHTNING,Lightning,Raio
 TRIAL_FIRE,Fire,Fogo
 TRIAL_REACTIONS,Reactions: %d,Reações: %d
 TRIAL_AGAIN,Play with another companion,Jogar com outro companheiro
+REACTION_FREEZE,Freeze,Congelou
+REACTION_JUMP,Jump,Salto
+REACTION_BLIND,Steam,Vapor
+REACTION_STUN,Stun,Atordoou
+REACTION_EXPLODE,Boom,Explosão
+REACTION_BURN,Burn,Queimou

@@ -11,6 +11,15 @@ const KIND_OF: Dictionary[SimEvent.Kind, SoundMaker.Kind] = {
 	SimEvent.Kind.DEATH: SoundMaker.Kind.DEATH,
 	SimEvent.Kind.HEAL: SoundMaker.Kind.HEAL,
 }
+## By `Reaction.Effect`.
+const KIND_OF_REACTION: Array[SoundMaker.Kind] = [
+	SoundMaker.Kind.FREEZE,
+	SoundMaker.Kind.JUMP,
+	SoundMaker.Kind.STEAM,
+	SoundMaker.Kind.STUNNED,
+	SoundMaker.Kind.EXPLODE,
+	SoundMaker.Kind.BURN,
+]
 
 ## Tests use another file, so that they keep the choice of the player.
 var choice_path := SoundChoice.PATH
@@ -22,19 +31,17 @@ var _hero_id: int
 var _over := false
 var _shut := false
 var _on := true
-## One player per kind: a sound that comes again starts over instead of adding up.
+## One player per kind, so that a sound that comes again starts over instead of adding up. The
+## reactions use the player of the hit: they last longer than a tick and must not add up with it.
 var _voices: Dictionary[SoundMaker.Kind, AudioStreamPlayer] = {}
+var _streams: Dictionary[SoundMaker.Kind, AudioStreamWAV] = {}
 
 @onready var _button: Button = $Buttons/Sound
 @onready var _music: FightMusic = $Music
 
 
 func _ready() -> void:
-	for kind: SoundMaker.Kind in SoundMaker.Kind.values():
-		var player := AudioStreamPlayer.new()
-		player.stream = SoundMaker.make(kind)
-		add_child(player)
-		_voices[kind] = player
+	_make_voices()
 	_on = SoundChoice.is_on(choice_path)
 	_music.set_on(_on)
 	_button.pressed.connect(_toggle)
@@ -63,20 +70,51 @@ func voice(kind: SoundMaker.Kind) -> AudioStreamPlayer:
 
 
 func play(kind: SoundMaker.Kind) -> void:
-	if not _on or not _page_may_play():
+	if not _on or not _page_may_play() or _would_cut_a_reaction(kind):
 		return
 	# `stop` first: `max_polyphony` alone may leave the old sound of a browser playing.
 	_voices[kind].stop()
+	_voices[kind].stream = _streams[kind]
 	_voices[kind].play()
 	started.emit(kind)
 
 
-func _hear(events: Array[SimEvent]) -> void:
-	# A set: many events of one kind in a tick are one sound.
+## `KIND_OF_REACTION` comes after the hit in `SoundMaker.Kind`, so its player is there.
+func _make_voices() -> void:
+	for kind: SoundMaker.Kind in SoundMaker.Kind.values():
+		_streams[kind] = SoundMaker.make(kind)
+		if kind in KIND_OF_REACTION:
+			_voices[kind] = _voices[SoundMaker.Kind.HIT]
+			continue
+		var player := AudioStreamPlayer.new()
+		player.stream = _streams[kind]
+		add_child(player)
+		_voices[kind] = player
+
+
+func _would_cut_a_reaction(kind: SoundMaker.Kind) -> bool:
+	var voice := _voices[kind]
+	return kind == SoundMaker.Kind.HIT and voice.playing and voice.stream != _streams[kind]
+
+
+## What the events of one tick sound like, as a set: many of one kind are one sound. One reaction
+## is heard instead of the hits of its tick, so that all together stay under full volume.
+static func kinds_of(events: Array[SimEvent]) -> Dictionary[SoundMaker.Kind, bool]:
 	var kinds: Dictionary[SoundMaker.Kind, bool] = {}
+	var reaction: Reaction = null
 	for event: SimEvent in events:
 		if KIND_OF.has(event.kind):
 			kinds[KIND_OF[event.kind]] = true
+		elif event.kind == SimEvent.Kind.REACTION and reaction == null:
+			reaction = event.reaction
+	if reaction != null:
+		kinds.erase(SoundMaker.Kind.HIT)
+		kinds[KIND_OF_REACTION[reaction.effect]] = true
+	return kinds
+
+
+func _hear(events: Array[SimEvent]) -> void:
+	var kinds := kinds_of(events)
 	var result := Outcome.of(_world.simulation, _hero_id)
 	if not _over and result != Outcome.Result.ONGOING:
 		if result == Outcome.Result.LOST:
