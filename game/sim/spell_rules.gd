@@ -1,6 +1,6 @@
 class_name SpellRules
 extends RefCounted
-## The spell and the burst of a ranged weapon (ADR 0054). A strong attack with a `burst_radius` is
+## The spell and the burst of a ranged weapon (ADR 0055). A strong attack with a `burst_radius` is
 ## a spell: a blow that lands where it was aimed, up to its reach, and not around the striker.
 
 

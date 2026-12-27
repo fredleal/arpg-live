@@ -1,4 +1,4 @@
-# 0054: A burst radius makes a bolt and a spell
+# 0055: A burst radius makes a bolt and a spell
 
 Status: Accepted
 Date: 2026-12-26

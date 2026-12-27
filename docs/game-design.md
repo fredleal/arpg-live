@@ -47,7 +47,7 @@ The first one is the sword: its normal attack hits everyone in an arc in front o
 group pays, and its strong attack is the blow all around.
 
 The second one is the mage's staff: its normal attack is a bolt that bursts where it hits, and its strong attack is a
-spell on the floor where the player aims, which lands after a moment and carries the element of the run (ADR 0054).
+spell on the floor where the player aims, which lands after a moment and carries the element of the run (ADR 0055).
 The mage has 70% of the health, so that standing among enemies ends sooner.
 
 ## Elements and reactions

@@ -3,7 +3,6 @@ extends GdUnitTestSuite
 
 const SCENE := "res://tests/scenes/staff.tscn"
 const STAFF: Weapon = preload("res://features/weapons/staff.tres")
-const FAIRY: CompanionStats = preload("res://features/companion/fairy.tres")
 
 
 func test_the_staff_makes_the_hero_weaker_up_close() -> void:
@@ -45,11 +44,11 @@ func test_an_aimed_spell_is_written_and_read_back() -> void:
 
 func test_a_snapshot_keeps_a_spell_that_is_being_cast() -> void:
 	var simulation := _set_up()
-	simulation.step([SimCommand.cast(1, Vector2(5, 5))] as Array[SimCommand])
+	simulation.step([SimCommand.cast(1, Vector2(12, 12))] as Array[SimCommand])
 
 	var restored := Snapshot.restore(Snapshot.take(simulation))
 
-	assert_str(StateHash.text(restored)).contains("spell 1 5000 5000")
+	assert_str(StateHash.text(restored)).contains("spell 1 12000 12000")
 	assert_str(StateHash.of(restored)).is_equal(StateHash.of(simulation))
 
 
@@ -76,10 +75,8 @@ func test_the_test_scene_shows_a_bolt_and_the_circle_of_a_spell() -> void:
 	assert_bool((runner.scene().get_node("Blow/Area") as Node3D).visible).is_false()
 
 
-## The hero of the prototype with the staff, and nobody else.
+## The hero of the prototype with the staff, alone on an open floor.
 func _set_up() -> Simulation:
-	var simulation := Simulation.new(1, Trial.bounds())
-	Trial.set_up(simulation, FAIRY, ElementState.Element.FIRE, STAFF)
-	simulation.waves = WaveRun.new()
-	simulation.companion = null
+	var simulation := Simulation.new(1, Rect2(0, 0, 20, 20))
+	simulation.add_actor(Trial._hero(ElementState.Element.FIRE, STAFF), Vector2(10, 10))
 	return simulation

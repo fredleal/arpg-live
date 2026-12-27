@@ -130,16 +130,16 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
     - The next dash is allowed `cooldown_ticks` after the command of this one, and never while it lasts.
   - `blow` (optional): an attack that only hits, written as `attack`, without `arrow_speed`, `directions` and `arc_degrees`: what a
     `blow` command does (ADR 0041). Without it the actor cannot strike all around.
-    - With a `burst_radius` it is a spell (ADR 0054): it hits every enemy within that many meters of its aim that no
+    - With a `burst_radius` it is a spell (ADR 0055): it hits every enemy within that many meters of its aim that no
       wall hides from there. The aim is that of the command, cut back to `reach`; behind a wall the command is ignored.
       Without one it is the place of the enemy in `reach` with the most enemies around it, of equal ones the nearest.
       With no enemy in reach the command is ignored.
-  - An attack with `arrow_speed` may have `burst_radius` (meters): its arrow bursts where it stops (on an actor, at a
-    wall or edge, or at the end of its flight), with a `burst` event, and then hits every enemy within that radius that
-    no wall hides.
     - The actor stands for `prepare_ticks`, keeping its order, and then every enemy in `reach` that no wall hides is
       hit once (no friend, see `side`), in the order of the actors: a `blow` event, then the `hit` events. A dashing enemy is missed.
     - The next blow is allowed `cooldown_ticks` after this one lands. A dash gives it up, at no cooldown.
+  - An attack with `arrow_speed` may have `burst_radius` (meters): its arrow bursts where it stops (on an actor, at a
+    wall or edge, or at the end of its flight), with a `burst` event, and then hits every enemy within that radius that
+    no wall hides.
   - `haste` (optional, never negative, 0 without it): below half of its maximum health the actor walks this many times
     as fast, and each `cooldown_ticks` is divided by it. Preparations stay as long.
   - `room` (optional, `[x, y, width, height]` in meters): the actor starts inside it and never leaves it. A hunter whose
