@@ -20,6 +20,7 @@ var floors: RunFloors = DungeonDescent.FLOORS
 var checked := true
 
 var _seed: int
+var _class: HeroClass
 ## Gives the commands for the next tick of a simulation.
 var _robot: Callable = DungeonRobot.commands
 ## The robot of `_robot`, which alone would not keep it. Each floor gets a new one.
@@ -30,13 +31,14 @@ var _tally := RunTally.new(DungeonRobot.HERO)
 var _met := {}
 
 
-func _init(seed_value: int) -> void:
+func _init(seed_value: int, hero_class: HeroClass = null) -> void:
 	_seed = seed_value
+	_class = hero_class
 
 
 ## The same, played by the `CarefulRobot`.
-static func careful(seed_value: int) -> DungeonPlay:
-	var run := DungeonPlay.new(seed_value)
+static func careful(seed_value: int, hero_class: HeroClass = null) -> DungeonPlay:
+	var run := DungeonPlay.new(seed_value, hero_class)
 	run._careful = true
 	return run
 
@@ -98,7 +100,7 @@ func _play_floor(simulation: Simulation, floor_number: int) -> Dictionary:
 func _simulation(descent: Descent, brought: Array[Item]) -> Simulation:
 	var dungeon := descent.dungeon()
 	var simulation := Simulation.new(_seed, DungeonRun.bounds_of(dungeon))
-	var hero_id := DungeonRun.fill(simulation, dungeon, descent.rules())
+	var hero_id := DungeonRun.fill(simulation, dungeon, descent.rules(), _class)
 	descent.enter(simulation, hero_id, brought)
 	return simulation
 

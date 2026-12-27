@@ -20,8 +20,9 @@ var _device := HintDevice.first()
 var _progress := HintProgress.new()
 ## The hints that are over, or `UNKNOWN` until read: the options may change it while paused.
 var _done := UNKNOWN
-## The last run whose end was kept: once, so that the options can show the hints again after it.
-var _ended: Simulation
+## The id of the last run whose end was kept: once, so that the options can show the hints again
+## after it. Not the run itself, which would stay in memory.
+var _ended := 0
 var _shown := HintRules.NONE
 var _spot := Vector2.INF
 
@@ -71,8 +72,9 @@ func _sees(hero: SimActor, enemy: SimActor) -> bool:
 
 
 func _end_run() -> void:
-	if _ended != orders.world.simulation:
-		_ended = orders.world.simulation
+	var run := orders.world.simulation.get_instance_id()
+	if _ended != run:
+		_ended = run
 		_keep(HintRules.ALL)
 	_show(HintRules.NONE)
 

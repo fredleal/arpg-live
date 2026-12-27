@@ -2,7 +2,7 @@ extends SceneTree
 ## The dungeon part of `task simulate` (docs/simulate.md): plays the dungeons with both robots,
 ## prints and saves the reports and any failing recording, and exits with 1 when a rule broke.
 ## Arguments after `--`: the first seed, the number of dungeons, the output folder and, for the
-## `CarefulRobot`, `careful`.
+## `CarefulRobot`, `careful`. The environment variable `HERO_CLASS` chooses the class of the hero.
 
 
 func _initialize() -> void:
@@ -17,7 +17,8 @@ func _initialize() -> void:
 
 func _simulate(first_seed: int, runs: int, folder: String, careful: bool) -> bool:
 	DirAccess.make_dir_recursive_absolute(folder)
-	var report := DungeonReport.run(first_seed, runs, careful)
+	var hero_class := HeroClasses.named(OS.get_environment("HERO_CLASS"))
+	var report := DungeonReport.run(first_seed, runs, careful, hero_class)
 	var failure: Dictionary = report["failure"]
 	if not failure.is_empty():
 		var path := folder.path_join("failure-dungeon-seed-%d.json" % failure["seed"])
