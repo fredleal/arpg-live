@@ -37,6 +37,15 @@ perfect partner, there is no choice left, so every pair must have a use.
 The healer is the exception on purpose: it never attacks and leaves no mark. What it prepares is the shield, and the
 blow that spends it is the finish.
 
+## The hero and the weapon
+
+**Decided** on Dec 26, 2026: there is one hero, and the weapon decides how it fights. The warrior and the mage are
+weapons, not classes, so that a new way to fight is a data file and fits the loot later. A weapon has a normal attack,
+a strong attack and its texts (ADR 0053). It is chosen before the run.
+
+The first one is the sword: its normal attack hits everyone in an arc in front of the hero, so that standing against a
+group pays, and its strong attack is the blow all around.
+
 ## Elements and reactions
 
 A hit of the companion leaves a mark for a short time. An ability of the hero that has an element uses up the mark and
@@ -82,7 +91,6 @@ If an answer is no, the prototype changes before anything below is built.
 ## Open questions
 
 - Does the hero have an element, does the weapon give it, or does each ability have its own?
-- Is there one hero with different equipment, or classes such as a tank and a caster?
 - How long is a run on a phone? The first guess is 10 to 15 minutes.
 - How does a player find a new companion: from a boss, with materials, or by finishing a goal?
 

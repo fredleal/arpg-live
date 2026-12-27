@@ -1,11 +1,15 @@
 extends Node
-## The companion prototype: one tap for the companion, one for the element of the hero, the run,
-## and then how it went with a button to play again.
+## The companion prototype: one tap for the weapon when there is more than one, one for the
+## companion, one for the element of the hero, the run, and then how it went with a button to play
+## again.
 
 const RUN: PackedScene = preload("res://features/trial/trial_run.tscn")
 const COMPANIONS: Array[String] = ["fairy", "robot", "healer"]
 const ELEMENTS: Array[String] = ["water", "lightning", "fire"]
 
+var weapons := Weapons.all()
+
+var _weapon: Weapon
 ## Goes up with every run, so that no two are the same and a robot can tell them apart.
 var _seed := 0
 var _run: TrialRun
@@ -15,13 +19,26 @@ var _run: TrialRun
 
 
 func _ready() -> void:
-	choose_companion()
+	choose_weapon()
 
 
-func choose_companion() -> void:
+## With only one weapon there is nothing to ask.
+func choose_weapon() -> void:
 	if _run != null:
 		_run.queue_free()
 		_run = null
+	if weapons.size() == 1:
+		_choose_companion(weapons[0])
+		return
+	_open("TRIAL_WEAPON")
+	for weapon: Weapon in weapons:
+		var name := weapon.resource_path.get_file().get_basename().capitalize()
+		_rows.add_button(name, weapon.title, _choose_companion.bind(weapon))
+	_focus_first()
+
+
+func _choose_companion(weapon: Weapon) -> void:
+	_weapon = weapon
 	_open("TRIAL_COMPANION")
 	for name: String in COMPANIONS:
 		var choose := _choose_element.bind(name)
@@ -46,7 +63,8 @@ func _play(companion: String, element: ElementState.Element) -> void:
 	_run = RUN.instantiate()
 	add_child(_run)
 	_run.ended.connect(_show_end)
-	_run.begin(load("res://features/companion/%s.tres" % companion), element, _seed)
+	var stats: CompanionStats = load("res://features/companion/%s.tres" % companion)
+	_run.begin(stats, element, _weapon, _seed)
 
 
 func _show_end(result: Outcome.Result, ticks: int, reactions: int) -> void:
@@ -55,7 +73,7 @@ func _show_end(result: Outcome.Result, ticks: int, reactions: int) -> void:
 	_rows.add_text(tr("TRIAL_REACTIONS") % reactions)
 	# A player still attacking would not read the end, so its button comes a moment later.
 	await get_tree().create_timer(DeafTime.SECONDS).timeout
-	_rows.add_button("Again", "TRIAL_AGAIN", choose_companion)
+	_rows.add_button("Again", "TRIAL_AGAIN", choose_weapon)
 	_focus_first()
 
 

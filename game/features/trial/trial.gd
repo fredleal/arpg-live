@@ -1,9 +1,10 @@
 class_name Trial
 extends RefCounted
 ## Sets up one run of the companion prototype (`?scene=companion`): the floor of `TrialFloor`, the
-## hero, a companion and the element of the hero. The scene and the robot share it.
+## hero, a companion, and the weapon and element of the hero. The scene and the robot share it.
 
 const HERO: ActorStats = preload("res://features/hero/hero.tres")
+const SWORD: Weapon = preload("res://features/weapons/sword.tres")
 const DECK: PowerUpDeck = preload("res://features/power_ups/power_ups.tres")
 const REACTIONS: ReactionTable = preload("res://features/elements/reactions.tres")
 const HERO_HEALTH := 400
@@ -13,7 +14,10 @@ const HEAL_PERCENT := 40
 
 ## `simulation` is new, and its seed makes the floor. The hero is its first actor.
 static func set_up(
-	simulation: Simulation, companion: CompanionStats, element: ElementState.Element
+	simulation: Simulation,
+	companion: CompanionStats,
+	element: ElementState.Element,
+	weapon: Weapon = SWORD
 ) -> void:
 	var dungeon := TrialFloor.make(simulation.seed_value)
 	simulation.floor_map = dungeon.floor_map()
@@ -24,7 +28,7 @@ static func set_up(
 	simulation.rewards.heal_percent = HEAL_PERCENT
 	simulation.exit_point = dungeon.exit
 	simulation.exit_radius = DungeonRun.EXIT_RADIUS
-	var hero := simulation.add_actor(_hero(element), dungeon.start)
+	var hero := simulation.add_actor(_hero(element, weapon), dungeon.start)
 	CompanionRules.join(simulation, companion, dungeon.start + Vector2(-1.2, 0.6))
 	TrialFloor.fill(simulation, dungeon, hero)
 
@@ -34,8 +38,9 @@ static func bounds() -> Rect2:
 
 
 ## The element is that of the blow, which is what finishes a mark.
-static func _hero(element: ElementState.Element) -> ActorStats:
+static func _hero(element: ElementState.Element, weapon: Weapon) -> ActorStats:
 	var stats: ActorStats = HERO.duplicate()
+	weapon.arm(stats)
 	stats.max_health = HERO_HEALTH
 	stats.blow = stats.blow.duplicate()
 	stats.blow.element = element

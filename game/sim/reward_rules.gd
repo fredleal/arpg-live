@@ -1,6 +1,6 @@
 class_name RewardRules
 extends RefCounted
-## A cleared room gives the hero some health back and offers a power-up (ADR 0053). Both wait until
+## A cleared room gives the hero some health back and offers a power-up (ADR 0054). Both wait until
 ## no enemy is after the hero, so that no choice stops a fight.
 
 

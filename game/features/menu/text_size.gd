@@ -19,6 +19,11 @@ static func apply(tree: SceneTree, large: bool) -> void:
 		_resize(each)
 
 
+## For text that is drawn and not a label or a button.
+static func is_large() -> bool:
+	return _large
+
+
 static func _resize(node: Node) -> void:
 	if not (node is Label or node is Button):
 		return

@@ -7,7 +7,7 @@ const RULES: DungeonRules = preload("res://features/trial/trial_dungeon.tres")
 const GROUPS: WavePlan = preload("res://features/trial/trial_groups.tres")
 const WAVES: WavePlan = preload("res://features/trial/trial_waves.tres")
 ## Percent of the game, so that a run lasts long enough.
-const ENEMY_HEALTH := 228
+const ENEMY_HEALTH := 345
 const ENEMY_DAMAGE := 12
 ## How many dungeons are tried for a room to shut, and how far apart their seeds are.
 const TRIES := 100

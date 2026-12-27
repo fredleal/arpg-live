@@ -94,6 +94,7 @@ static func _event_text(event: SimEvent) -> String:
 		SimEvent.Kind.PREPARE: "actor %d prepares to hit or heal actor %d",
 		SimEvent.Kind.SWAP: "actor %d traded places with actor %d",
 		SimEvent.Kind.FIND: "actor %d found item %d",
+		SimEvent.Kind.SWING: "actor %d swung at actor %d",
 	}
 	if pair.has(event.kind):
 		return pair[event.kind] % [event.actor, event.target]

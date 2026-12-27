@@ -1,4 +1,4 @@
-# ADR 0053: A cleared room rewards the hero
+# ADR 0054: A cleared room rewards the hero
 
 Date: 2026-12-26
 

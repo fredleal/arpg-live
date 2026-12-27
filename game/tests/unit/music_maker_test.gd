@@ -51,6 +51,9 @@ func test_the_music_and_the_sounds_of_a_fight_stay_under_full_volume() -> void:
 		# The exit opens instead of a death (`FightSounds`), and is not louder than one.
 		if kind == SoundMaker.Kind.OPEN:
 			continue
+		# One reaction is heard instead of the hits, and is no louder than them (`FightSounds`).
+		if kind in FightSounds.KIND_OF_REACTION:
+			continue
 		loudest += SoundMaker.PEAKS[kind]
 
 	assert_float(loudest).is_less_equal(1.0 + 0.0001)

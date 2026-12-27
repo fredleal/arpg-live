@@ -20,9 +20,11 @@ static func reactions_in(events: Array[SimEvent]) -> int:
 
 
 ## Call it once, right after it is in the tree.
-func begin(companion: CompanionStats, element: ElementState.Element, seed_value: int) -> void:
+func begin(
+	companion: CompanionStats, element: ElementState.Element, weapon: Weapon, seed_value: int
+) -> void:
 	_world.start(Trial.bounds(), seed_value)
-	Trial.set_up(_world.simulation, companion, element)
+	Trial.set_up(_world.simulation, companion, element, weapon)
 	_orders.world = _world
 	_orders.actor_id = Outcome.HERO
 	_hero.follow(_world, Outcome.HERO)
