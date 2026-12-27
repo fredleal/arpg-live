@@ -19,6 +19,32 @@ func test_the_sword_is_the_only_weapon_and_arms_an_actor() -> void:
 	assert_object(stats.blow).is_same(SWORD.strong)
 
 
+func test_the_fight_check_lets_an_arc_hit_several_and_then_waits() -> void:
+	var simulation := _fight(2, SWORD.attack)
+	simulation.actor(2).position = simulation.actor(1).position + Vector2(1, 0)
+	simulation.actor(3).position = simulation.actor(1).position + Vector2(0, 1)
+	var check := FightCheck.new(simulation)
+	var hits: Array[SimEvent] = []
+	for target: int in [2, 3]:
+		hits.append(SimEvent.new(SimEvent.Kind.HIT, 1, target, 1))
+	simulation.step()
+	simulation.events = hits
+	assert_dict(check.after_tick()).is_empty()
+
+	simulation.step()
+	simulation.events = [hits[0]]
+
+	assert_dict(check.after_tick()).is_equal({"actor": 1, "rule": "hit after cooldown"})
+
+
+func test_every_weapon_has_angles_that_the_rules_know() -> void:
+	for weapon: Weapon in Weapons.all():
+		var degrees := weapon.attack.arc_degrees
+		assert_bool(degrees == 0 or ArcRules.COSINES.has(degrees)).is_true()
+		# A blow is all around.
+		assert_int(weapon.strong.arc_degrees).is_equal(0)
+
+
 func test_the_edges_of_the_arc_are_inside() -> void:
 	var at_60_degrees := Vector2(0.5, 0.8660254) * 2.0
 
@@ -38,6 +64,22 @@ func test_a_recording_and_a_snapshot_keep_the_arc() -> void:
 	assert_array(check.errors).is_empty()
 	assert_int(replayed.actor(1).attack.arc_degrees).is_equal(120)
 	assert_int(restored.actor(1).attack.arc_degrees).is_equal(120)
+
+
+func test_an_arc_fades_until_it_is_gone() -> void:
+	var runner := scene_runner(SCENE)
+	await runner.simulate_frames(2)
+	var effects: CombatEffects = runner.scene().get_node("CombatEffects")
+	var arc: MeshInstance3D = effects.arcs.get_child(0)
+	var material: StandardMaterial3D = arc.material_override
+	var world: World = runner.scene().get_node("World")
+	var at_first := material.albedo_color.a
+
+	for tick in ArcView.SHOWN_TICKS / 2:
+		world.step()
+	effects.arcs.refresh()
+
+	assert_float(material.albedo_color.a).is_less(at_first)
 
 
 # gdlint: disable=unused-argument

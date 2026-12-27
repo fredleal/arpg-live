@@ -44,7 +44,9 @@ func refresh() -> void:
 	for id: int in _drawn:
 		var left := 1.0 - float(world.clock() - _began[id]) / SHOWN_TICKS
 		_drawn[id].visible = left > 0.0
-		_drawn[id].transparency = clampf(1.0 - left, 0.0, 1.0)
+		# The renderer of the game ignores `GeometryInstance3D.transparency`.
+		var material: StandardMaterial3D = _drawn[id].material_override
+		material.albedo_color.a = COLOR.a * clampf(left, 0.0, 1.0)
 
 
 ## How many arcs are in view.

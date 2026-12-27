@@ -124,9 +124,9 @@ func _broken_by_blow(hit: SimEvent, attacker: SimActor) -> String:
 	if prepare > 0 and _due.get(hit.actor, Vector3i.ZERO).x != _simulation.tick_count:
 		return "hit after preparing"
 	# A prepared attack also waits its preparation after the cooldown, which haste shortens.
-	var cooldown := FightAttacks.cooldown(attacker, used)
-	var wait := maxi(cooldown, 1) + prepare
-	if _simulation.tick_count - _last_hits.get(hit.actor, -wait) < wait:
+	var wait := maxi(FightAttacks.cooldown(attacker, used), 1) + prepare
+	var since: int = _simulation.tick_count - _last_hits.get(hit.actor, -wait)
+	if since < wait and (since > 0 or used.arc_degrees == 0):  # An arc hits several at once.
 		return "hit after cooldown"
 	_last_hits[hit.actor] = _simulation.tick_count
 	return ""
