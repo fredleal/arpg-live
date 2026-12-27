@@ -43,17 +43,20 @@ Non-goals: live streaming, a commercial release, a custom engine on the critical
 | 0010 | Test framework = **gdUnit4** (`godot-gdunit-labs/gdUnit4`) with its official CI action. GUT has wider adoption but no Godot 4.8 support. |
 | 0011 | Web deploy = GitHub Pages with the **PWA cross-origin isolation** workaround; build and deploy are separate jobs so the host stays swappable. |
 
-## 4. Current state (Dec 25, 2026)
+## 4. Current state (Dec 27, 2026)
 
 - M0 is done except the Discord notifications, which wait for Fred at the computer. M1 is released. Its subscription
   decision is still open (ADR 0006).
 - M2 is in `develop` since the first night. The second package adds most of M3: the boss guards a shut exit, torches,
   dash, a blow all around, potions, chests, items with bonuses, two more enemies (healer and charger), characters,
   music, a title, a pause, options, the summary of a run and progress that goes on.
-- A win leads to the next seed, one higher. Seeds do not get harder: every dungeon has 6 to 10 rooms and a boss. Three
-  floors that get harder are #219.
-- **The dungeon is too hard for the simple robot now:** it wins 3 of 200 (`task simulate`), 35 before the boss and the
-  charger. It never dodges, so this is no measure of a person. #214 adds a robot that does, and #220 sets the numbers.
+- A run has three floors that get harder, with the boss on the third (#219). A loss goes back to the first
+  floor. A run that was left goes on from the title screen (#223).
+- The prototype `?scene=companion` has a floor of rooms, two weapons, three companions and elements that react. Nothing
+  of it is in the published game.
+- The base game comes first: three classes, a town and a church (`docs/base-version.md`). The warrior can be played. The
+  town, gold, events, the dark look and the music (#356 to #364) wait until Fred has played and says so.
+- **The game is too easy for now:** see the entry of Dec 27 in §6. #347 changes the rooms and the numbers.
 - Agents take issues from a queue (`scripts/queue.sh`) and open pull requests into `night`. CI merges what passes there;
   only Fred merges `night` into `develop` (ADR 0026). At most 14 may be open until 2027-01-03, then 3 again.
 - The game is 3D with an isometric camera. Rules live in `game/sim/`, away from the engine (ADR 0015).
@@ -115,6 +118,41 @@ Follow `docs/setup.md` Phase 7. Record the Claude usage consumed by the run in t
 ## 6. Log
 
 Append dated entries here (newest first): what was done, versions installed, problems found.
+
+- 2026-12-27 (evening) — **Fifth package: `night` into `develop`, the first version of the base game.** 24 pull requests
+  since the fourth one, frozen at `f8b2163d`. What a player sees: a title and a choice of class (#378), a warrior with a
+  sword, a shield (#372, #379) and a charged attack (#377), warnings before every hit (#373), a bar with four stand-in
+  skills (#376), weapons of the class with a comparison (#380), a phone that can be turned during a run (#370), and an
+  About page (#367). The archer and the mage are drawn but cannot be played yet (#350, #351).
+  **The game is easy on purpose for now.** Of 200 dungeons, the careful
+  robot wins 182, the one that only walks out of hits 134, and the simple one none. #347 changes the rooms and the numbers.
+  **The checks were too slow, and why.** Time limits cut good runs (#366), pictures and replays were drawn for every push
+  (#368), the tests and the simulations shared a machine (#374), and the speed check opened 82 scenes twice, one by one
+  (#381).
+  **Lessons.** (1) #370, #373 and #377 passed alone and broke the check of the turned screen together: it asked that the
+  hero does not move at all, and the sword steps forward when it hits. It also let a hero through who walked on (#382).
+  (2) Four pull requests that touched the same files were joined in one stack, each holding the ones before it, so their
+  checks ran at the same time. Fred merged them in order within 15 minutes. (3) The golden pictures can be taken on Fred's
+  PC without installing anything: the missing libraries of the browser are unpacked in a folder and given in
+  `LD_LIBRARY_PATH`. They are the same as those of CI.
+
+- 2026-12-27 — **Fourth package: `night` into `develop`.** 24 pull requests since the third one, frozen at `78d9a318`.
+  The published game gains a run that goes on after the page was closed (#300, #301). Everything else a player can see
+  is in the prototype `?scene=companion`. The rules lost what locked them to one hero against everyone (#287 to #294).
+  The README has a story and a film, and there is a diary.
+  New in the pipeline: a picture that changes by accident (#284) and a game that gets clearly heavier (#285) fail a
+  pull request. If the job `metrics` fails for a reason outside the pull request, it has to be started again by hand.
+  **What Fred said about the prototype:** one shut room was not fun, and after #310 to #313 the staff still means
+  standing still and taking damage that cannot be avoided. The cause is in the data: enemies had 345% of the health and
+  12% of the damage of the game, and the common enemy hits without a warning.
+
+- 2026-12-26 — **Third package: `night` into `develop`.** 20 pull requests since the second one, frozen at `31913c8e`,
+  before the first change for the companion (#287), so that `develop` gets a version to play and share. What is new:
+  three floors, hints in the first run, the arrow pad of a gamepad, controls that fit every screen, warnings that do not
+  need color, new numbers, and saves that do not stop the game when they are broken. #284 and #285 change the pipeline
+  and wait for Fred.
+  The repository stays public, but only collaborators can open pull requests now: Fred is the only one.
+  A preview address asks for a login on Vercel, so the address to share is staging.
 
 - 2026-12-25 — Fred chose a direction for the game: a dungeon with hordes and a companion that fights by itself
   (`docs/game-design.md`). #256 to #265 replace the batch of Saturday: first the rules lose what locks them to one hero
