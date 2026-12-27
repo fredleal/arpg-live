@@ -178,7 +178,9 @@ func _moment() -> BodyMoment:
 	moment.wind_up = BodyMoment.wind_up_of(_actor, _world.simulation.tick_count)
 	moment.hit_age = now - _hit_at if _hit_at >= 0 else -1
 	moment.death_age = now - _died_at if _died_at >= 0 else -1
-	moment.toward = _seen_by_parent(_toward, moment.toward)
+	# A held weapon is drawn back from where it looks, not from whom it attacked last.
+	var ahead := looks() if _actor.held_since != 0 else _toward
+	moment.toward = _seen_by_parent(ahead, moment.toward)
 	moment.away = _seen_by_parent(_away, moment.away)
 	var turned := (get_parent() as Node3D).basis.get_euler().y
 	# Without the last decimals, a body that looks straight ahead is not turned at all.
