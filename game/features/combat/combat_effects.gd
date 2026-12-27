@@ -67,6 +67,8 @@ func _show_events(events: Array[SimEvent]) -> void:
 			lost[event.target] = lost.get(event.target, 0) + event.damage
 		elif event.kind == SimEvent.Kind.SWING:
 			arcs.show_swing(event)
+		elif event.kind == SimEvent.Kind.QUICK:
+			arcs.show_quick(event)
 		elif event.kind == SimEvent.Kind.HEAL:
 			numbers.add_heal(_run.actor(event.target).position, event.healing)
 		elif event.kind == SimEvent.Kind.DEATH and _bodies.has(event.actor):

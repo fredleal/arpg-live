@@ -137,6 +137,15 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
     - The actor stands for `prepare_ticks`, keeping its order, and then every enemy in `reach` that no wall hides is
       hit once (no friend, see `side`), in the order of the actors: a `blow` event, then the `hit` events. A dashing enemy is missed.
     - The next blow is allowed `cooldown_ticks` after this one lands. A dash gives it up, at no cooldown.
+  - `quick` (optional): the second ability, written as `attack`, with exactly one of `arc_degrees` and `line_width`
+    (meters across a line in front of the actor), and optional `push` (meters); no arrow, burst, `directions` or
+    `prepare_ticks`. It is what a `quick` command does (ADR 0056). It aims itself at the nearest enemy in `reach`
+    whose mark it can finish, else at the nearest one, and with no enemy in reach the command is ignored.
+    - It hits at once, with a `quick` event and then the `hit` events. It finishes marks as a blow does and leaves
+      none. It has its own cooldown, from the command, and `dash`, `blow`, `frozen`, `shocked` and `blind` keep the
+      actor from it as from a blow.
+    - `push` then moves whoever it hit straight away, as far as walls allow. A boss (with `volley`), a running
+      charger and a dashing enemy stay.
   - An attack with `arrow_speed` may have `burst_radius` (meters): its arrow bursts where it stops (on an actor, at a
     wall or edge, or at the end of its flight), with a `burst` event, and then hits every enemy within that radius that
     no wall hides.
@@ -203,7 +212,7 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
   of an actor. A position in a wall becomes the nearest point of the floor.
 - `developer` (optional, `true` or `false`, `false` without it): whether the simulation obeys developer commands.
 - `commands` (may be empty, or one packed string, see `docs/recordings.md`): `tick` (from 1), `actor`, and exactly one of `move` (`[x, y]`), `attack` (actor id),
-  `dash` (`[x, y]`, a direction of any length; `[0, 0]` is taken as `[1, 0]`), `blow` (`true`, or `[x, y]` as the aim of a spell),
+  `dash` (`[x, y]`, a direction of any length; `[0, 0]` is taken as `[1, 0]`), `blow` (`true`, or `[x, y]` as the aim of a spell), `quick` (`true`),
   `choose` (card number, see "Power-ups"),
   `take` (item id, see "Items"), `open` (chest id, see "Chests"), `drink` (`true`, see "Potions") or a developer command. Ids of actors that do not exist are allowed. Commands of the same tick apply in the order listed.
 
@@ -222,12 +231,14 @@ Ignored unless `developer` is `true`. Those about a dead actor, or one that does
 
 `reactions` of the run (optional; without it elements do nothing) is the table:
 `{"mark_ticks": 180, "boss_limit_ticks": 45, "table": [{"of": ["water", "water"], "effect": "freeze", "ticks": 90}]}`.
+The table may have `hold_break_ticks` (0 without it): that many ticks after a freeze, stun or blindness ends, a
+new one does nothing, and neither does one while it lasts. The mark is used up all the same.
 Each entry has `of`, two elements in either order (one entry per pair at most), `effect`, and what that effect uses of
 `ticks`, `reach` (meters), `damage` and `every_ticks`, never negative and 0 without them.
 
 - A hit of an attack with an `element` leaves that mark on its target for `mark_ticks` ticks, the tick of the hit
   included. A newer mark replaces the older one. A missed or dashed attack leaves none.
-- A `blow` with an `element` finishes: a marked actor it hits loses the mark, and the reaction of the two elements
+- A `blow` or a `quick` with an `element` finishes: a marked actor it hits loses the mark, and the reaction of the two elements
   goes off, after all the hits of the blow, with a `reaction` event. A blow leaves no mark, and without an `element`,
   or without an entry for the two, the mark stays.
 - A reaction reaches the enemies of the striker within `reach` of the marked actor that no wall hides from it.
@@ -352,7 +363,7 @@ and while an offer is open. One room is rewarded a tick. A dead hero gets nothin
   - `offer`: the cards offered now, as their numbers in the order drawn; `[]` means none;
   - `floor`: all the items on the floor, as `{"item": <name>, "position": [x, y]}`, in the order they got there;
   - `events`: everything that happened in that tick, in order; `[]` means nothing. An event is
-    `{"kind": "blow", "actor"}`, `{"kind": "burst", "actor"}`, `{"kind": "hit", "actor", "target", "damage"}`, `{"kind": "prepare", "actor", "target"}`,
+    `{"kind": "blow", "actor"}`, `{"kind": "quick", "actor"}`, `{"kind": "burst", "actor"}`, `{"kind": "hit", "actor", "target", "damage"}`, `{"kind": "prepare", "actor", "target"}`,
     `{"kind": "heal", "actor", "target", "healing"}` (what the target really got back, above 0),
     `{"kind": "death", "actor"}`, `{"kind": "swing", "actor", "target"}`,
     `{"kind": "reaction", "actor", "target", "reaction"}` (the effect, such as `"freeze"`), `{"kind": "stun", "actor"}`, `{"kind": "swap", "actor", "target"}` or

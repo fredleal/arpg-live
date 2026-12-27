@@ -29,11 +29,11 @@ static func land(simulation: Simulation, attacker: SimActor, target: SimActor) -
 
 
 ## The damage of `used`, an attack of `attacker`, lands on `target`, which may die of it. It
-## leaves the mark of its element, except a blow, which finishes (`ElementRules`).
+## leaves the mark of its element, except a blow or a quick one, which finish (`ElementRules`).
 static func damage(
 	simulation: Simulation, attacker: SimActor, target: SimActor, used: AttackStats, extra := 0
 ) -> void:
-	if used != attacker.stats.blow:
+	if used != attacker.stats.blow and used != attacker.stats.quick:
 		var element := PowerUpRules.element_of(simulation, attacker, used.element)
 		ElementRules.mark(simulation, target, element)
 	hurt(simulation, attacker.id, target, attacker.damage(used) + extra)

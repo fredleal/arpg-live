@@ -1,0 +1,48 @@
+class_name AbilityData
+extends RefCounted
+## The blow and the quick ability as plain data. The format is in `docs/scenarios.md`.
+
+
+## Both are optional: without them the actor cannot do them.
+static func read_into(stats: ActorStats, data: Dictionary, where: String, check: DataCheck) -> void:
+	if data.has("blow"):
+		stats.blow = read_blow(data["blow"], where, check)
+	if data.has("quick"):
+		stats.quick = read_quick(data["quick"], where, check)
+
+
+## A blow is an attack that only hits: it has no target to aim an arrow or a heal at.
+static func read_blow(value: Variant, where: String, check: DataCheck) -> AttackStats:
+	var blow := ActorData.read_attack(value, where, "blow", check)
+	if blow.arrow_speed > 0.0 or blow.directions > 0 or blow.arc_degrees > 0:
+		check.fail(where, "'blow' has no 'arrow_speed', no 'directions' and no 'arc_degrees'")
+	return blow
+
+
+## It hits at once, in an arc or in a line.
+static func read_quick(value: Variant, where: String, check: DataCheck) -> AttackStats:
+	var quick := ActorData.read_attack(value, where, "quick", check)
+	var flies := quick.arrow_speed > 0.0 or quick.burst_radius > 0.0
+	if flies or quick.directions > 0 or quick.prepare_ticks > 0:
+		check.fail(where, "'quick' hits at once and has no arrow, burst or 'directions'")
+	if (quick.arc_degrees > 0) == (quick.line_width > 0.0):
+		check.fail(where, "'quick' needs one of 'arc_degrees' and 'line_width'")
+	return quick
+
+
+## Only a quick one has a line or pushes.
+static func read_shape(
+	attack: AttackStats, data: Dictionary, where: String, name: String, check: DataCheck
+) -> void:
+	attack.line_width = check.number(data, "line_width", where)
+	attack.push = check.number(data, "push", where)
+	if name != "quick" and (attack.line_width > 0.0 or attack.push > 0.0):
+		check.fail(where, "'line_width' and 'push' are only in 'quick'")
+
+
+## Left out at 0, as the other keys of an attack are.
+static func write_shape(attack: AttackStats, data: Dictionary) -> void:
+	if attack.line_width > 0.0:
+		data["line_width"] = attack.line_width
+	if attack.push > 0.0:
+		data["push"] = attack.push

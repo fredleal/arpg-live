@@ -83,6 +83,7 @@ static func _event_text(event: SimEvent) -> String:
 	var alone: Dictionary[SimEvent.Kind, String] = {
 		SimEvent.Kind.DEATH: "died",
 		SimEvent.Kind.BLOW: "struck all around",
+		SimEvent.Kind.QUICK: "used the quick ability",
 		SimEvent.Kind.STUN: "ran into a wall and is stunned",
 		SimEvent.Kind.BURST: "shot what burst",
 	}

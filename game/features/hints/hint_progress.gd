@@ -9,6 +9,8 @@ var _hero: SimActor
 var _at: Vector2
 var _walked := 0.0
 var _potions := 0
+## The same for the quick ability.
+var _quick_ready := 0
 ## The dash from before the watching began, which does not count.
 var _dash: Dash
 
@@ -21,12 +23,14 @@ func done_by(hero: SimActor) -> int:
 		_walked = 0.0
 		_potions = hero.potions
 		_dash = hero.dash
+		_quick_ready = hero.quick_ready
 	if hero.order == SimActor.Order.MOVE:
 		_walked += _at.distance_to(hero.position)
 	var done := {
 		HintRules.Hint.WALK: _walked >= WALK,
 		HintRules.Hint.ATTACK: hero.order == SimActor.Order.ATTACK,
 		HintRules.Hint.DASH: hero.dash != _dash,
+		HintRules.Hint.QUICK: hero.quick_ready != _quick_ready,
 		# Only a drink takes a potion away.
 		HintRules.Hint.DRINK: hero.potions < _potions,
 	}

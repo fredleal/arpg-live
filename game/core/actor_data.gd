@@ -16,6 +16,7 @@ const OPTIONAL_KEYS: Array[String] = [
 	"wears",
 	"dash",
 	"blow",
+	"quick",
 	"side",
 	"seeks",
 ]
@@ -29,6 +30,8 @@ const ATTACK_OPTIONAL: Array[String] = [
 	"element",
 	"arc_degrees",
 	"burst_radius",
+	"line_width",
+	"push",
 ]
 
 
@@ -47,8 +50,7 @@ static func read_stats(data: Dictionary, where: String, check: DataCheck) -> Act
 		stats.heal = read_attack(data["heal"], where, "heal", check)
 	stats.haste = check.number(data, "haste", where)
 	stats.side = check.integer(data, "side", where)
-	if data.has("blow"):
-		stats.blow = _read_blow(data["blow"], where, check)
+	AbilityData.read_into(stats, data, where, check)
 	if data.has("dash"):
 		stats.dash = DashData.read(data["dash"], where + " dash", check)
 	for key: String in ["speed", "detection", "body_radius", "keep_distance", "haste", "side"]:
@@ -84,7 +86,7 @@ static func read_attack(
 	attack.directions = check.integer(data, "directions", where)
 	attack.healing = check.integer(data, "healing", where)
 	_read_charge(attack, data, where, check)
-	ArcData.read_into(attack, data, where, check)
+	_read_shape(attack, data, where, name, check)
 	attack.burst_radius = check.number(data, "burst_radius", where)
 	attack.element = ReactionData.read_element(data, where, check)
 	for key: String in data:
@@ -99,12 +101,11 @@ static func read_attack(
 	return attack
 
 
-## A blow is an attack that only hits: it has no target to aim an arrow or a heal at.
-static func _read_blow(value: Variant, where: String, check: DataCheck) -> AttackStats:
-	var blow := read_attack(value, where, "blow", check)
-	if blow.arrow_speed > 0.0 or blow.directions > 0 or blow.arc_degrees > 0:
-		check.fail(where, "'blow' has no 'arrow_speed', no 'directions' and no 'arc_degrees'")
-	return blow
+static func _read_shape(
+	attack: AttackStats, data: Dictionary, where: String, name: String, check: DataCheck
+) -> void:
+	ArcData.read_into(attack, data, where, check)
+	AbilityData.read_shape(attack, data, where, name, check)
 
 
 static func _check_directions(attack: AttackStats, where: String, check: DataCheck) -> void:
@@ -167,6 +168,8 @@ static func _write_extras(stats: ActorStats, data: Dictionary) -> void:
 		data["dash"] = DashData.write(stats.dash)
 	if stats.blow != null:
 		data["blow"] = attack_data(stats.blow)
+	if stats.quick != null:
+		data["quick"] = attack_data(stats.quick)
 
 
 ## An actor without an attack, such as a training target, is written with all zeros.
@@ -191,6 +194,7 @@ static func attack_data(attack: AttackStats) -> Dictionary:
 		data["arc_degrees"] = attack.arc_degrees
 	if attack.burst_radius > 0.0:
 		data["burst_radius"] = attack.burst_radius
+	AbilityData.write_shape(attack, data)
 	if attack.element != ElementState.Element.NONE:
 		data["element"] = ReactionData.element_name(attack.element)
 	return data

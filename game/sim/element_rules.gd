@@ -96,15 +96,31 @@ static func blind(simulation: Simulation, target: SimActor, reaction: Reaction) 
 		_interrupt(target)
 
 
-## The tick it ends. A boss gets no more than the limit, and 0, which is nothing, while it lasts.
+## The tick it ends. 0, which is nothing, during the break after the last one. A boss also gets
+## no more than the limit, and nothing while it lasts.
 static func _until(
 	simulation: Simulation, target: SimActor, reaction: Reaction, already: bool
 ) -> int:
+	if is_steadying(simulation, target):
+		return 0
 	if target.stats.volley == null:
 		return simulation.tick_count + reaction.ticks
 	if already:
 		return 0
 	return simulation.tick_count + mini(reaction.ticks, simulation.reactions.boss_limit_ticks)
+
+
+## Whether what held or blinded it last is still on, or ended within the break of the table.
+static func is_steadying(simulation: Simulation, target: SimActor) -> bool:
+	var pause := simulation.reactions.hold_break_ticks
+	return pause > 0 and simulation.tick_count < steady_until(simulation, target)
+
+
+## The first tick on which it can be held or blinded again, or 0 without a break.
+static func steady_until(simulation: Simulation, target: SimActor) -> int:
+	var state := target.elements
+	var last := maxi(maxi(state.frozen_until, state.shocked_until), state.blind_until)
+	return 0 if last == 0 else last + simulation.reactions.hold_break_ticks
 
 
 ## Gives up what is being prepared. A charger that runs or is stunned goes on.

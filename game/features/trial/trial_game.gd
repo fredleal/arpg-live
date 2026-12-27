@@ -8,6 +8,8 @@ const COMPANIONS: Array[String] = ["fairy", "robot", "healer"]
 const ELEMENTS: Array[String] = ["water", "lightning", "fire"]
 
 var weapons := Weapons.all()
+## Where the hints of the prototype are remembered, apart from the game. Empty shows none.
+var hints_path := "user://trial_hints.json"
 
 var _weapon: Weapon
 ## Goes up with every run, so that no two are the same and a robot can tell them apart.
@@ -62,6 +64,7 @@ func _play(companion: String, element: ElementState.Element) -> void:
 	_seed += 1
 	_run = RUN.instantiate()
 	add_child(_run)
+	(_run.get_node("Hints") as Hints).path = hints_path
 	_run.ended.connect(_show_end)
 	var stats: CompanionStats = load("res://features/companion/%s.tres" % companion)
 	_run.begin(stats, element, _weapon, _seed)

@@ -102,6 +102,9 @@ HINT_DASH_PAD,Press RB to dash out of the way,Aperte RB para esquivar
 HINT_DRINK_TOUCH,Hurt? Tap the Potion button to drink,Ferido? Toque no botão Poção para beber
 HINT_DRINK_KEYS,Hurt? Press Q to drink a potion,Ferido? Aperte Q para beber uma poção
 HINT_DRINK_PAD,Hurt? Press Y to drink a potion,Ferido? Aperte Y para beber uma poção
+HINT_QUICK_TOUCH,Tap STAB or PUSH to set off a mark,Toque em FURAR ou AFASTA para reagir a uma marca
+HINT_QUICK_KEYS,Press F to set off a mark,Aperte F para reagir a uma marca
+HINT_QUICK_PAD,Press RT to set off a mark,Aperte RT para reagir a uma marca
 SHOW_HINTS,Show the hints again,Mostrar as dicas de novo
 HINTS_AGAIN,The hints will show again,As dicas vão voltar
 SAVE_SET_ASIDE,"The save could not be read. It was kept aside and a new one was started.","Não foi possível ler o progresso salvo. Ele foi guardado à parte e um novo foi iniciado."
@@ -145,3 +148,5 @@ REACTION_BLIND,Steam,Vapor
 REACTION_STUN,Stun,Atordoou
 REACTION_EXPLODE,Boom,Explosão
 REACTION_BURN,Burn,Queimou
+THRUST,STAB,FURAR
+PUSH,PUSH,AFASTA

@@ -17,8 +17,16 @@ reach = 2.0
 cooldown_ticks = 240
 prepare_ticks = 18
 
+[sub_resource type="Resource" id="quick"]
+script = ExtResource("2_attack")
+damage = 8
+reach = 1.9
+cooldown_ticks = 90
+line_width = 0.9
+
 [resource]
 script = ExtResource("1_weapon")
 title = "WEAPON_SWORD"
 attack = SubResource("attack")
 strong = SubResource("strong")
+quick = SubResource("quick")

@@ -6,6 +6,9 @@ extends Resource
 @export var mark_ticks: int
 ## The longest a boss is ever frozen, stunned or blinded by one reaction.
 @export var boss_limit_ticks: int
+## Ticks after a freeze, a stun or a blindness ends in which the next one does nothing, so that
+## nobody is held for good. 0 is no break.
+@export var hold_break_ticks: int
 @export var reactions: Array[Reaction] = []
 
 
