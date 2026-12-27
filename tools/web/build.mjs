@@ -74,10 +74,10 @@ export async function openBuild(buildDir, engine = "chromium") {
 
   // A page at `query`, as a first-time visitor: a new context has no cache and no service worker.
   // `errors` and `logs` keep growing with what the page prints. Close `context` when done.
-  async function loadPage(viewport, query) {
+  async function loadPage(viewport, query, locale) {
     const logs = [];
     const errors = [];
-    const context = await browser.newContext({ viewport });
+    const context = await browser.newContext({ viewport, locale });
     const page = await context.newPage();
     page.on("console", (message) => {
       logs.push(`[${message.type()}] ${message.text()}`);
@@ -92,10 +92,11 @@ export async function openBuild(buildDir, engine = "chromium") {
     return { page, context, logs, errors, url };
   }
 
-  // A started game at `query`. `startMs` is the time from the address to the started game.
-  async function openPage(viewport, query) {
+  // A started game at `query`. `startMs` is the time from the address to the started game. Without a `locale`
+  // such as "en-US", the game gets the language of the computer.
+  async function openPage(viewport, query, locale) {
     const before = performance.now();
-    const game = await loadPage(viewport, query);
+    const game = await loadPage(viewport, query, locale);
     try {
       await waitForStart(game.page);
       return { ...game, startMs: performance.now() - before };

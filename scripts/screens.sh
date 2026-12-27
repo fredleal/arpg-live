@@ -17,10 +17,7 @@ take() { # <checkout> <name>
   local work="$out/work/$2"
   mkdir -p "$work"
   (cd "$1" && copy_game "$work")
-  add_probe "$work/game" "$root/tools/measure/probe.gd"
-  panel "$work/game" 1
-  export_web "$work/game" "$work/web"
-  fix_fps "$work/web"
+  build_pictured "$work" "$root"
   node "$root/tools/web/screens.mjs" "$work/web" "$1/game/tests/scenes" "$out/$2" ${shape:+"$shape"}
 }
 

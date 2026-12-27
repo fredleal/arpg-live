@@ -71,7 +71,7 @@ now starts in a dungeon (`README.md`).
 | Reviewer | M1 | claude-code-action, fresh context: the PR description, the diff and `task map` | Asks for changes, or did not run (ADR 0007) |
 | Evidence: replay | M2 | `task replay:gif` plays recordings in the web build → GIF, final state hash | Hash differs from expected |
 | Metrics | M3 | `task metrics:compare`: size, drawing, code, start time and time per tick of a PR and its base | Never |
-| Golden image | M3, not built (#225) | Perceptual diff against baseline | Diff above tolerance without an approved baseline |
+| Golden image | M3 | `task golden` pictures eight test scenes and compares them with the approved pictures ([golden.md](golden.md)) | A pixel of a half-size picture differs from the approved one (pull requests) |
 | Performance | M3, not built (#226) | A limit on the time per tick (the numbers are already in the Metrics lane) and a check of the frame time | It regresses beyond the limit |
 
 Two invariants keep the lanes portable, and both also make them simpler:

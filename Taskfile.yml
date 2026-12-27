@@ -188,6 +188,18 @@ tasks:
     cmds:
       - node tools/web/compare.mjs "{{.BEFORE}}" "{{.AFTER}}" build/screens/changes
 
+  golden:
+    desc: Fail if a chosen scene looks different from its approved pictures (docs/golden.md; once before, task setup:browser)
+    deps: [import, setup:web]
+    cmds:
+      - scripts/golden.sh check
+
+  golden:accept:
+    desc: Make the current look of the chosen scenes the approved one (docs/golden.md)
+    deps: [import, setup:web]
+    cmds:
+      - scripts/golden.sh accept
+
   measure:
     desc: Measure size, drawing, code, rules and start time into build/metrics.json (docs/metrics.md; once before, task setup:browser)
     deps: [import, setup:web]

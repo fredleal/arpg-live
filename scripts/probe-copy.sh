@@ -36,4 +36,13 @@ fix_fps() { # <web build>
   grep -q -- '--fixed-fps' "$1/index.html"
 }
 
+# The web build of a copy that `copy_game` made, as the pictures are taken from it: with the probe, the panel and
+# one tick per frame.
+build_pictured() { # <folder of the copy> <checkout with the probe>
+  add_probe "$1/game" "$2/tools/measure/probe.gd"
+  panel "$1/game" 1
+  export_web "$1/game" "$1/web"
+  fix_fps "$1/web"
+}
+
 probe_scripts="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
