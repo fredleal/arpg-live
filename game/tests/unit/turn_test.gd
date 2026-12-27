@@ -78,6 +78,32 @@ func test_the_first_upright_run_says_once_that_it_can_be_wide() -> void:
 	assert_bool(PlayerSave.load_file(_path).options.get(TurnGuard.OPTION, false)).is_true()
 
 
+func test_a_pause_does_not_take_the_tip_away() -> void:
+	var scene := await _open()
+	var guard: TurnGuard = scene.find_child("TurnGuard")
+	guard.see(UPRIGHT)
+	await scene.simulate_frames(2)
+
+	get_tree().paused = true
+	await scene.simulate_frames(2)
+	assert_bool(guard.tip_is_shown()).is_false()
+	get_tree().paused = false
+	await scene.simulate_frames(2)
+
+	assert_bool(guard.tip_is_shown()).is_true()
+
+
+func test_a_later_visit_is_not_told_again() -> void:
+	PlayerSave.keep_option(TurnGuard.OPTION, true, _path)
+	var scene := await _open()
+	var guard: TurnGuard = scene.find_child("TurnGuard")
+
+	guard.see(UPRIGHT)
+	await scene.simulate_frames(2)
+
+	assert_bool(guard.tip_is_shown()).is_false()
+
+
 func test_a_wide_run_and_a_screen_without_touch_say_nothing() -> void:
 	var scene := await _open()
 	var guard: TurnGuard = scene.find_child("TurnGuard")

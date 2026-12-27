@@ -21,6 +21,8 @@ var _upright := false
 var _seen := false
 ## The player was told: read once, when first needed.
 var _told := false
+## The tip is up, also while a pause hides it.
+var _open := false
 
 @onready var _tip: Control = $Tip
 @onready var _close: Button = $Tip/Rows/Close
@@ -36,11 +38,12 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if get_tree().paused:
 		_tip.hide()
-	elif _tip.visible:
-		_tip.visible = _upright and not _is_over()
-	elif _wants_tip():
-		_tip.show()
+		return
+	if _wants_tip():
+		_open = true
 		_tell()
+	_open = _open and _upright and not _is_over()
+	_tip.visible = _open
 
 
 ## A screen of this size is on. A turn is a change between taller than wide and not.
@@ -49,7 +52,7 @@ func see(screen: Vector2) -> void:
 	if _seen and upright != _upright:
 		_turned()
 	if not upright:
-		_tip.hide()
+		close_tip()
 	_upright = upright
 	_seen = true
 
@@ -59,6 +62,7 @@ func tip_is_shown() -> bool:
 
 
 func close_tip() -> void:
+	_open = false
 	_tip.hide()
 
 
