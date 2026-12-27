@@ -5,6 +5,9 @@ Where a point is from a later day, it says so.
 The others are proposals. Rules that already exist are in `docs/scenarios.md`; the reasons behind the code are in
 `docs/adr/`.
 
+The first release does not have the companion: three classes come first, as `docs/base-version.md` says. What follows is
+the direction after it, and the prototype in `?scene=companion` keeps it alive.
+
 ## In one sentence
 
 An isometric ARPG in which **the companion prepares and you finish**: it fights without a pause and leaves enemies wet,
