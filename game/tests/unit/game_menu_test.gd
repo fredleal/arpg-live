@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## The title, the pause and the options over the published game, walked through with the keyboard.
+## The title, the choice of class, the pause and the options of the game, with the keyboard.
 
 const GAME := "res://features/dungeon/dungeon_game.tscn"
 
@@ -26,12 +26,14 @@ func after_test() -> void:
 	AudioServer.set_bus_volume_db(0, 0.0)
 
 
-func test_the_game_opens_on_the_title_and_continue_starts_it() -> void:
+func test_the_game_opens_on_the_title_and_two_presses_start_it() -> void:
 	assert_int(_menu.screen).is_equal(GameMenu.Screen.TITLE)
-	assert_str(_focused()).is_equal("Continue")
+	assert_str(_focused()).is_equal("Play")
 	await _scene.simulate_frames(5)
 	assert_int(_world.simulation.tick_count).is_equal(0)
 
+	await _press([KEY_ENTER])
+	assert_str(_focused()).is_equal("warrior")
 	await _press([KEY_ENTER])
 	await _scene.simulate_frames(5)
 
@@ -40,7 +42,7 @@ func test_the_game_opens_on_the_title_and_continue_starts_it() -> void:
 
 
 func test_esc_and_a_hidden_tab_pause_the_run_and_esc_goes_on() -> void:
-	await _press([KEY_ENTER, KEY_ESCAPE])
+	await _press([KEY_ENTER, KEY_ENTER, KEY_ESCAPE])
 	assert_int(_menu.screen).is_equal(GameMenu.Screen.PAUSE)
 	var tick := _world.simulation.tick_count
 	await _scene.simulate_frames(5)
@@ -54,7 +56,7 @@ func test_esc_and_a_hidden_tab_pause_the_run_and_esc_goes_on() -> void:
 
 
 func test_the_start_button_of_a_gamepad_pauses() -> void:
-	await _press([KEY_ENTER])
+	await _press([KEY_ENTER, KEY_ENTER])
 
 	DeviceInput.pad(JOY_BUTTON_START, true)
 	DeviceInput.pad(JOY_BUTTON_START, false)
@@ -65,27 +67,31 @@ func test_the_start_button_of_a_gamepad_pauses() -> void:
 func test_new_dungeon_keeps_the_next_seed() -> void:
 	var first := _world.simulation.seed_value
 
-	await _press([KEY_DOWN, KEY_ENTER])
+	await _press([KEY_ENTER])
+	_button("NewDungeon").grab_focus()
+	await _press([KEY_ENTER, KEY_ENTER])
 
 	assert_int(_world.simulation.seed_value).is_equal(first + 1)
 	assert_int(PlayerSave.load_file(_path).last_seed).is_equal(first + 1)
 
 
 func test_a_typed_seed_starts_that_dungeon_and_is_not_kept() -> void:
-	await _press([KEY_DOWN, KEY_DOWN, KEY_ENTER])
+	await _open_seed_pad()
 	assert_int(_menu.screen).is_equal(GameMenu.Screen.SEED)
 
 	await _press([KEY_4, KEY_2])
 	_button("Start").grab_focus()
 	await _press([KEY_ENTER])
+	assert_int(_menu.screen).is_equal(GameMenu.Screen.CHOICE)
+	await _press([KEY_ENTER])
 
 	assert_int(_world.simulation.seed_value).is_equal(42)
 	assert_int(_menu.screen).is_equal(GameMenu.Screen.NONE)
-	assert_bool(FileAccess.file_exists(_path)).is_false()
+	assert_int(PlayerSave.load_file(_path).last_seed).is_equal(0)
 
 
 func test_options_change_and_are_kept() -> void:
-	await _press([KEY_DOWN, KEY_DOWN, KEY_DOWN, KEY_ENTER])
+	await _press([KEY_DOWN, KEY_ENTER])
 	assert_int(_menu.screen).is_equal(GameMenu.Screen.OPTIONS)
 
 	for name: String in ["Quieter", "Language", "FullScreen"]:
@@ -100,6 +106,12 @@ func test_options_change_and_are_kept() -> void:
 	assert_float(db_to_linear(AudioServer.get_bus_volume_db(0))).is_equal_approx(0.9, 0.001)
 	await _press([KEY_ESCAPE])
 	assert_int(_menu.screen).is_equal(GameMenu.Screen.TITLE)
+
+
+func _open_seed_pad() -> void:
+	await _press([KEY_ENTER])
+	_button("ChooseSeed").grab_focus()
+	await _press([KEY_ENTER])
 
 
 func _press(keys: Array) -> void:
@@ -126,9 +138,9 @@ func test_a_seed_or_a_scene_in_the_address_skips_the_title() -> void:
 
 
 func test_enter_after_a_typed_seed_starts_that_dungeon() -> void:
-	await _press([KEY_DOWN, KEY_DOWN, KEY_ENTER])
+	await _open_seed_pad()
 
-	await _press([KEY_4, KEY_KP_2, KEY_ENTER])
+	await _press([KEY_4, KEY_KP_2, KEY_ENTER, KEY_ENTER])
 
 	assert_int(_menu.screen).is_equal(GameMenu.Screen.NONE)
 	assert_int(_world.simulation.seed_value).is_equal(42)
@@ -139,7 +151,7 @@ func test_the_volume_leaves_the_language_of_the_address() -> void:
 	save.options = {"language": "pt"}
 	save.save_file(_path)
 	_menu.apply_options("?lang=en")
-	await _press([KEY_DOWN, KEY_DOWN, KEY_DOWN, KEY_ENTER])
+	await _press([KEY_DOWN, KEY_ENTER])
 
 	_button("Quieter").grab_focus()
 	await _press([KEY_ENTER])
@@ -149,7 +161,7 @@ func test_the_volume_leaves_the_language_of_the_address() -> void:
 
 func test_a_third_language_changes_at_the_first_press() -> void:
 	TranslationServer.set_locale("de")
-	await _press([KEY_DOWN, KEY_DOWN, KEY_DOWN, KEY_ENTER])
+	await _press([KEY_DOWN, KEY_ENTER])
 
 	_button("Language").grab_focus()
 	await _press([KEY_ENTER])

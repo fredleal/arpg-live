@@ -38,6 +38,8 @@ func _physics_process(_delta: float) -> void:
 
 func _report() -> void:
 	get_tree().paused = true
+	# What moves also while paused, such as the light of the title, stops at this tick.
+	get_tree().call_group("moves_while_paused", "set_process", false)
 	# Measured times are text of a changing length, and each letter is drawn.
 	for readout: Node in get_tree().root.find_children("*", "Label", true, false):
 		if readout is TimeReadout:

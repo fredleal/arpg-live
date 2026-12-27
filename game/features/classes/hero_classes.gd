@@ -17,6 +17,21 @@ static func named(name: String) -> HeroClass:
 	return load(folder + WARRIOR + ".tres")
 
 
+## The classes that the player can choose, in the order of their file names.
+static func playable() -> Array[HeroClass]:
+	var files := ResourceLoader.list_directory(folder)
+	files.sort()
+	var found: Array[HeroClass] = []
+	for file: String in files:
+		if file.get_extension() == "tres":
+			found.append(load(folder + file))
+	return only_playable(found)
+
+
+static func only_playable(classes: Array[HeroClass]) -> Array[HeroClass]:
+	return classes.filter(func(each: HeroClass) -> bool: return each.playable)
+
+
 ## The class that `?class=` of an address query asks for.
 static func in_query(query: String) -> HeroClass:
 	return named(BrowserAddress.parameter(query, "class"))
