@@ -157,7 +157,7 @@ func test_the_title_of_a_run_in_play_does_not_offer_an_older_kept_one() -> void:
 	await _close(game)
 
 	var next := _open()
-	# As with `?seed=`, which skips the title: the new run is played with the kept one still there.
+	# The new run is played without the title, with the kept one still there.
 	_play(next, 30)
 	_menu(next).show_screen(GameMenu.Screen.TITLE)
 
