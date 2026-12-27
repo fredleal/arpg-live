@@ -10,7 +10,7 @@ extends Resource
 @export var attack: AttackStats
 ## What it can do besides its attack, such as `VolleyAbility` and `HealAbility`.
 @export var abilities: Array[Ability]
-## The skills of the bar, from slot 1 (ADR 0060). Each is used by its slot or its name.
+## The skills of the bar, from slot 1 (ADR 0061). Each is used by its slot or its name.
 @export var skills: Array[CommandAbility]
 ## Ticks that each swing of the basic attack that lands takes off the cooldowns of the skills.
 @export var hit_refund_ticks: int
@@ -72,6 +72,16 @@ var quick: AttackStats:
 		var made := QuickAbility.new()
 		made.attack = value
 		_put(command("quick"), made if value != null else null)
+
+## The charged attack of its weapon (`HeavyAbility`), or null without one.
+var heavy: AttackStats:
+	get:
+		var found := command("heavy") as HeavyAbility
+		return null if found == null else found.attack
+	set(value):
+		var made := HeavyAbility.new()
+		made.attack = value
+		_put(command("heavy"), made if value != null else null)
 
 ## Its way out (`DashAbility`), or null for the actors that cannot dash.
 var dash: DashStats:

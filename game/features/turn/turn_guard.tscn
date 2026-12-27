@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://features/turn/turn_guard.gd" id="1_turn"]
+
+[sub_resource type="StyleBoxFlat" id="shade"]
+content_margin_left = 20.0
+content_margin_top = 16.0
+content_margin_right = 20.0
+content_margin_bottom = 16.0
+bg_color = Color(0, 0, 0, 0.85)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[node name="TurnGuard" type="CanvasLayer"]
+process_mode = 3
+script = ExtResource("1_turn")
+
+[node name="Tip" type="PanelContainer" parent="."]
+visible = false
+anchor_right = 1.0
+offset_left = 24.0
+offset_top = 208.0
+offset_right = -24.0
+theme_override_styles/panel = SubResource("shade")
+
+[node name="Rows" type="VBoxContainer" parent="Tip"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Text" type="Label" parent="Tip/Rows"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "TURN_TIP"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Close" type="Button" parent="Tip/Rows"]
+custom_minimum_size = Vector2(220, 88)
+layout_mode = 2
+size_flags_horizontal = 4
+focus_mode = 0
+theme_override_font_sizes/font_size = 30
+text = "TURN_CLOSE"

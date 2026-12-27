@@ -10,6 +10,8 @@ extends Resource
 @export var strong: AttackStats
 ## What the quick command does.
 @export var quick: AttackStats
+## What holding the attack makes, or null for nothing (`HeavyRules`).
+@export var heavy: AttackStats
 ## Percent of its health that an actor has with this weapon: less makes it weaker up close.
 @export var health_percent := 100
 
@@ -19,4 +21,5 @@ func arm(stats: ActorStats) -> void:
 	stats.attack = attack
 	stats.blow = strong
 	stats.quick = quick
+	stats.heavy = heavy
 	stats.max_health = stats.max_health * health_percent / 100

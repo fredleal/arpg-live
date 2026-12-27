@@ -19,6 +19,7 @@ const OPTIONAL_KEYS: Array[String] = [
 	"dash",
 	"blow",
 	"quick",
+	"heavy",
 	"abilities",
 	"skills",
 	"hit_refund_ticks",
@@ -39,6 +40,8 @@ const ATTACK_OPTIONAL: Array[String] = [
 	"burst_radius",
 	"line_width",
 	"push",
+	"push_health",
+	"hold_ticks",
 	"walk_percent",
 	"walk_ticks",
 	"step"
@@ -161,9 +164,9 @@ static func _write_extras(stats: ActorStats, data: Dictionary) -> void:
 		data["blow"] = attack_data(stats.blow)
 	if stats.quick != null:
 		data["quick"] = attack_data(stats.quick)
-	if not AbilityData.named(stats).is_empty():
-		data["abilities"] = AbilityData.named(stats)
-	AbilityData.write_bar(stats, data)
+	if stats.heavy != null:
+		data["heavy"] = attack_data(stats.heavy)
+	AbilityData.write_named(stats, data)
 
 
 ## An actor without an attack, such as a training target, is written with all zeros.

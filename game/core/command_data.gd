@@ -18,6 +18,7 @@ const KINDS: Array[String] = [
 	"blow",
 	"choose",
 	"quick",
+	"heavy",
 	"use",
 	"skill"
 ]
@@ -73,8 +74,8 @@ static func write(command: SimCommand) -> Dictionary:
 	return data
 
 
-## The dash, the blow and the quick ability have a key of their own, a skill of the bar is its
-## slot, and any other is named.
+## The dash, blow, quick ability and charged attack have keys of their own, a skill of the bar is
+## its slot, and any other is named.
 static func _write_use(command: SimCommand, data: Dictionary) -> void:
 	var point := [command.point.x, command.point.y]
 	if CommandRules.MISSING.has(command.skill):
@@ -130,12 +131,13 @@ static func _read_order(
 	return _read_flag(kind, actor, data, where, check)
 
 
-## The commands written as `true`, and a blow with its aim.
+## The commands written as `true`, and those that may have an aim.
 static func _read_flag(
 	kind: String, actor: int, data: Dictionary, where: String, check: DataCheck
 ) -> SimCommand:
-	if kind == "blow" and data[kind] is Array:
-		return SimCommand.cast(actor, check.point(data, kind, where))
+	if kind in ["blow", "heavy"] and data[kind] is Array:
+		var make: Callable = SimCommand.cast if kind == "blow" else SimCommand.let_go
+		return make.call(actor, check.point(data, kind, where))
 	if not (data[kind] is bool and data[kind]):
 		check.fail(where, "'%s' must be true" % kind)
 	var plain := {
@@ -144,6 +146,7 @@ static func _read_flag(
 		"drink": SimCommand.drink,
 		"blow": SimCommand.blow,
 		"quick": SimCommand.quick,
+		"heavy": SimCommand.heavy,
 	}
 	return plain[kind].call(actor)
 

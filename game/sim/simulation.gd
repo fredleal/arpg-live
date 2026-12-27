@@ -164,6 +164,7 @@ func _obey(command: SimCommand) -> void:
 ## What one living actor does in one tick.
 func _act(each: SimActor) -> void:
 	if ElementRules.suffer(self, each):
+		each.held_since = 0
 		return
 	for ability: CommandAbility in each.stats.commands():
 		if ability.goes_on(self, each):

@@ -1,6 +1,6 @@
 class_name SkillRules
 extends RefCounted
-## What the skills of the bar get from the fight (ADR 0060): time off their cooldowns for each
+## What the skills of the bar get from the fight (ADR 0061): time off their cooldowns for each
 ## swing that lands, and a charge for each defeated enemy.
 
 

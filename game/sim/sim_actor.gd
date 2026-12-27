@@ -50,11 +50,12 @@ var added := false
 var first_tick: int
 var last_attack_tick: int
 var dash: Dash  # Its last dash, or null before the first one.
-## The tick the blow being prepared lands, or 0 when none is.
-var blow_strike: int
+var blow_strike: int  # The tick the blow being prepared lands, or 0 when none is.
 var blow_at: Vector2  # Where the spell being cast lands (`SpellRules`).
 var blow_ready: int  # The first tick on which the next blow is allowed.
 var quick_ready: int  # The first tick on which the next quick one is allowed (`QuickRules`).
+var held_since: int  # The tick it raised its weapon (`HeavyRules`), or 0.
+var heavy_ready: int  # The first tick on which it may raise it again.
 var ready_at: Dictionary[String, int] = {}  # Ticks by name (`CommandAbility`).
 var open_skills := 4  # The slots above this one are locked.
 var filled: int  # Defeats that the skill without a clock has (`SkillRules`).
@@ -63,11 +64,9 @@ var attack: AttackStats  # The one it uses now. Only a boss and a healer change 
 var prepared: AttackStats  # The last attack it prepared, or null.
 var aim := Vector2.RIGHT  # Toward the target when the preparation began.
 var preparing: int  # Actor id of the attack being prepared, or 0.
-## The tick the prepared attack lands, or misses.
-var strike_tick: int
+var strike_tick: int  # The tick the prepared attack lands, or misses.
 var charge: Charge  # Its aim, run or stun as a charger, or null.
-## At most one item of each kind.
-var worn: Dictionary[Item.Kind, Item] = {}
+var worn: Dictionary[Item.Kind, Item] = {}  # At most one item of each kind.
 ## What changes its numbers: what is worn, and what was added during the run.
 var modifiers := Modifiers.new()
 var elements := ElementState.new()
@@ -104,6 +103,7 @@ func halt() -> void:
 	memory = Memory.NONE
 	preparing = 0
 	blow_strike = 0
+	held_since = 0
 	charge = null
 	route.clear()
 	turn = 0

@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## The four skills of the bar (ADR 0060): slots, cooldowns, refunds, the charge and the locks.
+## The four skills of the bar (ADR 0061): slots, cooldowns, refunds, the charge and the locks.
 
 const SLOT_ONE := 1
 const FINISHER := 4

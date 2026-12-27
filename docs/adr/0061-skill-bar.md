@@ -1,4 +1,4 @@
-# 0060. Four skills on a bar
+# 0061. Four skills on a bar
 
 Date: 2026-12-27. Status: accepted.
 

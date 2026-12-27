@@ -1,6 +1,6 @@
 class_name SkillLocks
 extends RefCounted
-## Which skills the first run of a player begins with (ADR 0060). The floors below open the others,
+## Which skills the first run of a player begins with (ADR 0061). The floors below open the others,
 ## and every run after it has them all.
 
 const OPTION := "played_a_run"

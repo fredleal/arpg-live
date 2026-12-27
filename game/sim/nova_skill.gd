@@ -1,6 +1,6 @@
 class_name NovaSkill
 extends CommandAbility
-## A skill that hits every enemy around its user at once (ADR 0060): a stand-in until the classes
+## A skill that hits every enemy around its user at once (ADR 0061): a stand-in until the classes
 ## bring their own. With `kills` it has no clock and fills with defeated enemies instead.
 
 ## Its name in commands and in data.

@@ -143,7 +143,7 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
     - The actor stands for `prepare_ticks`, keeping its order, and then every enemy in `reach` that no wall hides is
       hit once (no friend, see `side`), in the order of the actors: a `blow` event, then the `hit` events. A dashing enemy is missed.
     - The next blow is allowed `cooldown_ticks` after this one lands. A dash gives it up, at no cooldown.
-  - `walk_percent` (0 to 100; 0, as without it, stands), only in `attack` and `blow` (ADR 0058): the percent of its
+  - `walk_percent` (0 to 100; 0, as without it, stands), only in `attack`, `blow` and `heavy` (ADR 0058): the percent of its
     speed the actor walks at while the attack is under way.
     - A `blow` with it keeps a `move` going while it is prepared.
     - An `attack` with it has no `prepare_ticks` and goes on by itself, whatever the order: once the cooldown is over,
@@ -152,13 +152,24 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
       goes on. For `walk_ticks` ticks after a hit the actor walks at `walk_percent`.
     - With `step` (meters) a hit takes a short step toward its target. Walls, the room and bodies stop it. It does not
       end where an enemy's preparation, charge or arrow would hit, unless the actor walks a `move` toward that side.
-  - `skills` (optional): the skills of the bar from slot 1, by name as in `abilities` (ADR 0060). `skill` uses the one of a
+  - `skills` (optional): the skills of the bar from slot 1, by name as in `abilities` (ADR 0061). `skill` uses the one of a
     slot and `use` the one of a name. `hit_refund_ticks` (optional) is what each swing of the basic `attack` that lands
     takes off their cooldowns, once a tick. A skill without a clock fills with defeated enemies, and says so with a
     `full` event. `open_skills` and `filled` (optional, only at the start of a run) are how many slots are open and
     how many enemies it has filled with.
   - `abilities` (optional): the names of the other abilities it can use on command (ADR 0059), each the name of a file
     in `res://features/abilities/` or `res://tests/abilities/`. No path comes from data.
+  - `heavy` (optional): the charged attack, written as `attack`, with `hold_ticks` and `line_width` above 0 and
+    without `arrow_speed`, `burst_radius`, `arc_degrees`, `directions` and `prepare_ticks`. It is what a `heavy`
+    command does (ADR 0060). `push` and `push_health` are optional.
+    - `"heavy": true` raises the weapon. Held for 12 ticks, more than a tap, there is a `heavy_raise` event. While it is held the actor attacks nothing,
+      only goes on with a `move`, at `walk_percent`, and `hold_ticks` after it was raised there is a `heavy_ready`.
+    - `"heavy": [x, y]` lets go toward that direction, `[0, 0]` toward the nearest enemy in `reach`, else `[1, 0]`.
+      Held for `hold_ticks` or more, it hits every enemy within `reach` ahead, in a line `line_width` across, that no
+      wall hides: a `heavy` event, then the `hit` events. Enemies with `max_health` up to `push_health` are pushed
+      `push` meters. The next one may be raised `cooldown_ticks` later, and the attack waits from this tick.
+      Held for less, nothing happens.
+    - A `dash`, `blow` or `quick`, a `freeze`, `stun` or blindness give it up.
   - `quick` (optional): the second ability, written as `attack`, with exactly one of `arc_degrees` and `line_width`
     (meters across a line in front of the actor), and optional `push` (meters); no arrow, burst, `directions` or
     `prepare_ticks`. It is what a `quick` command does (ADR 0056). It aims itself at the nearest enemy in `reach`
@@ -239,7 +250,7 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
   of an actor. A position in a wall becomes the nearest point of the floor.
 - `developer` (optional, `true` or `false`, `false` without it): whether the simulation obeys developer commands.
 - `commands` (may be empty, or one packed string, see `docs/recordings.md`): `tick` (from 1), `actor`, and exactly one of `move` (`[x, y]`), `attack` (actor id),
-  `dash` (`[x, y]`, a direction of any length; `[0, 0]` is taken as `[1, 0]`), `blow` (`true`, or `[x, y]` as the aim of a spell), `quick` (`true`),
+  `dash` (`[x, y]`, a direction of any length; `[0, 0]` is taken as `[1, 0]`), `blow` (`true`, or `[x, y]` as the aim of a spell), `quick` (`true`), `heavy` (`true` or `[x, y]`),
   `skill` (the slot of a skill, from 1, with an optional `at` as for `use`),
   `use` (the name of another ability, see `abilities`, with an optional `at` of `[x, y]` as its aim),
   `choose` (card number, see "Power-ups"),
@@ -393,7 +404,7 @@ and while an offer is open. One room is rewarded a tick. A dead hero gets nothin
   - `offer`: the cards offered now, as their numbers in the order drawn; `[]` means none;
   - `floor`: all the items on the floor, as `{"item": <name>, "position": [x, y]}`, in the order they got there;
   - `events`: everything that happened in that tick, in order; `[]` means nothing. An event is
-    `{"kind": "blow", "actor"}`, `{"kind": "quick", "actor"}`, `{"kind": "burst", "actor"}`, `{"kind": "full", "actor"}` (a skill has filled), `{"kind": "hit", "actor", "target", "damage"}`, `{"kind": "prepare", "actor", "target"}`,
+    `{"kind": "blow", "actor"}`, `{"kind": "quick", "actor"}`, `{"kind": "heavy_raise", "actor"}`, `{"kind": "heavy_ready", "actor"}`, `{"kind": "heavy", "actor"}`, `{"kind": "burst", "actor"}`, `{"kind": "full", "actor"}` (a skill has filled), `{"kind": "hit", "actor", "target", "damage"}`, `{"kind": "prepare", "actor", "target"}`,
     `{"kind": "heal", "actor", "target", "healing"}` (what the target really got back, above 0),
     `{"kind": "death", "actor"}`, `{"kind": "swing", "actor", "target"}`,
     `{"kind": "reaction", "actor", "target", "reaction"}` (the effect, such as `"freeze"`), `{"kind": "stun", "actor"}`, `{"kind": "swap", "actor", "target"}` or

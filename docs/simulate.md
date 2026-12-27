@@ -48,6 +48,15 @@ through, takes better items and drinks a potion when badly hurt, like the first 
 player. Its habits, the reaction time among them, are in `careful_habits.tres`. Its report is saved as
 `build/simulate/careful-dungeons.json`. `task simulate` plays it on 25 runs, `CAREFUL=<dungeons>` on others. The rules of the game are not checked in its runs: the simple robot does that.
 
+### The walking robot
+
+The careful robot without its other tricks (`game/features/simulate/walking_robot.gd`): it only walks out of warnings
+and arrows. It shows that walking alone avoids enough. No task plays it:
+
+```bash
+godot --headless --path game -s res://features/simulate/simulate_dungeons.gd -- 1 200 "$PWD/build/simulate" walking
+```
+
 ## Balance
 
 ```bash

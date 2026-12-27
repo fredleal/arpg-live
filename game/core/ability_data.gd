@@ -9,6 +9,8 @@ static func read_into(stats: ActorStats, data: Dictionary, where: String, check:
 		stats.blow = read_blow(data["blow"], where, check)
 	if data.has("quick"):
 		stats.quick = read_quick(data["quick"], where, check)
+	if data.has("heavy"):
+		stats.heavy = read_heavy(data["heavy"], where, check)
 	if data.has("abilities"):
 		var named := check.list(data, "abilities", where)
 		stats.abilities = stats.abilities + _found(named, where, check)
@@ -38,8 +40,11 @@ static func named(stats: ActorStats) -> Array:
 	return found
 
 
-## The skills of the bar by name, and what hits give back to them. Left out without any.
-static func write_bar(stats: ActorStats, data: Dictionary) -> void:
+## The other abilities and the skills of the bar by name, and what hits give back to these. Left out
+## without any.
+static func write_named(stats: ActorStats, data: Dictionary) -> void:
+	if not named(stats).is_empty():
+		data["abilities"] = named(stats)
 	if not stats.skills.is_empty():
 		data["skills"] = stats.skills.map(
 			func(each: CommandAbility) -> String: return each.command_name()
@@ -82,14 +87,29 @@ static func read_quick(value: Variant, where: String, check: DataCheck) -> Attac
 	return quick
 
 
-## Only a quick one has a line or pushes.
+## A line that hits at once when it is let go.
+static func read_heavy(value: Variant, where: String, check: DataCheck) -> AttackStats:
+	var heavy := ActorData.read_attack(value, where, "heavy", check)
+	var flies := heavy.arrow_speed > 0.0 or heavy.burst_radius > 0.0 or heavy.arc_degrees > 0
+	if flies or heavy.directions > 0 or heavy.prepare_ticks > 0:
+		check.fail(where, "'heavy' is a line: no arrow, burst, arc or 'directions'")
+	if heavy.hold_ticks <= 0 or heavy.line_width <= 0.0:
+		check.fail(where, "'heavy' needs 'hold_ticks' and 'line_width'")
+	return heavy
+
+
+## Only a quick and a charged one have a line or push.
 static func read_shape(
 	attack: AttackStats, data: Dictionary, where: String, name: String, check: DataCheck
 ) -> void:
 	attack.line_width = check.number(data, "line_width", where)
 	attack.push = check.number(data, "push", where)
-	if name != "quick" and (attack.line_width > 0.0 or attack.push > 0.0):
-		check.fail(where, "'line_width' and 'push' are only in 'quick'")
+	attack.push_health = check.integer(data, "push_health", where)
+	attack.hold_ticks = check.integer(data, "hold_ticks", where)
+	if name not in ["quick", "heavy"] and (attack.line_width > 0.0 or attack.push > 0.0):
+		check.fail(where, "'line_width' and 'push' are only in 'quick' and 'heavy'")
+	if name != "heavy" and (attack.hold_ticks > 0 or attack.push_health > 0):
+		check.fail(where, "'hold_ticks' and 'push_health' are only in 'heavy'")
 
 
 ## Left out at 0, as the other keys of an attack are.
@@ -98,3 +118,7 @@ static func write_shape(attack: AttackStats, data: Dictionary) -> void:
 		data["line_width"] = attack.line_width
 	if attack.push > 0.0:
 		data["push"] = attack.push
+	if attack.push_health > 0:
+		data["push_health"] = attack.push_health
+	if attack.hold_ticks > 0:
+		data["hold_ticks"] = attack.hold_ticks
