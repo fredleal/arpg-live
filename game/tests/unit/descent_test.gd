@@ -3,6 +3,7 @@ extends GdUnitTestSuite
 
 const RULES: DungeonRules = preload("res://features/dungeon/dungeon.tres")
 const FLOORS: RunFloors = preload("res://features/dungeon/floors.tres")
+const POTION: Item = preload("res://features/potion/healing_potion.tres")
 const ROOM := Rect2(0, 0, 8, 8)
 
 
@@ -63,6 +64,52 @@ func test_going_down_takes_the_next_floor_and_what_the_hero_wears() -> void:
 
 	assert_int(descent.floor_number).is_equal(2)
 	assert_array(worn).contains_exactly([coat])
+
+
+func test_going_down_takes_the_potions_the_hero_carries() -> void:
+	var descent := Descent.new(7, RULES, FLOORS)
+	var simulation := Simulation.new(7, ROOM)
+	var hero_id := simulation.add_actor(DungeonRun.HERO_STATS, Vector2(1, 1))
+	Potions.take(simulation.actor(hero_id), POTION)
+	Potions.take(simulation.actor(hero_id), POTION)
+	var below := Simulation.new(7, ROOM)
+	below.add_actor(DungeonRun.HERO_STATS, Vector2(1, 1))
+
+	descent.enter(below, hero_id, descent.go_down(simulation, hero_id))
+
+	assert_int(below.actor(hero_id).potions).is_equal(2)
+	assert_object(below.actor(hero_id).potion).is_same(POTION)
+
+
+func test_a_recording_of_a_lower_floor_keeps_its_potions() -> void:
+	var played := _floor(2)
+	Potions.take(played.actor(1), POTION)
+	Potions.take(played.actor(1), POTION)
+	played.actor(1).health.apply_damage(50)
+	var data := Recording.of_start(played)
+	data["ticks"] = 0
+
+	var check := DataCheck.new()
+	var replayed := Recording.replay(data, check)
+
+	assert_array(check.errors).is_empty()
+	assert_int(replayed.actor(1).potions).is_equal(2)
+	assert_int(replayed.actor(1).potion.heals).is_equal(POTION.heals)
+
+
+func test_a_run_cannot_start_with_more_potions_than_can_be_carried() -> void:
+	var played := _floor(2)
+	Potions.take(played.actor(1), POTION)
+	var data := Recording.of_start(played)
+	data["ticks"] = 0
+	var carried: Array = data["actors"][0]["carries"]
+	for index in POTION.carry:
+		carried.append(carried[0])
+
+	var check := DataCheck.new()
+	Recording.replay(data, check)
+
+	assert_array(check.errors).is_not_empty()
 
 
 func test_without_floors_there_is_one_dungeon_of_the_shared_rules() -> void:
