@@ -37,7 +37,7 @@ the run never reaches, an empty `expect`, or a folder without scenarios is a fai
 
 To see the moment, paste the same text in "Open situation", in the scene that `situation.scene` names.
 
-## Run: `seed`, `bounds`, `floor`, `exit`, `actors`, `chests`, `commands`, `developer`, `loot_seed`, `reactions`, `power_ups`, `waves`, `win`, `companion`
+## Run: `seed`, `bounds`, `floor`, `exit`, `actors`, `chests`, `commands`, `developer`, `loot_seed`, `reactions`, `power_ups`, `waves`, `win`, `companion`, `rewards`
 
 A recording is this part plus `ticks` (`docs/recordings.md`).
 
@@ -289,6 +289,14 @@ Cards are named by their place in `table`, from 1. Actor 1 is the hero, and its 
   - `trail`: a dash of the hero marks the enemies within `reach` of it, on every step, with the element of the first
     companion whose attack has one.
   - `twin`: a companion whose attack is allowed also attacks the nearest other enemy it reaches. Heals are not doubled.
+
+## Rooms that reward
+
+`rewards` (optional): `{"heal_percent": 20, "rooms": [[2, 3], [4]]}`. Each room is the ids of the enemies in it, and
+`heal_percent` is above 0 (ADR 0054). A room is cleared when all of them are dead, and so is a room with waves after
+its last wave. For each cleared room the hero gets `heal_percent` of its most health back, with a `heal` event, and
+is offered a power-up of the deck. Both wait while a room is shut, while an enemy sees the hero or searches for it,
+and while an offer is open. One room is rewarded a tick. A dead hero gets nothing.
 
 ## Items
 

@@ -56,5 +56,6 @@
 | [0052](0052-run-snapshot.md) | A left run goes on from a snapshot of the whole state | Accepted |
 | [0053](0053-weapons-and-arcs.md) | A weapon is data that sets the attacks of the hero | Accepted |
 | [0054](0054-ranged-weapon-and-spell.md) | A burst radius makes a bolt and a spell | Accepted |
+| [0054](0054-rewards-of-cleared-rooms.md) | A cleared room rewards the hero | Accepted |
 
 New ADRs copy the structure of an existing one: Status, Date, Context, Decision, Alternatives considered, Rationale.

@@ -22,7 +22,7 @@ static func text(simulation: Simulation) -> String:
 	var items := _items(simulation) + _chests(simulation) + _companion(simulation)
 	var skills := _blows(simulation) + _elements(simulation) + _power_ups(simulation)
 	lines += skills + items + _arrows(simulation)
-	return lines + _waves(simulation)
+	return lines + _waves(simulation) + RewardRules.hashed(simulation)
 
 
 ## SHA-256 of `text`, as 64 lowercase hexadecimal digits.

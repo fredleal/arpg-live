@@ -9,7 +9,7 @@ const SAVED: Dictionary[String, String] = {
 	(
 		"tick_count seed_value bounds floor_map exit_point exit_radius exit_guard "
 		+ "allows_developer winner rng arrows floor_items items_laid chests waves reactions "
-		+ "companion power_ups _actors"
+		+ "companion power_ups rewards _actors"
 	),
 	"SimActor":
 	(
@@ -31,6 +31,7 @@ const SAVED: Dictionary[String, String] = {
 	"Modifier": "stat amount kind",
 	"Modifiers": "_from_items _added _all",
 	"PowerUpState": "deck offered taken",
+	"RoomRewards": "rooms heal_percent given",
 	"WaveRun": "arenas wins",
 }
 ## Variables that follow from the saved ones, or last for one tick.

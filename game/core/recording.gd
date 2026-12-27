@@ -36,6 +36,7 @@ static func of_start(simulation: Simulation) -> Dictionary:
 ## The rules that only some runs have, so that the others are written as before.
 static func _write_rules(simulation: Simulation, data: Dictionary) -> void:
 	WaveData.write_into(simulation.waves, data)
+	RewardData.write_into(simulation.rewards, data)
 	if simulation.reactions != null:
 		data["reactions"] = ReactionData.write(simulation.reactions)
 	if simulation.companion != null:

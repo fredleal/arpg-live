@@ -43,7 +43,12 @@ func _go_on(simulation: Simulation, hero: SimActor, danger: RobotDanger) -> Arra
 	var item := _better_item(hero)
 	if item != null:
 		return _take(hero, item)
-	return _walk_clear(hero, danger, simulation.exit_point)
+	return _walk_clear(hero, danger, _goal(simulation))
+
+
+## Where it goes while it sees nothing to do.
+func _goal(simulation: Simulation) -> Vector2:
+	return simulation.exit_point
 
 
 ## Walks to `to`, but stops while the next steps would take it into danger.

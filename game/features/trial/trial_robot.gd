@@ -5,7 +5,7 @@ extends RefCounted
 
 const HABITS: RobotHabits = preload("res://features/simulate/careful_habits.tres")
 
-var _player := CarefulRobot.new(HABITS)
+var _player := TrialWalker.new(HABITS)
 var _cards: Rng
 
 
