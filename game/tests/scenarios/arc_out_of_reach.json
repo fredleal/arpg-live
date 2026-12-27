@@ -1,0 +1,16 @@
+{
+  "name": "An arc misses the enemy just out of reach",
+  "seed": 1,
+  "bounds": [-3, -3, 6, 6],
+  "ticks": 1,
+  "actors": [
+    {"position": [0.5, 0.5], "speed": 4, "max_health": 100, "detection": 0, "attack": {"damage": 14, "reach": 2.0, "cooldown_ticks": 30, "arc_degrees": 120}},
+    {"position": [2.0, 0.5], "speed": 0, "max_health": 50, "detection": 0, "attack": {"damage": 0, "reach": 0, "cooldown_ticks": 0}},
+    {"position": [2.52, 0.8], "speed": 0, "max_health": 50, "detection": 0, "attack": {"damage": 0, "reach": 0, "cooldown_ticks": 0}}
+  ],
+  "commands": [{"tick": 1, "actor": 1, "attack": 2}],
+  "expect": [
+    {"tick": 1, "events": [{"kind": "swing", "actor": 1, "target": 2}, {"kind": "hit", "actor": 1, "target": 2, "damage": 14}]},
+    {"tick": 1, "actor": 3, "health": 50}
+  ]
+}
