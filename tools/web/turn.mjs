@@ -11,7 +11,6 @@ const PHONES = [
   { name: "iphone", width: 390, height: 844 },
   { name: "android", width: 412, height: 915 },
 ];
-const DEVICE = { hasTouch: true, isMobile: true, deviceScaleFactor: 1 };
 // Parts of the names of the buttons that a fight shows. The pause is there too.
 const BUTTONS = ["Menu/Pause", "Dash/Layer/Button", "PotionButton/Drink", "Hud/Shake", "FightSounds"];
 const TIMEOUT_MS = 30_000;
@@ -44,10 +43,17 @@ async function middle(page, state, name) {
   return [canvas.x + (x + width / 2) * scale, canvas.y + (y + height / 2) * scale];
 }
 
-const tap = async (page, state, name) => page.touchscreen.tap(...(await middle(page, state, name)));
+// A finger on the page. `touch` is the session that made the page a touchscreen.
+const down = (touch, [x, y]) => touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+const up = (touch) => touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+
+async function tap(page, touch, state, name) {
+  await down(touch, await middle(page, state, name));
+  await up(touch);
+}
 
 // Every button is on the screen, and a tap where the dash and the pause are drawn reaches them.
-async function checkButtons(page, shape) {
+async function checkButtons(page, touch, shape) {
   const state = await until(page, `${shape}: the dash is not ready`, (now) => now.tick >= now.dashReady);
   const [wide, high] = state.screen;
   const { width, height } = page.viewportSize();
@@ -56,19 +62,17 @@ async function checkButtons(page, shape) {
   for (const [name, [x, y, w, h]] of Object.entries(state.buttons)) {
     expect(x >= 0 && y >= 0 && x + w <= wide && y + h <= high, `${shape}: ${name} leaves the screen`);
   }
-  await tap(page, state, "Dash/Layer/Button");
+  await tap(page, touch, state, "Dash/Layer/Button");
   await until(page, `${shape}: a tap on the dash does nothing`, (now) => now.dashReady > state.dashReady);
-  await tap(page, state, "Menu/Pause");
+  await tap(page, touch, state, "Menu/Pause");
   const paused = await until(page, `${shape}: a tap on the pause does nothing`, (now) => now.paused);
-  await tap(page, paused, "Resume");
+  await tap(page, touch, paused, "Resume");
   await until(page, `${shape}: a tap on resume does nothing`, (now) => !now.paused);
 }
 
 // Turns the screen while a finger holds the floor.
-async function turn(page, size, shape, picture) {
-  const touch = await page.context().newCDPSession(page);
-  const finger = { x: page.viewportSize().width * 0.2, y: page.viewportSize().height * 0.6 };
-  await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [finger] });
+async function turn(page, touch, size, shape, picture) {
+  await down(touch, [page.viewportSize().width * 0.2, page.viewportSize().height * 0.6]);
   const before = await until(page, `${shape}: a held finger does not walk the hero`, (now) => now.order === WALKS);
   await page.screenshot({ path: picture("before") });
   await page.setViewportSize(size);
@@ -77,22 +81,25 @@ async function turn(page, size, shape, picture) {
   const after = await until(page, `${shape}: the hero still walks`, (now) => now.order === STANDS);
   const later = await until(page, `${shape}: the run stopped`, (now) => now.tick > after.tick + 30);
   expect(later.order === STANDS && `${later.hero}` === `${after.hero}`, `${shape}: the hero walks on`);
-  await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-  await touch.detach();
+  await up(touch);
   await page.screenshot({ path: picture("after") });
-  await checkButtons(page, shape);
+  await checkButtons(page, touch, shape);
 }
 
 async function checkPhone(page, { name, width, height }, folder) {
+  const touch = await page.context().newCDPSession(page);
+  await touch.send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
+  // The game asks only when it starts whether the screen is touched.
+  await page.reload();
   await waitForStart(page);
   await page.waitForFunction(() => window.turnState, null, { timeout: TIMEOUT_MS });
   const tip = await until(page, `${name}: the first upright run says nothing about playing wide`, (now) => now.tip);
   await page.screenshot({ path: join(folder, `${name}-tip.png`) });
-  await tap(page, tip, "TurnGuard");
+  await tap(page, touch, tip, "TurnGuard");
   await until(page, `${name}: the tip does not close`, (now) => !now.tip);
   const picture = (way) => (moment) => join(folder, `${name}-${way}-${moment}.png`);
-  await turn(page, { width: height, height: width }, `${name} to wide`, picture("to-wide"));
-  await turn(page, { width, height }, `${name} to upright`, picture("to-upright"));
+  await turn(page, touch, { width: height, height: width }, `${name} to wide`, picture("to-wide"));
+  await turn(page, touch, { width, height }, `${name} to upright`, picture("to-upright"));
   expect(!(await read(page)).tip, `${name}: the tip came back`);
 }
 
@@ -100,7 +107,7 @@ export async function checkTurns(site, folder) {
   mkdirSync(folder, { recursive: true });
   for (const phone of PHONES) {
     const viewport = { width: phone.width, height: phone.height };
-    const { page, context, logs, errors } = await site.loadPage(viewport, "?scene=turn&light=low", "en-US", DEVICE);
+    const { page, context, logs, errors } = await site.loadPage(viewport, "?scene=turn&light=low", "en-US");
     try {
       await checkPhone(page, phone, folder);
       expect(errors.length === 0, `${phone.name}: the game printed errors to the browser console`);
