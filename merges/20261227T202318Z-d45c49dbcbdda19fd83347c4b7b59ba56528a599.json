@@ -1,0 +1,654 @@
+{
+  "format": 1,
+  "commit": "d45c49dbcbdda19fd83347c4b7b59ba56528a599",
+  "modified": false,
+  "date": "2026-12-27T17:23:18-03:00",
+  "size": {
+    "raw": {
+      "engine": 32125377,
+      "game": 1891462
+    },
+    "gzip": {
+      "engine": 9722001,
+      "game": 916026
+    }
+  },
+  "drawing": {
+    "main": {
+      "draw_calls": 72,
+      "nodes": 260,
+      "objects": 204,
+      "primitives": 16096
+    },
+    "start": {
+      "draw_calls": 14,
+      "nodes": 104,
+      "objects": 43,
+      "primitives": 532
+    },
+    "archer": {
+      "draw_calls": 22,
+      "nodes": 96,
+      "objects": 47,
+      "primitives": 810
+    },
+    "arrival": {
+      "draw_calls": 14,
+      "nodes": 68,
+      "objects": 19,
+      "primitives": 486
+    },
+    "blow": {
+      "draw_calls": 48,
+      "nodes": 163,
+      "objects": 72,
+      "primitives": 3362
+    },
+    "boss": {
+      "draw_calls": 40,
+      "nodes": 129,
+      "objects": 73,
+      "primitives": 1228
+    },
+    "boss_exit": {
+      "draw_calls": 127,
+      "nodes": 570,
+      "objects": 263,
+      "primitives": 26916
+    },
+    "brute": {
+      "draw_calls": 26,
+      "nodes": 110,
+      "objects": 57,
+      "primitives": 2450
+    },
+    "characters": {
+      "draw_calls": 189,
+      "nodes": 470,
+      "objects": 203,
+      "primitives": 12442
+    },
+    "characters_gray": {
+      "draw_calls": 189,
+      "nodes": 470,
+      "objects": 203,
+      "primitives": 12442
+    },
+    "charger": {
+      "draw_calls": 26,
+      "nodes": 114,
+      "objects": 57,
+      "primitives": 876
+    },
+    "chest": {
+      "draw_calls": 100,
+      "nodes": 379,
+      "objects": 249,
+      "primitives": 23552
+    },
+    "classes": {
+      "draw_calls": 37,
+      "nodes": 125,
+      "objects": 42,
+      "primitives": 2128
+    },
+    "classes_flat": {
+      "draw_calls": 37,
+      "nodes": 125,
+      "objects": 42,
+      "primitives": 2128
+    },
+    "companion": {
+      "draw_calls": 9,
+      "nodes": 13,
+      "objects": 34,
+      "primitives": 286
+    },
+    "companion_fairy": {
+      "draw_calls": 48,
+      "nodes": 152,
+      "objects": 90,
+      "primitives": 6988
+    },
+    "companion_fight": {
+      "draw_calls": 128,
+      "nodes": 857,
+      "objects": 193,
+      "primitives": 29040
+    },
+    "companion_healer": {
+      "draw_calls": 45,
+      "nodes": 152,
+      "objects": 79,
+      "primitives": 6156
+    },
+    "companion_pillars": {
+      "draw_calls": 113,
+      "nodes": 855,
+      "objects": 227,
+      "primitives": 28176
+    },
+    "companion_robot": {
+      "draw_calls": 50,
+      "nodes": 155,
+      "objects": 92,
+      "primitives": 2108
+    },
+    "companion_shut": {
+      "draw_calls": 105,
+      "nodes": 929,
+      "objects": 184,
+      "primitives": 28170
+    },
+    "companion_start": {
+      "draw_calls": 77,
+      "nodes": 853,
+      "objects": 107,
+      "primitives": 26896
+    },
+    "crowd": {
+      "draw_calls": 270,
+      "nodes": 824,
+      "objects": 320,
+      "primitives": 29382
+    },
+    "dash": {
+      "draw_calls": 31,
+      "nodes": 113,
+      "objects": 65,
+      "primitives": 2804
+    },
+    "developer_panel": {
+      "draw_calls": 88,
+      "nodes": 148,
+      "objects": 531,
+      "primitives": 6576
+    },
+    "dungeon": {
+      "draw_calls": 3,
+      "nodes": 6,
+      "objects": 641,
+      "primitives": 1350
+    },
+    "dungeon_end": {
+      "draw_calls": 74,
+      "nodes": 414,
+      "objects": 528,
+      "primitives": 21186
+    },
+    "dungeon_fight": {
+      "draw_calls": 102,
+      "nodes": 284,
+      "objects": 221,
+      "primitives": 17970
+    },
+    "dungeon_loss": {
+      "draw_calls": 103,
+      "nodes": 510,
+      "objects": 863,
+      "primitives": 19936
+    },
+    "dungeon_walk": {
+      "draw_calls": 92,
+      "nodes": 283,
+      "objects": 208,
+      "primitives": 17258
+    },
+    "elements": {
+      "draw_calls": 84,
+      "nodes": 286,
+      "objects": 174,
+      "primitives": 3184
+    },
+    "elements_crowd": {
+      "draw_calls": 269,
+      "nodes": 824,
+      "objects": 1077,
+      "primitives": 30808
+    },
+    "elements_gray": {
+      "draw_calls": 85,
+      "nodes": 288,
+      "objects": 175,
+      "primitives": 3186
+    },
+    "enemy": {
+      "draw_calls": 17,
+      "nodes": 74,
+      "objects": 22,
+      "primitives": 444
+    },
+    "example": {
+      "draw_calls": 4,
+      "nodes": 8,
+      "objects": 18,
+      "primitives": 104
+    },
+    "film": {
+      "draw_calls": 85,
+      "nodes": 283,
+      "objects": 172,
+      "primitives": 17050
+    },
+    "floor": {
+      "draw_calls": 17,
+      "nodes": 91,
+      "objects": 33,
+      "primitives": 2944
+    },
+    "floor_1": {
+      "draw_calls": 98,
+      "nodes": 337,
+      "objects": 221,
+      "primitives": 21016
+    },
+    "floor_2": {
+      "draw_calls": 100,
+      "nodes": 356,
+      "objects": 223,
+      "primitives": 20454
+    },
+    "floor_3": {
+      "draw_calls": 93,
+      "nodes": 407,
+      "objects": 227,
+      "primitives": 24742
+    },
+    "frame_times": {
+      "draw_calls": 70,
+      "nodes": 128,
+      "objects": 311,
+      "primitives": 3086
+    },
+    "group_hit": {
+      "draw_calls": 78,
+      "nodes": 273,
+      "objects": 99,
+      "primitives": 2874
+    },
+    "healer": {
+      "draw_calls": 38,
+      "nodes": 126,
+      "objects": 76,
+      "primitives": 2760
+    },
+    "health_bars": {
+      "draw_calls": 30,
+      "nodes": 115,
+      "objects": 40,
+      "primitives": 1094
+    },
+    "heavy": {
+      "draw_calls": 33,
+      "nodes": 131,
+      "objects": 38,
+      "primitives": 1084
+    },
+    "hero": {
+      "draw_calls": 14,
+      "nodes": 67,
+      "objects": 19,
+      "primitives": 486
+    },
+    "hint_attack": {
+      "draw_calls": 27,
+      "nodes": 94,
+      "objects": 51,
+      "primitives": 1136
+    },
+    "hint_dash": {
+      "draw_calls": 27,
+      "nodes": 94,
+      "objects": 51,
+      "primitives": 1136
+    },
+    "hint_drink": {
+      "draw_calls": 22,
+      "nodes": 79,
+      "objects": 45,
+      "primitives": 944
+    },
+    "hint_walk": {
+      "draw_calls": 22,
+      "nodes": 79,
+      "objects": 46,
+      "primitives": 946
+    },
+    "hits": {
+      "draw_calls": 271,
+      "nodes": 829,
+      "objects": 507,
+      "primitives": 10462
+    },
+    "kept_run": {
+      "draw_calls": 100,
+      "nodes": 283,
+      "objects": 217,
+      "primitives": 17962
+    },
+    "light": {
+      "draw_calls": 45,
+      "nodes": 158,
+      "objects": 64,
+      "primitives": 6884
+    },
+    "light_off": {
+      "draw_calls": 45,
+      "nodes": 156,
+      "objects": 64,
+      "primitives": 6884
+    },
+    "looks": {
+      "draw_calls": 406,
+      "nodes": 1130,
+      "objects": 873,
+      "primitives": 67802
+    },
+    "loot": {
+      "draw_calls": 44,
+      "nodes": 147,
+      "objects": 357,
+      "primitives": 5508
+    },
+    "melee": {
+      "draw_calls": 17,
+      "nodes": 80,
+      "objects": 22,
+      "primitives": 518
+    },
+    "menu_about": {
+      "draw_calls": 15,
+      "nodes": 149,
+      "objects": 1045,
+      "primitives": 2536
+    },
+    "menu_classes": {
+      "draw_calls": 32,
+      "nodes": 49,
+      "objects": 129,
+      "primitives": 1496
+    },
+    "menu_link": {
+      "draw_calls": 10,
+      "nodes": 16,
+      "objects": 105,
+      "primitives": 428
+    },
+    "menu_options": {
+      "draw_calls": 22,
+      "nodes": 23,
+      "objects": 115,
+      "primitives": 856
+    },
+    "menu_options_large": {
+      "draw_calls": 22,
+      "nodes": 23,
+      "objects": 115,
+      "primitives": 856
+    },
+    "menu_pause": {
+      "draw_calls": 11,
+      "nodes": 15,
+      "objects": 40,
+      "primitives": 366
+    },
+    "menu_seed": {
+      "draw_calls": 34,
+      "nodes": 32,
+      "objects": 48,
+      "primitives": 1178
+    },
+    "menu_title": {
+      "draw_calls": 15,
+      "nodes": 21,
+      "objects": 45,
+      "primitives": 492
+    },
+    "minimap": {
+      "draw_calls": 103,
+      "nodes": 303,
+      "objects": 226,
+      "primitives": 22536
+    },
+    "moves": {
+      "draw_calls": 65,
+      "nodes": 158,
+      "objects": 73,
+      "primitives": 2682
+    },
+    "music": {
+      "draw_calls": 18,
+      "nodes": 72,
+      "objects": 1556,
+      "primitives": 2020
+    },
+    "player_save": {
+      "draw_calls": 6,
+      "nodes": 10,
+      "objects": 49,
+      "primitives": 234
+    },
+    "potion": {
+      "draw_calls": 25,
+      "nodes": 101,
+      "objects": 111,
+      "primitives": 5730
+    },
+    "power_ups": {
+      "draw_calls": 50,
+      "nodes": 165,
+      "objects": 158,
+      "primitives": 1882
+    },
+    "power_ups_waiting": {
+      "draw_calls": 50,
+      "nodes": 165,
+      "objects": 158,
+      "primitives": 1882
+    },
+    "prototype_end": {
+      "draw_calls": 35,
+      "nodes": 147,
+      "objects": 196,
+      "primitives": 1126
+    },
+    "replay": {
+      "draw_calls": 22,
+      "nodes": 116,
+      "objects": 77,
+      "primitives": 786
+    },
+    "room": {
+      "draw_calls": 8,
+      "nodes": 17,
+      "objects": 11,
+      "primitives": 150
+    },
+    "save_notice": {
+      "draw_calls": 5,
+      "nodes": 11,
+      "objects": 64,
+      "primitives": 200
+    },
+    "signs_gray": {
+      "draw_calls": 121,
+      "nodes": 280,
+      "objects": 393,
+      "primitives": 11258
+    },
+    "signs_large": {
+      "draw_calls": 121,
+      "nodes": 280,
+      "objects": 393,
+      "primitives": 11258
+    },
+    "situation": {
+      "draw_calls": 60,
+      "nodes": 128,
+      "objects": 294,
+      "primitives": 2376
+    },
+    "skills": {
+      "draw_calls": 73,
+      "nodes": 162,
+      "objects": 117,
+      "primitives": 3046
+    },
+    "sound": {
+      "draw_calls": 38,
+      "nodes": 38,
+      "objects": 123,
+      "primitives": 1538
+    },
+    "staff": {
+      "draw_calls": 55,
+      "nodes": 172,
+      "objects": 87,
+      "primitives": 14196
+    },
+    "surround": {
+      "draw_calls": 41,
+      "nodes": 157,
+      "objects": 68,
+      "primitives": 1484
+    },
+    "sword": {
+      "draw_calls": 32,
+      "nodes": 158,
+      "objects": 79,
+      "primitives": 1160
+    },
+    "tick": {
+      "draw_calls": 7,
+      "nodes": 50,
+      "objects": 47,
+      "primitives": 230
+    },
+    "turn": {
+      "draw_calls": 112,
+      "nodes": 305,
+      "objects": 229,
+      "primitives": 18180
+    },
+    "walk_around": {
+      "draw_calls": 12,
+      "nodes": 6,
+      "objects": 142,
+      "primitives": 4264
+    },
+    "walk_out": {
+      "draw_calls": 86,
+      "nodes": 222,
+      "objects": 94,
+      "primitives": 3606
+    },
+    "walk_out_gray": {
+      "draw_calls": 86,
+      "nodes": 222,
+      "objects": 94,
+      "primitives": 3606
+    },
+    "waves": {
+      "draw_calls": 17,
+      "nodes": 85,
+      "objects": 22,
+      "primitives": 6666
+    }
+  },
+  "code": {
+    "lines": {
+      "rules": 6134,
+      "core": 3054,
+      "features": 12489,
+      "tests": 39088,
+      "scenes": 6669,
+      "scripts": 4617,
+      "docs": 4630
+    },
+    "unit_tests": 1103
+  },
+  "rules": {
+    "2": {
+      "hash": "375b91499142f39aeee334a8f85537d826e2a7606e78923558a3c1c67172f26f",
+      "average": {
+        "value": 38.0504761904762,
+        "spread": 1.1741666666666
+      },
+      "p95": {
+        "value": 48.5714285714286,
+        "spread": 1
+      },
+      "slowest": {
+        "value": 78.5714285714286,
+        "spread": 19
+      }
+    },
+    "50": {
+      "hash": "8bbc3fcda55bb270e3cf513dc7c72a189ea32eea178ac58ff968b9b3312617b9",
+      "average": {
+        "value": 1081.82202380953,
+        "spread": 23.3216666666701
+      },
+      "p95": {
+        "value": 1296.71428571429,
+        "spread": 49
+      },
+      "slowest": {
+        "value": 1583.57142857143,
+        "spread": 688
+      }
+    },
+    "200": {
+      "hash": "be645cd01cbce10af4ae4cacc2c85de50d221575e58f135935d55c9b618437fa",
+      "average": {
+        "value": 6055.71047619048,
+        "spread": 73.9783333333407
+      },
+      "p95": {
+        "value": 6446.85714285714,
+        "spread": 129
+      },
+      "slowest": {
+        "value": 9924.57142857143,
+        "spread": 5293
+      }
+    },
+    "50 walled": {
+      "hash": "4e80f5834db59caed7491128ed6db58a6dc8c8c1450eb18b1d0f90fdd70b4dcf",
+      "average": {
+        "value": 2608.46928571429,
+        "spread": 70.8458333333401
+      },
+      "p95": {
+        "value": 4360,
+        "spread": 151
+      },
+      "slowest": {
+        "value": 6337.57142857143,
+        "spread": 176
+      }
+    },
+    "50 shut": {
+      "hash": "6c1abbf14c7328ee95a6c19414eafe6e0cbf409956a887057ac59bf431ed7c88",
+      "average": {
+        "value": 3443.355,
+        "spread": 83.8924999999999
+      },
+      "p95": {
+        "value": 3661,
+        "spread": 115
+      },
+      "slowest": {
+        "value": 6303.85714285714,
+        "spread": 251
+      }
+    }
+  },
+  "start_time": {
+    "median_ms": 4098,
+    "visits": 5,
+    "comparable": "same machine only"
+  },
+  "pull_request": 383,
+  "branch": "develop"
+}
