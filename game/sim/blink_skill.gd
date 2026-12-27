@@ -36,17 +36,21 @@ func cast(simulation: Simulation, user: SimActor, at: Vector2) -> void:
 	ice.slow_ticks = slow_ticks
 	ice.boss_percent = boss_percent
 	user.halt()
-	var landing := end_of(simulation, user, ArrowRules.toward(from, at))
-	user.position = PlaceRules.place(simulation, user, landing)
+	user.position = end_of(simulation, user, ArrowRules.toward(from, at))
 	simulation.events.append(SimEvent.spell(user.id, SimEvent.Spell.BLINK, from))
 
 
-## The last spot of the way toward `way` before a wall or the edge of the room.
+## The last free spot of the way toward `way` before a wall or the edge of the room. All of it is on
+## a straight line, so that a body where it would land cannot push it to the other side of a wall.
 func end_of(simulation: Simulation, user: SimActor, way: Vector2) -> Vector2:
 	var at := user.position
+	var free := at
+	var others := BodyRules.obstacles(simulation, user, at, distance)
 	for part in roundi(distance / STEP):
 		var next := at + way * STEP
 		if Walking.slid(simulation, at, next) != next or not user.is_in_room(next):
 			break
 		at = next
-	return at
+		if BodyRules.is_free(user, at, others):
+			free = at
+	return free

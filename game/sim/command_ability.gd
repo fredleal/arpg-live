@@ -37,6 +37,19 @@ static func is_busy(simulation: Simulation, user: SimActor) -> bool:
 	return user.blow_strike != 0 or user.is_dashing(simulation.tick_count)
 
 
+## Whether it may not strike now: it is busy, or has not filled with the defeats it needs.
+func lacks_charge(simulation: Simulation, user: SimActor) -> bool:
+	return is_busy(simulation, user) or user.filled < kills_to_fill()
+
+
+## What a use costs: its charge, or without one the wait of its cooldown.
+func spend(simulation: Simulation, user: SimActor) -> void:
+	if kills_to_fill() > 0:
+		user.filled = 0
+	else:
+		user.ready_at[command_name()] = simulation.tick_count + full_wait(user)
+
+
 ## Why a command that is otherwise fine is ignored, or an empty text when it is obeyed. Without
 ## state of its own an ability waits on `SimActor.ready_at`.
 func why_ignored(simulation: Simulation, user: SimActor, _command: SimCommand) -> String:

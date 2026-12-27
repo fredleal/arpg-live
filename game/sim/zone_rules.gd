@@ -88,11 +88,11 @@ static func _hit(
 			StrikeRules.damage(simulation, owner, each, zone.attack)
 
 
-## Walls stop it, and so does a body in the way. A charger that runs is not held.
+## Walls stop it, and so does a body in the way. A charger that aims or runs is not held.
 static func _pull(simulation: Simulation, zone: Zone) -> void:
 	for id: int in zone.pulls:
 		var each := simulation.actor(id)
-		if each.health.is_dead() or ChargerRules.runs(each):
+		if each.health.is_dead() or ChargerRules.keeps_its_lane(each):
 			continue
 		var to := each.position.move_toward(zone.at, zone.pulls[id])
 		var next := Walking.slid(simulation, each.position, to)

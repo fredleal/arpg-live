@@ -23,16 +23,13 @@ func full_wait(user: SimActor) -> int:
 
 
 func why_ignored(simulation: Simulation, user: SimActor, command: SimCommand) -> String:
-	if is_busy(simulation, user) or user.filled < kills:
+	if lacks_charge(simulation, user):
 		return CommandRules.SKILL_NOT_READY
 	return super(simulation, user, command)
 
 
 func use(simulation: Simulation, user: SimActor, _command: SimCommand) -> void:
-	if kills > 0:
-		user.filled = 0
-	else:
-		user.ready_at[title] = simulation.tick_count + full_wait(user)
+	spend(simulation, user)
 	simulation.events.append(SimEvent.new(SimEvent.Kind.BLOW, user.id))
 	var targets := BlowRules.enemies_near(simulation, user, user.position, user.reach(attack))
 	BlowRules.finish_on(simulation, user, attack, targets)

@@ -39,6 +39,8 @@ var damage: int
 var healing: int
 ## Of a burst or spell: where it was. Of a wave, quick or charged one: its direction, of length 1.
 var at: Vector2
+## Only for a burst: how far around it hurt, in meters.
+var radius: float
 ## Only for a reaction: what it is.
 var reaction: Reaction
 

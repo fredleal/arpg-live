@@ -62,8 +62,7 @@ static func in_line(offset: Vector2, way: Vector2, width: float) -> bool:
 static func push_away(
 	simulation: Simulation, striker: SimActor, target: SimActor, meters: float
 ) -> void:
-	var aims := target.charge != null and target.charge.phase == Charge.Phase.AIM
-	var held_fast := target.stats.volley != null or aims or ChargerRules.runs(target)
+	var held_fast := target.stats.volley != null or ChargerRules.keeps_its_lane(target)
 	if held_fast or target.health.is_dead() or target.is_dashing(simulation.tick_count):
 		return
 	var way := ArrowRules.toward(striker.position, target.position)

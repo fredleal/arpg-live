@@ -13,10 +13,16 @@ static func is_spell(used: AttackStats) -> bool:
 static func aim(simulation: Simulation, striker: SimActor, command: SimCommand) -> Vector2:
 	if not command.aimed:
 		return best_point(simulation, striker, striker.stats.blow)
-	var reach := striker.reach(striker.stats.blow)
-	var way := (command.point - striker.position).limit_length(reach)
-	var point := simulation.inside_bounds(striker.position + way)
-	return point if simulation.sees(striker.position, point) else Vector2.INF
+	return aimed_point(simulation, striker, command.point, striker.reach(striker.stats.blow))
+
+
+## `point` as far as `reach` allows and on the floor, or `Vector2.INF` when a wall hides it.
+static func aimed_point(
+	simulation: Simulation, striker: SimActor, point: Vector2, reach: float
+) -> Vector2:
+	var way := (point - striker.position).limit_length(reach)
+	var at := simulation.inside_bounds(striker.position + way)
+	return at if simulation.sees(striker.position, at) else Vector2.INF
 
 
 ## The place of the enemy within reach of `used` that has the most enemies within its burst
@@ -46,6 +52,7 @@ static func burst(simulation: Simulation, arrow: Arrow, at: Vector2) -> void:
 	var shooter := simulation.actor(arrow.shooter)
 	var event := SimEvent.new(SimEvent.Kind.BURST, shooter.id)
 	event.at = at
+	event.radius = arrow.attack.burst_radius
 	simulation.events.append(event)
 	for each: SimActor in group(simulation, shooter, at, arrow.attack):
 		if not each.is_dashing(simulation.tick_count):

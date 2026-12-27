@@ -29,7 +29,7 @@ func full_wait(user: SimActor) -> int:
 
 
 func why_ignored(simulation: Simulation, user: SimActor, command: SimCommand) -> String:
-	if is_busy(simulation, user) or user.filled < kills:
+	if lacks_charge(simulation, user):
 		return CommandRules.SKILL_NOT_READY
 	var waits := super(simulation, user, command)
 	if not waits.is_empty():
@@ -48,17 +48,8 @@ func cast(_simulation: Simulation, _user: SimActor, _at: Vector2) -> void:
 	pass
 
 
-func spend(simulation: Simulation, user: SimActor) -> void:
-	if kills > 0:
-		user.filled = 0
-	else:
-		user.ready_at[title] = simulation.tick_count + full_wait(user)
-
-
 ## Where it goes: the aim, or the best group. `Vector2.INF` without either, or behind a wall.
 func place(simulation: Simulation, user: SimActor, command: SimCommand) -> Vector2:
 	if not command.aimed:
 		return SpellRules.best_point(simulation, user, attack)
-	var way := (command.point - user.position).limit_length(user.reach(attack))
-	var at := simulation.inside_bounds(user.position + way)
-	return at if simulation.sees(user.position, at) else Vector2.INF
+	return SpellRules.aimed_point(simulation, user, command.point, user.reach(attack))
