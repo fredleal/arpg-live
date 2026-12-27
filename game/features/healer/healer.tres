@@ -11,6 +11,8 @@ script = ExtResource("2_attack")
 damage = 3
 reach = 6.0
 cooldown_ticks = 100
+prepare_ticks = 36
+locks_aim = true
 arrow_speed = 8.0
 
 [sub_resource type="Resource" id="heal"]

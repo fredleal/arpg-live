@@ -6,6 +6,9 @@ const GAME := "res://features/dungeon/dungeon_game.tscn"
 const DUNGEONS := 20
 ## The dungeon that is shown each time something is measured, so that the numbers compare.
 const STILL_SEED := 0
+## The engine takes about 100 objects once, at some dungeon, and keeps them. This one does it, on
+## the third floor, so it is played before the count and no later dungeon is the first.
+const FILL_SEED := 18
 const FLOORS := 3
 const MOST_TICKS := 20000
 ## The screen is drawn once in this many ticks.
@@ -14,6 +17,8 @@ const TICKS_PER_FRAME := 10
 
 func test_twenty_dungeons_leave_nothing_behind(_timeout := 600000) -> void:
 	var scene := await _open_game()
+
+	await _play_dungeon(scene, FILL_SEED, FLOORS)
 
 	var rows := await _play(scene, DUNGEONS)
 

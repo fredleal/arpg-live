@@ -84,6 +84,13 @@ minutes. With five pushes in five minutes, jobs waited up to 1:36 for a machine 
   this mistake, and `godot-quality` was red in several pull requests until #202. It now runs only next to light checks, and
   its limits are counted in yardsticks, a fixed piece of work timed in the same run (`game/core/yardstick.gd`, #218).
 
+## Later changes
+
+- **`metrics` counts the drawing on a small screen (2026-12-27).** With 82 scenes, opening each one for the base and the
+  head took 15 of its 19 minutes. The counts do not depend on the number of pixels, so the scenes now open at 640x360
+  instead of 1280x720, two at a time. On 4 cores a scene takes about 3 seconds instead of 5.6. 320x180 is hardly faster and
+  draws less in the menus. Four at a time is hardly faster either, and each game starts more slowly.
+
 ## What to do next
 
 1. **Take the draw calls from the pictures.** `metrics` and `screens` open the same scenes of the same two versions. One

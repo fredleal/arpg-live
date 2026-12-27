@@ -59,6 +59,11 @@ func handle(event: InputEvent) -> void:
 		_following = _following or _pointer.distance_to(_pressed_at) > DRAG_DISTANCE
 
 
+## Whether a press on the floor is down.
+func is_held() -> bool:
+	return _held
+
+
 ## Forgets a press that is still held.
 func release() -> void:
 	_held = false

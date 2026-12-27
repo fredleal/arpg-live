@@ -43,6 +43,8 @@ func _add(at: Vector2, index: int) -> int:
 	var stats: ActorStats = ENEMY_STATS.duplicate(true)
 	stats.max_health = 1000
 	stats.attack.damage = 3 + index % 9
+	# All hit in the same tick.
+	stats.attack.prepare_ticks = 0
 	stats.attack.reach = 30.0
 	var id := _world.simulation.add_actor(stats, at)
 	Enemy.add_to(self, _world, id)
@@ -52,6 +54,7 @@ func _add(at: Vector2, index: int) -> int:
 func _puncher() -> ActorStats:
 	var stats: ActorStats = ENEMY_STATS.duplicate(true)
 	stats.attack.damage = STRONG_DAMAGE
+	stats.attack.prepare_ticks = 0
 	stats.attack.reach = 30.0
 	return stats
 

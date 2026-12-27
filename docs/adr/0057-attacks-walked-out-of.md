@@ -14,7 +14,7 @@ In the companion prototype the common enemy hit at once and walked as fast as th
 - `AttackStats.locks_aim`: the arrow flies along the aim taken when the preparation began.
 - `Simulation.close_attackers`: at most that many close attacks are prepared against one prey. `CloseTurns` gives the
   turns to the nearest ready hunters and puts the others on a ring around the prey. It keeps no state.
-- All three are 0 or false outside the prototype, so other runs play and hash as before.
+- All three were 0 or false outside the prototype. Since #332 the dungeons of the published game use them too.
 
 ## Alternatives considered
 
