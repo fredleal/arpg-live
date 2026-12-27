@@ -1,23 +1,24 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="360" height="180" viewBox="0 0 360 180" font-family="sans-serif" font-size="13">
 <text x="12" y="22" fill="#767e87" font-weight="bold" font-size="15">Download kB</text>
-<text x="12" y="46" fill="#767e87">781.6</text>
+<text x="12" y="46" fill="#767e87">916</text>
 <text x="12" y="160" fill="#767e87">237.3</text>
-<text x="348" y="46" fill="#767e87" text-anchor="end">now 781.6</text>
+<text x="348" y="46" fill="#767e87" text-anchor="end">now 916</text>
 <text x="12" y="176" fill="#767e87">#110 12-24</text>
-<text x="348" y="176" fill="#767e87" text-anchor="end">#321 12-27</text>
-<polyline points="12,144 42.5,143 73.1,143 103.6,142.5 134.2,142.5 164.7,141.3 195.3,141.2 225.8,125.8 256.4,98.6 286.9,98.5 317.5,87.7 348,56" fill="none" stroke="#2f81f7" stroke-width="2"/>
+<text x="348" y="176" fill="#767e87" text-anchor="end">#383 12-27</text>
+<polyline points="12,144 40,143.2 68,143.2 96,142.8 124,142.8 152,141.9 180,141.7 208,129.4 236,107.6 264,107.5 292,98.8 320,73.4 348,56" fill="none" stroke="#2f81f7" stroke-width="2"/>
 <circle class="value" cx="12" cy="144" r="2.5" fill="#2f81f7"/>
-<circle class="value" cx="42.5" cy="143" r="2.5" fill="#2f81f7"/>
-<circle class="value" cx="73.1" cy="143" r="2.5" fill="#2f81f7"/>
-<circle class="value" cx="103.6" cy="142.5" r="2.5" fill="#2f81f7"/>
-<circle class="value" cx="134.2" cy="142.5" r="2.5" fill="#2f81f7"/>
-<circle class="value" cx="164.7" cy="141.3" r="2.5" fill="#2f81f7"/>
-<circle class="value" cx="195.3" cy="141.2" r="2.5" fill="#2f81f7"/>
-<circle class="value" cx="225.8" cy="125.8" r="2.5" fill="#2f81f7"/>
-<circle class="value" cx="256.4" cy="98.6" r="2.5" fill="#2f81f7"/>
-<circle class="value" cx="286.9" cy="98.5" r="2.5" fill="#2f81f7"/>
-<circle class="value" cx="317.5" cy="87.7" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="40" cy="143.2" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="68" cy="143.2" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="96" cy="142.8" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="124" cy="142.8" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="152" cy="141.9" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="180" cy="141.7" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="208" cy="129.4" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="236" cy="107.6" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="264" cy="107.5" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="292" cy="98.8" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="320" cy="73.4" r="2.5" fill="#2f81f7"/>
 <circle class="value" cx="348" cy="56" r="2.5" fill="#2f81f7"/>
-<circle cx="348" cy="56" r="6" fill="none" stroke="#d1731a" stroke-width="2"/>
+<circle cx="320" cy="73.4" r="6" fill="none" stroke="#d1731a" stroke-width="2"/>
 <text class="biggest" x="348" y="22" text-anchor="end" fill="#d1731a">#321: +195.8 (+33.4%)</text>
 </svg>
