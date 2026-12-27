@@ -52,6 +52,16 @@ for (const file of protectedFiles) {
   });
 }
 
+test("a list of files that cannot be read stops the merge", async (context) => {
+  const box = sandbox(context);
+  box.json("gh.json", { [`GET repos/${repo}/pulls/5`]: { title: "A change", head: { ref: "feat/a" } } });
+  const extra = { PR: "5", HEAD_SHA: "1234567aaaa", WAIT_SECONDS: "0" };
+  const { status, stdout, stderr } = await box.run("night.sh", ["merge"], { extra });
+  assert.notEqual(status, 0);
+  assert.match(stderr, /pulls\/5\/files/);
+  assert.doesNotMatch(stdout, /did not end in time/); // it never got to the checks
+});
+
 test("moving an approved picture away waits for Fred", async (context) => {
   assert.match(await merge(context, "game/old.png", "tools/web/golden/boss-wide.png"), /waits for Fred/);
 });

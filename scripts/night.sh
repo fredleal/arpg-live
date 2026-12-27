@@ -52,10 +52,11 @@ check_results() {
 }
 
 check_files() {
-  local files
+  local all files
+  # Read on its own, so that a failed request stops the script instead of giving a shorter list.
   # A renamed file also counts under its old name.
-  files=$(gh api --paginate "repos/$repo/pulls/$PR/files" --jq '.[] | .filename, (.previous_filename // empty)' |
-    grep -E "$own_rules" || true)
+  all=$(gh api --paginate "repos/$repo/pulls/$PR/files" --jq '.[] | .filename, (.previous_filename // empty)')
+  files=$(grep -E "$own_rules" <<<"$all" || true)
   if [ -n "$files" ]; then
     echo "::error::Not merged: it changes the rules of the pipeline, so it waits for Fred: $(tr '\n' ' ' <<<"$files")"
     return 1
