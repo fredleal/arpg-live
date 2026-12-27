@@ -1,0 +1,60 @@
+{
+ "name": "The blink ends before a wall and never goes through it",
+ "seed": 1,
+ "bounds": [
+  0,
+  0,
+  10,
+  3
+ ],
+ "ticks": 2,
+ "floor": [
+  "....#.....",
+  "....#.....",
+  "....#....."
+ ],
+ "actors": [
+  {
+   "position": [
+    1.5,
+    1.5
+   ],
+   "speed": 4,
+   "max_health": 65,
+   "detection": 0,
+   "side": 1,
+   "attack": {
+    "damage": 0,
+    "reach": 0,
+    "cooldown_ticks": 0
+   },
+   "skills": [
+    "vortex",
+    "ice_wave",
+    "blink",
+    "meteor"
+   ]
+  }
+ ],
+ "commands": [
+  {
+   "tick": 1,
+   "actor": 1,
+   "skill": 3,
+   "at": [
+    9,
+    1.5
+   ]
+  }
+ ],
+ "expect": [
+  {
+   "tick": 2,
+   "actor": 1,
+   "position": [
+    4,
+    1.5
+   ]
+  }
+ ]
+}

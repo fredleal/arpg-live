@@ -128,6 +128,9 @@ arrow <id> <x> <y> <end x> <end y>
   attack or heal, and one `shield <id> <amount>` line for each actor with a shield, in order of actor.
 - Then one line for each arrow in the air, in the order they were shot: the id of its archer, where it is and where
   its range ends, in millimeters.
+- After the arrow lines, one line `zone <kind> <owner> <x> <y> <last tick>` for each zone on the floor, in the order
+  they were left (0 burning, 1 ice, 2 vortex, 3 meteor), and then `slowed <id> <first free tick> <percent>` for each
+  slowed actor. A run without them has no such lines.
 - A run with rooms with waves ends, after the arrow lines, with a line `waves <stage> <wave> <next tick> <queued>`
   for each room, in order (stage 0 waiting, 1 shut, 2 cleared), each followed by one `warning <x> <y> <tick>` line per
   warning on its floor, in millimeters and the tick of the arrival. A run without such rooms has no such lines.

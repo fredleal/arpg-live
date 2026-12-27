@@ -12,6 +12,7 @@ const STRIKES: Array[SimEvent.Kind] = [
 	SimEvent.Kind.QUICK,
 	SimEvent.Kind.BURST,
 	SimEvent.Kind.HEAVY,
+	SimEvent.Kind.SPELL,
 ]
 
 

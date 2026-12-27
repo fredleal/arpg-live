@@ -31,9 +31,7 @@ const OUTCOMES: Array[String] = ["ongoing", "won", "lost"]
 ## What the events with an amount call it.
 const AMOUNTS: Dictionary[String, String] = {"hit": "damage", "heal": "healing"}
 ## The events that name only who.
-const ALONE: Array[String] = [
-	"death", "stun", "blow", "burst", "quick", "heavy", "heavy_raise", "heavy_ready", "full"
-]
+const ALONE := "death stun blow burst quick heavy heavy_raise heavy_ready full spell"
 ## The hero of an `outcome`.
 const HERO := 1
 
@@ -160,8 +158,10 @@ static func _read_event(value: Variant, where: String, check: DataCheck) -> Dict
 		event["target"] = check.integer(data, "target", where)
 	if amount != "":
 		event[amount] = check.integer(data, amount, where)
-	elif not has_target and event["kind"] not in ALONE:
-		check.fail(where, "'kind' must be one of %s or one with a target" % ", ".join(ALONE))
+	elif not has_target and event["kind"] not in ALONE.split(" "):
+		check.fail(
+			where, "'kind' must be one of %s or one with a target" % ", ".join(ALONE.split(" "))
+		)
 	return event
 
 
@@ -178,7 +178,7 @@ func _event_differences(simulation: Simulation) -> PackedStringArray:
 	var happened: Array[Dictionary] = []
 	for event: SimEvent in simulation.events:
 		var kind := str(SimEvent.Kind.find_key(event.kind)).to_lower()
-		if kind in ALONE:
+		if kind in ALONE.split(" "):
 			happened.append({"kind": kind, "actor": event.actor})
 			continue
 		var told := {"kind": kind, "actor": event.actor, "target": event.target}

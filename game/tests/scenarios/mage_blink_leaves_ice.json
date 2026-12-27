@@ -1,0 +1,86 @@
+{
+ "name": "The blink goes 6 m and leaves ice that slows whoever steps on it",
+ "seed": 1,
+ "bounds": [
+  -12,
+  -12,
+  24,
+  24
+ ],
+ "ticks": 121,
+ "actors": [
+  {
+   "position": [
+    0,
+    0
+   ],
+   "speed": 4,
+   "max_health": 65,
+   "detection": 0,
+   "side": 1,
+   "attack": {
+    "damage": 0,
+    "reach": 0,
+    "cooldown_ticks": 0
+   },
+   "skills": [
+    "vortex",
+    "ice_wave",
+    "blink",
+    "meteor"
+   ]
+  },
+  {
+   "position": [
+    -4,
+    0
+   ],
+   "speed": 2,
+   "max_health": 200,
+   "detection": 0,
+   "side": 2,
+   "attack": {
+    "damage": 0,
+    "reach": 0,
+    "cooldown_ticks": 0
+   }
+  }
+ ],
+ "commands": [
+  {
+   "tick": 1,
+   "actor": 1,
+   "skill": 3,
+   "at": [
+    1,
+    0
+   ]
+  },
+  {
+   "tick": 1,
+   "actor": 2,
+   "move": [
+    4,
+    0
+   ]
+  }
+ ],
+ "expect": [
+  {
+   "tick": 1,
+   "actor": 1,
+   "position": [
+    6,
+    0
+   ]
+  },
+  {
+   "tick": 121,
+   "actor": 2,
+   "position": [
+    -0.8833,
+    0
+   ]
+  }
+ ]
+}

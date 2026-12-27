@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="MeteorSkill" format=3]
+
+[ext_resource type="Script" path="res://sim/meteor_skill.gd" id="1_skill"]
+[ext_resource type="Script" path="res://sim/attack_stats.gd" id="2_attack"]
+
+[sub_resource type="Resource" id="attack"]
+script = ExtResource("2_attack")
+damage = 60
+reach = 9.0
+burst_radius = 5.0
+
+[resource]
+script = ExtResource("1_skill")
+title = "meteor"
+attack = SubResource("attack")
+kills = 12
+fall_ticks = 48

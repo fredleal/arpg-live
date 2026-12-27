@@ -50,3 +50,5 @@ static func burst(simulation: Simulation, arrow: Arrow, at: Vector2) -> void:
 	for each: SimActor in group(simulation, shooter, at, arrow.attack):
 		if not each.is_dashing(simulation.tick_count):
 			StrikeRules.damage(simulation, shooter, each, arrow.attack)
+	if arrow.attack.burn_ticks > 0:
+		ZoneRules.burn(simulation, shooter.id, at, arrow.attack)

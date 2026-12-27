@@ -19,7 +19,26 @@ enum Kind {
 	CRUSH,
 	HEAVY_RAISE,
 	HEAVY_READY,
+	VORTEX,
+	WAVE,
+	BLINK,
+	METEOR,
+	IMPACT,
+	BURNING,
 }
+
+## The sounds of the spells, in the order of `SimEvent.Spell`.
+const SPELLS: Array = [Kind.VORTEX, Kind.WAVE, Kind.BLINK, Kind.METEOR, Kind.IMPACT, Kind.BURNING]
+
+## By `Reaction.Effect`.
+const OF_REACTION: Array[Kind] = [
+	Kind.FREEZE,
+	Kind.JUMP,
+	Kind.STEAM,
+	Kind.STUNNED,
+	Kind.EXPLODE,
+	Kind.BURN,
+]
 
 ## The loudest a sample of each kind gets, of full volume. A fight plays at most one of each, and
 ## it is won or lost, the exit opens instead of a death, and the reactions and hits on a group
@@ -43,6 +62,12 @@ const PEAKS: Dictionary[Kind, float] = {
 	Kind.CRUSH: 0.25,
 	Kind.HEAVY_RAISE: 0.08,
 	Kind.HEAVY_READY: 0.09,
+	Kind.VORTEX: 0.09,
+	Kind.WAVE: 0.09,
+	Kind.BLINK: 0.09,
+	Kind.METEOR: 0.09,
+	Kind.IMPACT: 0.09,
+	Kind.BURNING: 0.05,
 }
 ## Samples per second.
 const RATE := 22050
@@ -52,6 +77,13 @@ const NOISE_SEED := 1
 ## The notes of each kind, one after another: from hertz, to hertz, seconds, share of noise.
 const NOTES: Dictionary[Kind, Array] = {
 	Kind.HIT: [[190.0, 70.0, 0.09, 0.6]],
+	# A swirl, a cold rush, a pop, a long whistle down, a thud and a crackle.
+	Kind.VORTEX: [[220.0, 440.0, 0.2, 0.3], [440.0, 180.0, 0.3, 0.3]],
+	Kind.WAVE: [[2000.0, 700.0, 0.3, 0.8]],
+	Kind.BLINK: [[400.0, 1600.0, 0.1, 0.1], [1600.0, 800.0, 0.08, 0.1]],
+	Kind.METEOR: [[1200.0, 200.0, 0.75, 0.2]],
+	Kind.IMPACT: [[90.0, 30.0, 0.5, 0.8]],
+	Kind.BURNING: [[300.0, 150.0, 0.12, 0.9]],
 	# A low tone that rises for as long as it is held up, and two bright notes when it is ready.
 	Kind.HEAVY_RAISE: [[110.0, 330.0, 0.6, 0.15]],
 	Kind.HEAVY_READY: [[988.0, 988.0, 0.07, 0.0], [1319.0, 1319.0, 0.2, 0.0]],

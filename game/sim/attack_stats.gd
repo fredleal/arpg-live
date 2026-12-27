@@ -46,5 +46,9 @@ extends Resource
 @export var walk_ticks: int
 ## Meters of the step toward its target that a hit of an attack takes.
 @export var step: float
+## Ticks the ground burns where a bolt burst, how much a bite takes, and from one to the next.
+@export var burn_ticks: int
+@export var burn_damage: int
+@export var burn_every_ticks: int
 ## The mark a hit leaves, or that a finisher reacts with (`ElementRules`).
 @export var element: ElementState.Element

@@ -160,8 +160,11 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
   - `abilities` (optional): the names of the other abilities it can use on command (ADR 0059), each the name of a file
     in `res://features/abilities/` or `res://tests/abilities/`. No path comes from data.
   - `heavy` (optional): the charged attack, written as `attack`, with `hold_ticks` and `line_width` above 0 and
-    without `arrow_speed`, `burst_radius`, `arc_degrees`, `directions` and `prepare_ticks`. It is what a `heavy`
+    without `arc_degrees`, `directions` and `prepare_ticks`. It is what a `heavy`
     command does (ADR 0060). `push` and `push_health` are optional.
+    - With `arrow_speed` and `burst_radius`, both, it is a bolt that flies `reach` and bursts, and needs no
+      `line_width`. With `burn_ticks` the ground where it burst then burns that long: every `burn_every_ticks`
+      each enemy on it loses `burn_damage` (ADR 0063).
     - `"heavy": true` raises the weapon. Held for 12 ticks, more than a tap, there is a `heavy_raise` event. While it is held the actor attacks nothing,
       only goes on with a `move`, at `walk_percent`, and `hold_ticks` after it was raised there is a `heavy_ready`.
     - `"heavy": [x, y]` lets go toward that direction, `[0, 0]` toward the nearest enemy in `reach`, else `[1, 0]`.
@@ -404,7 +407,7 @@ and while an offer is open. One room is rewarded a tick. A dead hero gets nothin
   - `offer`: the cards offered now, as their numbers in the order drawn; `[]` means none;
   - `floor`: all the items on the floor, as `{"item": <name>, "position": [x, y]}`, in the order they got there;
   - `events`: everything that happened in that tick, in order; `[]` means nothing. An event is
-    `{"kind": "blow", "actor"}`, `{"kind": "quick", "actor"}`, `{"kind": "heavy_raise", "actor"}`, `{"kind": "heavy_ready", "actor"}`, `{"kind": "heavy", "actor"}`, `{"kind": "burst", "actor"}`, `{"kind": "full", "actor"}` (a skill has filled), `{"kind": "hit", "actor", "target", "damage"}`, `{"kind": "prepare", "actor", "target"}`,
+    `{"kind": "blow", "actor"}`, `{"kind": "quick", "actor"}`, `{"kind": "heavy_raise", "actor"}`, `{"kind": "heavy_ready", "actor"}`, `{"kind": "heavy", "actor"}`, `{"kind": "burst", "actor"}`, `{"kind": "spell", "actor"}` (a skill of the mage, or the ground it left, acted), `{"kind": "full", "actor"}` (a skill has filled), `{"kind": "hit", "actor", "target", "damage"}`, `{"kind": "prepare", "actor", "target"}`,
     `{"kind": "heal", "actor", "target", "healing"}` (what the target really got back, above 0),
     `{"kind": "death", "actor"}`, `{"kind": "swing", "actor", "target"}`,
     `{"kind": "reaction", "actor", "target", "reaction"}` (the effect, such as `"freeze"`), `{"kind": "stun", "actor"}`, `{"kind": "swap", "actor", "target"}` or

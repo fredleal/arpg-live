@@ -1,0 +1,210 @@
+{
+  "seed": 1,
+  "bounds": [
+    -12.0,
+    -12.0,
+    24.0,
+    24.0
+  ],
+  "actors": [
+    {
+      "position": [
+        0.0,
+        0.0
+      ],
+      "speed": 4.0,
+      "max_health": 65,
+      "detection": 0.0,
+      "attack": {
+        "damage": 8,
+        "reach": 7.0,
+        "cooldown_ticks": 36,
+        "arrow_speed": 14.0,
+        "burst_radius": 1.5
+      },
+      "body_radius": 0.4,
+      "picks_up": true,
+      "dash": {
+        "distance": 3.0,
+        "ticks": 12,
+        "cooldown_ticks": 90
+      },
+      "heavy": {
+        "damage": 22,
+        "reach": 8.0,
+        "cooldown_ticks": 90,
+        "arrow_speed": 12.0,
+        "burst_radius": 2.2,
+        "burn_ticks": 180,
+        "burn_damage": 5,
+        "burn_every_ticks": 30,
+        "hold_ticks": 45,
+        "walk_percent": 40
+      },
+      "skills": [
+        "vortex",
+        "ice_wave",
+        "blink",
+        "meteor"
+      ],
+      "hit_refund_ticks": 18
+    },
+    {
+      "position": [
+        5.800000190734863,
+        -1.2000000476837158
+      ],
+      "speed": 3.4,
+      "max_health": 30,
+      "detection": 20.0,
+      "attack": {
+        "damage": 12,
+        "reach": 1.5,
+        "cooldown_ticks": 60,
+        "prepare_ticks": 30,
+        "recover_ticks": 30
+      },
+      "body_radius": 0.4,
+      "hunts": 1
+    },
+    {
+      "position": [
+        7.0,
+        -1.2000000476837158
+      ],
+      "speed": 3.4,
+      "max_health": 30,
+      "detection": 20.0,
+      "attack": {
+        "damage": 12,
+        "reach": 1.5,
+        "cooldown_ticks": 60,
+        "prepare_ticks": 30,
+        "recover_ticks": 30
+      },
+      "body_radius": 0.4,
+      "hunts": 1
+    },
+    {
+      "position": [
+        8.199999809265137,
+        -1.2000000476837158
+      ],
+      "speed": 3.4,
+      "max_health": 30,
+      "detection": 20.0,
+      "attack": {
+        "damage": 12,
+        "reach": 1.5,
+        "cooldown_ticks": 60,
+        "prepare_ticks": 30,
+        "recover_ticks": 30
+      },
+      "body_radius": 0.4,
+      "hunts": 1
+    },
+    {
+      "position": [
+        5.800000190734863,
+        0.0
+      ],
+      "speed": 3.4,
+      "max_health": 30,
+      "detection": 20.0,
+      "attack": {
+        "damage": 12,
+        "reach": 1.5,
+        "cooldown_ticks": 60,
+        "prepare_ticks": 30,
+        "recover_ticks": 30
+      },
+      "body_radius": 0.4,
+      "hunts": 1
+    },
+    {
+      "position": [
+        7.0,
+        0.0
+      ],
+      "speed": 3.4,
+      "max_health": 30,
+      "detection": 20.0,
+      "attack": {
+        "damage": 12,
+        "reach": 1.5,
+        "cooldown_ticks": 60,
+        "prepare_ticks": 30,
+        "recover_ticks": 30
+      },
+      "body_radius": 0.4,
+      "hunts": 1
+    },
+    {
+      "position": [
+        8.199999809265137,
+        0.0
+      ],
+      "speed": 3.4,
+      "max_health": 30,
+      "detection": 20.0,
+      "attack": {
+        "damage": 12,
+        "reach": 1.5,
+        "cooldown_ticks": 60,
+        "prepare_ticks": 30,
+        "recover_ticks": 30
+      },
+      "body_radius": 0.4,
+      "hunts": 1
+    },
+    {
+      "position": [
+        5.800000190734863,
+        1.2000000476837158
+      ],
+      "speed": 3.4,
+      "max_health": 30,
+      "detection": 20.0,
+      "attack": {
+        "damage": 12,
+        "reach": 1.5,
+        "cooldown_ticks": 60,
+        "prepare_ticks": 30,
+        "recover_ticks": 30
+      },
+      "body_radius": 0.4,
+      "hunts": 1
+    },
+    {
+      "position": [
+        7.0,
+        1.2000000476837158
+      ],
+      "speed": 3.4,
+      "max_health": 30,
+      "detection": 20.0,
+      "attack": {
+        "damage": 12,
+        "reach": 1.5,
+        "cooldown_ticks": 60,
+        "prepare_ticks": 30,
+        "recover_ticks": 30
+      },
+      "body_radius": 0.4,
+      "hunts": 1
+    }
+  ],
+  "commands": [
+    {
+      "tick": 60,
+      "actor": 1,
+      "skill": 1,
+      "at": [
+        5.0,
+        0.0
+      ]
+    }
+  ],
+  "class": "mage",
+  "ticks": 180
+}

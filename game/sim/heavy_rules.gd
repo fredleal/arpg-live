@@ -1,7 +1,8 @@
 class_name HeavyRules
 extends RefCounted
 ## A charged attack (ADR 0060): the actor holds its weapon up and walks slowly. Let go after
-## `hold_ticks`, it hits everybody in a line in front of it and pushes the weak ones. Let go sooner,
+## `hold_ticks`, it hits everybody in a line in front of it and pushes the weak ones, or with a
+## `burst_radius` it shoots a bolt that bursts (ADR 0063). Let go sooner,
 ## nothing happens here, and the attack order that the device gives next makes the normal one.
 
 ## Ticks of a press that is only a tap: it is not yet seen or heard as a charge.
@@ -52,6 +53,10 @@ static func let_go(simulation: Simulation, holder: SimActor, toward: Vector2) ->
 static func aim(simulation: Simulation, holder: SimActor, toward: Vector2) -> Vector2:
 	if not toward.is_zero_approx():
 		return toward.normalized()
+	if SpellRules.is_spell(holder.stats.heavy):
+		var best := SpellRules.best_point(simulation, holder, holder.stats.heavy)
+		if best != Vector2.INF:
+			return ArrowRules.toward(holder.position, best)
 	var from := holder.position
 	var foes := BlowRules.enemies_near(simulation, holder, from, holder.reach(holder.stats.heavy))
 	var found := PowerUpRules.nearest(foes, from, [])
@@ -78,6 +83,10 @@ static func _strike(simulation: Simulation, holder: SimActor, way: Vector2) -> v
 	var event := SimEvent.new(SimEvent.Kind.HEAVY, holder.id)
 	event.at = way
 	simulation.events.append(event)
+	if SpellRules.is_spell(used):
+		var end := holder.position + way * holder.reach(used)
+		simulation.arrows.append(Arrow.new(holder.id, used, holder.position, end))
+		return
 	var targets := reached(simulation, holder, way)
 	for target: SimActor in targets:
 		if not target.is_dashing(simulation.tick_count):

@@ -13,17 +13,10 @@ const KIND_OF: Dictionary[SimEvent.Kind, SoundMaker.Kind] = {
 	SimEvent.Kind.HEAVY_RAISE: SoundMaker.Kind.HEAVY_RAISE,
 	SimEvent.Kind.HEAVY_READY: SoundMaker.Kind.HEAVY_READY,
 }
-## These use the player of the heal, so that they never add up with it nor cut off a warning.
-const ON_THE_HEAL_VOICE: Array = [SoundMaker.Kind.HEAVY_RAISE, SoundMaker.Kind.HEAVY_READY]
-## By `Reaction.Effect`.
-const KIND_OF_REACTION: Array[SoundMaker.Kind] = [
-	SoundMaker.Kind.FREEZE,
-	SoundMaker.Kind.JUMP,
-	SoundMaker.Kind.STEAM,
-	SoundMaker.Kind.STUNNED,
-	SoundMaker.Kind.EXPLODE,
-	SoundMaker.Kind.BURN,
-]
+## These and the spells use the player of the heal: they never add up with it nor hide a warning.
+const ON_THE_HEAL_VOICE: Array = (
+	[SoundMaker.Kind.HEAVY_RAISE, SoundMaker.Kind.HEAVY_READY] + SoundMaker.SPELLS
+)
 
 ## The hit on a group has these, and like the reactions is heard instead of the hits.
 const ON_THE_HIT_VOICE: Array[SoundMaker.Kind] = [
@@ -34,7 +27,7 @@ const ON_THE_HIT_VOICE: Array[SoundMaker.Kind] = [
 	SoundMaker.Kind.EXPLODE,
 	SoundMaker.Kind.BURN,
 	SoundMaker.Kind.GROUP,
-	SoundMaker.Kind.CRUSH,
+	SoundMaker.Kind.CRUSH
 ]
 ## Many equal sounds of one tick are one: one of them this many decibels under full, and each more
 ## this many louder, up to full.
@@ -111,7 +104,7 @@ static func loudness(count: int) -> float:
 func _make_voices() -> void:
 	for kind: SoundMaker.Kind in SoundMaker.Kind.values():
 		_streams[kind] = SoundMaker.make(kind)
-		if kind in ON_THE_HIT_VOICE or kind in ON_THE_HEAL_VOICE:
+		if kind in ON_THE_HIT_VOICE + ON_THE_HEAL_VOICE:
 			var on_hit := kind in ON_THE_HIT_VOICE
 			_voices[kind] = _voices[SoundMaker.Kind.HIT if on_hit else SoundMaker.Kind.HEAL]
 			continue
@@ -134,11 +127,13 @@ static func kinds_of(events: Array[SimEvent]) -> Dictionary[SoundMaker.Kind, int
 	for event: SimEvent in events:
 		if KIND_OF.has(event.kind):
 			kinds[KIND_OF[event.kind]] = kinds.get(KIND_OF[event.kind], 0) + 1
+		elif event.kind == SimEvent.Kind.SPELL:
+			kinds[SoundMaker.SPELLS[event.target]] = 0
 		elif event.kind == SimEvent.Kind.REACTION and reaction == null:
 			reaction = event.reaction
 	if reaction != null:
 		kinds.erase(SoundMaker.Kind.HIT)
-		kinds[KIND_OF_REACTION[reaction.effect]] = 0
+		kinds[SoundMaker.OF_REACTION[reaction.effect]] = 0
 	return kinds
 
 

@@ -3,7 +3,6 @@ extends RefCounted
 ## One actor as plain data, in both directions. The format is in `docs/scenarios.md`.
 
 const KEYS: Array[String] = ["position", "speed", "max_health", "detection", "attack"]
-## At the start of a run only: an enemy of a wave carries nothing.
 const RUN_KEYS: Array[String] = OPTIONAL_KEYS + ["carries", "open_skills", "filled"]
 const OPTIONAL_KEYS: Array[String] = [
 	"hunts",
@@ -26,26 +25,29 @@ const OPTIONAL_KEYS: Array[String] = [
 	"side",
 	"seeks",
 ]
-const ATTACK_OPTIONAL: Array[String] = [
-	"prepare_ticks",
-	"recover_ticks",
-	"locks_aim",
-	"arrow_speed",
-	"directions",
-	"healing",
-	"charge_speed",
-	"stun_ticks",
-	"element",
-	"arc_degrees",
-	"burst_radius",
-	"line_width",
-	"push",
-	"push_health",
-	"hold_ticks",
-	"walk_percent",
-	"walk_ticks",
-	"step"
-]
+const ATTACK_OPTIONAL: Array[String] = (
+	[
+		"prepare_ticks",
+		"recover_ticks",
+		"locks_aim",
+		"arrow_speed",
+		"directions",
+		"healing",
+		"charge_speed",
+		"stun_ticks",
+		"element",
+		"arc_degrees",
+		"burst_radius",
+		"line_width",
+		"push",
+		"push_health",
+		"hold_ticks",
+		"walk_percent",
+		"walk_ticks",
+		"step"
+	]
+	+ BurnData.KEYS
+)
 
 
 static func read_stats(data: Dictionary, where: String, check: DataCheck) -> ActorStats:
@@ -53,7 +55,6 @@ static func read_stats(data: Dictionary, where: String, check: DataCheck) -> Act
 	stats.speed = check.number(data, "speed", where)
 	stats.max_health = check.integer(data, "max_health", where)
 	stats.detection = check.number(data, "detection", where)
-	# Optional: without them the actor has no body and never steps back.
 	stats.body_radius = check.number(data, "body_radius", where)
 	stats.keep_distance = check.number(data, "keep_distance", where)
 	stats.attack = read_attack(data.get("attack", {}), where, "attack", check)
@@ -122,7 +123,6 @@ static func _read_shape(
 	AbilityData.read_shape(attack, data, where, name, check)
 
 
-## A `prey` of 0 means that the actor hunts nobody.
 static func write(stats: ActorStats, position: Vector2, prey: int) -> Dictionary:
 	var data := {
 		"position": [position.x, position.y],
@@ -148,7 +148,6 @@ static func write(stats: ActorStats, position: Vector2, prey: int) -> Dictionary
 	return data
 
 
-## Left out when unused, so that older recordings are written as before.
 static func _write_extras(stats: ActorStats, data: Dictionary) -> void:
 	if stats.side != 0:
 		data["side"] = stats.side
@@ -175,9 +174,9 @@ static func attack_data(attack: AttackStats) -> Dictionary:
 		return {"damage": 0, "reach": 0, "cooldown_ticks": 0}
 	var data := {"damage": attack.damage, "reach": attack.reach}
 	data["cooldown_ticks"] = attack.cooldown_ticks
-	# Left out at 0, so that older recordings are written as before.
 	if attack.prepare_ticks > 0:
 		data["prepare_ticks"] = attack.prepare_ticks
+	# Each is left out at 0, so that older recordings are written as before.
 	TurnData.write_attack(attack, data)
 	if attack.arrow_speed > 0.0:
 		data["arrow_speed"] = attack.arrow_speed

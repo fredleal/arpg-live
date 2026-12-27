@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="ActorStats" format=3]
+
+[ext_resource type="Script" path="res://sim/actor_stats.gd" id="1_stats"]
+[ext_resource type="Script" path="res://sim/dash_stats.gd" id="2_dash"]
+[ext_resource type="Script" path="res://sim/ability.gd" id="3_ability"]
+[ext_resource type="Script" path="res://sim/dash_ability.gd" id="4_dashing"]
+[ext_resource type="Script" path="res://sim/command_ability.gd" id="5_command"]
+[ext_resource type="Resource" path="res://features/abilities/vortex.tres" id="6_vortex"]
+[ext_resource type="Resource" path="res://features/abilities/ice_wave.tres" id="7_wave"]
+[ext_resource type="Resource" path="res://features/abilities/blink.tres" id="8_blink"]
+[ext_resource type="Resource" path="res://features/abilities/meteor.tres" id="9_meteor"]
+
+[sub_resource type="Resource" id="dash"]
+script = ExtResource("2_dash")
+distance = 3.0
+ticks = 12
+cooldown_ticks = 90
+
+[sub_resource type="Resource" id="dash_ability"]
+script = ExtResource("4_dashing")
+dash = SubResource("dash")
+
+[resource]
+script = ExtResource("1_stats")
+speed = 4.0
+max_health = 65
+body_radius = 0.4
+picks_up = true
+abilities = Array[ExtResource("3_ability")]([SubResource("dash_ability")])
+skills = Array[ExtResource("5_command")]([ExtResource("6_vortex"), ExtResource("7_wave"), ExtResource("8_blink"), ExtResource("9_meteor")])
+hit_refund_ticks = 18
+skills_at_first = 2

@@ -9,7 +9,7 @@ const SAVED: Dictionary[String, String] = {
 	(
 		"tick_count seed_value hero_class bounds floor_map exit_point "
 		+ "exit_radius exit_guard close_attackers allows_developer winner rng arrows floor_items "
-		+ "items_laid chests waves reactions "
+		+ "items_laid chests waves reactions zones "
 		+ "companion power_ups rewards _actors"
 	),
 	"SimActor":
@@ -17,7 +17,8 @@ const SAVED: Dictionary[String, String] = {
 		"id position home room stats health order order_point order_target chosen route route_tile "
 		+ "turn prey memory seen_at invincible shield added first_tick last_attack_tick dash "
 		+ "blow_strike blow_at blow_ready quick_ready held_since heavy_ready ready_at open_skills "
-		+ "filled refunded_tick attack prepared aim preparing strike_tick charge worn modifiers "
+		+ "filled slowed_until slow_percent refunded_tick attack prepared aim preparing strike_tick "
+		+ "charge worn modifiers "
 		+ "elements potions potion"
 	),
 	"Arena": "area plan stage wave next_wave_tick queue warnings arrived doors",
@@ -35,6 +36,8 @@ const SAVED: Dictionary[String, String] = {
 	"PowerUpState": "deck offered taken",
 	"RoomRewards": "rooms heal_percent given",
 	"WaveRun": "arenas wins",
+	"Zone":
+	"kind owner at attack radius from until every slow_percent slow_ticks boss_percent " + "pulls",
 }
 ## Variables that follow from the saved ones, or last for one tick.
 const DERIVED: Dictionary[String, String] = {
