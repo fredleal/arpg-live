@@ -11,7 +11,7 @@ var weapons := Weapons.all()
 ## Where the hints of the prototype are remembered, apart from the game. Empty shows none.
 var hints_path := "user://trial_hints.json"
 
-var _weapon: Weapon
+var _weapon: Weapon = Trial.SWORD
 ## Goes up with every run, so that no two are the same and a robot can tell them apart.
 var _seed := 0
 var _run: TrialRun
