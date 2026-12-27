@@ -20,7 +20,10 @@ func move_to(point: Vector2) -> void:
 
 
 func attack(target_id: int) -> void:
-	given += 1
+	# An attack that only chooses whom to hit leaves the walk, and a held direction, as they are.
+	var target := world.simulation.actor(target_id)
+	if not StrideRules.only_chooses(world.simulation, hero(), target):
+		given += 1
 	world.send(SimCommand.attack(actor_id, target_id))
 
 

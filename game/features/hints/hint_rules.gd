@@ -2,11 +2,11 @@ class_name HintRules
 extends RefCounted
 ## Which hint of the first run is useful now. A set of hints is a number with one bit for each.
 
-enum Hint { WALK, ATTACK, DASH, DRINK, QUICK }
+enum Hint { WALK, ATTACK, DASH, DRINK, QUICK, STRIDE }
 
 ## No hint.
 const NONE := -1
-const ALL := 31
+const ALL := 63
 ## In meters. An enemy this close is a reason to use the quick ability.
 const NEAR := 2.0
 ## In meters. An enemy this close is a reason to dash.
@@ -24,6 +24,7 @@ static func wanted(done: int, hero: SimActor, closest: float, in_view: bool) -> 
 	var hurt := hero.health.current < hero.health.maximum * HURT
 	var useful := {
 		Hint.DRINK: hurt and hero.potions > 0,
+		Hint.STRIDE: in_view and StrideRules.strides(hero),
 		Hint.ATTACK: in_view,
 		Hint.QUICK: hero.stats.quick != null and closest <= NEAR,
 		Hint.DASH: hero.stats.dash != null and closest <= DANGER,
