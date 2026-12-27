@@ -47,16 +47,16 @@ static func careful(seed_value: int) -> DungeonPlay:
 func play() -> Dictionary:
 	var descent := Descent.new(_seed, rules, floors)
 	var hashes := ""
-	var worn: Array[Item] = []
+	var brought: Array[Item] = []
 	while true:
-		var simulation := _simulation(descent, worn)
+		var simulation := _simulation(descent, brought)
 		var failure := _play_floor(simulation, descent.floor_number)
 		hashes += StateHash.of(simulation)
 		var hero := simulation.actor(DungeonRobot.HERO)
 		if not failure.is_empty() or not descent.leads_down(simulation, DungeonRobot.HERO):
 			var outcome := Outcome.of(simulation, DungeonRobot.HERO)
 			return _result(hero, outcome, descent.floor_number, hashes, failure)
-		worn = descent.go_down(simulation, DungeonRobot.HERO)
+		brought = descent.go_down(simulation, DungeonRobot.HERO)
 		_tally.next_floor()
 	return {}
 
@@ -95,11 +95,11 @@ func _play_floor(simulation: Simulation, floor_number: int) -> Dictionary:
 	return failure
 
 
-func _simulation(descent: Descent, worn: Array[Item]) -> Simulation:
+func _simulation(descent: Descent, brought: Array[Item]) -> Simulation:
 	var dungeon := descent.dungeon()
 	var simulation := Simulation.new(_seed, DungeonRun.bounds_of(dungeon))
 	var hero_id := DungeonRun.fill(simulation, dungeon, descent.rules())
-	descent.enter(simulation, hero_id, worn)
+	descent.enter(simulation, hero_id, brought)
 	return simulation
 
 

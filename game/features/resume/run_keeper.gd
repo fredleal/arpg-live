@@ -1,7 +1,7 @@
 class_name RunKeeper
 extends Node
 ## Keeps the run of the published game when the player leaves the page, and deletes it when the
-## run ends or another one is chosen on the title.
+## run ends or another one is chosen on the title or for a link.
 
 ## The player chose to go on with a kept run that can: `go_on` puts it into the world.
 signal chosen(left: KeptRun)
@@ -90,6 +90,7 @@ func offer(menu: GameMenu) -> void:
 	menu.offers_kept_run = not KeptStore.read(path).is_empty()
 	menu.kept_run_chosen.connect(_open.bind(menu))
 	menu.new_dungeon_chosen.connect(_replace.bind(menu))
+	menu.link_seed_chosen.connect(_replace.bind(menu))
 	menu.seed_chosen.connect(func(_seed: int) -> void: _replace(menu))
 
 

@@ -143,6 +143,15 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
     - The actor stands for `prepare_ticks`, keeping its order, and then every enemy in `reach` that no wall hides is
       hit once (no friend, see `side`), in the order of the actors: a `blow` event, then the `hit` events. A dashing enemy is missed.
     - The next blow is allowed `cooldown_ticks` after this one lands. A dash gives it up, at no cooldown.
+  - `walk_percent` (0 to 100; 0, as without it, stands), only in `attack` and `blow` (ADR 0058): the percent of its
+    speed the actor walks at while the attack is under way.
+    - A `blow` with it keeps a `move` going while it is prepared.
+    - An `attack` with it has no `prepare_ticks` and goes on by itself, whatever the order: once the cooldown is over,
+      it hits the enemy the actor chose while that one is in reach and in sight, else the nearest such one. An attack
+      order chooses its target; one given during a `move`, on a target that can be hit now, only chooses, and the walk
+      goes on. For `walk_ticks` ticks after a hit the actor walks at `walk_percent`.
+    - With `step` (meters) a hit takes a short step toward its target. Walls, the room and bodies stop it. It does not
+      end where an enemy's preparation, charge or arrow would hit, unless the actor walks a `move` toward that side.
   - `quick` (optional): the second ability, written as `attack`, with exactly one of `arc_degrees` and `line_width`
     (meters across a line in front of the actor), and optional `push` (meters); no arrow, burst, `directions` or
     `prepare_ticks`. It is what a `quick` command does (ADR 0056). It aims itself at the nearest enemy in `reach`
@@ -212,6 +221,7 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
       still be ordered to attack each other.
   - `wears` (optional): the items it has at the start, as a list like the `items` of `drops` without `weight`, at
     most one of each kind. It starts at full health, with what they add.
+  - `carries` (optional): the potions it has at the start, one entry each, written as in `wears`. At most `carry`.
   - `picks_up` (optional, `true` or `false`, `false` without it): the actor picks items up (see "Items").
   - `drops` (optional): what it may drop when it dies, as `{"nothing": 4, "items": [...]}`. Each item has `weight`,
     `name`, `kind` (`"weapon"`, `"armor"`, `"charm"` or `"potion"`) and, optional, what it adds: `damage`, `max_health` (whole
@@ -355,6 +365,7 @@ and while an offer is open. One room is rewarded a tick. A dead hero gets nothin
   and `carry` the most that an actor can carry, both whole numbers above 0. It is never worn.
 - An actor with `picks_up` takes it by walking over it, or with a `take` order, while it carries fewer than `carry`.
   Otherwise it stays on the floor.
+- The hero takes its potions down to the next floor of a run. A new run starts without them.
 - A `drink` command uses one potion up and gives back `heals` health, up to the maximum, at once. It is not an order:
   the actor goes on with what it does. With no potion, or with full health, it is ignored.
 
