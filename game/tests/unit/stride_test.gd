@@ -36,6 +36,18 @@ func test_an_attack_on_an_enemy_in_reach_leaves_the_walk() -> void:
 	assert_str(StateHash.text(Snapshot.restore(Snapshot.take(simulation)))).contains("chosen 1 2")
 
 
+func test_choosing_an_enemy_on_the_way_ends_the_attack_hint() -> void:
+	var simulation := _simulation()
+	var progress := HintProgress.new()
+	var attack := HintRules.bit(HintRules.Hint.ATTACK)
+	simulation.step([SimCommand.move(1, Vector2(5, 10))] as Array[SimCommand])
+	assert_int(progress.done_by(simulation.actor(1)) & attack).is_equal(0)
+
+	simulation.step([SimCommand.attack(1, 2)] as Array[SimCommand])
+
+	assert_int(progress.done_by(simulation.actor(1)) & attack).is_equal(attack)
+
+
 ## The hero of the prototype with the sword, next to an enemy that does nothing.
 func _simulation() -> Simulation:
 	var simulation := Simulation.new(1, Rect2(0, 0, 20, 20))

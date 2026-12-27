@@ -6,7 +6,7 @@ extends RefCounted
 static func is_warned(simulation: Simulation, subject: SimActor, point: Vector2) -> bool:
 	for each: SimActor in simulation.targets_of(subject.id):
 		var charges := ChargerRules.runs(each)
-		if (each.preparing != 0 or charges) and _covers(each, point):
+		if (each.preparing != 0 or charges) and _covers(each, subject, point):
 			return true
 	for arrow: Arrow in simulation.arrows:
 		var friendly := AttackRules.same_side(subject, simulation.actor(arrow.shooter))
@@ -16,12 +16,12 @@ static func is_warned(simulation: Simulation, subject: SimActor, point: Vector2)
 
 
 ## Whether the attack that `attacker` prepares or runs would hit at `point`.
-static func _covers(attacker: SimActor, point: Vector2) -> bool:
+static func _covers(attacker: SimActor, subject: SimActor, point: Vector2) -> bool:
 	var used := attacker.attack
 	if used.healing > 0:
 		return false
 	if used.charge_speed > 0.0:
-		var lane := maxf(attacker.stats.body_radius * 2.0, ArrowRules.HIT_RADIUS)
+		var lane := ChargerRules.half_width(attacker, subject)
 		return _is_on(point, attacker.position, attacker.charge.end, lane)
 	if used.arrow_speed <= 0.0:
 		return AttackRules.is_in_reach(attacker.position, point, used.reach)

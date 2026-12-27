@@ -23,7 +23,7 @@ func _fight(hero: SimActor, danger: RobotDanger) -> Array[SimCommand]:
 		return super(hero, danger)
 	for turn in 2:
 		var point := _on_circle(hero.position, target.position, reach * CIRCLE)
-		if _is_open(hero.position, point) and danger.is_safe(point):
+		if RobotDanger.is_open(_floor, hero.position, point) and danger.is_safe(point):
 			return _walk(hero, point)
 		_around = -_around
 	return super(hero, danger)
@@ -40,10 +40,6 @@ func _on_circle(from: Vector2, middle: Vector2, radius: float) -> Vector2:
 	var out := middle.direction_to(from)
 	var ahead := middle + out * radius + out.orthogonal() * _around * STRIDE
 	return middle + middle.direction_to(ahead) * radius
-
-
-func _is_open(from: Vector2, to: Vector2) -> bool:
-	return _floor.inside_bounds(to) == to and _floor.sees(from, to)
 
 
 ## With nothing in sight it also attacks an enemy just behind the corner of a wall, whose body can
