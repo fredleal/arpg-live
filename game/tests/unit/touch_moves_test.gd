@@ -42,6 +42,19 @@ func test_a_thumb_dragged_on_the_left_walks_that_way_until_it_lifts() -> void:
 	assert_vector(pushed).is_equal(Vector2.ZERO)
 
 
+## As a turn of the screen does, through the pointer.
+func test_a_released_thumb_walks_no_further() -> void:
+	var at := _at(0.2, 0.6)
+	_touch(0, at, true)
+	_drag(0, at + Vector2(0, 80))
+
+	(_scene.get_node("PointerMove") as PointerMove).release()
+	_drag(0, at + Vector2(0, 90))
+
+	var pushed := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	assert_vector(pushed).is_equal(Vector2.ZERO)
+
+
 func test_a_swipe_on_the_right_rolls_that_way() -> void:
 	var at := _at(0.75, 0.4)
 	var from := _hero().position

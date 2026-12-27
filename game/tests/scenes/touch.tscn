@@ -14,7 +14,7 @@
 [ext_resource type="PackedScene" path="res://features/skill/skill_bar.tscn" id="30_blow"]
 [ext_resource type="PackedScene" path="res://features/controls/attack_button.tscn" id="31_attack"]
 [ext_resource type="Script" path="res://features/controls/touch_moves.gd" id="32_touch"]
-[ext_resource type="PackedScene" path="res://features/dash/dash.tscn" id="33_dash"]
+[ext_resource type="PackedScene" path="res://features/dash/dungeon_dash.tscn" id="33_dash"]
 [ext_resource type="PackedScene" path="res://features/heavy/heavy.tscn" id="34_heavy"]
 
 [node name="TouchTest" type="Node3D"]
@@ -62,12 +62,6 @@ orders = NodePath("../HeroOrders")
 action = NodePath("../ActionMove")
 hero = NodePath("../Hero")
 
-[node name="Button" parent="Dash/Layer" index="0"]
-offset_left = -326.0
-offset_top = -336.0
-offset_right = -230.0
-offset_bottom = -240.0
-
 [node name="Heavy" parent="." node_paths=PackedStringArray("orders", "effects", "hero", "action") instance=ExtResource("34_heavy")]
 orders = NodePath("../HeroOrders")
 effects = NodePath("../CombatEffects")
@@ -84,5 +78,3 @@ script = ExtResource("32_touch")
 pointer = NodePath("../PointerMove")
 action = NodePath("../ActionMove")
 dash = NodePath("../Dash")
-
-[editable path="Dash"]

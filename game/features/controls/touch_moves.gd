@@ -34,11 +34,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		_drag(drag.index, drag.position)
 
 
+## Forgets every finger, so that a thumb that was down walks no further.
+func release() -> void:
+	_fingers.clear()
+	_stop()
+
+
 ## A release can get lost with the focus or behind a screen of the menu.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_PAUSED:
-		_fingers.clear()
-		_stop()
+		release()
 
 
 func _drag(index: int, to: Vector2) -> void:

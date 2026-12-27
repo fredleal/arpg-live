@@ -65,3 +65,4 @@
 | [0061](0061-skill-bar.md) | Four skills on a bar | Accepted |
 
 New ADRs copy the structure of an existing one: Status, Date, Context, Decision, Alternatives considered, Rationale.
+| [0063](0063-controls-on-three-devices.md) | Controls on three devices | Accepted |

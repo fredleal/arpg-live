@@ -24,7 +24,7 @@
 [ext_resource type="PackedScene" path="res://features/looks/dungeon_look_view.tscn" id="24_looks"]
 [ext_resource type="PackedScene" path="res://features/menu/game_menu.tscn" id="26_menu"]
 [ext_resource type="PackedScene" path="res://features/chest/chest_view.tscn" id="24_chests"]
-[ext_resource type="PackedScene" path="res://features/dash/dash.tscn" id="30_dash"]
+[ext_resource type="PackedScene" path="res://features/dash/dungeon_dash.tscn" id="30_dash"]
 [ext_resource type="PackedScene" path="res://features/heavy/heavy.tscn" id="35_heavy"]
 
 [ext_resource type="PackedScene" path="res://features/potion/potion_button.tscn" id="26_potion"]
@@ -173,12 +173,6 @@ orders = NodePath("../HeroOrders")
 action = NodePath("../ActionMove")
 hero = NodePath("../Hero")
 
-[node name="Button" parent="Dash/Layer" index="0"]
-offset_left = -326.0
-offset_top = -336.0
-offset_right = -230.0
-offset_bottom = -240.0
-
 [node name="Skills" parent="." node_paths=PackedStringArray("orders", "action") instance=ExtResource("34_skills")]
 orders = NodePath("../HeroOrders")
 action = NodePath("../ActionMove")
@@ -215,6 +209,3 @@ pointer = NodePath("../PointerMove")
 [node name="SaveNotice" parent="." instance=ExtResource("33_notice")]
 
 [editable path="PotionButton"]
-
-[editable path="Dash"]
-

@@ -24,7 +24,7 @@ const TAP_RADIUS := 1.5
 ## Holds a press that stays on an enemy. Without it the press attacks at once.
 @export var heavy: HeroHeavy
 ## With it, a finger is its business: the emulated mouse of a touch is not listened to.
-@export var fingers: Node
+@export var fingers: TouchMoves
 
 var _held := false
 var _following := false
@@ -78,6 +78,8 @@ func is_held() -> bool:
 ## Forgets a press that is still held.
 func release() -> void:
 	_held = false
+	if fingers:
+		fingers.release()
 
 
 func advance(delta: float) -> void:

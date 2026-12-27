@@ -50,6 +50,7 @@ async function middle(page, state, name) {
 
 // A finger on the page. `touch` is the session that made the page a touchscreen.
 const down = (touch, [x, y]) => touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+const drag = (touch, [x, y]) => touch.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y }] });
 const up = (touch) => touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
 
 async function tap(page, touch, state, name) {
@@ -75,10 +76,12 @@ async function checkButtons(page, touch, shape) {
   await until(page, `${shape}: a tap on resume does nothing`, (now) => !now.paused);
 }
 
-// Turns the screen while a finger holds the floor.
+// Turns the screen while a thumb walks the hero.
 async function turn(page, touch, size, shape, picture) {
-  await down(touch, [page.viewportSize().width * 0.2, page.viewportSize().height * 0.6]);
-  const before = await until(page, `${shape}: a held finger does not walk the hero`, (now) => now.order === WALKS);
+  const thumb = [page.viewportSize().width * 0.2, page.viewportSize().height * 0.6];
+  await down(touch, thumb);
+  await drag(touch, [thumb[0], thumb[1] + 60]);
+  const before = await until(page, `${shape}: a dragged thumb does not walk the hero`, (now) => now.order === WALKS);
   await page.screenshot({ path: picture("before") });
   await page.setViewportSize(size);
   await page.screenshot({ path: picture("during") });
