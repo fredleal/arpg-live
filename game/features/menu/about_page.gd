@@ -48,6 +48,8 @@ static func add_last_row(rows: MenuRows, back: Callable, about: Callable) -> voi
 
 
 func _ready() -> void:
+	# Before the first layout: texts that wrap in a list without a width take far longer.
+	_licenses.custom_minimum_size.x = _width(get_viewport().get_visible_rect().size)
 	get_viewport().size_changed.connect(_arrange)
 	_arrange.call_deferred()
 	# The rows around the page learn their size late, such as after the links changed their columns.
@@ -65,6 +67,10 @@ func _add_version() -> void:
 
 func _add_link(button_name: String, text: String, address: String) -> void:
 	MenuRows.add_to(_links, button_name, text, func() -> void: open.call(address))
+
+
+static func _width(screen: Vector2) -> float:
+	return minf(screen.x - 2.0 * MARGIN, WIDEST)
 
 
 ## The width that the links take in one line.
@@ -85,5 +91,5 @@ func _arrange() -> void:
 	# The rows around the page, such as its title and the way back, keep their height.
 	var rows := get_parent() as Control
 	var others := rows.get_combined_minimum_size().y - _licenses.custom_minimum_size.y
-	var width := minf(screen.x - 2.0 * MARGIN, WIDEST)
-	_licenses.custom_minimum_size = Vector2(width, maxf(screen.y - others - 2.0 * MARGIN, 0.0))
+	var height := maxf(screen.y - others - 2.0 * MARGIN, 0.0)
+	_licenses.custom_minimum_size = Vector2(_width(screen), height)

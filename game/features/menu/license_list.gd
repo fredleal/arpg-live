@@ -43,7 +43,8 @@ func keeps(way: float) -> bool:
 static func _label(text: String) -> Label:
 	var label := Label.new()
 	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	label.text = text
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.add_theme_font_size_override("font_size", FONT_SIZE)
+	# Last, so that it is shaped once.
+	label.text = text
 	return label
