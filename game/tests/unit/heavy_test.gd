@@ -113,6 +113,55 @@ func test_a_key_held_long_enough_makes_the_charged_attack() -> void:
 	assert_int(hero.heavy_ready).is_greater(world.simulation.tick_count)
 
 
+func test_only_the_input_that_raised_it_lets_it_go() -> void:
+	var runner := scene_runner(SCENE)
+	var world: World = runner.scene().get_node("World")
+	var viewport := runner.scene().get_viewport()
+	var hero := world.simulation.actor(1)
+	await get_tree().process_frame
+	_ready_again(world, hero)
+
+	DeviceInput.key(KEY_SPACE, true)
+	PointerInput.click(viewport, Vector2(8, viewport.get_visible_rect().size.y - 8))
+	world.step()
+	var held := hero.held_since
+	DeviceInput.key(KEY_SPACE, false)
+	world.step()
+
+	assert_int(held).is_greater(0)
+	assert_int(hero.held_since).is_equal(0)
+
+
+func test_a_tap_is_not_heard_as_a_charge_and_a_charge_is() -> void:
+	var run := _run()
+	var heard: Array[SimEvent.Kind] = []
+	run.step([SimCommand.heavy(1)])
+	for tick in HeavyRules.TAP_TICKS:
+		for event: SimEvent in run.events:
+			heard.append(event.kind)
+		run.step()
+	assert_array(heard).not_contains([SimEvent.Kind.HEAVY_RAISE])
+	(
+		assert_array(run.events.map(func(each: SimEvent) -> int: return each.kind))
+		. contains([SimEvent.Kind.HEAVY_RAISE])
+	)
+
+
+func test_a_blow_too_soon_after_one_is_caught_also_with_a_charged_one_between() -> void:
+	var run := _run()
+	var check := FightCheck.new(run)
+	var rules: Array = []
+	var kinds := [SimEvent.Kind.BLOW, SimEvent.Kind.HEAVY, SimEvent.Kind.BLOW]
+	for kind: SimEvent.Kind in kinds:
+		for tick in 40:
+			run.step()
+			check.after_tick()
+		run.events = [SimEvent.new(kind, 1)]
+		rules.append(check.after_tick().get("rule", ""))
+
+	assert_array(rules).is_equal(["", "", "blow after cooldown"])
+
+
 ## Lets go of the weapon that the scene opens with.
 func _ready_again(world: World, hero: SimActor) -> void:
 	world.send(SimCommand.let_go(1, Vector2.LEFT))

@@ -24,7 +24,7 @@ enum Kind {
 ## The loudest a sample of each kind gets, of full volume. A fight plays at most one of each, and
 ## it is won or lost, the exit opens instead of a death, and the reactions and hits on a group
 ## share the player of the hit, so that one of them is heard instead of it. The charged attack of
-## the hero shares the player of the warning. So together they never pass full volume.
+## the hero shares the player of the heal. So together they never pass full volume.
 const PEAKS: Dictionary[Kind, float] = {
 	Kind.HIT: 0.25,
 	Kind.PREPARE: 0.15,
@@ -41,8 +41,8 @@ const PEAKS: Dictionary[Kind, float] = {
 	Kind.BURN: 0.2,
 	Kind.GROUP: 0.25,
 	Kind.CRUSH: 0.25,
-	Kind.HEAVY_RAISE: 0.12,
-	Kind.HEAVY_READY: 0.15,
+	Kind.HEAVY_RAISE: 0.08,
+	Kind.HEAVY_READY: 0.09,
 }
 ## Samples per second.
 const RATE := 22050

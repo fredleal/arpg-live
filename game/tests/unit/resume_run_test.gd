@@ -177,3 +177,21 @@ func test_a_run_that_has_not_begun_does_not_replace_the_kept_one() -> void:
 
 	assert_str(FileAccess.get_file_as_string(_kept_path())).is_equal(before)
 	await get_tree().process_frame
+
+
+## The title pauses the game before the node of the charged attack has had a frame.
+func test_a_run_left_while_charging_does_not_go_on_charging() -> void:
+	var game := _open()
+	_play(game, 30)
+	_world(game).send(SimCommand.heavy(1))
+	_world(game).step()
+	_leave(game)
+	await _close(game)
+
+	var next := _open()
+	_button(next, "Continue").pressed.emit()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_world(next).step()
+
+	assert_int(_world(next).simulation.actor(1).held_since).is_equal(0)

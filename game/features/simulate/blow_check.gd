@@ -3,7 +3,9 @@ extends RefCounted
 ## For `FightCheck`: the rules of a blow all around and of a charged attack, which hit many at once
 ## and have their own cooldown.
 
-## For each actor: the tick its last blow landed, and whom that blow hit.
+## For each actor and each of its two attacks, as `[id, attack]`: the tick the last one landed.
+var _last: Dictionary = {}
+## For each actor: the tick its last strike landed, and whom that strike hit.
 var _ticks: Dictionary[int, int] = {}
 var _hit: Dictionary[int, Dictionary] = {}
 ## For each actor: the attack of that strike.
@@ -42,8 +44,9 @@ func _broken_by_start(
 	var before_it := used.prepare_ticks + used.hold_ticks
 	var wait := maxi(FightAttacks.cooldown(striker, used), 1) + before_it
 	var now := simulation.tick_count
-	if now - _ticks.get(striker.id, -wait) < wait and _used[striker.id] == used:
+	if now - _last.get([striker.id, used], -wait) < wait:
 		return rule
+	_last[[striker.id, used]] = now
 	_ticks[striker.id] = now
 	_used[striker.id] = used
 	_hit[striker.id] = {}

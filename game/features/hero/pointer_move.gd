@@ -45,7 +45,7 @@ func handle(event: InputEvent) -> void:
 	var motion := event as InputEventMouseMotion
 	if button and button.button_index == MOUSE_BUTTON_LEFT:
 		if not button.pressed and heavy:
-			heavy.release()
+			heavy.release(&"pointer")
 		if orders.is_over():
 			release()
 			return
@@ -86,7 +86,7 @@ func _attack(at: Vector2) -> bool:
 		if distance <= best:
 			closest = target
 			best = distance
-	if closest and not (heavy and heavy.press(orders.world.simulation.actor.bind(closest.id))):
+	if closest and not (heavy and heavy.press(&"pointer", _bound(closest.id))):
 		orders.attack(closest.id)
 	return closest != null
 
@@ -117,6 +117,11 @@ func _open(at: Vector2) -> bool:
 	if closest:
 		orders.open(closest.id)
 	return closest != null
+
+
+## Gives the actor of this id, as long as the run is the same.
+func _bound(actor_id: int) -> Callable:
+	return orders.world.simulation.actor.bind(actor_id)
 
 
 ## The camera is orthographic: one meter is as many pixels everywhere.

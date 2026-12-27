@@ -36,7 +36,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("attack"):
 		_attack()
 	elif event.is_action_released("attack") and heavy:
-		heavy.release()
+		heavy.release(&"key")
 	elif event.is_action_pressed("take"):
 		_take()
 	elif event.is_action_pressed("drink") and not orders.is_over():
@@ -151,7 +151,7 @@ func _stop() -> void:
 func _attack() -> void:
 	if orders.hero().health.is_dead() or _open():
 		return
-	if heavy and heavy.press(_chosen):
+	if heavy and heavy.press(&"key", _chosen):
 		return
 	var target := _chosen()
 	if target:

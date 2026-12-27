@@ -13,6 +13,8 @@ extends Node
 
 ## Gives the enemy that the press is for, or null. Valid only while the press lasts.
 var _choose := Callable()
+## The input that raised it, which alone lets it go.
+var _input: StringName
 var _run: Simulation
 ## Whether a weapon may still be held for a press that is gone.
 var _left_over := false
@@ -31,18 +33,30 @@ func _notification(what: int) -> void:
 		release()
 
 
+## Lets go of a weapon that is held without a press, such as in a run that was left in the middle
+## of one and now goes on.
+func drop_left_over() -> void:
+	_left_over = true
+
+
 ## Raises the weapon. False when the hero has no charged attack: then the press acts at once.
-func press(choose: Callable) -> bool:
+func press(input: StringName, choose: Callable) -> bool:
 	if orders.world == null or orders.is_over() or orders.hero().stats.heavy == null:
 		return false
+	# Another input holds it: this press does nothing.
+	if _choose.is_valid():
+		return true
+	_input = input
 	_choose = choose
+	_run = orders.world.simulation
 	orders.raise()
 	return true
 
 
-## The press is over: lets go, and attacks the enemy it was for.
-func release() -> void:
-	if not _choose.is_valid():
+## The press of `input` is over, or without one any press: lets go, and attacks the enemy it was
+## for.
+func release(input: StringName = &"") -> void:
+	if not _choose.is_valid() or (input != &"" and input != _input):
 		return
 	var target: SimActor = _choose.call()
 	_choose = Callable()
@@ -63,13 +77,13 @@ func _way(target: SimActor) -> Vector2:
 	return orders.hero().position.direction_to(target.position)
 
 
-## A weapon whose press is gone, in a run that was left in the middle of one or let go while a
-## power-up was chosen, is let go. A robot or a scene that holds one is left alone.
+## A weapon whose press is gone, in a run that was left or let go while a power-up was chosen, is
+## let go. A robot or a scene that holds one is left alone.
 func _drop_left_over() -> void:
 	var simulation := orders.world.simulation
-	if _run != null and _run != simulation:
+	# A press does not go on into another run or floor.
+	if _run != simulation:
 		_choose = Callable()
-		_left_over = true
 	_run = simulation
 	if not _left_over or PowerUpRules.is_waiting(simulation):
 		return

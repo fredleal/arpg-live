@@ -142,7 +142,7 @@
  ],
  "expect": [
   {
-   "tick": 1,
+   "tick": 13,
    "events": [
     {
      "kind": "heavy_raise",

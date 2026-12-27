@@ -25,3 +25,4 @@ The normal attack therefore happens when the button is let go.
 
 Two commands keep the whole rule in the tick, where the hash, recordings, the kept run and robots see it. A weapon
 without `heavy`, such as the staff, keeps attacking at the press.
+The first 12 ticks of a hold are neither seen nor heard, so that a tap stays quiet.

@@ -4,17 +4,22 @@ extends RefCounted
 ## `hold_ticks`, it hits everybody in a line in front of it and pushes the weak ones. Let go sooner,
 ## nothing happens here, and the attack order that the device gives next makes the normal one.
 
+## Ticks of a press that is only a tap: it is not yet seen or heard as a charge.
+const TAP_TICKS := 12
+
 
 ## An attack that was being prepared is given up. The order stays.
 static func raise(simulation: Simulation, holder: SimActor) -> void:
 	holder.preparing = 0
 	holder.held_since = simulation.tick_count
-	simulation.events.append(SimEvent.new(SimEvent.Kind.HEAVY_RAISE, holder.id))
 
 
 ## One tick of holding: it only walks.
 static func hold(simulation: Simulation, holder: SimActor) -> void:
-	if simulation.tick_count - holder.held_since == holder.stats.heavy.hold_ticks:
+	var held := simulation.tick_count - holder.held_since
+	if held == TAP_TICKS:
+		simulation.events.append(SimEvent.new(SimEvent.Kind.HEAVY_RAISE, holder.id))
+	if held == holder.stats.heavy.hold_ticks:
 		simulation.events.append(SimEvent.new(SimEvent.Kind.HEAVY_READY, holder.id))
 	if holder.order == SimActor.Order.MOVE:
 		Walking.follow(simulation, holder)

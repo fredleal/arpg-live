@@ -157,7 +157,7 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
   - `heavy` (optional): the charged attack, written as `attack`, with `hold_ticks` and `line_width` above 0 and
     without `arrow_speed`, `burst_radius`, `arc_degrees`, `directions` and `prepare_ticks`. It is what a `heavy`
     command does (ADR 0060). `push` and `push_health` are optional.
-    - `"heavy": true` raises the weapon, with a `heavy_raise` event. While it is held the actor attacks nothing,
+    - `"heavy": true` raises the weapon. Held for 12 ticks, more than a tap, there is a `heavy_raise` event. While it is held the actor attacks nothing,
       only goes on with a `move`, at `walk_percent`, and `hold_ticks` after it was raised there is a `heavy_ready`.
     - `"heavy": [x, y]` lets go toward that direction, `[0, 0]` toward the nearest enemy in `reach`, else `[1, 0]`.
       Held for `hold_ticks` or more, it hits every enemy within `reach` ahead, in a line `line_width` across, that no

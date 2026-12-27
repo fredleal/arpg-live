@@ -54,8 +54,8 @@ func test_the_music_and_the_sounds_of_a_fight_stay_under_full_volume() -> void:
 		# A reaction or group hit is heard instead of the hits, no louder than them (`FightSounds`).
 		if kind in FightSounds.ON_THE_HIT_VOICE:
 			continue
-		# The charged attack shares the player of the warning, no louder than it.
-		if kind in FightSounds.ON_THE_PREPARE_VOICE:
+		# The charged attack shares the player of the heal, no louder than it.
+		if kind in FightSounds.ON_THE_HEAL_VOICE:
 			continue
 		loudest += SoundMaker.PEAKS[kind]
 

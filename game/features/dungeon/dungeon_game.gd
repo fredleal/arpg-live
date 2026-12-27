@@ -113,6 +113,7 @@ func _on_kept_run(kept: KeptRun) -> void:
 	_progress = DungeonProgress.resume(kept.seed_value, kept.chosen, kept.worn, save_path)
 	_descent = DungeonDescent.new(kept.seed_value)
 	_show_floor(_keeper.go_on(_descent, kept))
+	($Heavy as HeroHeavy).drop_left_over()
 	_class = _descent.hero_class
 	_minimap.remember(kept.places)
 
