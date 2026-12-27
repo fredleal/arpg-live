@@ -50,6 +50,17 @@ The player is told about a refused save, and once per visit about a save that ca
 `SaveNotice`). In a browser the write itself succeeds when the storage is blocked or full, so
 `BrowserStorage` asks the engine and listens for its message about a failed copy to IndexedDB.
 
+## Classes
+
+Each class has its own file for the progress and for the kept run (`ClassSave`). The warrior has `player.json`
+and `kept_run.json`, the files from before the classes, so an old save is the warrior's without being moved.
+Another class adds its name, as in `player_mage.json` and `kept_run_mage.json`. Items, the next seed, wins,
+times and `played_a_run` are of the class. The other options are always read from `player.json`. Each file is
+checked and set aside on its own.
+
+The options screen, opened from the title, erases one class: its progress and its kept run, after asking twice.
+The options stay.
+
 ## The kept run
 
 When the page is hidden or closed, the published game keeps the run that is going on (`RunKeeper`), and
@@ -71,7 +82,8 @@ the title offers to go on with it. It is one JSON object (`KeptRun`), in `localS
 
 Going on builds the state again, without running any tick. A run that is broken, too long, from another
 version or gives another hash is refused with a message and deleted. Dying, winning the last floor, and choosing a
-class on its card, also for a new dungeon or a typed seed, delete it.
+class on its card, also for a new dungeon or a typed seed, delete the kept run of that class. The runs of the
+other classes stay, also the one that was left behind for the title.
 
 A `?seed=` link opened while a run is kept asks first (`LinkQuestion`): go on with that run, or play the
 seed of the link, which deletes it.

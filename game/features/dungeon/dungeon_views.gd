@@ -29,6 +29,12 @@ var _new_best := false
 @onready var _torches: TorchView = $Torches
 
 
+func _set_up_light(query: String) -> void:
+	_light.hero = _hero
+	_light.set_shadows(LightSetting.has_shadows(query))
+	_torches.hero = _hero
+
+
 func _show_run() -> void:
 	_shown = _world.simulation
 	_tally = _descent.tally_of(_shown, _hero_id)

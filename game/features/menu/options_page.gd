@@ -8,4 +8,14 @@ static func fill(menu: GameMenu, rows: MenuRows, options: GameOptions) -> void:
 	var grid := OptionGrid.new(options, menu.options_path)
 	grid.changed.connect(menu.keep_options)
 	rows.add_child(grid)
-	AboutPage.add_last_row(rows, menu.back, menu.open_about)
+	# Not while a run is paused: its end would write the progress again.
+	var from_title := menu.options_from == GameMenu.Screen.TITLE
+	var erase := _ask_erase.bind(menu, rows) if from_title else Callable()
+	AboutPage.add_last_row(rows, menu.back, menu.open_about, erase)
+
+
+static func _ask_erase(menu: GameMenu, rows: MenuRows) -> void:
+	rows.clear()
+	var question := EraseQuestion.new(menu)
+	rows.add_child(question)
+	(question.get_child(1) as Button).grab_focus()

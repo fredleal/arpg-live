@@ -6,7 +6,7 @@ extends Node
 ## The player chose to go on with a kept run that can: `go_on` puts it into the world.
 signal chosen(left: KeptRun)
 
-## Where the run is kept, set before the keeper enters the tree.
+## Where the run of the warrior is kept, set before the keeper enters the tree (`ClassSave`).
 var path := ""
 
 var _world: World
@@ -22,6 +22,8 @@ var _is_kept := false
 ## The menu that offers the kept run, or null before `offer`.
 var _menu: GameMenu
 var _tab := TabWatch.new()
+## The class of the run that is chosen next, whose kept run it ends.
+var _next := ""
 
 
 func _init(world: World, save_path: String) -> void:
@@ -63,13 +65,28 @@ func keep() -> void:
 	var fresh := run.tick_count == 0 and _descent.rules.floor_number == 1
 	if fresh or Outcome.of(run, Outcome.HERO) != Outcome.Result.ONGOING:
 		return
-	KeptStore.write(path, _as_kept().write())
+	KeptStore.write(_file(_id()), _as_kept().write())
 	_is_kept = true
+	if _menu and not _menu.kept.has(_id()):
+		_menu.kept.append(_id())
 
 
-func drop() -> void:
-	KeptStore.remove(path)
-	_is_kept = false
+## Deletes the kept run of the class.
+func drop(id: String) -> void:
+	KeptStore.remove(_file(id))
+	if _menu:
+		_menu.kept.erase(id)
+	if _descent and id == _id():
+		_is_kept = false
+
+
+func _file(id: String) -> String:
+	return ClassSave.path(path, id)
+
+
+## The class of the run that is followed.
+func _id() -> String:
+	return _descent.hero_class.id()
 
 
 ## Puts `left` into the world as the run of `descent`. Returns the id of the hero.
@@ -84,17 +101,20 @@ func go_on(descent: DungeonDescent, left: KeptRun) -> int:
 	return hero_id
 
 
-## Makes the title of `menu` offer the kept run, and drops it when another run is chosen there.
+## Makes the title of `menu` offer the kept runs, and drops one when its class starts another.
 func offer(menu: GameMenu) -> void:
 	_menu = menu
-	var text := KeptStore.read(path)
-	menu.offers_kept_run = not text.is_empty()
-	menu.kept_class = _class_of(text)
-	menu.kept_run_chosen.connect(_open.bind(menu))
-	menu.play_chosen.connect(_replace.bind(menu))
-	menu.new_dungeon_chosen.connect(_replace.bind(menu))
-	menu.link_seed_chosen.connect(_replace.bind(menu))
-	menu.seed_chosen.connect(func(_seed: int) -> void: _replace(menu))
+	_next = menu.link_class
+	for each: HeroClass in menu.classes:
+		if not KeptStore.read(_file(each.id())).is_empty():
+			menu.kept.append(each.id())
+	menu.kept_run_chosen.connect(_open)
+	menu.class_chosen.connect(_turn_to)
+	menu.play_chosen.connect(_replace)
+	menu.new_dungeon_chosen.connect(_replace)
+	menu.link_seed_chosen.connect(_replace)
+	menu.seed_chosen.connect(func(_seed: int) -> void: _replace())
+	menu.erased.connect(_forget)
 
 
 func _as_kept() -> KeptRun:
@@ -109,31 +129,36 @@ func _as_kept() -> KeptRun:
 	return run
 
 
-## The class of the run in `text`, or "" for a run that cannot go on.
-static func _class_of(text: String) -> String:
-	if text.is_empty():
-		return ""
-	var left := KeptRun.read(text)
-	if not left.refusal.is_empty():
-		return ""
-	var id := left.simulation.hero_class
-	return id if not id.is_empty() else HeroClasses.WARRIOR
+## Another class is about to play: the run of this one stays for later.
+func _turn_to(id: String) -> void:
+	if _descent and id != _id():
+		keep()
+	_next = id
 
 
 ## A run that cannot go on is deleted, and the title says why.
-func _open(menu: GameMenu) -> void:
-	menu.offers_kept_run = false
-	var left := KeptRun.read(KeptStore.read(path))
+func _open(id: String) -> void:
+	_turn_to(id)
+	var left := KeptRun.read(KeptStore.read(_file(id)))
 	if left.refusal.is_empty():
+		_menu.kept.erase(id)
 		chosen.emit(left)
 		return
-	menu.notice = left.refusal
-	drop()
+	_menu.notice = left.refusal
+	drop(id)
 
 
-func _replace(menu: GameMenu) -> void:
-	menu.offers_kept_run = false
-	drop()
+func _replace() -> void:
+	drop(_next)
+
+
+## The run of an erased class goes with its progress.
+func _forget(id: String) -> void:
+	if _descent and id == _id():
+		_descent = null
+	drop(id)
+	if _menu.running_class == id:
+		_menu.running_class = ""
 
 
 func _on_tick(_events: Array[SimEvent]) -> void:
@@ -141,7 +166,7 @@ func _on_tick(_events: Array[SimEvent]) -> void:
 		return
 	# From now on "Continue" on the title means this run, not an older kept one.
 	if _menu:
-		_menu.offers_kept_run = false
+		_menu.kept.erase(_id())
 	if _floor != _descent.simulation:
 		_floor = _descent.simulation
 		_places.clear()
@@ -149,4 +174,4 @@ func _on_tick(_events: Array[SimEvent]) -> void:
 	# A floor that is won and leads down is not the end of the run.
 	var over := Outcome.of(_floor, Outcome.HERO) != Outcome.Result.ONGOING
 	if _is_kept and over and not _descent.leads_down(_floor):
-		drop()
+		drop(_id())
