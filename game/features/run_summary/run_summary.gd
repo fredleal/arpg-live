@@ -30,7 +30,7 @@ func follow(
 	elif not visible:
 		var best := 0
 		if not times_path.is_empty():
-			best = PlayerSave.load_file(times_path).best_times.get(seed_value, 0)
+			best = PlayerSave.load_file(times_path).run_times.get(seed_value, 0)
 		present(tally, result == Outcome.Result.WON, seed_value, best, is_new)
 
 
