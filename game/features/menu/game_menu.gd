@@ -10,7 +10,7 @@ signal kept_run_chosen
 ## The run goes on.
 signal closed
 
-enum Screen { NONE, TITLE, PAUSE, OPTIONS, SEED }
+enum Screen { NONE, TITLE, PAUSE, OPTIONS, SEED, ABOUT }
 
 ## Where the options are kept.
 var options_path := PlayerSave.PATH
@@ -83,6 +83,9 @@ func back() -> void:
 	match screen:
 		Screen.OPTIONS:
 			show_screen(_options_from)
+		Screen.ABOUT:
+			show_screen(Screen.OPTIONS)
+			_select("About")
 		Screen.SEED:
 			show_screen(Screen.TITLE)
 		Screen.PAUSE:
@@ -129,6 +132,8 @@ func _fill() -> void:
 			_fill_options()
 		Screen.SEED:
 			_fill_seed()
+		Screen.ABOUT:
+			AboutPage.fill(_rows, back)
 
 
 func _fill_title() -> void:
@@ -158,7 +163,7 @@ func _fill_options() -> void:
 	var grid := OptionGrid.new(_options, options_path)
 	grid.changed.connect(_keep)
 	_rows.add_child(grid)
-	_rows.add_button("Back", "BACK", back)
+	AboutPage.add_last_row(_rows, back, show_screen.bind(Screen.ABOUT))
 
 
 func _fill_seed() -> void:
