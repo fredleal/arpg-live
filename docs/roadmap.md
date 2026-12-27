@@ -23,6 +23,12 @@ Fred chose a direction on Dec 25, 2026: a dungeon with hordes and a companion th
 prototype in a test scene (#261 to #265) answers whether the idea is fun. A base, expeditions and more items wait for
 that answer.
 
+## Before the first release: three classes
+
+On Dec 27, 2026, after playing the prototype, Fred chose to release the game without the companion first: warrior, archer
+and mage, a town and a church (`docs/base-version.md`, #341 to #364). One version to play each day; the release on `main`
+is expected between Jan 2 and Jan 6, 2027. The warlock, who brings the companion, is the first novelty after it.
+
 ## Out of scope for the MVP
 
 - Live streaming, overlays, Twitch or Kick integration.

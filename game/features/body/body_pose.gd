@@ -106,7 +106,7 @@ func _on_ticked(events: Array[SimEvent]) -> void:
 
 
 func _note(event: SimEvent) -> void:
-	if event.kind == SimEvent.Kind.HIT and event.actor == _actor_id:
+	if event.actor == _actor_id and event.kind in [SimEvent.Kind.HIT, SimEvent.Kind.SWING]:
 		_aim_at(event.target)
 	if event.kind == SimEvent.Kind.HIT and event.target == _actor_id:
 		_hit_at = _world.clock()
@@ -124,19 +124,36 @@ func _aim() -> void:
 		_aim_at(_actor.preparing)
 	elif _actor.order == SimActor.Order.ATTACK:
 		_aim_at(_actor.order_target)
+	# Its arrow left just now, and nothing is hit yet: it looks where the arrow flies.
+	if StrideRules.strides(_actor) and _struck_now():
+		for arrow: Arrow in _world.simulation.arrows:
+			if arrow.shooter == _actor_id:
+				_toward = arrow.position.direction_to(arrow.end)
 
 
-## It looks where it walks. Standing, it looks at whom it attacks, and at once when it strikes.
+## It looks where it walks. Standing, it looks at whom it attacks, and at once when it strikes. One
+## that attacks on the move keeps looking there until its next attack is due: its legs still swing
+## with the walk, which reads as stepping around the enemy, and it does not jerk back and forth.
 func _turn(step: Vector2) -> void:
-	var struck := _actor.last_attack_tick == _world.simulation.tick_count
+	var struck := _struck_now()
 	var attacks := struck or _actor.preparing != 0 or _actor.order == SimActor.Order.ATTACK
-	var look := _toward if struck or (attacks and not _walking) else step
+	var look := _toward if struck or (attacks and not _walking) or _fights_on_the_move() else step
 	# The end of a dash can step back from a body: it still looks the way it dashed.
 	if _actor.is_dashing(_world.simulation.tick_count):
 		look = _actor.dash.way
 	if not look.is_zero_approx():
 		_look = _angle(look)
 	_facing = rotate_toward(_facing, _look, PI if struck else TURN)
+
+
+func _struck_now() -> bool:
+	return _actor.last_attack_tick == _world.simulation.tick_count
+
+
+func _fights_on_the_move() -> bool:
+	var since := _world.simulation.tick_count - _actor.last_attack_tick
+	var recent := _actor.last_attack_tick > 0 and since <= _actor.cooldown()
+	return StrideRules.strides(_actor) and recent
 
 
 ## Around the vertical. At 0 the front is -Z.

@@ -11,7 +11,8 @@ static func follow(simulation: Simulation, walker: SimActor) -> void:
 
 
 static func step(simulation: Simulation, walker: SimActor, to: Vector2) -> void:
-	var distance := walker.speed() / Simulation.TICKS_PER_SECOND
+	var pace := StrideRules.pace(simulation, walker)
+	var distance := walker.speed() * pace / Simulation.TICKS_PER_SECOND
 	var map := simulation.floor_map
 	var aim := to
 	if map != null:

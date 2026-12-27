@@ -1,0 +1,16 @@
+{
+	"name": "A hit with a step takes the hero a short way toward its target",
+	"seed": 1,
+	"bounds": [-10, -10, 20, 20],
+	"ticks": 1,
+	"actors": [
+		{"position": [0, 0], "speed": 6, "max_health": 100, "detection": 0, "side": 1, "attack": {"damage": 5, "reach": 2, "cooldown_ticks": 30, "walk_percent": 100, "step": 0.4}},
+		{"position": [1.5, 0], "speed": 0, "max_health": 100, "detection": 0, "side": 2, "attack": {"damage": 0, "reach": 0, "cooldown_ticks": 0}}
+	],
+	"commands": [
+
+	],
+	"expect": [
+		{"tick": 1, "actor": 1, "position": [0.4, 0]}
+	]
+}
