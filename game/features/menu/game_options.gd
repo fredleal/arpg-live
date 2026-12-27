@@ -47,10 +47,8 @@ func apply(query: String) -> void:
 
 ## Takes the language after the shown one. The player asks now, so `?lang=` has no say anymore.
 func change_language() -> void:
-	# Any other language of a browser shows the English texts.
-	var now := "pt" if TranslationServer.get_locale().begins_with("pt") else "en"
 	var choices := Language.CHOICES
-	language = choices[(choices.find(now) + 1) % choices.size()]
+	language = choices[(choices.find(Language.shown()) + 1) % choices.size()]
 	address_query = ""
 
 

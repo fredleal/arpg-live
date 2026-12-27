@@ -80,6 +80,22 @@ blow={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,"device":-1,"keycode":82), Object(InputEventJoypadButton,"device":-1,"button_index":9)]
 }
+skill_1={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"device":-1,"keycode":49), Object(InputEventJoypadButton,"device":-1,"button_index":1)]
+}
+skill_2={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"device":-1,"keycode":50), Object(InputEventJoypadMotion,"device":-1,"axis":4,"axis_value":1.0)]
+}
+skill_3={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"device":-1,"keycode":51), Object(InputEventJoypadButton,"device":-1,"button_index":7)]
+}
+skill_4={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"device":-1,"keycode":52), Object(InputEventJoypadButton,"device":-1,"button_index":8)]
+}
 quick={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,"device":-1,"keycode":70), Object(InputEventJoypadMotion,"device":-1,"axis":5,"axis_value":1.0)]

@@ -15,8 +15,7 @@ func rank() -> int:
 
 func why_ignored(simulation: Simulation, user: SimActor, command: SimCommand) -> String:
 	var tick := simulation.tick_count
-	var busy := user.blow_strike != 0 or user.is_dashing(tick)
-	if busy or tick < user.blow_ready:
+	if is_busy(simulation, user) or tick < user.blow_ready:
 		return CommandRules.BLOW_NOT_READY
 	if not SpellRules.is_spell(attack):
 		return ""

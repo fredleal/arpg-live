@@ -13,4 +13,3 @@ names = Dictionary[String, String]({
 stats = ExtResource("2_stats")
 weapon = ExtResource("3_weapon")
 skills = Array[String](["blow", "quick", "dash"])
-holds_blade = true

@@ -1,0 +1,95 @@
+{
+ "name": "Each basic swing that lands brings a skill back 18 ticks sooner",
+ "seed": 1,
+ "bounds": [
+  -5,
+  -5,
+  10,
+  10
+ ],
+ "ticks": 127,
+ "actors": [
+  {
+   "position": [
+    0,
+    0
+   ],
+   "speed": 0,
+   "max_health": 100,
+   "detection": 0,
+   "side": 1,
+   "attack": {
+    "damage": 1,
+    "reach": 2.0,
+    "cooldown_ticks": 30
+   },
+   "skills": [
+    "test_one",
+    "test_two",
+    "test_three",
+    "test_four"
+   ],
+   "hit_refund_ticks": 18
+  },
+  {
+   "position": [
+    1,
+    0
+   ],
+   "speed": 0,
+   "max_health": 100,
+   "detection": 0,
+   "side": 2,
+   "attack": {
+    "damage": 0,
+    "reach": 0,
+    "cooldown_ticks": 0
+   }
+  }
+ ],
+ "commands": [
+  {
+   "tick": 1,
+   "actor": 1,
+   "skill": 1
+  },
+  {
+   "tick": 2,
+   "actor": 1,
+   "attack": 2
+  },
+  {
+   "tick": 127,
+   "actor": 1,
+   "skill": 1
+  }
+ ],
+ "expect": [
+  {
+   "tick": 2,
+   "events": [
+    {
+     "kind": "hit",
+     "actor": 1,
+     "target": 2,
+     "damage": 1
+    }
+   ]
+  },
+  {
+   "tick": 127,
+   "events": [
+    {
+     "kind": "blow",
+     "actor": 1
+    },
+    {
+     "kind": "hit",
+     "actor": 1,
+     "target": 2,
+     "damage": 10
+    }
+   ]
+  }
+ ]
+}

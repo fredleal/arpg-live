@@ -19,7 +19,8 @@ const KINDS: Array[String] = [
 	"choose",
 	"quick",
 	"heavy",
-	"use"
+	"use",
+	"skill"
 ]
 ## The commands that are written as `true`.
 const FLAGS: Dictionary[SimCommand.Kind, String] = {
@@ -36,8 +37,8 @@ static func read(data: Dictionary, where: String, check: DataCheck) -> SimComman
 		check.fail(where, "needs exactly one of '%s'" % "', '".join(KINDS))
 		return null
 	var kind: String = found[0]
-	if data.has("at") and kind != "use":
-		check.fail(where, "only 'use' has an 'at'")
+	if data.has("at") and kind not in ["use", "skill"]:
+		check.fail(where, "only 'use' and 'skill' have an 'at'")
 	if data.has("actor") == (kind == "add"):
 		check.fail(where, "every command but 'add' needs an 'actor'")
 		return null
@@ -54,7 +55,7 @@ static func write(command: SimCommand) -> Dictionary:
 	match command.kind:
 		_ when FLAGS.has(command.kind):
 			data[FLAGS[command.kind]] = true
-		SimCommand.Kind.USE:
+		SimCommand.Kind.USE, SimCommand.Kind.SKILL:
 			_write_use(command, data)
 		SimCommand.Kind.CHOOSE:
 			data["choose"] = command.target
@@ -73,13 +74,17 @@ static func write(command: SimCommand) -> Dictionary:
 	return data
 
 
-## The dash, blow, quick ability and charged attack have keys of their own; any other is named.
+## The dash, blow, quick ability and charged attack have keys of their own, a skill of the bar is
+## its slot, and any other is named.
 static func _write_use(command: SimCommand, data: Dictionary) -> void:
 	var point := [command.point.x, command.point.y]
 	if CommandRules.MISSING.has(command.skill):
 		data[command.skill] = point if command.aimed else true
 		return
-	data["use"] = command.skill
+	if command.kind == SimCommand.Kind.SKILL:
+		data["skill"] = command.target
+	else:
+		data["use"] = command.skill
 	if command.aimed:
 		data["at"] = point
 
@@ -91,6 +96,14 @@ static func _read_use(actor: int, data: Dictionary, where: String, check: DataCh
 	if not data.has("at"):
 		return SimCommand.use(actor, skill)
 	return SimCommand.use_at(actor, skill, check.point(data, "at", where))
+
+
+static func _read_skill(
+	actor: int, data: Dictionary, where: String, check: DataCheck
+) -> SimCommand:
+	var slot := check.integer(data, "skill", where)
+	var at := check.point(data, "at", where) if data.has("at") else Vector2.INF
+	return SimCommand.skill_at(actor, slot, at)
 
 
 static func _read_order(
@@ -110,8 +123,9 @@ static func _read_order(
 			return make.call(actor, check.integer(data, kind, where))
 		"dash", "teleport":
 			return _read_pointed(kind, actor, data, where, check)
-		"use":
-			return _read_use(actor, data, where, check)
+		"use", "skill":
+			var read := _read_use if kind == "use" else _read_skill
+			return read.call(actor, data, where, check)
 		"invincible":
 			return SimCommand.invincible(actor, check.boolean(data, kind, where))
 	return _read_flag(kind, actor, data, where, check)

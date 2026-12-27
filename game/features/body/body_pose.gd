@@ -18,6 +18,7 @@ const TURN := PI / 12
 
 @export var moves: BodyMoves
 
+var flash := BodyFlash.new()
 var _world: World
 var _actor_id: int
 ## Another actor under the same id means another run.
@@ -30,7 +31,6 @@ var _died_at := -1
 ## On the floor, in the world: toward whom it attacks and away from who hit it.
 var _toward: Vector2
 var _away: Vector2
-var _flash := BodyFlash.new()
 ## Which way it looks and which way it is turning to, as angles in the world.
 var _facing: float
 var _look: float
@@ -48,7 +48,7 @@ func show_actor(world: World, actor_id: int) -> void:
 	_keep_actor()
 	var moment := _moment()
 	transform = moves.pose(moment)
-	_flash.show_on(self, moment.hit_age)
+	flash.show_on(self, moment.hit_age)
 	_move_limbs(moment)
 
 
@@ -175,7 +175,7 @@ func _moment() -> BodyMoment:
 	# The state says when the last attack landed or missed.
 	var struck := _actor.last_attack_tick
 	moment.attack_age = now - struck if struck > 0 else -1
-	moment.wind_up = _wind_up()
+	moment.wind_up = BodyMoment.wind_up_of(_actor, _world.simulation.tick_count)
 	moment.hit_age = now - _hit_at if _hit_at >= 0 else -1
 	moment.death_age = now - _died_at if _died_at >= 0 else -1
 	moment.toward = _seen_by_parent(_toward, moment.toward)
@@ -184,13 +184,6 @@ func _moment() -> BodyMoment:
 	# Without the last decimals, a body that looks straight ahead is not turned at all.
 	moment.facing = snappedf(angle_difference(turned, _facing), 0.0001)
 	return moment
-
-
-func _wind_up() -> float:
-	if _actor.preparing == 0:
-		return 0.0
-	var left := _actor.strike_tick - _world.simulation.tick_count
-	return clampf(1.0 - float(left) / _actor.attack.prepare_ticks, 0.0, 1.0)
 
 
 func _seen_by_parent(on_floor: Vector2, unknown: Vector3) -> Vector3:

@@ -148,6 +148,7 @@ func die(dead: SimActor) -> void:
 		if each.order == SimActor.Order.ATTACK and each.order_target == dead.id:
 			each.order = SimActor.Order.NONE
 	events.append(SimEvent.new(SimEvent.Kind.DEATH, dead.id))
+	SkillRules.count_defeat(self, dead)
 	Loot.drop(self, dead)
 
 

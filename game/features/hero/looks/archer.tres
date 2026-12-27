@@ -1,0 +1,253 @@
+[gd_resource type="Resource" script_class="HeroLook" format=3]
+
+[ext_resource type="Script" path="res://features/hero/hero_look.gd" id="look"]
+[ext_resource type="PackedScene" path="res://features/hero/looks/archer_pose.tscn" id="pose"]
+[ext_resource type="Material" path="res://features/hero/looks/archer_skin.tres" id="skin"]
+[ext_resource type="Script" path="res://features/body/body_shape.gd" id="shape"]
+[ext_resource type="Script" path="res://features/body/shape_mesh.gd" id="mesh"]
+
+[sub_resource type="Resource" id="rusty_0"]
+script = ExtResource("shape")
+bottom = Vector2(0.055, 0.055)
+top = Vector2(0.085, 0.085)
+height = 0.56
+at = Vector3(0, -0.56, 0)
+
+[sub_resource type="Resource" id="rusty_1"]
+script = ExtResource("shape")
+bottom = Vector2(0.047, 0.047)
+top = Vector2(0.047, 0.047)
+height = 0.2
+at = Vector3(0.06, -0.601, 0.062)
+turn = Vector3(-50.555, 0, 37.132)
+color = 4
+
+[sub_resource type="Resource" id="rusty_2"]
+script = ExtResource("shape")
+bottom = Vector2(0.035, 0.035)
+top = Vector2(0.035, 0.035)
+height = 0.274
+at = Vector3(-0.024, -0.53, -0.025)
+turn = Vector3(-34.971, 0, 15.113)
+color = 7
+
+[sub_resource type="Resource" id="rusty_3"]
+script = ExtResource("shape")
+bottom = Vector2(0.035, 0.035)
+top = Vector2(0.028, 0.028)
+height = 0.335
+at = Vector3(-0.096, -0.313, -0.176)
+turn = Vector3(-25.475, 0, -2.225)
+color = 7
+
+[sub_resource type="Resource" id="rusty_4"]
+script = ExtResource("shape")
+bottom = Vector2(0.035, 0.035)
+top = Vector2(0.035, 0.035)
+height = 0.274
+at = Vector3(0.024, -0.57, 0.025)
+turn = Vector3(102.176, 0, -55.523)
+color = 7
+
+[sub_resource type="Resource" id="rusty_5"]
+script = ExtResource("shape")
+bottom = Vector2(0.035, 0.035)
+top = Vector2(0.028, 0.028)
+height = 0.335
+at = Vector3(0.25, -0.603, 0.176)
+turn = Vector3(65.609, 0, -61.841)
+color = 7
+
+[sub_resource type="Resource" id="rusty_6"]
+script = ExtResource("shape")
+bottom = Vector2(0.014, 0.014)
+top = Vector2(0.014, 0.014)
+height = 1.04
+at = Vector3(0.545, -0.538, 0.32)
+turn = Vector3(-50.555, 0, 37.132)
+color = 7
+
+[sub_resource type="PrimitiveMesh" id="rusty"]
+script = ExtResource("mesh")
+shapes = Array[ExtResource("shape")]([SubResource("rusty_0"), SubResource("rusty_1"), SubResource("rusty_2"), SubResource("rusty_3"), SubResource("rusty_4"), SubResource("rusty_5"), SubResource("rusty_6")])
+material = ExtResource("skin")
+
+[sub_resource type="Resource" id="keen_0"]
+script = ExtResource("shape")
+bottom = Vector2(0.055, 0.055)
+top = Vector2(0.085, 0.085)
+height = 0.56
+at = Vector3(0, -0.56, 0)
+
+[sub_resource type="Resource" id="keen_1"]
+script = ExtResource("shape")
+bottom = Vector2(0.062, 0.062)
+top = Vector2(0.062, 0.062)
+height = 0.2
+at = Vector3(0.06, -0.601, 0.062)
+turn = Vector3(-50.555, 0, 37.132)
+color = 4
+
+[sub_resource type="Resource" id="keen_2"]
+script = ExtResource("shape")
+bottom = Vector2(0.05, 0.05)
+top = Vector2(0.05, 0.05)
+height = 0.497
+at = Vector3(-0.024, -0.53, -0.025)
+turn = Vector3(-41.452, 0, 25.51)
+color = 2
+
+[sub_resource type="Resource" id="keen_3"]
+script = ExtResource("shape")
+bottom = Vector2(0.05, 0.05)
+top = Vector2(0.04, 0.04)
+height = 0.49
+at = Vector3(-0.238, -0.193, -0.322)
+turn = Vector3(-33.319, 0, 12.222)
+color = 2
+
+[sub_resource type="Resource" id="keen_4"]
+script = ExtResource("shape")
+bottom = Vector2(0.05, 0.05)
+height = 0.24
+at = Vector3(-0.342, 0.207, -0.585)
+turn = Vector3(-78.657, 0, 55.831)
+color = 2
+
+[sub_resource type="Resource" id="keen_5"]
+script = ExtResource("shape")
+bottom = Vector2(0.05, 0.05)
+top = Vector2(0.05, 0.05)
+height = 0.497
+at = Vector3(0.024, -0.57, 0.025)
+turn = Vector3(117.17, 0, -47.812)
+color = 2
+
+[sub_resource type="Resource" id="keen_6"]
+script = ExtResource("shape")
+bottom = Vector2(0.05, 0.05)
+top = Vector2(0.04, 0.04)
+height = 0.49
+at = Vector3(0.393, -0.723, 0.322)
+turn = Vector3(97.08, 0, -57.25)
+color = 2
+
+[sub_resource type="Resource" id="keen_7"]
+script = ExtResource("shape")
+bottom = Vector2(0.05, 0.05)
+height = 0.24
+at = Vector3(0.805, -0.755, 0.585)
+turn = Vector3(145.313, 0, -14.623)
+color = 2
+
+[sub_resource type="Resource" id="keen_8"]
+script = ExtResource("shape")
+bottom = Vector2(0.014, 0.014)
+top = Vector2(0.014, 0.014)
+height = 1.9
+at = Vector3(0.805, -0.755, 0.585)
+turn = Vector3(-50.555, 0, 37.132)
+color = 7
+
+[sub_resource type="PrimitiveMesh" id="keen"]
+script = ExtResource("mesh")
+shapes = Array[ExtResource("shape")]([SubResource("keen_0"), SubResource("keen_1"), SubResource("keen_2"), SubResource("keen_3"), SubResource("keen_4"), SubResource("keen_5"), SubResource("keen_6"), SubResource("keen_7"), SubResource("keen_8")])
+material = ExtResource("skin")
+
+[sub_resource type="Resource" id="other_0"]
+script = ExtResource("shape")
+bottom = Vector2(0.055, 0.055)
+top = Vector2(0.085, 0.085)
+height = 0.56
+at = Vector3(0, -0.56, 0)
+
+[sub_resource type="Resource" id="other_1"]
+script = ExtResource("shape")
+bottom = Vector2(0.057, 0.057)
+top = Vector2(0.057, 0.057)
+height = 0.2
+at = Vector3(0.06, -0.601, 0.062)
+turn = Vector3(-50.555, 0, 37.132)
+color = 4
+
+[sub_resource type="Resource" id="other_2"]
+script = ExtResource("shape")
+bottom = Vector2(0.045, 0.045)
+top = Vector2(0.045, 0.045)
+height = 0.439
+at = Vector3(-0.024, -0.53, -0.025)
+turn = Vector3(-40.363, 0, 23.88)
+color = 4
+
+[sub_resource type="Resource" id="other_3"]
+script = ExtResource("shape")
+bottom = Vector2(0.045, 0.045)
+top = Vector2(0.036, 0.036)
+height = 0.448
+at = Vector3(-0.202, -0.224, -0.284)
+turn = Vector3(-31.802, 0, 9.501)
+color = 4
+
+[sub_resource type="Resource" id="other_4"]
+script = ExtResource("shape")
+bottom = Vector2(0.045, 0.045)
+height = 0.24
+at = Vector3(-0.276, 0.151, -0.517)
+turn = Vector3(-78.657, 0, 55.831)
+color = 2
+
+[sub_resource type="Resource" id="other_5"]
+script = ExtResource("shape")
+bottom = Vector2(0.045, 0.045)
+top = Vector2(0.045, 0.045)
+height = 0.439
+at = Vector3(0.024, -0.57, 0.025)
+turn = Vector3(115.122, 0, -49.152)
+color = 4
+
+[sub_resource type="Resource" id="other_6"]
+script = ExtResource("shape")
+bottom = Vector2(0.045, 0.045)
+top = Vector2(0.036, 0.036)
+height = 0.448
+at = Vector3(0.356, -0.692, 0.284)
+turn = Vector3(91.874, 0, -58.666)
+color = 4
+
+[sub_resource type="Resource" id="other_7"]
+script = ExtResource("shape")
+bottom = Vector2(0.045, 0.045)
+height = 0.24
+at = Vector3(0.738, -0.7, 0.517)
+turn = Vector3(145.313, 0, -14.623)
+color = 2
+
+[sub_resource type="Resource" id="other_8"]
+script = ExtResource("shape")
+bottom = Vector2(0.014, 0.014)
+top = Vector2(0.014, 0.014)
+height = 1.68
+at = Vector3(0.738, -0.7, 0.517)
+turn = Vector3(-50.555, 0, 37.132)
+color = 7
+
+[sub_resource type="PrimitiveMesh" id="other"]
+script = ExtResource("mesh")
+shapes = Array[ExtResource("shape")]([SubResource("other_0"), SubResource("other_1"), SubResource("other_2"), SubResource("other_3"), SubResource("other_4"), SubResource("other_5"), SubResource("other_6"), SubResource("other_7"), SubResource("other_8")])
+material = ExtResource("skin")
+
+[resource]
+script = ExtResource("look")
+pose = ExtResource("pose")
+weapon_arm = "ArmLeft"
+found = Dictionary[String, Mesh]({
+"Rusty sword": SubResource("rusty"),
+"Keen blade": SubResource("keen")
+})
+worn = SubResource("other")
+mark_at = Vector3(-0.121, -0.449, -0.123)
+armor_colors = Dictionary[String, Color]({
+"Padded coat": Color(0.56, 0.36, 0.18, 1),
+"Plated coat": Color(0.72, 0.76, 0.82, 1)
+})
+other_armor = Color(0.45, 0.45, 0.5, 1)

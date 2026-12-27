@@ -87,8 +87,11 @@ func go_on(descent: DungeonDescent, left: KeptRun) -> int:
 ## Makes the title of `menu` offer the kept run, and drops it when another run is chosen there.
 func offer(menu: GameMenu) -> void:
 	_menu = menu
-	menu.offers_kept_run = not KeptStore.read(path).is_empty()
+	var text := KeptStore.read(path)
+	menu.offers_kept_run = not text.is_empty()
+	menu.kept_class = _class_of(text)
 	menu.kept_run_chosen.connect(_open.bind(menu))
+	menu.play_chosen.connect(_replace.bind(menu))
 	menu.new_dungeon_chosen.connect(_replace.bind(menu))
 	menu.link_seed_chosen.connect(_replace.bind(menu))
 	menu.seed_chosen.connect(func(_seed: int) -> void: _replace(menu))
@@ -104,6 +107,17 @@ func _as_kept() -> KeptRun:
 	run.places.assign(_places.keys())
 	run.simulation = _descent.simulation
 	return run
+
+
+## The class of the run in `text`, or "" for a run that cannot go on.
+static func _class_of(text: String) -> String:
+	if text.is_empty():
+		return ""
+	var left := KeptRun.read(text)
+	if not left.refusal.is_empty():
+		return ""
+	var id := left.simulation.hero_class
+	return id if not id.is_empty() else HeroClasses.WARRIOR
 
 
 ## A run that cannot go on is deleted, and the title says why.

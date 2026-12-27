@@ -3,7 +3,7 @@ extends RefCounted
 ## Plain data that changes one tick: a new order for an actor, a drink or the use of an ability,
 ## which leave the order as it is, the choice of a power-up, or a developer command,
 ## which only a simulation that allows them obeys.
-enum Kind { ORDER, INVINCIBLE, HEAL, KILL, TELEPORT, ADD_ACTOR, DRINK, CHOOSE, USE }
+enum Kind { ORDER, INVINCIBLE, HEAL, KILL, TELEPORT, ADD_ACTOR, DRINK, CHOOSE, USE, SKILL }
 
 var kind := Kind.ORDER
 ## Who the command is about. 0 for `ADD_ACTOR`.
@@ -11,11 +11,11 @@ var actor: int
 var order: SimActor.Order
 ## Destination of a move or a teleport, or the aim of an ability.
 var point: Vector2
-## The id the order is about, or the card of a choice.
+## The id the order is about, the card of a choice, or the slot of a skill.
 var target: int
 ## Only for `INVINCIBLE`: on or off.
 var on: bool
-## Only for `USE`: the name of the ability, and whether `point` is an aim.
+## Only for `USE`: the name of the ability. For it and `SKILL`: whether `point` is an aim.
 var skill: String
 var aimed: bool
 ## Only for `ADD_ACTOR`: the new actor's numbers, and the id it hunts, or 0.
@@ -59,6 +59,18 @@ static func use_at(actor_id: int, ability: String, at: Vector2) -> SimCommand:
 	var command := use(actor_id, ability)
 	command.point = at
 	command.aimed = true
+	return command
+
+
+## The skill in `slot` of the bar, from 1.
+static func skill_at(actor_id: int, slot: int, at: Vector2 = Vector2.INF) -> SimCommand:
+	var command := SimCommand.new()
+	command.kind = Kind.SKILL
+	command.actor = actor_id
+	command.target = slot
+	command.aimed = at != Vector2.INF
+	if command.aimed:
+		command.point = at
 	return command
 
 

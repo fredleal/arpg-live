@@ -20,7 +20,7 @@ static func text(simulation: Simulation) -> String:
 		if each.memory != SimActor.Memory.NONE:
 			lines += _memory_line(each)
 	lines += _targets(simulation) + _charges(simulation) + _potions(simulation)
-	lines += _abilities(simulation)
+	lines += _abilities(simulation) + _bar(simulation)
 	var items := _items(simulation) + _chests(simulation) + _companion(simulation)
 	var skills := ElementHash.lines(simulation) + _power_ups(simulation)
 	lines += skills + items + _arrows(simulation)
@@ -95,6 +95,17 @@ static func _abilities(simulation: Simulation) -> String:
 	return lines
 
 
+## The charge and the locks of the skills. Nothing while empty and all open, as for `_items`.
+static func _bar(simulation: Simulation) -> String:
+	var lines := ""
+	for each: SimActor in simulation.actors():
+		if each.filled > 0:
+			lines += "filled %d %d\n" % [each.id, each.filled]
+		if each.open_skills < each.stats.skills.size():
+			lines += "open %d %d\n" % [each.id, each.open_skills]
+	return lines
+
+
 ## Nothing in a run without an offer, for the same reason as `_items`.
 static func _power_ups(simulation: Simulation) -> String:
 	var lines := ""
@@ -123,11 +134,10 @@ static func _items(simulation: Simulation) -> String:
 	var lines := ""
 	for each: SimActor in simulation.actors():
 		for item: Item in each.worn_items():
-			lines += "worn %d %s\n" % [each.id, _item(item)] + _attack(item) + _bonuses(item)
+			lines += "worn %d %s" % [each.id, ItemHash.lines(item)]
 	for found: FloorItem in simulation.floor_items:
 		var values := [millimeters(found.position.x), millimeters(found.position.y)]
-		lines += "item %d %d %s\n" % (values + [_item(found.item)])
-		lines += _attack(found.item) + _bonuses(found.item)
+		lines += "item %d %d %s" % (values + [ItemHash.lines(found.item)])
 	return lines
 
 
@@ -137,33 +147,6 @@ static func _chests(simulation: Simulation) -> String:
 	for chest: Chest in simulation.chests:
 		var values := [chest.id, millimeters(chest.position.x), millimeters(chest.position.y)]
 		lines += "chest %d %d %d %d\n" % (values + [int(chest.opened)])
-	return lines
-
-
-## The kind and then the name, which may have spaces.
-static func _item(item: Item) -> String:
-	var kind: String = Item.Kind.find_key(item.kind)
-	return "%s %s" % [kind.to_lower(), item.title]
-
-
-## Nothing for a weapon of numbers only, so that its hash is the one it had.
-static func _attack(item: Item) -> String:
-	var attack := item.attack
-	if attack == null:
-		return ""
-	var distances := [attack.reach, attack.arrow_speed, attack.burst_radius, attack.step]
-	var values := [attack.damage, attack.cooldown_ticks, attack.arc_degrees]
-	values.append_array([attack.walk_percent, attack.walk_ticks])
-	values.append_array(distances.map(millimeters))
-	return "attack %s\n" % " ".join(values.map(str))
-
-
-## One line for each, in the order of the kinds, after the line of the item.
-static func _bonuses(item: Item) -> String:
-	var lines := ""
-	for stat: Item.Stat in Item.Stat.values():
-		if item.bonuses.has(stat):
-			lines += "bonus %s %d\n" % [Item.stat_name(stat), item.bonuses[stat]]
 	return lines
 
 
