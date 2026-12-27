@@ -17,6 +17,7 @@ static func use(simulation: Simulation, striker: SimActor) -> void:
 	simulation.events.append(event)
 	var targets := reached(simulation, striker, way)
 	BlowRules.finish_on(simulation, striker, used, targets)
+	LightRules.after(simulation, striker, targets)
 	if used.push > 0.0:
 		for target: SimActor in targets:
 			_push(simulation, striker, target, used.push)

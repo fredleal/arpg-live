@@ -154,5 +154,8 @@ REACTION_BLIND,Steam,Vapor
 REACTION_STUN,Stun,Atordoou
 REACTION_EXPLODE,Boom,Explosão
 REACTION_BURN,Burn,Queimou
+REACTION_LIGHT,Light,Luz
+SHIELD_READY,Light %d/%d: ready,Luz %d/%d: pronta
+SHIELD_EMPTY,Light %d/%d,Luz %d/%d
 THRUST,STAB,FURAR
 PUSH,PUSH,AFASTA

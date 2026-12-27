@@ -15,6 +15,7 @@ enum Kind {
 	STUNNED,
 	EXPLODE,
 	BURN,
+	LIGHT,
 }
 
 ## The loudest a sample of each kind gets, of full volume. A fight plays at most one of each, and
@@ -34,6 +35,7 @@ const PEAKS: Dictionary[Kind, float] = {
 	Kind.STUNNED: 0.2,
 	Kind.EXPLODE: 0.25,
 	Kind.BURN: 0.2,
+	Kind.LIGHT: 0.25,
 }
 ## Samples per second.
 const RATE := 22050
@@ -56,6 +58,8 @@ const NOTES: Dictionary[Kind, Array] = {
 	Kind.STUNNED: [[440.0, 330.0, 0.1, 0.0], [440.0, 330.0, 0.1, 0.0], [440.0, 220.0, 0.2, 0.0]],
 	Kind.EXPLODE: [[140.0, 35.0, 0.5, 0.7]],
 	Kind.BURN: [[120.0, 240.0, 0.1, 0.8], [200.0, 90.0, 0.08, 0.6], [150.0, 320.0, 0.25, 0.8]],
+	# A rising chord.
+	Kind.LIGHT: [[523.0, 784.0, 0.08, 0.0], [784.0, 1175.0, 0.08, 0.0], [1568.0, 1568.0, 0.3, 0.1]],
 }
 
 

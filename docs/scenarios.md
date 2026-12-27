@@ -282,7 +282,8 @@ Each entry has `of`, two elements in either order (one entry per pair at most), 
 `companion` of the run (optional) is the one companion of the hero, actor 1 (ADR 0050):
 `{"speed": 7, "stay": 1.5, "leash": 10, "attack": {"damage": 3, "reach": 6, "cooldown_ticks": 20}}`, with `attack`
 written as that of an actor, and optional `position` (that of the hero without it), `hits_all` (`true` or `false`,
-`false` without it) and `shield_limit` (whole number, 0 without it).
+`false` without it), `shield_limit` (whole number, 0 without it), `shield_percent` (whole number, 0 without it) and
+`burst`: `{"reach": 4, "damage_percent": 100, "heal_percent": 50}`, all three needed, never negative.
 
 - It is not an actor: nothing targets it, hits it or is blocked by it, and it does not count for the `outcome`. It
   has no health. In events its id is **0**.
@@ -294,10 +295,16 @@ written as that of an actor, and optional `position` (that of the hero without i
 - Of the power-ups, `kindle`, `trail` and `twin` count it as a companion.
 - Without a way to the hero, such as out of a room that shut, it jumps to the hero.
 - With `healing` above 0 it instead heals the hero, within `reach` and in sight, while the hero is hurt or its
-  shield is below `shield_limit`. What the health does not take adds to the shield, up to `shield_limit`.
+  shield is below `shield_limit`. What the health does not take adds to the shield, up to `shield_limit`. Of each
+  heal, `shield_percent` of its `healing` (rounded down) goes to the shield even while the hero is hurt.
 - A shield takes damage before the health does, after armor. The `damage` of a `hit` is what the health lost.
 - A `blow` adds the whole shield to the damage of every enemy it hits, and the shield is then gone. A blow that hits
   nobody keeps it.
+- With a `burst` that has a `reach` above 0, the shield adds nothing to a `blow`. Instead a `blow`, spell or `quick`
+  of the hero that hits an enemy spends the whole shield on a burst of light (`light` event): the hero gets
+  `heal_percent` of it back as health, and every enemy within `reach` of the hero that it sees takes `damage_percent`
+  of it, less armor. Both are rounded down. A dashing enemy is missed. It comes after the hits and reactions of the
+  attack (ADR 0059).
 
 ## Power-ups
 
@@ -384,7 +391,7 @@ and while an offer is open. One room is rewarded a tick. A dead hero gets nothin
   - `offer`: the cards offered now, as their numbers in the order drawn; `[]` means none;
   - `floor`: all the items on the floor, as `{"item": <name>, "position": [x, y]}`, in the order they got there;
   - `events`: everything that happened in that tick, in order; `[]` means nothing. An event is
-    `{"kind": "blow", "actor"}`, `{"kind": "quick", "actor"}`, `{"kind": "burst", "actor"}`, `{"kind": "hit", "actor", "target", "damage"}`, `{"kind": "prepare", "actor", "target"}`,
+    `{"kind": "blow", "actor"}`, `{"kind": "quick", "actor"}`, `{"kind": "burst", "actor"}`, `{"kind": "light", "actor"}`, `{"kind": "hit", "actor", "target", "damage"}`, `{"kind": "prepare", "actor", "target"}`,
     `{"kind": "heal", "actor", "target", "healing"}` (what the target really got back, above 0),
     `{"kind": "death", "actor"}`, `{"kind": "swing", "actor", "target"}`,
     `{"kind": "reaction", "actor", "target", "reaction"}` (the effect, such as `"freeze"`), `{"kind": "stun", "actor"}`, `{"kind": "swap", "actor", "target"}` or

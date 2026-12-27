@@ -11,7 +11,7 @@ const KIND_OF: Dictionary[SimEvent.Kind, SoundMaker.Kind] = {
 	SimEvent.Kind.DEATH: SoundMaker.Kind.DEATH,
 	SimEvent.Kind.HEAL: SoundMaker.Kind.HEAL,
 }
-## By `Reaction.Effect`.
+## By `Reaction.Effect`, and last the burst of light.
 const KIND_OF_REACTION: Array[SoundMaker.Kind] = [
 	SoundMaker.Kind.FREEZE,
 	SoundMaker.Kind.JUMP,
@@ -19,6 +19,7 @@ const KIND_OF_REACTION: Array[SoundMaker.Kind] = [
 	SoundMaker.Kind.STUNNED,
 	SoundMaker.Kind.EXPLODE,
 	SoundMaker.Kind.BURN,
+	SoundMaker.Kind.LIGHT,
 ]
 
 ## Tests use another file, so that they keep the choice of the player.
@@ -110,7 +111,16 @@ static func kinds_of(events: Array[SimEvent]) -> Dictionary[SoundMaker.Kind, boo
 	if reaction != null:
 		kinds.erase(SoundMaker.Kind.HIT)
 		kinds[KIND_OF_REACTION[reaction.effect]] = true
+	if events.any(func(each: SimEvent) -> bool: return each.kind == SimEvent.Kind.LIGHT):
+		_hear_light(kinds)
 	return kinds
+
+
+## It is heard instead of all that it does, and of a reaction of the same tick.
+static func _hear_light(kinds: Dictionary[SoundMaker.Kind, bool]) -> void:
+	for kind: SoundMaker.Kind in KIND_OF_REACTION + [SoundMaker.Kind.HIT, SoundMaker.Kind.HEAL]:
+		kinds.erase(kind)
+	kinds[SoundMaker.Kind.LIGHT] = true
 
 
 func _hear(events: Array[SimEvent]) -> void:

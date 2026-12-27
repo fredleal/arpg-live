@@ -54,10 +54,13 @@ static func enemies_near(
 	return found
 
 
-## The shield is extra damage on each of them, and is spent when there is one.
+## The shield is extra damage on each of them, and is spent when there is one. With a burst of
+## light it is spent on that instead.
 static func _strike(simulation: Simulation, striker: SimActor) -> void:
 	var targets := reached(simulation, striker)
-	finish_on(simulation, striker, striker.stats.blow, targets, striker.shield)
+	var extra := 0 if LightRules.is_ready(simulation, striker) else striker.shield
+	finish_on(simulation, striker, striker.stats.blow, targets, extra)
+	LightRules.after(simulation, striker, targets)
 
 
 ## Hits the targets with a finisher. All are hit first, and then the reactions go off, so that no

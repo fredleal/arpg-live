@@ -15,7 +15,8 @@ var _reactions := 0
 
 static func reactions_in(events: Array[SimEvent]) -> int:
 	var count := func(sum: int, event: SimEvent) -> int:
-		return sum + int(event.kind == SimEvent.Kind.REACTION)
+		var kinds := [SimEvent.Kind.REACTION, SimEvent.Kind.LIGHT]
+		return sum + int(event.kind in kinds)
 	return events.reduce(count, 0)
 
 
@@ -53,6 +54,9 @@ func _process(_delta: float) -> void:
 			boss = each.health
 	var hero := _world.simulation.actor(Outcome.HERO)
 	_hud.show_health(hero.health, boss, "BOSS_HEALTH")
+	var companion := _world.simulation.companion.stats as CompanionStats
+	if companion.burst_reach > 0.0:
+		_hud.show_shield(hero.shield, companion.shield_limit)
 	# A sign for a shut exit would only be noise until the boss is met.
 	var shut := Outcome.is_shut(_world.simulation)
 	_exit.visible = boss != null or not shut

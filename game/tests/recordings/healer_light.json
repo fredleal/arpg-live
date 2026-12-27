@@ -1,0 +1,75 @@
+{
+ "seed": 1,
+ "bounds": [-8, -8, 16, 16],
+ "ticks": 480,
+ "actors": [
+  {
+   "position": [0, 0],
+   "speed": 4,
+   "max_health": 400,
+   "detection": 0,
+   "attack": {"damage": 0, "reach": 0, "cooldown_ticks": 0},
+   "body_radius": 0.4,
+   "blow": {"damage": 6, "reach": 2, "cooldown_ticks": 60, "prepare_ticks": 12}
+  },
+  {
+   "position": [1.5, 0.6],
+   "speed": 4,
+   "max_health": 60,
+   "detection": 0,
+   "attack": {"damage": 0, "reach": 0, "cooldown_ticks": 0},
+   "body_radius": 0.4
+  },
+  {
+   "position": [-0.8, 1.6],
+   "speed": 4,
+   "max_health": 60,
+   "detection": 0,
+   "attack": {"damage": 0, "reach": 0, "cooldown_ticks": 0},
+   "body_radius": 0.4
+  },
+  {
+   "position": [-1.7, -0.7],
+   "speed": 4,
+   "max_health": 60,
+   "detection": 0,
+   "attack": {"damage": 0, "reach": 0, "cooldown_ticks": 0},
+   "body_radius": 0.4
+  },
+  {
+   "position": [0.9, -1.7],
+   "speed": 4,
+   "max_health": 60,
+   "detection": 0,
+   "attack": {"damage": 0, "reach": 0, "cooldown_ticks": 0},
+   "body_radius": 0.4
+  },
+  {
+   "position": [3.0, -1.2],
+   "speed": 4,
+   "max_health": 60,
+   "detection": 0,
+   "attack": {"damage": 0, "reach": 0, "cooldown_ticks": 0},
+   "body_radius": 0.4
+  },
+  {
+   "position": [0.6, 3.1],
+   "speed": 4,
+   "max_health": 60,
+   "detection": 0,
+   "attack": {"damage": 0, "reach": 0, "cooldown_ticks": 0},
+   "body_radius": 0.4
+  }
+ ],
+ "companion": {
+  "position": [-1.2, 0.6],
+  "speed": 7,
+  "stay": 1.5,
+  "leash": 10,
+  "shield_limit": 20,
+  "shield_percent": 40,
+  "burst": {"reach": 6, "damage_percent": 150, "heal_percent": 50},
+  "attack": {"damage": 0, "reach": 6, "cooldown_ticks": 90, "healing": 5}
+ },
+ "commands": [{"tick": 330, "actor": 1, "blow": true}]
+}

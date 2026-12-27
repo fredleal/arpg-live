@@ -1,0 +1,53 @@
+{
+ "name": "The quick ability spends the shield as the blow does",
+ "seed": 1,
+ "bounds": [-10, -10, 20, 20],
+ "ticks": 50,
+ "actors": [
+  {
+   "position": [0, 0],
+   "speed": 6,
+   "max_health": 40,
+   "detection": 0,
+   "attack": {"damage": 0, "reach": 0, "cooldown_ticks": 0},
+   "blow": {"damage": 4, "reach": 2, "cooldown_ticks": 10},
+   "quick": {"damage": 3, "reach": 2, "cooldown_ticks": 10, "arc_degrees": 90}
+  },
+  {
+   "position": [1, 0],
+   "speed": 6,
+   "max_health": 100,
+   "detection": 0,
+   "attack": {"damage": 0, "reach": 0, "cooldown_ticks": 0}
+  },
+  {
+   "position": [-2.5, 0],
+   "speed": 6,
+   "max_health": 100,
+   "detection": 0,
+   "attack": {"damage": 0, "reach": 0, "cooldown_ticks": 0}
+  }
+ ],
+ "companion": {
+  "speed": 7,
+  "stay": 1.5,
+  "leash": 10,
+  "shield_limit": 12,
+  "burst": {"reach": 3, "damage_percent": 100, "heal_percent": 50},
+  "attack": {"damage": 0, "reach": 6, "cooldown_ticks": 90, "healing": 5}
+ },
+ "commands": [{"tick": 50, "actor": 1, "quick": true}],
+ "expect": [
+  {
+   "tick": 50,
+   "events": [
+    {"kind": "quick", "actor": 1},
+    {"kind": "hit", "actor": 1, "target": 2, "damage": 3},
+    {"kind": "light", "actor": 1},
+    {"kind": "hit", "actor": 1, "target": 2, "damage": 5},
+    {"kind": "hit", "actor": 1, "target": 3, "damage": 5}
+   ]
+  },
+  {"tick": 50, "actor": 1, "shield": 0}
+ ]
+}

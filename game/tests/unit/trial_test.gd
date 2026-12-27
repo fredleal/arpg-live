@@ -4,6 +4,7 @@ extends GdUnitTestSuite
 
 const SCENE := "res://tests/scenes/companion.tscn"
 const FAIRY: CompanionStats = preload("res://features/companion/fairy.tres")
+const HEALER: CompanionStats = preload("res://features/companion/healer.tres")
 
 
 func _set_up(element: ElementState.Element) -> Simulation:
@@ -39,6 +40,17 @@ func test_a_run_is_offered_power_ups_for_cleared_rooms_only() -> void:
 	assert_bool(deck.after_waves).is_false()
 	assert_array(deck.offer_ticks).is_empty()
 	assert_int(simulation.rewards.heal_percent).is_greater(0)
+
+
+func test_a_healer_is_offered_no_card_about_a_mark_or_an_attack_of_a_companion() -> void:
+	var simulation := Simulation.new(1, Trial.bounds())
+	Trial.set_up(simulation, HEALER, ElementState.Element.WATER)
+
+	var cards := simulation.power_ups.deck.cards
+	var titles := cards.map(func(card: PowerUp) -> String: return card.title)
+
+	assert_array(titles).contains_exactly(["might", "vigor"])
+	assert_int(_set_up(ElementState.Element.WATER).power_ups.deck.cards.size()).is_equal(6)
 
 
 func test_each_floor_has_rooms_with_groups_and_one_that_shuts_on_the_way() -> void:

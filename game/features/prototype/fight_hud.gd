@@ -13,6 +13,7 @@ var _deaf := DeafTime.new()
 
 @onready var _hero: Label = $HeroHealth
 @onready var _enemy: Label = $EnemyHealth
+@onready var _shield: Label = $Shield
 @onready var _end: Button = $End
 @onready var _shade: ColorRect = $Shade
 
@@ -32,6 +33,13 @@ func show_health(hero: Health, enemy: Health = null, enemy_text: String = "ENEMY
 	_enemy.visible = enemy != null
 	if enemy:
 		_enemy.text = tr(enemy_text) % [enemy.current, enemy.maximum]
+
+
+## The shield, and that the next strong hit spends it. Only a run with a burst of light shows it.
+func show_shield(shield: int, limit: int) -> void:
+	_shield.visible = true
+	var key := "SHIELD_READY" if shield > 0 else "SHIELD_EMPTY"
+	_shield.text = tr(key) % [shield, limit]
 
 
 func show_result(result: Outcome.Result) -> void:
