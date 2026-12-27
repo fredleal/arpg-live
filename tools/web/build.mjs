@@ -85,10 +85,11 @@ export async function openBuild(buildDir, engine = "chromium") {
 
   // A page at `query`, as a first-time visitor: a new context has no cache and no service worker.
   // `errors` and `logs` keep growing with what the page prints. Close `context` when done.
-  async function loadPage(viewport, query, locale) {
+  // `device` adds what else a browser context can be, such as one with a touchscreen.
+  async function loadPage(viewport, query, locale, device = {}) {
     const logs = [];
     const errors = [];
-    const context = await browser.newContext({ viewport, locale });
+    const context = await browser.newContext({ viewport, locale, ...device });
     const page = await context.newPage();
     page.on("console", (message) => {
       logs.push(`[${message.type()}] ${message.text()}`);

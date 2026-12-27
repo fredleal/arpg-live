@@ -1,0 +1,102 @@
+class_name TurnGuard
+extends CanvasLayer
+## What happens when the screen turns between upright and wide: the fight waits for the thumbs, a
+## finger that was down walks no further, and the first upright run is told once about playing wide.
+
+## In seconds. How long the run waits after a turn.
+const HOLD := 1.0
+## The option of `PlayerSave` that says the player was told.
+const OPTION := "wide_tip_done"
+
+@export var world: World
+@export var orders: HeroOrders
+@export var pointer: PointerMove
+
+## Where the player was told is kept. Without one nothing is told, as in scenes made of the game.
+var path := ""
+## Only a screen that is touched can be turned in the hand.
+var touch := DisplayServer.is_touchscreen_available()
+
+var _upright := false
+var _seen := false
+## The player was told: read once, when first needed.
+var _told := false
+
+@onready var _tip: Control = $Tip
+@onready var _close: Button = $Tip/Rows/Close
+
+
+func _ready() -> void:
+	# A button of Godot only knows the first finger, and another one may hold the floor.
+	_close.gui_input.connect(_on_close_input)
+	get_viewport().size_changed.connect(_look)
+	_look()
+
+
+func _process(_delta: float) -> void:
+	if get_tree().paused:
+		_tip.hide()
+	elif _tip.visible:
+		_tip.visible = _upright and not _is_over()
+	elif _wants_tip():
+		_tip.show()
+		_tell()
+
+
+## A screen of this size is on. A turn is a change between taller than wide and not.
+func see(screen: Vector2) -> void:
+	var upright := screen.y > screen.x
+	if _seen and upright != _upright:
+		_turned()
+	if not upright:
+		_tip.hide()
+	_upright = upright
+	_seen = true
+
+
+func tip_is_shown() -> bool:
+	return _tip.visible
+
+
+func close_tip() -> void:
+	_tip.hide()
+
+
+func _look() -> void:
+	see(get_viewport().get_visible_rect().size)
+
+
+func _turned() -> void:
+	var held := pointer.is_held()
+	pointer.release()
+	if _is_over():
+		return
+	var hero := orders.hero()
+	# Also without a held press: a browser may lift the finger before the new size arrives.
+	if held or hero.order == SimActor.Order.MOVE:
+		orders.move_to(hero.position)
+	world.hold(HOLD)
+
+
+func _is_over() -> bool:
+	return orders.world == null or orders.hero() == null or orders.is_over()
+
+
+func _wants_tip() -> bool:
+	if _told or path.is_empty() or not (touch and _upright) or _is_over():
+		return false
+	_told = PlayerSave.load_file(path).options.get(OPTION) == true
+	return not _told
+
+
+func _tell() -> void:
+	_told = true
+	var error := PlayerSave.keep_option(OPTION, true, path)
+	if error != OK:
+		push_warning("That the tip was shown was not saved: %s" % error_string(error))
+
+
+func _on_close_input(event: InputEvent) -> void:
+	if SkillButton.is_press(event):
+		close_tip()
+		_close.accept_event()
