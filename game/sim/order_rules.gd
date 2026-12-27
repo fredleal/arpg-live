@@ -7,12 +7,9 @@ static func obey(simulation: Simulation, command: SimCommand) -> void:
 	match command.kind:
 		SimCommand.Kind.ORDER:
 			_give(simulation, command)
-		SimCommand.Kind.DASH:
-			DashRules.begin(simulation, simulation.actor(command.actor), command.point)
-		SimCommand.Kind.BLOW:
-			BlowRules.begin(simulation, simulation.actor(command.actor), command)
-		SimCommand.Kind.QUICK:
-			QuickRules.use(simulation, simulation.actor(command.actor))
+		SimCommand.Kind.USE:
+			var user := simulation.actor(command.actor)
+			user.stats.command(command.skill).use(simulation, user, command)
 		_:
 			DeveloperCommands.apply(simulation, command)
 

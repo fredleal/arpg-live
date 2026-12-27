@@ -1,14 +1,25 @@
 #!/usr/bin/env bash
 # The branch `night` collects the work of the agents while nobody is there to merge (ADR 0026).
 # Usage: scripts/night.sh merge   merges one pull request into it, after its review, when the result passes too
-#        scripts/night.sh retry   runs again the reviews and merges that stopped for a reason outside the pull request
+#        scripts/night.sh retry   runs again the reviews, merges and measurements that stopped for a reason outside the
+#                                 pull request
 # Needs GH_TOKEN and GITHUB_REPOSITORY; `merge` also needs PR, HEAD_SHA, Godot, the linter and the whole history.
 set -euo pipefail
 
 repo="${GITHUB_REPOSITORY:-fredleal/arpg-live}"
 target=night
 # What decides if something may be merged. A change to it waits for Fred, because it would judge itself.
-own_rules='^(\.github/|\.claude/|docs/agent-prompts/|scripts/(review|night|queue|metrics)\.sh$|tools/measure/(gate\.mjs|limits\.json)$|Taskfile\.yml$|AGENTS\.md$|CLAUDE\.md$)'
+own_rules='^(\.github/|\.claude/|docs/agent-prompts/|Taskfile\.yml$|AGENTS\.md$|CLAUDE\.md$'
+own_rules+='|scripts/(review|night|queue)\.sh$'
+# What accepts a growth or a new picture.
+own_rules+='|docs/growth/|tools/web/golden/'
+# What decides the speed gate (docs/metrics.md) and the golden pictures (docs/golden.md), and what they call.
+own_rules+='|scripts/(metrics|measure|bench|golden|probe-copy|export-web)\.sh$'
+own_rules+='|tools/measure/(gate\.mjs|limits\.json|report\.mjs|chart\.mjs|probe\.gd)$'
+own_rules+='|tools/web/(golden|compare|screen-diff|screens|build|measure)\.mjs$|tools/web/package(-lock)?\.json$'
+own_rules+='|game/features/bench/|game/core/stats\.gd$)'
+# The error of scripts/metrics.sh when the speed gate failed.
+gate_failed='The speed gate failed'
 
 # The last run of each check of a commit: `name status conclusion job`.
 results() {
@@ -41,8 +52,11 @@ check_results() {
 }
 
 check_files() {
-  local files
-  files=$(gh api --paginate "repos/$repo/pulls/$PR/files" --jq '.[].filename' | grep -E "$own_rules" || true)
+  local all files
+  # Read on its own, so that a failed request stops the script instead of giving a shorter list.
+  # A renamed file also counts under its old name.
+  all=$(gh api --paginate "repos/$repo/pulls/$PR/files" --jq '.[] | .filename, (.previous_filename // empty)')
+  files=$(grep -E "$own_rules" <<<"$all" || true)
   if [ -n "$files" ]; then
     echo "::error::Not merged: it changes the rules of the pipeline, so it waits for Fred: $(tr '\n' ' ' <<<"$files")"
     return 1
@@ -103,6 +117,7 @@ retry() {
   local pr sha found job
   while read -r pr sha; do
     found=$(results "$sha")
+    retry_metrics "$pr" "$found"
     job=$(awk '$1 == "review" && $3 == "failure" { print $4 }' <<<"$found" | tail -n 1)
     if [ -n "$job" ] && reviewed "$pr" "$sha"; then
       echo "#$pr: the review asks for changes"
@@ -111,9 +126,29 @@ retry() {
     [ -n "$job" ] || job=$(awk '$1 == "night-merge" && $3 == "failure" { print $4 }' <<<"$found" | tail -n 1)
     if [ -n "$job" ]; then
       echo "#$pr: running again"
-      gh api -X POST "repos/$repo/actions/jobs/$job/rerun" --silent || echo "#$pr: could not run again" >&2
+      rerun "$pr" "$job"
     fi
   done < <(gh api --paginate "repos/$repo/pulls?state=open&base=$target&per_page=100" --jq '.[] | "\(.number) \(.head.sha)"')
+}
+
+rerun() { # <pr> <job>
+  gh api -X POST "repos/$repo/actions/jobs/$2/rerun" --silent || echo "#$1: could not run again" >&2
+}
+
+# A `metrics` job without a verdict of the speed gate stopped for another reason. It runs again, once.
+retry_metrics() { # <pr> <results of its commit>
+  local job attempt messages
+  job=$(awk '$1 == "metrics" && $3 ~ /^(failure|cancelled|timed_out)$/ { print $4 }' <<<"$2" | tail -n 1)
+  [ -n "$job" ] || return 0
+  # Without both answers nothing is known, so nothing runs; the next retry asks again.
+  attempt=$(gh api "repos/$repo/actions/jobs/$job" --jq .run_attempt) || return 0
+  messages=$(gh api --paginate "repos/$repo/check-runs/$job/annotations?per_page=100" --jq '.[].message') || return 0
+  if grep -q "$gate_failed" <<<"$messages"; then
+    echo "#$1: the speed gate failed, which only a new commit changes"
+  elif [ "$attempt" = 1 ]; then
+    echo "#$1: measuring again"
+    rerun "$1" "$job"
+  fi
 }
 
 # A red review without a comment about this commit did not run, for example at a usage limit.

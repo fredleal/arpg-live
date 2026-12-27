@@ -1,14 +1,36 @@
 class_name AbilityData
 extends RefCounted
-## The blow and the quick ability as plain data. The format is in `docs/scenarios.md`.
+## The abilities on command as plain data. The format is in `docs/scenarios.md`.
 
 
-## Both are optional: without them the actor cannot do them.
+## All are optional: without them the actor cannot do them.
 static func read_into(stats: ActorStats, data: Dictionary, where: String, check: DataCheck) -> void:
 	if data.has("blow"):
 		stats.blow = read_blow(data["blow"], where, check)
 	if data.has("quick"):
 		stats.quick = read_quick(data["quick"], where, check)
+	if data.has("abilities"):
+		_read_named(stats, check.list(data, "abilities", where), where, check)
+
+
+static func _read_named(stats: ActorStats, names: Array, where: String, check: DataCheck) -> void:
+	var abilities := stats.abilities.duplicate()
+	for name: Variant in names:
+		var found := AbilityBook.find(str(name))
+		if found == null:
+			check.fail(where, "no ability is named '%s'" % name)
+		else:
+			abilities.append(found)
+	stats.abilities = abilities
+
+
+## The names of those that have no key of their own.
+static func named(stats: ActorStats) -> Array:
+	var found: Array = []
+	for each: CommandAbility in stats.commands():
+		if not CommandRules.MISSING.has(each.command_name()):
+			found.append(each.command_name())
+	return found
 
 
 ## A blow is an attack that only hits: it has no target to aim an arrow or a heal at.
