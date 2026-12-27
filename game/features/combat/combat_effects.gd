@@ -1,8 +1,8 @@
 class_name CombatEffects
 extends Node3D
-## Shows a fight: the arrows in the air, how much each hit took and each heal gave, and a short
-## shake after a strong hit. A body without movements of its own disappears when its actor dies. It
-## only draws: the flash of whoever is hit is in `BodyFlash`.
+## Shows a fight: the arrows in the air, the arc of a swing, how much each hit took and each heal
+## gave, and a short shake after a strong hit. A body without movements of its own disappears when
+## its actor dies. It only draws: the flash of whoever is hit is in `BodyFlash`.
 
 ## The hero is the first actor of every run.
 const HERO_ID := 1
@@ -11,6 +11,7 @@ const STRONG_SHARE := 0.2
 
 var numbers := DamageNumbers.new()
 var shake := HitShake.new()
+var arcs := ArcView.new()
 
 var _world: World
 ## Opening a situation or a new fight replaces the run of the world.
@@ -21,6 +22,7 @@ var _bodies: Dictionary[int, Node3D] = {}
 func _ready() -> void:
 	add_child(numbers)
 	add_child(shake)
+	add_child(arcs)
 
 
 func _process(_delta: float) -> void:
@@ -33,6 +35,7 @@ func follow(world: World) -> void:
 	_run = world.simulation
 	numbers.world = world
 	shake.world = world
+	arcs.world = world
 	_world.ticked.connect(_show_events)
 	var arrows := ArrowsView.new()
 	arrows.world = world
@@ -51,6 +54,8 @@ func _show_events(events: Array[SimEvent]) -> void:
 	for event: SimEvent in events:
 		if event.kind == SimEvent.Kind.HIT and event.damage > 0:
 			lost[event.target] = lost.get(event.target, 0) + event.damage
+		elif event.kind == SimEvent.Kind.SWING:
+			arcs.show_swing(event)
 		elif event.kind == SimEvent.Kind.HEAL:
 			numbers.add_heal(_run.actor(event.target).position, event.healing)
 		elif event.kind == SimEvent.Kind.DEATH and _bodies.has(event.actor):
@@ -71,3 +76,4 @@ func _forget_old_run() -> void:
 		_run = _world.simulation
 		numbers.clear()
 		shake.stop()
+		arcs.clear()

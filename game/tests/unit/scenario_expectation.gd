@@ -144,7 +144,7 @@ static func _read_event(value: Variant, where: String, check: DataCheck) -> Dict
 		return _read_reaction(value, where, check)
 	var amount: String = AMOUNTS.get(kind, "")
 	# A preparation, a swap and a find name a target and no amount.
-	var has_target := amount != "" or kind in ["prepare", "swap", "find"]
+	var has_target := amount != "" or kind in ["prepare", "swap", "find", "swing"]
 	var required := ["kind", "actor"]
 	if has_target:
 		required += ["target"]
@@ -157,7 +157,7 @@ static func _read_event(value: Variant, where: String, check: DataCheck) -> Dict
 	if amount != "":
 		event[amount] = check.integer(data, amount, where)
 	elif not has_target and event["kind"] not in ["death", "stun", "blow"]:
-		var kinds := "'hit', 'heal', 'death', 'prepare', 'swap', 'find', 'stun' or 'blow'"
+		var kinds := "'hit', 'heal', 'death', 'prepare', 'swap', 'find', 'swing', 'stun' or 'blow'"
 		check.fail(where, "'kind' must be " + kinds)
 	return event
 

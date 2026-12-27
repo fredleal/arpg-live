@@ -1,9 +1,11 @@
 class_name Trial
 extends RefCounted
 ## Sets up one run of the companion prototype (`?scene=companion`): one closed room, the waves of
-## `trial_waves.tres`, a companion and the element of the hero. The scene and the robot share it.
+## `trial_waves.tres`, a companion, and the weapon and element of the hero. The scene and the robot
+## share it.
 
 const HERO: ActorStats = preload("res://features/hero/hero.tres")
+const SWORD: Weapon = preload("res://features/weapons/sword.tres")
 const WAVES: WavePlan = preload("res://features/trial/trial_waves.tres")
 const DECK: PowerUpDeck = preload("res://features/power_ups/power_ups.tres")
 const REACTIONS: ReactionTable = preload("res://features/elements/reactions.tres")
@@ -18,7 +20,10 @@ const ENEMY_DAMAGE := 17
 
 ## `simulation` is new. The hero is its first actor.
 static func set_up(
-	simulation: Simulation, companion: CompanionStats, element: ElementState.Element
+	simulation: Simulation,
+	companion: CompanionStats,
+	element: ElementState.Element,
+	weapon: Weapon = SWORD
 ) -> void:
 	simulation.floor_map = _room()
 	simulation.reactions = REACTIONS
@@ -26,7 +31,7 @@ static func set_up(
 	simulation.power_ups.deck.offer_ticks = PackedInt32Array()
 	simulation.power_ups.deck.after_waves = true
 	var at := Vector2(SIZE) / 2 + Vector2.ONE
-	simulation.add_actor(_hero(element), at)
+	simulation.add_actor(_hero(element, weapon), at)
 	CompanionRules.join(simulation, companion, at + Vector2(-1.2, 0.6))
 	simulation.waves.wins = true
 	simulation.waves.add(Rect2i(Vector2i.ONE, SIZE), _plan())
@@ -49,8 +54,9 @@ static func _room() -> FloorMap:
 
 
 ## The element is that of the blow, which is what finishes a mark.
-static func _hero(element: ElementState.Element) -> ActorStats:
+static func _hero(element: ElementState.Element, weapon: Weapon) -> ActorStats:
 	var stats: ActorStats = HERO.duplicate()
+	weapon.arm(stats)
 	stats.max_health = HERO_HEALTH
 	stats.blow = stats.blow.duplicate()
 	stats.blow.element = element

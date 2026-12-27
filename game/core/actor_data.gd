@@ -20,7 +20,14 @@ const OPTIONAL_KEYS: Array[String] = [
 	"seeks",
 ]
 const ATTACK_OPTIONAL: Array[String] = [
-	"prepare_ticks", "arrow_speed", "directions", "healing", "charge_speed", "stun_ticks", "element"
+	"prepare_ticks",
+	"arrow_speed",
+	"directions",
+	"healing",
+	"charge_speed",
+	"stun_ticks",
+	"element",
+	"arc_degrees"
 ]
 
 
@@ -76,6 +83,7 @@ static func read_attack(
 	attack.directions = check.integer(data, "directions", where)
 	attack.healing = check.integer(data, "healing", where)
 	_read_charge(attack, data, where, check)
+	ArcData.read_into(attack, data, where, check)
 	attack.element = ReactionData.read_element(data, where, check)
 	for key: String in data:
 		check.at_least(data, key, 0, where)
@@ -90,8 +98,8 @@ static func read_attack(
 ## A blow is an attack that only hits: it has no target to aim an arrow or a heal at.
 static func _read_blow(value: Variant, where: String, check: DataCheck) -> AttackStats:
 	var blow := read_attack(value, where, "blow", check)
-	if blow.arrow_speed > 0.0 or blow.directions > 0:
-		check.fail(where, "'blow' has no 'arrow_speed' and no 'directions'")
+	if blow.arrow_speed > 0.0 or blow.directions > 0 or blow.arc_degrees > 0:
+		check.fail(where, "'blow' has no 'arrow_speed', no 'directions' and no 'arc_degrees'")
 	return blow
 
 
@@ -175,6 +183,8 @@ static func attack_data(attack: AttackStats) -> Dictionary:
 	if attack.charge_speed > 0.0:
 		data["charge_speed"] = attack.charge_speed
 		data["stun_ticks"] = attack.stun_ticks
+	if attack.arc_degrees > 0:
+		data["arc_degrees"] = attack.arc_degrees
 	if attack.element != ElementState.Element.NONE:
 		data["element"] = ReactionData.element_name(attack.element)
 	return data

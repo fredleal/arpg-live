@@ -97,8 +97,13 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
   - `position`, `speed` (meters per second), `max_health` (whole number), `detection` (meters).
   - `attack`: `damage` (whole number), `reach` (meters), `cooldown_ticks` (whole number) and, optional,
     `prepare_ticks` (whole number, 0 without it), `arrow_speed` and `charge_speed` (meters per second, 0 without them)
-    and `stun_ticks` (whole number, 0 without it), and `element` (`"water"`, `"lightning"` or `"fire"`, none without
+    and `stun_ticks` (whole number, 0 without it), `arc_degrees` (see below), and `element` (`"water"`, `"lightning"` or `"fire"`, none without
     it, see "Elements").
+  - An attack with `arc_degrees` (60, 90, 120, 180 or 240; 0, as without it, is none) hits everyone in an arc
+    (ADR 0053): where it would hit its target, every enemy within `reach` and within half of the angle to either
+    side of the direction to the target, the edges included, that no wall hides is hit once, in the order of the
+    actors: a `swing` event that names the target, then the `hit` events. Friends (see `side`) are passed by and
+    a dashing enemy is missed. It has no `arrow_speed`, `charge_speed`, `directions` or `healing`.
   - `volley` (optional): a second attack, written as `attack`, which makes a hunter a boss. It uses the volley when
     it is ready, sees its prey in reach of it, and the prey is out of reach of `attack` or the last prepared attack
     was `attack`. Otherwise it uses `attack`.
@@ -123,7 +128,7 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
     - On the last tick, if it would stand on a body, it ends at the first free spot back along the way it came,
       trying five per step, or else at a free spot nearby.
     - The next dash is allowed `cooldown_ticks` after the command of this one, and never while it lasts.
-  - `blow` (optional): an attack that only hits, written as `attack`, without `arrow_speed` and `directions`: what a
+  - `blow` (optional): an attack that only hits, written as `attack`, without `arrow_speed`, `directions` and `arc_degrees`: what a
     `blow` command does (ADR 0041). Without it the actor cannot strike all around.
     - The actor stands for `prepare_ticks`, keeping its order, and then every enemy in `reach` that no wall hides is
       hit once (no friend, see `side`), in the order of the actors: a `blow` event, then the `hit` events. A dashing enemy is missed.
@@ -334,7 +339,7 @@ Cards are named by their place in `table`, from 1. Actor 1 is the hero, and its 
   - `events`: everything that happened in that tick, in order; `[]` means nothing. An event is
     `{"kind": "blow", "actor"}`, `{"kind": "hit", "actor", "target", "damage"}`, `{"kind": "prepare", "actor", "target"}`,
     `{"kind": "heal", "actor", "target", "healing"}` (what the target really got back, above 0),
-    `{"kind": "death", "actor"}`,
+    `{"kind": "death", "actor"}`, `{"kind": "swing", "actor", "target"}`,
     `{"kind": "reaction", "actor", "target", "reaction"}` (the effect, such as `"freeze"`), `{"kind": "stun", "actor"}`, `{"kind": "swap", "actor", "target"}` or
     `{"kind": "find", "actor", "target"}` (the id of the item, worn for the first time: taking back one that was
     left behind in a swap is no find);

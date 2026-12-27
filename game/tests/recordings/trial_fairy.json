@@ -16,9 +16,10 @@
       "max_health": 600,
       "detection": 0.0,
       "attack": {
-        "damage": 10,
-        "reach": 1.5,
-        "cooldown_ticks": 30
+        "damage": 14,
+        "reach": 2.0,
+        "cooldown_ticks": 30,
+        "arc_degrees": 120
       },
       "body_radius": 0.4,
       "picks_up": true,
@@ -48,14 +49,14 @@
       "blow": true
     },
     {
-      "tick": 198,
-      "actor": 1,
-      "attack": 2
-    },
-    {
-      "tick": 318,
+      "tick": 148,
       "actor": 1,
       "attack": 3
+    },
+    {
+      "tick": 298,
+      "actor": 1,
+      "attack": 2
     },
     {
       "tick": 347,
@@ -63,9 +64,22 @@
       "blow": true
     },
     {
-      "tick": 487,
+      "tick": 366,
       "actor": 1,
       "attack": 7
+    },
+    {
+      "tick": 427,
+      "actor": 1,
+      "choose": 2
+    },
+    {
+      "tick": 428,
+      "actor": 1,
+      "move": [
+        9.0,
+        7.0
+      ]
     }
   ],
   "floor": [

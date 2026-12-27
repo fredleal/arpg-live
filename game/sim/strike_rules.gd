@@ -16,6 +16,8 @@ static func use(simulation: Simulation, attacker: SimActor, target: SimActor) ->
 		HealerRules.heal(simulation, attacker, target)
 	elif attacker.attack.arrow_speed > 0.0:
 		ArrowRules.launch(simulation, attacker, target)
+	elif attacker.attack.arc_degrees > 0:
+		ArcRules.swing(simulation, attacker, target)
 	else:
 		land(simulation, attacker, target)
 
