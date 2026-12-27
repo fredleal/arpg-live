@@ -53,6 +53,17 @@ export async function waitForProbe({ page, logs }) {
   return JSON.parse(line.slice(PROBE_LINE.length));
 }
 
+// Calls a function that a scene gave the page (`PageCalls` in the game) and waits until it has answered
+// in `window[answer]`, once the new state is on the screen.
+export async function callScene(page, name, args, answer, timeout) {
+  await page.evaluate(([name, args, answer]) => {
+    window[answer] = null;
+    window[name](...args);
+  }, [name, args, answer]);
+  const state = await page.waitForFunction((answer) => window[answer], answer, { timeout });
+  return JSON.parse(await state.jsonValue());
+}
+
 // `engine` is the browser that Playwright starts: chromium, firefox or webkit.
 export async function openBuild(buildDir, engine = "chromium") {
   // What a check does to the network: it gets the path, and answers with an HTTP status to fail with, "down" to

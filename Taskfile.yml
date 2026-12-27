@@ -354,6 +354,14 @@ tasks:
     cmds:
       - node tools/web/replay-gif.mjs build/web build/evidence/replays {{.RECORDING}}
 
+  film:
+    desc: Make the films of the game again, into docs/media (docs/film.md; needs ffmpeg, once before task setup:browser)
+    deps: [import, setup:web]
+    cmds:
+      - task: export:web
+      - godot --headless --path {{.GAME}} -s res://features/film/film_search.gd -- "{{.ROOT_DIR}}/build/film/plan.json"
+      - node tools/web/film.mjs build/web build/film/plan.json docs/media
+
   preview:publish:
     desc: Publish the preview of a pull request (CI only), PR=<number>
     deps: [setup:web]

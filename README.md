@@ -2,9 +2,9 @@
 
 An isometric action RPG in Godot 4.8, designed and directed by Fred Leal and built by coding agents.
 
-<img src="docs/media/boss_fight.gif" width="480" alt="The hero fights the boss: it strikes all around, then enters its fury">
+![A run of the game: a group of enemies, an item, the boss and the exit](docs/media/film-wide.webp)
 
-*A recorded fight from the tests, drawn by the game itself and sped up.*
+*A robot played this run, and the film was made from its recording ([how](docs/film.md), [upright](docs/media/film-upright.webp)).*
 
 **[▶ Play the current version](https://arpg-live-staging.vercel.app)** in the browser, on a phone or a computer.
 The [last release](https://fredleal.github.io/arpg-live/) is older and may still be the first prototype.
