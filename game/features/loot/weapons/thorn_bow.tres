@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="Item" format=3]
+
+[ext_resource type="Script" path="res://sim/item.gd" id="1_item"]
+[ext_resource type="Script" path="res://sim/attack_stats.gd" id="2_attack"]
+
+[sub_resource type="Resource" id="attack"]
+script = ExtResource("2_attack")
+walk_percent = 80
+walk_ticks = 20
+damage = 8
+reach = 7.0
+cooldown_ticks = 36
+arrow_speed = 14.0
+burst_radius = 1.2
+
+[resource]
+script = ExtResource("1_item")
+title = "Thorn bow"
+attack = SubResource("attack")

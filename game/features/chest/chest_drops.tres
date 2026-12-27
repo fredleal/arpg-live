@@ -6,12 +6,14 @@
 [ext_resource type="Resource" path="res://features/chest/plated_coat.tres" id="plated_coat"]
 [ext_resource type="Resource" path="res://features/chest/winged_charm.tres" id="winged_charm"]
 
+[ext_resource type="Resource" path="res://features/chest/scale_coat.tres" id="scale_coat"]
+[ext_resource type="Resource" path="res://features/chest/boar_tooth.tres" id="boar_tooth"]
 [ext_resource type="Resource" path="res://features/loot/rarity.tres" id="rarity"]
 
 [sub_resource type="Resource" id="keen_blade_entry"]
 script = ExtResource("entry")
 item = ExtResource("keen_blade")
-weight = 1
+weight = 2
 
 [sub_resource type="Resource" id="plated_coat_entry"]
 script = ExtResource("entry")
@@ -23,8 +25,18 @@ script = ExtResource("entry")
 item = ExtResource("winged_charm")
 weight = 1
 
+[sub_resource type="Resource" id="scale_coat_entry"]
+script = ExtResource("entry")
+item = ExtResource("scale_coat")
+weight = 1
+
+[sub_resource type="Resource" id="boar_tooth_entry"]
+script = ExtResource("entry")
+item = ExtResource("boar_tooth")
+weight = 1
+
 [resource]
 script = ExtResource("table")
 nothing = 0
 rarity = ExtResource("rarity")
-entries = Array[ExtResource("entry")]([SubResource("keen_blade_entry"), SubResource("plated_coat_entry"), SubResource("winged_charm_entry")])
+entries = Array[ExtResource("entry")]([SubResource("keen_blade_entry"), SubResource("plated_coat_entry"), SubResource("winged_charm_entry"), SubResource("scale_coat_entry"), SubResource("boar_tooth_entry")])
