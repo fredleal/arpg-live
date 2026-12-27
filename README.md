@@ -13,6 +13,7 @@ game's first screen; code lines are the rules, the core and the features. CI wri
 
 | Merge | Download kB | Draw calls | Nodes | Code lines |
 | --- | ---: | ---: | ---: | ---: |
+| #383<br>12-27 develop | 916.0<br>⚠️ +17.2% | 72<br>⚠️ +9.1% | 260<br>⚠️ +18.2% | 21677<br>⚠️ +17.6% |
 | #321<br>12-27 develop | 781.6<br>⚠️ +33.4% | 66<br>= | 220<br>+2.3% | 18429<br>⚠️ +36.3% |
 | #296<br>12-26 develop | 585.8<br>⚠️ +13.0% | 66<br>⚠️ -5.7% | 215<br>⚠️ -12.6% | 13524<br>⚠️ +14.0% |
 | #270<br>12-25 develop | 518.6<br>+0.0% | 70<br>= | 246<br>= | 11861<br>+0.1% |
