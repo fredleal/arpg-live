@@ -31,7 +31,7 @@ const OUTCOMES: Array[String] = ["ongoing", "won", "lost"]
 ## What the events with an amount call it.
 const AMOUNTS: Dictionary[String, String] = {"hit": "damage", "heal": "healing"}
 ## The events that name only who.
-const ALONE: Array[String] = ["death", "stun", "blow", "burst", "quick"]
+const ALONE: Array[String] = ["death", "stun", "blow", "burst", "quick", "full"]
 ## The hero of an `outcome`.
 const HERO := 1
 
