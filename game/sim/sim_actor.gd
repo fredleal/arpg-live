@@ -3,8 +3,7 @@ extends RefCounted
 ## One actor of the simulation and the order it is following.
 
 enum Order { NONE, MOVE, ATTACK, TAKE, OPEN }
-## What a hunter knows of its prey on a floor with walls: it sees it, or it is on its way to where
-## it last saw it.
+## What a hunter knows of its prey behind walls: it sees it, or walks to where it last saw it.
 enum Memory { NONE, SEES, SEEKS }
 
 var id: int
@@ -181,6 +180,7 @@ func take_modifier(modifier: Modifier) -> void:
 func wear(item: Item) -> Item:
 	var old: Item = worn.get(item.kind)
 	worn[item.kind] = item
+	attack = Item.basic_attack(self) if item.kind == Item.Kind.WEAPON else attack
 	modifiers.set_items(worn.values())
 	_update_maximum_health()
 	return old

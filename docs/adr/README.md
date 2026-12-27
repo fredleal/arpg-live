@@ -64,5 +64,6 @@
 | [0060](0060-charged-attack.md) | Holding the basic attack makes a charged one | Accepted |
 | [0061](0061-skill-bar.md) | Four skills on a bar | Accepted |
 | [0062](0062-chain-and-spin.md) | The chain and the spin of the warrior | Accepted |
+| [0062](0062-class-weapons.md) | A worn weapon can carry its own basic attack | Accepted |
 
 New ADRs copy the structure of an existing one: Status, Date, Context, Decision, Alternatives considered, Rationale.

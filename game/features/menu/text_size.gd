@@ -1,5 +1,5 @@
 class_name TextSize
-## The larger text of the options: every label and button writes larger, also those made later.
+## The larger text of the options: all labels, rich texts and buttons write larger, also new ones.
 ## Only the text grows, not the buttons of a fight: there is no room for larger ones upright.
 
 const SCALE := 1.25
@@ -25,14 +25,15 @@ static func is_large() -> bool:
 
 
 static func _resize(node: Node) -> void:
-	if not (node is Label or node is Button):
+	if not (node is Label or node is Button or node is RichTextLabel):
 		return
 	var control: Control = node
+	var of_size := "normal_font_size" if node is RichTextLabel else "font_size"
 	if not (_large or control.has_meta(META)):
 		return
 	if not control.has_meta(META):
-		control.set_meta(META, control.get_theme_font_size("font_size"))
+		control.set_meta(META, control.get_theme_font_size(of_size))
 	var normal: int = control.get_meta(META)
 	var grows := _large and normal < LARGE_ALREADY
 	var size := roundi(normal * SCALE) if grows else normal
-	control.add_theme_font_size_override("font_size", size)
+	control.add_theme_font_size_override(of_size, size)
