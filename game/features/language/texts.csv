@@ -92,6 +92,11 @@ POTION_HEALS,Heals %d,Cura %d
 Healing potion,Healing potion,Poção de cura
 CONTINUE_RUN,Continue the run,Continuar a partida
 RUN_LEFT,You left a run on this device.,Você deixou uma partida neste aparelho.
+ERASE_PROGRESS,Erase,Apagar
+ERASE_WHICH,Erase the progress of which class?,Apagar o progresso de qual classe?
+ERASE_SURE,"Erase everything of the %s: items, times, wins, next dungeon, opened skills and kept run? This cannot be undone.","Apagar tudo de %s: itens, tempos, vitórias, próxima masmorra, habilidades abertas e partida guardada? Não dá para desfazer."
+ERASE_NO,Keep it,Manter
+ERASE_YES,Erase it,Apagar
 LINK_ENDS_RUN,Playing the seed of the link ends the run you left.,Jogar a semente do link encerra a partida que você deixou.
 PLAY_LINK_SEED,Play the link's seed,Jogar a semente do link
 KEPT_BROKEN,The kept run is broken and was deleted.,A partida guardada está com defeito e foi apagada.

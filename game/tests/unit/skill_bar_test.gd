@@ -47,7 +47,7 @@ func test_the_key_and_the_gamepad_button_of_each_slot_use_its_skill() -> void:
 	var world: World = runner.scene().get_node("World")
 	world.step()
 
-	assert_bool(world.simulation.actor(1).ready_at.has("test_two")).is_true()
+	assert_bool(world.simulation.actor(1).ready_at.has("spin")).is_true()
 
 
 func _key(keycode: Key) -> InputEventKey:

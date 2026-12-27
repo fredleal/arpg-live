@@ -5,8 +5,8 @@ extends CanvasLayer
 
 signal new_dungeon_chosen
 signal seed_chosen(seed_value: int)
-## The player wants to go on with the run of an earlier visit.
-signal kept_run_chosen
+## The player wants to go on with the run of an earlier visit, as this class.
+signal kept_run_chosen(id: String)
 ## The player wants the seed of the link, and with it the end of the kept run.
 signal link_seed_chosen
 ## The player chose who to be. The signal of the run that starts follows.
@@ -15,16 +15,18 @@ signal class_chosen(id: String)
 signal play_chosen
 ## The run goes on.
 signal closed
+## The progress of this class is gone.
+signal erased(id: String)
 
 enum Screen { NONE, TITLE, PAUSE, OPTIONS, SEED, LINK, ABOUT, CHOICE }
 
 ## Where the options are kept.
 var options_path := PlayerSave.PATH
 var screen := Screen.NONE
-## Whether an earlier visit left a run: the title then offers to go on with it.
-var offers_kept_run := false
-## The class of the kept run, or "" when it is not known.
-var kept_class := ""
+## The classes that have a kept run: the title offers to go on with each.
+var kept: Array[String] = []
+## The class that a link starts, whose kept run it would end.
+var link_class := ""
 ## The class of the run that goes on behind the menu, or "" when none has begun.
 var running_class := ""
 ## A key of `texts.csv` that the title says under its name, or "".
@@ -33,10 +35,12 @@ var notice := ""
 var classes := HeroClasses.playable()
 var last_class := ""
 
+## The screen that the options go back to.
+var options_from := Screen.TITLE
+
 var _next_run := NextRun.new(self)
 var _options := GameOptions.new()
-## The screens that the options and the page "About" go back to.
-var _options_from := Screen.TITLE
+## The screen that the page "About" goes back to.
 var _about_from := Screen.OPTIONS
 ## What had the focus in the game, such as the end message.
 var _focus_before: Control
@@ -75,14 +79,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		back()
 
 
-## `?seed=`, `?class=` and `?scene=` go straight to the run.
-static func skips_title(address_query: String) -> bool:
-	return ["seed", "class", "scene"].any(
-		func(key: String) -> bool:
-			return not BrowserAddress.parameter(address_query, key).is_empty()
-	)
-
-
 ## Reads the kept options and applies them.
 func apply_options(address_query: String) -> void:
 	_options = GameOptions.load_from(options_path)
@@ -98,7 +94,7 @@ func open_pause() -> void:
 func back() -> void:
 	match screen:
 		Screen.OPTIONS:
-			show_screen(_options_from)
+			show_screen(options_from)
 		Screen.ABOUT:
 			show_screen(_about_from)
 			_select("About")
@@ -160,15 +156,16 @@ func _fill() -> void:
 			_rows.add_child(pad)
 			_rows.add_button("Back", "BACK", back)
 		Screen.LINK:
-			var go_on_kept := play.bind(kept_run_chosen.emit)
+			var go_on_kept := go_on.bind(link_class)
 			_rows.add_child(LinkQuestion.new(go_on_kept, play.bind(link_seed_chosen.emit)))
 		Screen.ABOUT:
 			AboutPage.fill(_rows, back)
 
 
-## Goes on with the run that the title offers.
-func go_on() -> void:
-	play(kept_run_chosen.emit if offers_kept_run else Callable())
+## Goes on with the run of this class: the one behind the menu, or else the kept one.
+func go_on(id: String) -> void:
+	var is_kept := kept.has(id) and id != running_class
+	play(kept_run_chosen.emit.bind(id) if is_kept else Callable())
 
 
 ## Leaves the title for a run, after `choose` has set it up.
@@ -191,7 +188,7 @@ func keep_options() -> void:
 
 
 func open_options() -> void:
-	_options_from = screen
+	options_from = screen
 	show_screen(Screen.OPTIONS)
 
 
