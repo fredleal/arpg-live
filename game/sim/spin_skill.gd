@@ -1,6 +1,6 @@
 class_name SpinSkill
 extends CommandAbility
-## The second skill of the warrior (ADR 0062): it hits everybody around several times while its
+## The second skill of the warrior (ADR 0064): it hits everybody around several times while its
 ## user may walk, and the last time throws the weak back.
 
 ## Damage of each hit, how far around, the cooldown, and how far whom it throws back.

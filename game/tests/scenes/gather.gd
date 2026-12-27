@@ -1,5 +1,5 @@
 extends "res://tests/scenes/hero.gd"
-## The warrior throws its chain at six weak enemies and spins (ADR 0062). It opens paused at the
+## The warrior throws its chain at six weak enemies and spins (ADR 0064). It opens paused at the
 ## second hit of the spin: tap to go on.
 
 const ENEMY_STATS: ActorStats = preload("res://features/enemy/enemy.tres")

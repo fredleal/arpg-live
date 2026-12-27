@@ -1,6 +1,6 @@
 class_name ChainRules
 extends RefCounted
-## Where a chain goes and whom it pulls (ADR 0062). Walls stop the chain and every pull, which are
+## Where a chain goes and whom it pulls (ADR 0064). Walls stop the chain and every pull, which are
 ## straight lines, so that nobody comes into a wall or through one.
 
 ## Meters between the points of a line that are looked at for a wall.

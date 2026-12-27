@@ -1,6 +1,6 @@
 class_name ChainSkill
 extends CommandAbility
-## The first skill of the warrior (ADR 0062): a chain thrown at a group that pulls it in front of
+## The first skill of the warrior (ADR 0064): a chain thrown at a group that pulls it in front of
 ## the user (`ChainRules`).
 
 ## How far the chain is thrown, its cooldown, and as `burst_radius` how far around its end it pulls.

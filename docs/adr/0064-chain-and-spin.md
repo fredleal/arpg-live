@@ -1,4 +1,4 @@
-# 0062. The chain and the spin of the warrior
+# 0064: The chain and the spin of the warrior
 
 Date: 2026-12-27
 
