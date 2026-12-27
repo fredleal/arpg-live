@@ -21,21 +21,45 @@ func test_the_element_is_that_of_the_blow_of_the_hero_only() -> void:
 	assert_object(simulation.companion.stats).is_same(FAIRY)
 
 
-func test_the_waves_grow_and_end_with_a_boss() -> void:
+func test_the_waves_grow_and_the_boss_waits_in_the_last_room() -> void:
 	var simulation := _set_up(ElementState.Element.WATER)
 
 	var waves := simulation.waves.arenas[0].plan.waves
-	assert_bool(simulation.waves.wins).is_true()
+	var boss := simulation.actor(simulation.exit_guard)
 	assert_int(waves[1].enemies.size()).is_greater(waves[0].enemies.size())
-	assert_object(waves[-1].enemies[0].volley).is_not_null()
+	assert_object(boss.stats.volley).is_not_null()
+	assert_bool(boss.room.has_point(simulation.exit_point)).is_true()
 	assert_object(waves[0].enemies[0].drops).is_null()
 
 
-func test_a_run_is_offered_power_ups_after_waves_and_not_by_the_clock() -> void:
-	var deck := _set_up(ElementState.Element.WATER).power_ups.deck
+func test_a_run_is_offered_power_ups_for_cleared_rooms_only() -> void:
+	var simulation := _set_up(ElementState.Element.WATER)
 
-	assert_bool(deck.after_waves).is_true()
+	var deck := simulation.power_ups.deck
+	assert_bool(deck.after_waves).is_false()
 	assert_array(deck.offer_ticks).is_empty()
+	assert_int(simulation.rewards.heal_percent).is_greater(0)
+
+
+func test_each_floor_has_rooms_with_groups_and_one_that_shuts_on_the_way() -> void:
+	for seed_value in range(1, 21):
+		var dungeon := TrialFloor.make(seed_value)
+
+		assert_int(dungeon.rooms.size()).is_between(6, 8)
+		assert_int(TrialFloor.shut_room(dungeon)).is_greater(0)
+
+
+func test_at_the_start_no_enemy_has_noticed_the_hero() -> void:
+	for seed_value in range(1, 11):
+		var simulation := Simulation.new(seed_value, Trial.bounds())
+		Trial.set_up(simulation, FAIRY, ElementState.Element.WATER)
+		var at := simulation.actor(1).position
+
+		simulation.step()
+
+		assert_bool(RewardRules.is_fighting(simulation)).is_false()
+		assert_vector(simulation.actor(1).position).is_equal(at)
+		assert_int(simulation.waves.arenas.size()).is_equal(1)
 
 
 func test_two_taps_begin_a_run_and_its_end_leads_back_to_the_choice() -> void:

@@ -1,6 +1,7 @@
 # Game design
 
 What the game wants to be, and what has to be proven first. Fred decided the points marked **decided** on Dec 25, 2026.
+Where a point is from a later day, it says so.
 The others are proposals. Rules that already exist are in `docs/scenarios.md`; the reasons behind the code are in
 `docs/adr/`.
 
@@ -11,11 +12,13 @@ charged or burning, and your abilities turn that into a reaction.
 
 ## A run
 
-**Decided:** a dungeon with hordes. The hero explores rooms, as today. Some rooms shut and release waves until all
-enemies are dead. A boss waits at the end.
+**Decided** on Dec 26, after playing the prototype: the player explores rooms with groups of enemies in them, and where
+to fight is a choice. A room that shuts and releases waves is the exception, one per floor. A boss waits at the end.
 
-- The waves of a room are data, and their places come from the seed. A warning on the floor shows where an enemy will arrive.
-- Between waves the player gets a moment to breathe and chooses a power-up.
+- The groups stand in their rooms until they notice the hero. Pillars and walls stop walking and sight.
+- A cleared room gives back some health and offers a power-up, never in the middle of a fight.
+- The waves of the room that shuts are data, and their places come from the seed. A warning on the floor shows where an
+  enemy will arrive.
 - Everything must be readable on a phone held upright, with one thumb to walk and one for the abilities.
 
 ## The companion
@@ -60,7 +63,7 @@ fire possible in the prototype. Bosses feel a reaction for a shorter time, so no
 
 ## What comes first
 
-A prototype in a test scene (`?scene=companion`, #265) with three companions, the six reactions, waves and power-ups.
+A prototype in a test scene (`?scene=companion`, #265) with three companions, the six reactions, one floor and power-ups.
 The published game does not change. Fred plays five minutes with each companion and answers:
 
 1. Did it feel like a different game with each one?
