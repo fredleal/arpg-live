@@ -1,0 +1,150 @@
+[gd_resource type="Resource" script_class="HeroLook" format=3]
+
+[ext_resource type="Script" path="res://features/hero/hero_look.gd" id="look"]
+[ext_resource type="Script" path="res://features/body/body_shape.gd" id="shape"]
+[ext_resource type="Script" path="res://features/body/shape_mesh.gd" id="mesh"]
+[ext_resource type="Material" path="res://features/hero/looks/warrior_skin.tres" id="skin"]
+[ext_resource type="Resource" path="res://features/hero/looks/sleeve.tres" id="sleeve"]
+[ext_resource type="Resource" path="res://features/hero/looks/glove.tres" id="glove"]
+
+[sub_resource type="Resource" id="shield_2"]
+script = ExtResource("shape")
+sides = 8
+bottom = Vector2(0.34, 0.38)
+top = Vector2(0.34, 0.38)
+height = 0.07
+at = Vector3(-0.14, -0.42, -0.1)
+turn = Vector3(-90, 0, 0)
+color = 2
+
+[sub_resource type="Resource" id="shield_3"]
+script = ExtResource("shape")
+sides = 8
+bottom = Vector2(0.27, 0.31)
+top = Vector2(0.25, 0.29)
+height = 0.04
+at = Vector3(-0.14, -0.42, -0.16)
+turn = Vector3(-90, 0, 0)
+
+[sub_resource type="Resource" id="shield_4"]
+script = ExtResource("shape")
+sides = 6
+bottom = Vector2(0.1, 0.1)
+top = Vector2(0.04, 0.04)
+height = 0.08
+at = Vector3(-0.14, -0.42, -0.19)
+turn = Vector3(-90, 0, 0)
+color = 3
+
+[sub_resource type="PrimitiveMesh" id="shield"]
+script = ExtResource("mesh")
+shapes = Array[ExtResource("shape")]([ExtResource("sleeve"), ExtResource("glove"), SubResource("shield_2"), SubResource("shield_3"), SubResource("shield_4")])
+material = ExtResource("skin")
+
+[sub_resource type="Resource" id="rusty_2"]
+script = ExtResource("shape")
+bottom = Vector2(0.025, 0.075)
+top = Vector2(0.02, 0.064)
+height = 0.62
+at = Vector3(0, -0.48, -0.12)
+turn = Vector3(-65, 0, 0)
+color = 7
+
+[sub_resource type="Resource" id="rusty_3"]
+script = ExtResource("shape")
+bottom = Vector2(0.02, 0.064)
+height = 0.18
+at = Vector3(0, -0.218, -0.682)
+turn = Vector3(-65, 0, 0)
+color = 7
+
+[sub_resource type="Resource" id="rusty_4"]
+script = ExtResource("shape")
+bottom = Vector2(0.05, 0.16)
+top = Vector2(0.05, 0.16)
+height = 0.08
+at = Vector3(0, -0.51, -0.07)
+turn = Vector3(-65, 0, 0)
+color = 3
+
+[sub_resource type="PrimitiveMesh" id="rusty"]
+script = ExtResource("mesh")
+shapes = Array[ExtResource("shape")]([ExtResource("sleeve"), ExtResource("glove"), SubResource("rusty_2"), SubResource("rusty_3"), SubResource("rusty_4")])
+material = ExtResource("skin")
+
+[sub_resource type="Resource" id="keen_2"]
+script = ExtResource("shape")
+bottom = Vector2(0.025, 0.14)
+top = Vector2(0.02, 0.119)
+height = 1.15
+at = Vector3(0, -0.48, -0.12)
+turn = Vector3(-65, 0, 0)
+color = 2
+
+[sub_resource type="Resource" id="keen_3"]
+script = ExtResource("shape")
+bottom = Vector2(0.02, 0.119)
+height = 0.18
+at = Vector3(0, 0.006, -1.162)
+turn = Vector3(-65, 0, 0)
+color = 2
+
+[sub_resource type="Resource" id="keen_4"]
+script = ExtResource("shape")
+bottom = Vector2(0.05, 0.32)
+top = Vector2(0.05, 0.32)
+height = 0.08
+at = Vector3(0, -0.51, -0.07)
+turn = Vector3(-65, 0, 0)
+color = 3
+
+[sub_resource type="PrimitiveMesh" id="keen"]
+script = ExtResource("mesh")
+shapes = Array[ExtResource("shape")]([ExtResource("sleeve"), ExtResource("glove"), SubResource("keen_2"), SubResource("keen_3"), SubResource("keen_4")])
+material = ExtResource("skin")
+
+[sub_resource type="Resource" id="great_2"]
+script = ExtResource("shape")
+bottom = Vector2(0.025, 0.13)
+top = Vector2(0.02, 0.111)
+height = 0.95
+at = Vector3(0, -0.48, -0.12)
+turn = Vector3(-65, 0, 0)
+color = 2
+
+[sub_resource type="Resource" id="great_3"]
+script = ExtResource("shape")
+bottom = Vector2(0.02, 0.111)
+height = 0.18
+at = Vector3(0, -0.079, -0.981)
+turn = Vector3(-65, 0, 0)
+color = 2
+
+[sub_resource type="Resource" id="great_4"]
+script = ExtResource("shape")
+bottom = Vector2(0.05, 0.3)
+top = Vector2(0.05, 0.3)
+height = 0.08
+at = Vector3(0, -0.51, -0.07)
+turn = Vector3(-65, 0, 0)
+color = 3
+
+[sub_resource type="PrimitiveMesh" id="great"]
+script = ExtResource("mesh")
+shapes = Array[ExtResource("shape")]([ExtResource("sleeve"), ExtResource("glove"), SubResource("great_2"), SubResource("great_3"), SubResource("great_4")])
+material = ExtResource("skin")
+
+[resource]
+script = ExtResource("look")
+other_arm = SubResource("shield")
+found = Dictionary[String, Mesh]({
+"Rusty sword": SubResource("rusty"),
+"Keen blade": SubResource("keen")
+})
+worn = SubResource("great")
+mark_at = Vector3(0, -0.44, -0.2)
+armor_colors = Dictionary[String, Color]({
+"Padded coat": Color(0.56, 0.36, 0.18, 1),
+"Plated coat": Color(0.72, 0.76, 0.82, 1)
+})
+other_armor = Color(0.45, 0.45, 0.5, 1)

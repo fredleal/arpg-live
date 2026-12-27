@@ -1,8 +1,8 @@
 class_name ClassPicture
 extends Control
-## The picture of a class: its body in a small 3D world of its own, or, until it has one, its colour
-## and its weapon.
+## The picture of a class: its body with its weapon, in a small 3D world of its own.
 
+const BODY: PackedScene = preload("res://features/hero/hero.tscn")
 const SIZE := Vector2(180, 190)
 ## Over the words, where the screen has no height to spare.
 const SHORT := Vector2(180, 130)
@@ -14,24 +14,7 @@ func _init(hero_class: HeroClass) -> void:
 	custom_minimum_size = SIZE
 	size_flags_horizontal = SIZE_SHRINK_CENTER
 	size_flags_vertical = SIZE_SHRINK_CENTER
-	if hero_class.body:
-		_show_body(hero_class)
-	else:
-		_show_colour(hero_class)
-
-
-func _show_colour(hero_class: HeroClass) -> void:
-	var square := ColorRect.new()
-	square.color = hero_class.color
-	square.set_anchors_preset(PRESET_FULL_RECT)
-	add_child(square)
-	var weapon := Label.new()
-	weapon.text = hero_class.weapon.title
-	weapon.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	weapon.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	weapon.set_anchors_preset(PRESET_FULL_RECT)
-	weapon.add_theme_font_size_override("font_size", 32)
-	add_child(weapon)
+	_show_body(hero_class)
 
 
 func _show_body(hero_class: HeroClass) -> void:
@@ -43,9 +26,8 @@ func _show_body(hero_class: HeroClass) -> void:
 	view.own_world_3d = true
 	view.transparent_bg = true
 	frame.add_child(view)
-	var body: Node3D = hero_class.body.instantiate()
-	if body is Hero and hero_class.holds_blade:
-		(body.get_node("Pose/ArmRight") as MeshInstance3D).mesh = (body as Hero).sword_arm
+	var body: Hero = BODY.instantiate()
+	body.dress(hero_class.look)
 	body.rotation_degrees.y = TURN
 	view.add_child(body)
 	_look_at_body(view)

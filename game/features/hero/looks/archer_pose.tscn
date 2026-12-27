@@ -1,0 +1,219 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://features/body/body_pose.gd" id="pose"]
+[ext_resource type="Resource" path="res://features/hero/looks/archer_moves.tres" id="moves"]
+[ext_resource type="Material" path="res://features/hero/looks/archer_skin.tres" id="skin"]
+[ext_resource type="Script" path="res://features/body/body_shape.gd" id="shape"]
+[ext_resource type="Script" path="res://features/body/shape_mesh.gd" id="mesh"]
+
+[sub_resource type="Resource" id="body_0"]
+script = ExtResource("shape")
+sides = 6
+bottom = Vector2(0.19, 0.14)
+top = Vector2(0.13, 0.1)
+height = 0.24
+at = Vector3(0, 0.6, 0)
+
+[sub_resource type="Resource" id="body_1"]
+script = ExtResource("shape")
+bottom = Vector2(0.13, 0.1)
+top = Vector2(0.24, 0.14)
+height = 0.44
+at = Vector3(0, 0.82, 0)
+
+[sub_resource type="Resource" id="body_2"]
+script = ExtResource("shape")
+bottom = Vector2(0.15, 0.12)
+top = Vector2(0.15, 0.12)
+height = 0.07
+at = Vector3(0, 0.82, 0)
+color = 4
+
+[sub_resource type="Resource" id="body_3"]
+script = ExtResource("shape")
+sides = 6
+bottom = Vector2(0.12, 0.12)
+top = Vector2(0.12, 0.12)
+height = 0.24
+at = Vector3(0, 1.26, -0.03)
+color = 1
+
+[sub_resource type="Resource" id="body_4"]
+script = ExtResource("shape")
+sides = 6
+bottom = Vector2(0.2, 0.15)
+top = Vector2(0.18, 0.17)
+height = 0.3
+at = Vector3(0, 1.24, 0.07)
+color = 3
+
+[sub_resource type="Resource" id="body_5"]
+script = ExtResource("shape")
+sides = 6
+bottom = Vector2(0.19, 0.21)
+height = 0.42
+at = Vector3(0, 1.49, -0.02)
+turn = Vector3(32, 0, 0)
+color = 3
+
+[sub_resource type="Resource" id="body_6"]
+script = ExtResource("shape")
+sides = 6
+bottom = Vector2(0.27, 0.19)
+top = Vector2(0.14, 0.13)
+height = 0.14
+at = Vector3(0, 1.18, 0.03)
+color = 3
+
+[sub_resource type="Resource" id="body_7"]
+script = ExtResource("shape")
+bottom = Vector2(0.08, 0.07)
+top = Vector2(0.1, 0.09)
+height = 0.6
+at = Vector3(0.02, 0.72, 0.22)
+turn = Vector3(12, 0, -24)
+color = 4
+
+[sub_resource type="Resource" id="body_8"]
+script = ExtResource("shape")
+bottom = Vector2(0.08, 0.03)
+top = Vector2(0.1, 0.04)
+height = 0.16
+at = Vector3(0.28, 1.3, 0.34)
+turn = Vector3(12, 0, -24)
+color = 7
+
+[sub_resource type="PrimitiveMesh" id="body"]
+script = ExtResource("mesh")
+shapes = Array[ExtResource("shape")]([SubResource("body_0"), SubResource("body_1"), SubResource("body_2"), SubResource("body_3"), SubResource("body_4"), SubResource("body_5"), SubResource("body_6"), SubResource("body_7"), SubResource("body_8")])
+material = ExtResource("skin")
+
+[sub_resource type="Resource" id="bow_0"]
+script = ExtResource("shape")
+bottom = Vector2(0.055, 0.055)
+top = Vector2(0.085, 0.085)
+height = 0.56
+at = Vector3(0, -0.56, 0)
+
+[sub_resource type="Resource" id="bow_1"]
+script = ExtResource("shape")
+bottom = Vector2(0.057, 0.057)
+top = Vector2(0.057, 0.057)
+height = 0.2
+at = Vector3(0.06, -0.601, 0.062)
+turn = Vector3(-50.555, 0, 37.132)
+color = 4
+
+[sub_resource type="Resource" id="bow_2"]
+script = ExtResource("shape")
+bottom = Vector2(0.045, 0.045)
+top = Vector2(0.045, 0.045)
+height = 0.386
+at = Vector3(-0.024, -0.53, -0.025)
+turn = Vector3(-39.121, 0, 21.962)
+color = 5
+
+[sub_resource type="Resource" id="bow_3"]
+script = ExtResource("shape")
+bottom = Vector2(0.045, 0.045)
+top = Vector2(0.036, 0.036)
+height = 0.41
+at = Vector3(-0.169, -0.252, -0.251)
+turn = Vector3(-30.181, 0, 6.539)
+color = 5
+
+[sub_resource type="Resource" id="bow_4"]
+script = ExtResource("shape")
+bottom = Vector2(0.045, 0.045)
+top = Vector2(0.045, 0.045)
+height = 0.386
+at = Vector3(0.024, -0.57, 0.025)
+turn = Vector3(112.582, 0, -50.672)
+color = 5
+
+[sub_resource type="Resource" id="bow_5"]
+script = ExtResource("shape")
+bottom = Vector2(0.045, 0.045)
+top = Vector2(0.036, 0.036)
+height = 0.41
+at = Vector3(0.323, -0.664, 0.251)
+turn = Vector3(85.766, 0, -59.945)
+color = 5
+
+[sub_resource type="Resource" id="bow_6"]
+script = ExtResource("shape")
+bottom = Vector2(0.014, 0.014)
+top = Vector2(0.014, 0.014)
+height = 1.48
+at = Vector3(0.678, -0.649, 0.456)
+turn = Vector3(-50.555, 0, 37.132)
+color = 7
+
+[sub_resource type="PrimitiveMesh" id="bow"]
+script = ExtResource("mesh")
+shapes = Array[ExtResource("shape")]([SubResource("bow_0"), SubResource("bow_1"), SubResource("bow_2"), SubResource("bow_3"), SubResource("bow_4"), SubResource("bow_5"), SubResource("bow_6")])
+material = ExtResource("skin")
+
+[sub_resource type="Resource" id="arm_0"]
+script = ExtResource("shape")
+bottom = Vector2(0.055, 0.055)
+top = Vector2(0.085, 0.085)
+height = 0.56
+at = Vector3(0, -0.56, 0)
+
+[sub_resource type="Resource" id="arm_1"]
+script = ExtResource("shape")
+bottom = Vector2(0.06, 0.06)
+top = Vector2(0.055, 0.055)
+height = 0.1
+at = Vector3(0, -0.64, 0)
+color = 4
+
+[sub_resource type="PrimitiveMesh" id="arm"]
+script = ExtResource("mesh")
+shapes = Array[ExtResource("shape")]([SubResource("arm_0"), SubResource("arm_1")])
+material = ExtResource("skin")
+
+[sub_resource type="Resource" id="leg_0"]
+script = ExtResource("shape")
+bottom = Vector2(0.055, 0.055)
+top = Vector2(0.075, 0.075)
+height = 0.5
+at = Vector3(0, -0.5, 0)
+color = 4
+
+[sub_resource type="Resource" id="leg_1"]
+script = ExtResource("shape")
+bottom = Vector2(0.075, 0.15)
+top = Vector2(0.065, 0.09)
+height = 0.12
+at = Vector3(0, -0.6, -0.05)
+color = 3
+
+[sub_resource type="PrimitiveMesh" id="leg"]
+script = ExtResource("mesh")
+shapes = Array[ExtResource("shape")]([SubResource("leg_0"), SubResource("leg_1")])
+material = ExtResource("skin")
+
+[node name="Pose" type="Node3D"]
+script = ExtResource("pose")
+moves = ExtResource("moves")
+
+[node name="Body" type="MeshInstance3D" parent="."]
+mesh = SubResource("body")
+
+[node name="ArmLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.643, 0.766, 0, -0.604, 0.507, -0.616, -0.472, 0.396, 0.788, -0.3, 1.18, 0)
+mesh = SubResource("bow")
+
+[node name="ArmRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.978, -0.208, 0, 0.203, 0.957, -0.208, 0.043, 0.203, 0.978, 0.3, 1.18, 0)
+mesh = SubResource("arm")
+
+[node name="LegLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.11, 0.6, 0)
+mesh = SubResource("leg")
+
+[node name="LegRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.11, 0.6, 0)
+mesh = SubResource("leg")
