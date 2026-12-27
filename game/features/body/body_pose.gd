@@ -18,6 +18,7 @@ const TURN := PI / 12
 
 @export var moves: BodyMoves
 
+var flash := BodyFlash.new()
 var _world: World
 var _actor_id: int
 ## Another actor under the same id means another run.
@@ -30,7 +31,6 @@ var _died_at := -1
 ## On the floor, in the world: toward whom it attacks and away from who hit it.
 var _toward: Vector2
 var _away: Vector2
-var _flash := BodyFlash.new()
 ## Which way it looks and which way it is turning to, as angles in the world.
 var _facing: float
 var _look: float
@@ -48,7 +48,7 @@ func show_actor(world: World, actor_id: int) -> void:
 	_keep_actor()
 	var moment := _moment()
 	transform = moves.pose(moment)
-	_flash.show_on(self, moment.hit_age)
+	flash.show_on(self, moment.hit_age)
 	_move_limbs(moment)
 
 

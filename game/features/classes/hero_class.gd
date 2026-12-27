@@ -10,8 +10,8 @@ extends Resource
 @export var weapon: Weapon
 ## The commands of its skills, in the order of the bar.
 @export var skills: Array[String]
-## Whether it is drawn with a blade before it wears any weapon.
-@export var holds_blade: bool
+## Its shape, its weapon and its colors.
+@export var look: HeroLook
 
 
 func id() -> String:

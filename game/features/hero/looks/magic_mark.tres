@@ -1,0 +1,26 @@
+[gd_resource type="PrimitiveMesh" format=3]
+
+[ext_resource type="Script" path="res://features/body/body_shape.gd" id="shape"]
+[ext_resource type="Script" path="res://features/body/shape_mesh.gd" id="mesh"]
+
+[sub_resource type="StandardMaterial3D" id="glow"]
+shading_mode = 0
+albedo_color = Color(0.25, 0.6, 1, 1)
+
+[sub_resource type="Resource" id="mark_0"]
+script = ExtResource("shape")
+bottom = Vector2(0.001, 0.001)
+top = Vector2(0.08, 0.08)
+height = 0.104
+at = Vector3(0, -0.104, 0)
+
+[sub_resource type="Resource" id="mark_1"]
+script = ExtResource("shape")
+bottom = Vector2(0.08, 0.08)
+height = 0.104
+at = Vector3(0, 0, 0)
+
+[resource]
+script = ExtResource("mesh")
+shapes = Array[ExtResource("shape")]([SubResource("mark_0"), SubResource("mark_1")])
+material = SubResource("glow")
