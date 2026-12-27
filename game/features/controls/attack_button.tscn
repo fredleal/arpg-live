@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://features/controls/attack_button.gd" id="1_attack"]
+[ext_resource type="PackedScene" path="res://features/skill/skill_button.tscn" id="2_button"]
+
+[node name="Attack" type="CanvasLayer"]
+script = ExtResource("1_attack")
+
+[node name="Button" parent="." instance=ExtResource("2_button")]
+offset_left = -168.0
+offset_top = -168.0
+offset_right = -16.0
+offset_bottom = -16.0
+title = "ATTACK"

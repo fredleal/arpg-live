@@ -68,13 +68,22 @@ func release(input: StringName = &"") -> void:
 		orders.attack(target.id)
 
 
+## Toward the group near where the player points: the right stick, the walk or the enemy of the
+## press. Without any, toward the nearest group.
 func _way(target: SimActor) -> Vector2:
-	var pushed := action.heading()
-	if not pushed.is_zero_approx():
-		return pushed
-	if target == null:
-		return hero.looks()
-	return orders.hero().position.direction_to(target.position)
+	var pointed := action.aim()
+	if pointed == Vector2.ZERO:
+		pointed = action.heading()
+	var holder := orders.hero()
+	if pointed == Vector2.ZERO and target != null:
+		pointed = holder.position.direction_to(target.position)
+	if holder.stats.heavy != null:
+		var simulation := orders.world.simulation
+		var reach := holder.reach(holder.stats.heavy)
+		var at := AimRules.point(simulation, holder, pointed, reach, HeroOrders.AIM_RADIUS)
+		if at != Vector2.INF:
+			return holder.position.direction_to(at)
+	return pointed if pointed != Vector2.ZERO else hero.looks()
 
 
 ## A weapon whose press is gone, in a run that was left or let go while a power-up was chosen, is

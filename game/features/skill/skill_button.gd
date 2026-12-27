@@ -4,6 +4,8 @@ extends Control
 ## touch of any finger, so that it also works while another one holds the floor.
 
 signal pressed
+## The press is over. `drag` is how far the finger or the mouse moved since, in screen units.
+signal let_go(drag: Vector2)
 
 const BACK := Color(0, 0, 0, 0.55)
 const READY := Color(0.3, 0.75, 1)
@@ -13,6 +15,7 @@ const RING := 8.0
 const FULL := Color(1, 0.8, 0.25)
 const DIMMED := Color(1, 1, 1, 0.3)
 const KEY_SIZE := 24
+const NOBODY := -2
 
 ## The key of the text on it (`texts.csv`).
 @export var title: String
@@ -27,12 +30,34 @@ var locked := false
 ## Whether it has no clock and fills instead.
 var fills := false
 
+## The finger that holds it, -1 for the mouse or `NOBODY`, and where it went down.
+var _finger := NOBODY
+var _from: Vector2
+
 
 ## The GUI gives a touch of any finger to the control on top, so a panel over the button keeps it.
 func _gui_input(event: InputEvent) -> void:
+	var touch := event as InputEventScreenTouch
+	var finger := touch.index if touch != null else -1
 	if is_press(event):
+		_finger = finger
+		_from = event.position
 		pressed.emit()
 		accept_event()
+	elif _is_release(event) and finger == _finger:
+		_finger = NOBODY
+		let_go.emit(event.position - _from)
+		accept_event()
+
+
+static func _is_release(event: InputEvent) -> bool:
+	var touch := event as InputEventScreenTouch
+	if touch != null:
+		return not touch.pressed
+	var click := event as InputEventMouseButton
+	if click == null or click.device == InputEvent.DEVICE_ID_EMULATION:
+		return false
+	return click.button_index == MOUSE_BUTTON_LEFT and not click.pressed
 
 
 ## Whether a finger or the mouse goes down. A touch also arrives as an emulated click, which the
