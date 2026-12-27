@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="DungeonRules" format=3]
+
+[ext_resource type="Script" path="res://sim/dungeon_rules.gd" id="rules"]
+[ext_resource type="Resource" path="res://features/enemy/enemy.tres" id="g"]
+[ext_resource type="Resource" path="res://features/boss/boss.tres" id="B"]
+
+[resource]
+script = ExtResource("rules")
+size = 63
+cells = 4
+rooms_min = 7
+rooms_max = 8
+room_side_min = 11
+room_side_max = 13
+corridor_width = 2
+plain_weight = 0
+pillars_weight = 3
+cut_corners_weight = 1
+inner_wall_weight = 3
+l_shape_weight = 1
+enemies_min = 10
+enemies_max = 10
+enemy = ExtResource("g")
+boss = ExtResource("B")
+chest_percent = 0

@@ -37,7 +37,7 @@ static func pick_up(simulation: Simulation) -> void:
 	# Most ticks: the run pays for loot only while something lies on the floor.
 	if simulation.floor_items.is_empty():
 		return
-	for each: SimActor in simulation.actors():
+	for each: SimActor in simulation.near.living:
 		if each.stats.picks_up and not each.health.is_dead():
 			_wear_under(simulation, each)
 

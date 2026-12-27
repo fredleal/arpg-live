@@ -1,0 +1,23 @@
+{
+  "name": "A cleared room gives back health once no enemy is after the hero",
+  "seed": 1,
+  "bounds": [0, 0, 20, 3],
+  "floor": ["....................", "....................", "...................."],
+  "ticks": 200,
+  "actors": [
+    {"position": [1.5, 1.5], "speed": 4, "max_health": 100, "detection": 0,
+     "attack": {"damage": 50, "reach": 1.2, "cooldown_ticks": 60}},
+    {"position": [2.5, 1.5], "speed": 4, "max_health": 50, "detection": 0, "hunts": 1,
+     "attack": {"damage": 0, "reach": 1, "cooldown_ticks": 60}},
+    {"position": [1.5, 2.5], "speed": 1, "max_health": 10, "detection": 9, "hunts": 1,
+     "attack": {"damage": 30, "reach": 1, "cooldown_ticks": 600}}
+  ],
+  "rewards": {"heal_percent": 20, "rooms": [[2]]},
+  "commands": [{"tick": 1, "actor": 1, "attack": 2}, {"tick": 100, "actor": 1, "attack": 3}],
+  "expect": [
+    {"tick": 99, "actor": 2, "health": 0},
+    {"tick": 99, "actor": 1, "health": 70},
+    {"tick": 199, "actor": 3, "health": 0},
+    {"tick": 199, "actor": 1, "health": 90}
+  ]
+}

@@ -35,6 +35,10 @@ static func tends(simulation: Simulation, healer: SimActor) -> bool:
 ## Another healer may have been faster: a heal that gives nothing did not happen.
 static func heal(simulation: Simulation, healer: SimActor, friend: SimActor) -> void:
 	var given := friend.health.heal(healer.attack.healing)
+	var companion := healer.stats as CompanionStats
+	if companion != null:
+		var spilled := healer.attack.healing - given
+		friend.shield = mini(friend.shield + spilled, companion.shield_limit)
 	if given > 0:
 		simulation.events.append(SimEvent.new(SimEvent.Kind.HEAL, healer.id, friend.id, given))
 
@@ -48,9 +52,10 @@ static func _is_hurt(friend: SimActor) -> bool:
 static func _neediest(simulation: Simulation, healer: SimActor, meters: float) -> SimActor:
 	var found: SimActor = null
 	var most := -1
-	for each: SimActor in simulation.targets_of(healer.id):
+	for each: SimActor in simulation.near.living:
 		var lost := each.health.maximum - each.health.current
-		if lost <= most or not AttackRules.same_side(healer, each):
+		var other := each != healer and not each.health.is_dead()
+		if not other or lost <= most or not AttackRules.same_side(healer, each):
 			continue
 		# The line of sight last: it is the costly part.
 		var near := AttackRules.is_in_reach(healer.position, each.position, meters)

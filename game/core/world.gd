@@ -53,6 +53,13 @@ func start(bounds: Rect2, seed_value: int = 0) -> void:
 	history.clear()
 
 
+## Goes on with a run that was begun before (`Snapshot`).
+func resume(left: Simulation) -> void:
+	start(Rect2())
+	simulation = left
+	history.tick = left.tick_count
+
+
 ## The command takes effect on the next tick. A playback ignores it.
 func send(command: SimCommand) -> void:
 	if _playback == null:
@@ -96,7 +103,9 @@ func play(data: Dictionary) -> PackedStringArray:
 func open(data: Dictionary) -> PackedStringArray:
 	var check := DataCheck.new()
 	var run := Recording.read(data, check)
-	var drawn := simulation.actors().filter(func(each: SimActor) -> bool: return not each.added)
+	var drawn := simulation.actors().filter(
+		func(each: SimActor) -> bool: return not each.added and each.first_tick == 0
+	)
 	var count := run.simulation.actors().size()
 	var fits := drawn.is_empty() or count == drawn.size() or (opens_any_run and count > 0)
 	if check.errors.is_empty() and not fits:
@@ -146,7 +155,9 @@ func _step_live() -> void:
 		record()
 	var commands := _commands
 	_commands = []
-	if not _record.is_empty():
-		for command in commands:
-			Recording.add_command(_record, simulation.tick_count + 1, command)
+	var before := simulation.tick_count
 	simulation.step(commands)
+	# While a power-up is chosen no tick goes by, and all that was asked has been ignored.
+	if not _record.is_empty() and simulation.tick_count > before:
+		for command in commands:
+			Recording.add_command(_record, simulation.tick_count, command)

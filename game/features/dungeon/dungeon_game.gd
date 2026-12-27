@@ -1,4 +1,4 @@
-extends Node3D
+extends DungeonViews
 ## The published game: the hero fights down the floors of a seed to the exit of the last one. On the
 ## web, `?seed=<number>` chooses the run.
 
@@ -7,40 +7,18 @@ var save_path := PlayerSave.PATH
 ## Whether the published game begins on its title. Other tests of the game turn it off.
 var shows_title := true
 
-var _hero_id: int
 var _progress: DungeonProgress
-var _descent: DungeonDescent
 ## The run that `start` began, until it is won: no other run counts, such as an opened situation.
 var _own: Simulation
-## The run that is drawn. Opening a situation replaces the one of the world.
-var _shown: Simulation
-var _tally: RunTally
 ## Where best times are kept, also with `?seed=`, or "" when they are not.
 var _times_path := ""
-var _new_best := false
+## Null in the test scenes made of the game.
+var _keeper: RunKeeper
 
-@onready var _world: World = $World
-@onready var _view: FloorView = $FloorView
-@onready var _looks: DungeonLookView = $Looks
-@onready var _hero: Hero = $Hero
-@onready var _marker: DestinationMarker = $DestinationMarker
-@onready var _bodies: DungeonBodies = $Bodies
-@onready var _exit: ExitMarker = $ExitMarker
-@onready var _minimap: Minimap = $Minimap
-@onready var _orders: HeroOrders = $HeroOrders
-@onready var _pointer: PointerMove = $PointerMove
-@onready var _effects: CombatEffects = $CombatEffects
-@onready var _action: ActionMove = $ActionMove
 @onready var _seed_label: Label = $Hud/Seed
 @onready var _floor_label: Label = $Hud/Floor
 @onready var _hud: FightHud = $Hud
-@onready var _sounds: FightSounds = $FightSounds
-@onready var _loot: LootView = $LootView
-@onready var _summary: RunSummary = $Hud/Summary
 @onready var _menu: GameMenu = $Menu
-@onready var _chests: ChestView = $ChestView
-@onready var _light: DungeonLight = $DungeonLight
-@onready var _torches: TorchView = $Torches
 
 
 func _ready() -> void:
@@ -58,6 +36,9 @@ func _ready() -> void:
 	_times_path = save_path if published else ""
 	($Hints as Hints).path = _times_path
 	_progress = DungeonProgress.open(query, _times_path)
+	if published:
+		_keeper = RunKeeper.new(_world, save_path)
+		add_child(_keeper)
 	start(_progress.seed_value)
 	# Test scenes made of the game keep `Esc` for the way back to their menu.
 	if published:
@@ -85,6 +66,8 @@ func start(seed_value: int, floor_number: int = 1) -> void:
 	_descent = DungeonDescent.new(seed_value)
 	_descent.rules.floor_number = floor_number
 	_show_floor(_descent.enter(_world, _progress.worn))
+	if _keeper:
+		_keeper.begin(_descent, _progress.is_chosen(), _progress.worn)
 
 
 ## Goes on down, if the floor that is played leads there.
@@ -111,8 +94,17 @@ func _set_up_menu(query: String) -> void:
 	# A press held since before the pause is over.
 	_menu.closed.connect(_pointer.release)
 	_menu.closed.connect(_action.release)
+	_keeper.chosen.connect(_on_kept_run)
+	_keeper.offer(_menu)
 	if shows_title and not GameMenu.skips_title(query):
 		_menu.show_screen(GameMenu.Screen.TITLE)
+
+
+func _on_kept_run(kept: KeptRun) -> void:
+	_progress = DungeonProgress.resume(kept.seed_value, kept.chosen, kept.worn, save_path)
+	_descent = DungeonDescent.new(kept.seed_value)
+	_show_floor(_keeper.go_on(_descent, kept))
+	_minimap.remember(kept.places)
 
 
 func _on_new_dungeon() -> void:
@@ -161,33 +153,3 @@ func _show_state() -> void:
 		result = Outcome.Result.ONGOING
 	_hud.show_result(result)
 	_summary.follow(result, _tally, _world.simulation.seed_value, _times_path, _new_best)
-
-
-func _show_run() -> void:
-	_shown = _world.simulation
-	_tally = _descent.tally_of(_shown, _hero_id)
-	_new_best = false
-	_summary.hide()
-	# A press that was still held when the last run ended must not move the new hero.
-	_pointer.release()
-	_action.release()
-	_hero.follow(_world, _hero_id)
-	_marker.follow(_world, _hero_id)
-	_view.follow(_world, _hero_id)
-	_looks.show_look(_shown)
-	_bodies.show_run(_world, _hero_id)
-	_minimap.exit = _exit.show_run(_shown)
-	_minimap.follow(_world, _hero_id)
-	_sounds.follow(_world, _hero_id)
-	_sounds.goes_on = _shown == _descent.simulation and not _descent.rules.is_last()
-	_loot.follow(_world, _hero_id)
-	_chests.follow(_world, _hero_id)
-	_show_light()
-
-
-## The bodies glow, so that they stand out also far from a torch. A run of another scene has no
-## rooms here, and so it may get few torches or none.
-func _show_light() -> void:
-	_torches.show_floor(_view.map(), _descent.rooms_of(_shown), _shown.seed_value)
-	for bodies: Node in [_hero, _bodies, _chests]:
-		Glow.on(bodies)

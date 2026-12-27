@@ -188,6 +188,18 @@ tasks:
     cmds:
       - node tools/web/compare.mjs "{{.BEFORE}}" "{{.AFTER}}" build/screens/changes
 
+  golden:
+    desc: Fail if a chosen scene looks different from its approved pictures (docs/golden.md; once before, task setup:browser)
+    deps: [import, setup:web]
+    cmds:
+      - scripts/golden.sh check
+
+  golden:accept:
+    desc: Make the current look of the chosen scenes the approved one (docs/golden.md)
+    deps: [import, setup:web]
+    cmds:
+      - scripts/golden.sh accept
+
   measure:
     desc: Measure size, drawing, code, rules and start time into build/metrics.json (docs/metrics.md; once before, task setup:browser)
     deps: [import, setup:web]
@@ -196,10 +208,17 @@ tasks:
       - scripts/measure.sh
 
   metrics:compare:
-    desc: Measure a pull request and its base into build/metrics-out/comment.md (CI only)
+    desc: Measure a pull request and its base into build/metrics-out/comment.md, fail if it got heavier (CI only)
     deps: [setup:web]
     cmds:
       - scripts/metrics.sh compare
+
+  metrics:noise:
+    desc: Compare the commit with itself, RUNS=<how many> (10), against the limits of the speed gate (docs/metrics.md)
+    vars:
+      RUNS: '{{.RUNS | default 10}}'
+    cmds:
+      - scripts/metrics.sh noise "{{.RUNS}}"
 
   metrics:collect:
     desc: Measure one merge into build/metrics-out/metrics.json (CI only)
@@ -334,6 +353,14 @@ tasks:
       RECORDING: '{{.RECORDING | default (printf "%s/tests/recordings/*.json" .GAME)}}'
     cmds:
       - node tools/web/replay-gif.mjs build/web build/evidence/replays {{.RECORDING}}
+
+  film:
+    desc: Make the films of the game again, into docs/media (docs/film.md; needs ffmpeg, once before task setup:browser)
+    deps: [import, setup:web]
+    cmds:
+      - task: export:web
+      - godot --headless --path {{.GAME}} -s res://features/film/film_search.gd -- "{{.ROOT_DIR}}/build/film/plan.json"
+      - node tools/web/film.mjs build/web build/film/plan.json docs/media
 
   preview:publish:
     desc: Publish the preview of a pull request (CI only), PR=<number>

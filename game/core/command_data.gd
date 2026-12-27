@@ -15,7 +15,9 @@ const KINDS: Array[String] = [
 	"teleport",
 	"add",
 	"drink",
-	"blow"
+	"blow",
+	"choose",
+	"quick"
 ]
 ## The commands that are written as `true`.
 const FLAGS: Dictionary[SimCommand.Kind, String] = {
@@ -23,6 +25,7 @@ const FLAGS: Dictionary[SimCommand.Kind, String] = {
 	SimCommand.Kind.KILL: "kill",
 	SimCommand.Kind.DRINK: "drink",
 	SimCommand.Kind.BLOW: "blow",
+	SimCommand.Kind.QUICK: "quick",
 }
 
 
@@ -47,10 +50,13 @@ static func write(command: SimCommand) -> Dictionary:
 	var data := {"actor": command.actor}
 	var point := [command.point.x, command.point.y]
 	match command.kind:
-		SimCommand.Kind.HEAL, SimCommand.Kind.KILL, SimCommand.Kind.DRINK, SimCommand.Kind.BLOW:
-			data[FLAGS[command.kind]] = true
+		_ when FLAGS.has(command.kind):
+			# Only a blow can have an aim.
+			data[FLAGS[command.kind]] = point if command.aimed else true
 		SimCommand.Kind.DASH:
 			data["dash"] = point
+		SimCommand.Kind.CHOOSE:
+			data["choose"] = command.target
 		SimCommand.Kind.INVINCIBLE:
 			data["invincible"] = command.on
 		SimCommand.Kind.TELEPORT:
@@ -73,15 +79,27 @@ static func _read_order(
 	match kind:
 		"move":
 			return SimCommand.move(actor, check.point(data, kind, where))
-		"attack":
-			return SimCommand.attack(actor, check.integer(data, kind, where))
-		"take", "open":
-			var make := SimCommand.take if kind == "take" else SimCommand.open
+		"attack", "take", "open", "choose":
+			var make: Callable = {
+				"attack": SimCommand.attack,
+				"take": SimCommand.take,
+				"open": SimCommand.open,
+				"choose": SimCommand.choose,
+			}[kind]
 			return make.call(actor, check.integer(data, kind, where))
 		"dash", "teleport":
 			return _read_pointed(kind, actor, data, where, check)
 		"invincible":
 			return SimCommand.invincible(actor, check.boolean(data, kind, where))
+	return _read_flag(kind, actor, data, where, check)
+
+
+## The commands written as `true`, and a blow with its aim.
+static func _read_flag(
+	kind: String, actor: int, data: Dictionary, where: String, check: DataCheck
+) -> SimCommand:
+	if kind == "blow" and data[kind] is Array:
+		return SimCommand.cast(actor, check.point(data, kind, where))
 	if not (data[kind] is bool and data[kind]):
 		check.fail(where, "'%s' must be true" % kind)
 	var plain := {
@@ -89,6 +107,7 @@ static func _read_order(
 		"kill": SimCommand.kill,
 		"drink": SimCommand.drink,
 		"blow": SimCommand.blow,
+		"quick": SimCommand.quick,
 	}
 	return plain[kind].call(actor)
 

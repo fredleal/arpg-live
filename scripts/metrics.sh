@@ -2,6 +2,8 @@
 # The numbers of merges and of pull requests in CI (docs/metrics.md).
 # Usage: scripts/metrics.sh compare   in a checkout of the merge commit of a pull request and its parents, writes
 #                                     build/metrics-out/comment.md. Run it through `task metrics:compare`.
+#                                     It fails when the speed gate does (tools/measure/gate.mjs).
+#        scripts/metrics.sh noise <runs>  compares the commit with itself. Run it through `task metrics:noise`.
 #        scripts/metrics.sh save      saves build/metrics-out/metrics.json on the branch `metrics`.
 #                                     Needs GH_TOKEN, GITHUB_REPOSITORY, GITHUB_SHA and GITHUB_REF_NAME.
 set -euo pipefail
@@ -47,7 +49,30 @@ compare() {
   fi
   versions HEAD^1 .
   node "$report" comment build/base/build/metrics.json build/metrics.json "$bench" >"$out/comment.md"
+  gate "$bench"
+}
+
+# The speed gate. Its verdict goes under the numbers, and it fails when something grew past its limit.
+gate() { # <result of the benchmark>
+  local accepted status=0
+  mapfile -t accepted < <(git diff --name-only --diff-filter=AM HEAD^1 HEAD -- 'docs/growth/*.json')
+  node tools/measure/gate.mjs build/base/build/metrics.json build/metrics.json "$1" "${accepted[@]}" \
+    >"$out/gate.md" || status=$?
+  printf '\n%s\n' "$(cat "$out/gate.md")" >>"$out/comment.md"
   cat "$out/comment.md"
+  [ "$status" = 0 ] || echo "::error::The speed gate failed: see what grew above."
+  return "$status"
+}
+
+# Runs of one and the same commit, to see that the limits are wider than the noise of this machine.
+noise() { # <how many>
+  rm -rf build/noise
+  mkdir -p build/noise
+  for run in $(seq "$1"); do
+    task bench BASE=HEAD
+    cp build/bench/result.json "build/noise/$run.json"
+  done
+  node tools/measure/noise.mjs build/noise/*.json
 }
 
 entries=build/metrics-branch
@@ -107,6 +132,7 @@ save() {
 case "${1:-}" in
   compare) compare ;;
   save) save ;;
+  noise) noise "$2" ;;
   versions) versions "$2" "$3" ;;
-  *) echo "Usage: $0 compare | save | versions <base> <head folder>" >&2; exit 2 ;;
+  *) echo "Usage: $0 compare | noise <runs> | save | versions <base> <head folder>" >&2; exit 2 ;;
 esac

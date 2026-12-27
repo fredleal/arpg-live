@@ -1,0 +1,1889 @@
+{
+  "seed": 1,
+  "bounds": [
+    0.0,
+    0.0,
+    63.0,
+    63.0
+  ],
+  "actors": [
+    {
+      "position": [
+        23.5,
+        8.5
+      ],
+      "speed": 4.0,
+      "max_health": 400,
+      "detection": 0.0,
+      "attack": {
+        "damage": 14,
+        "reach": 2.0,
+        "cooldown_ticks": 30,
+        "arc_degrees": 120
+      },
+      "body_radius": 0.4,
+      "picks_up": true,
+      "dash": {
+        "distance": 3.0,
+        "ticks": 12,
+        "cooldown_ticks": 90
+      },
+      "blow": {
+        "damage": 12,
+        "reach": 2.0,
+        "cooldown_ticks": 240,
+        "prepare_ticks": 18,
+        "element": "lightning"
+      }
+    },
+    {
+      "position": [
+        24.5,
+        16.5
+      ],
+      "speed": 4.0,
+      "max_health": 104,
+      "detection": 8.0,
+      "attack": {
+        "damage": 1,
+        "reach": 1.5,
+        "cooldown_ticks": 60
+      },
+      "body_radius": 0.4,
+      "hunts": 1
+    },
+    {
+      "position": [
+        22.5,
+        28.5
+      ],
+      "speed": 4.0,
+      "max_health": 104,
+      "detection": 8.0,
+      "attack": {
+        "damage": 1,
+        "reach": 1.5,
+        "cooldown_ticks": 60
+      },
+      "body_radius": 0.4,
+      "hunts": 1
+    },
+    {
+      "position": [
+        26.5,
+        20.5
+      ],
+      "speed": 4.0,
+      "max_health": 104,
+      "detection": 8.0,
+      "attack": {
+        "damage": 1,
+        "reach": 1.5,
+        "cooldown_ticks": 60
+      },
+      "body_radius": 0.4,
+      "hunts": 1
+    },
+    {
+      "position": [
+        20.5,
+        18.5
+      ],
+      "speed": 4.0,
+      "max_health": 104,
+      "detection": 8.0,
+      "attack": {
+        "damage": 1,
+        "reach": 1.5,
+        "cooldown_ticks": 60
+      },
+      "body_radius": 0.4,
+      "hunts": 1
+    },
+    {
+      "position": [
+        20.5,
+        23.5
+      ],
+      "speed": 4.0,
+      "max_health": 104,
+      "detection": 8.0,
+      "attack": {
+        "damage": 1,
+        "reach": 1.5,
+        "cooldown_ticks": 60
+      },
+      "body_radius": 0.4,
+      "hunts": 1
+    },
+    {
+      "position": [
+        26.5,
+        18.5
+      ],
+      "speed": 4.0,
+      "max_health": 104,
+      "detection": 8.0,
+      "attack": {
+        "damage": 1,
+        "reach": 1.5,
+        "cooldown_ticks": 60
+      },
+      "body_radius": 0.4,
+      "hunts": 1
+    },
+    {
+      "position": [
+        24.5,
+        23.5
+      ],
+      "speed": 4.0,
+      "max_health": 104,
+      "detection": 8.0,
+      "attack": {
+        "damage": 1,
+        "reach": 1.5,
+        "cooldown_ticks": 60
+      },
+      "body_radius": 0.4,
+      "hunts": 1
+    },
+    {
+      "position": [
+        21.5,
+        23.5
+      ],
+      "speed": 4.0,
+      "max_health": 104,
+      "detection": 8.0,
+      "attack": {
+        "damage": 1,
+        "reach": 1.5,
+        "cooldown_ticks": 60
+      },
+      "body_radius": 0.4,
+      "hunts": 1
+    },
+    {
+      "position": [
+        31.5,
+        25.5
+      ],
+      "speed": 4.0,
+      "max_health": 104,
+      "detection": 8.0,
+      "attack": {
+        "damage": 1,
+        "reach": 1.5,
+        "cooldown_ticks": 60
+      },
+      "body_radius": 0.4,
+      "hunts": 1
+    },
+    {
+      "position": [
+        43.5,
+        25.5
+      ],
+      "speed": 4.0,
+      "max_health": 104,
+      "detection": 8.0,
+      "attack": {
+        "damage": 1,
+        "reach": 1.5,
+        "cooldown_ticks": 60
+      },
+      "body_radius": 0.4,
+      "hunts": 1
+    },
+    {
+      "position": [
+        31.5,
+        19.5
+      ],
+      "speed": 4.0,
+      "max_health": 104,
+      "detection": 8.0,
+      "attack": {
+        "damage": 1,
+        "reach": 1.5,
+        "cooldown_ticks": 60
+      },
+      "body_radius": 0.4,
+      "hunts": 1
+    },
+    {
+      "position": [
+        43.5,
+        19.5
+      ],
+      "speed": 4.0,
+      "max_health": 104,
+      "detection": 8.0,
+      "attack": {
+        "damage": 1,
+        "reach": 1.5,
+        "cooldown_ticks": 60
+      },
+      "body_radius": 0.4,
+      "hunts": 1
+    },
+    {
+      "position": [
+        38.5,
+        17.5
+      ],
+      "speed": 4.0,
+      "max_health": 104,
+      "detection": 8.0,
+      "attack": {
+        "damage": 1,
+        "reach": 1.5,
+        "cooldown_ticks": 60
+      },
+      "body_radius": 0.4,
+      "hunts": 1
+    },
+    {
+      "position": [
+        34.5,
+        20.5
+      ],
+      "speed": 4.0,
+      "max_health": 104,
+      "detection": 8.0,
+      "attack": {
+        "damage": 1,
+        "reach": 1.5,
+        "cooldown_ticks": 60
+      },
+      "body_radius": 0.4,
+      "hunts": 1
+    },
+    {
+      "position": [
+        32.5,
+        22.5
+      ],
+      "speed": 2.5,
+      "max_health": 69,
+      "detection": 10.0,
+      "attack": {
+        "damage": 2,
+        "reach": 9.0,
+        "cooldown_ticks": 90,
+        "arrow_speed": 13.0
+      },
+      "body_radius": 0.4,
+      "keep_distance": 4.0,
+      "hunts": 1
+    },
+    {
+      "position": [
+        34.5,
+        26.5
+      ],
+      "speed": 2.5,
+      "max_health": 69,
+      "detection": 10.0,
+      "attack": {
+        "damage": 2,
+        "reach": 9.0,
+        "cooldown_ticks": 90,
+        "arrow_speed": 13.0
+      },
+      "body_radius": 0.4,
+      "keep_distance": 4.0,
+      "hunts": 1
+    },
+    {
+      "position": [
+        33.5,
+        20.5
+      ],
+      "speed": 2.5,
+      "max_health": 69,
+      "detection": 10.0,
+      "attack": {
+        "damage": 2,
+        "reach": 9.0,
+        "cooldown_ticks": 90,
+        "arrow_speed": 13.0
+      },
+      "body_radius": 0.4,
+      "keep_distance": 4.0,
+      "hunts": 1
+    },
+    {
+      "position": [
+        33.5,
+        31.5
+      ],
+      "speed": 4.0,
+      "max_health": 104,
+      "detection": 8.0,
+      "attack": {
+        "damage": 1,
+        "reach": 1.5,
+        "cooldown_ticks": 60
+      },
+      "body_radius": 0.4,
+      "hunts": 1
+    },
+    {
+      "position": [
+        33.5,
+        33.5
+      ],
+      "speed": 4.0,
+      "max_health": 104,
+      "detection": 8.0,
+      "attack": {
+        "damage": 1,
+        "reach": 1.5,
+        "cooldown_ticks": 60
+      },
+      "body_radius": 0.4,
+      "hunts": 1
+    },
+    {
+      "position": [
+        33.5,
+        40.5
+      ],
+      "speed": 4.0,
+      "max_health": 104,
+      "detection": 8.0,
+      "attack": {
+        "damage": 1,
+        "reach": 1.5,
+        "cooldown_ticks": 60
+      },
+      "body_radius": 0.4,
+      "hunts": 1
+    },
+    {
+      "position": [
+        39.5,
+        38.5
+      ],
+      "speed": 4.0,
+      "max_health": 104,
+      "detection": 8.0,
+      "attack": {
+        "damage": 1,
+        "reach": 1.5,
+        "cooldown_ticks": 60
+      },
+      "body_radius": 0.4,
+      "hunts": 1
+    },
+    {
+      "position": [
+        38.5,
+        36.5
+      ],
+      "speed": 4.0,
+      "max_health": 104,
+      "detection": 8.0,
+      "attack": {
+        "damage": 1,
+        "reach": 1.5,
+        "cooldown_ticks": 60
+      },
+      "body_radius": 0.4,
+      "hunts": 1
+    },
+    {
+      "position": [
+        43.5,
+        31.5
+      ],
+      "speed": 4.0,
+      "max_health": 104,
+      "detection": 8.0,
+      "attack": {
+        "damage": 1,
+        "reach": 1.5,
+        "cooldown_ticks": 60
+      },
+      "body_radius": 0.4,
+      "hunts": 1
+    },
+    {
+      "position": [
+        39.5,
+        31.5
+      ],
+      "speed": 4.0,
+      "max_health": 104,
+      "detection": 8.0,
+      "attack": {
+        "damage": 1,
+        "reach": 1.5,
+        "cooldown_ticks": 60
+      },
+      "body_radius": 0.4,
+      "hunts": 1
+    },
+    {
+      "position": [
+        41.5,
+        37.5
+      ],
+      "speed": 2.5,
+      "max_health": 207,
+      "detection": 9.0,
+      "attack": {
+        "damage": 2,
+        "reach": 7.0,
+        "cooldown_ticks": 60,
+        "prepare_ticks": 54,
+        "charge_speed": 10.0,
+        "stun_ticks": 90
+      },
+      "body_radius": 0.5,
+      "hunts": 1
+    },
+    {
+      "position": [
+        40.5,
+        38.5
+      ],
+      "speed": 2.5,
+      "max_health": 207,
+      "detection": 9.0,
+      "attack": {
+        "damage": 2,
+        "reach": 7.0,
+        "cooldown_ticks": 60,
+        "prepare_ticks": 54,
+        "charge_speed": 10.0,
+        "stun_ticks": 90
+      },
+      "body_radius": 0.5,
+      "hunts": 1
+    },
+    {
+      "position": [
+        41.599998474121094,
+        38.599998474121094
+      ],
+      "speed": 2.0,
+      "max_health": 276,
+      "detection": 9.0,
+      "attack": {
+        "damage": 4,
+        "reach": 2.2,
+        "cooldown_ticks": 60,
+        "prepare_ticks": 48
+      },
+      "body_radius": 0.6,
+      "hunts": 1
+    },
+    {
+      "position": [
+        32.5,
+        4.5
+      ],
+      "speed": 4.0,
+      "max_health": 104,
+      "detection": 8.0,
+      "attack": {
+        "damage": 1,
+        "reach": 1.5,
+        "cooldown_ticks": 60
+      },
+      "body_radius": 0.4,
+      "hunts": 1
+    },
+    {
+      "position": [
+        41.5,
+        4.5
+      ],
+      "speed": 4.0,
+      "max_health": 104,
+      "detection": 8.0,
+      "attack": {
+        "damage": 1,
+        "reach": 1.5,
+        "cooldown_ticks": 60
+      },
+      "body_radius": 0.4,
+      "hunts": 1
+    },
+    {
+      "position": [
+        34.5,
+        9.5
+      ],
+      "speed": 4.0,
+      "max_health": 104,
+      "detection": 8.0,
+      "attack": {
+        "damage": 1,
+        "reach": 1.5,
+        "cooldown_ticks": 60
+      },
+      "body_radius": 0.4,
+      "hunts": 1
+    },
+    {
+      "position": [
+        33.5,
+        7.5
+      ],
+      "speed": 4.0,
+      "max_health": 104,
+      "detection": 8.0,
+      "attack": {
+        "damage": 1,
+        "reach": 1.5,
+        "cooldown_ticks": 60
+      },
+      "body_radius": 0.4,
+      "hunts": 1
+    },
+    {
+      "position": [
+        41.5,
+        3.5
+      ],
+      "speed": 4.0,
+      "max_health": 104,
+      "detection": 8.0,
+      "attack": {
+        "damage": 1,
+        "reach": 1.5,
+        "cooldown_ticks": 60
+      },
+      "body_radius": 0.4,
+      "hunts": 1
+    },
+    {
+      "position": [
+        38.5,
+        8.5
+      ],
+      "speed": 2.5,
+      "max_health": 69,
+      "detection": 10.0,
+      "attack": {
+        "damage": 2,
+        "reach": 9.0,
+        "cooldown_ticks": 90,
+        "arrow_speed": 13.0
+      },
+      "body_radius": 0.4,
+      "keep_distance": 4.0,
+      "hunts": 1
+    },
+    {
+      "position": [
+        31.5,
+        4.5
+      ],
+      "speed": 2.5,
+      "max_health": 69,
+      "detection": 10.0,
+      "attack": {
+        "damage": 2,
+        "reach": 9.0,
+        "cooldown_ticks": 90,
+        "arrow_speed": 13.0
+      },
+      "body_radius": 0.4,
+      "keep_distance": 4.0,
+      "hunts": 1
+    },
+    {
+      "position": [
+        33.5,
+        12.5
+      ],
+      "speed": 2.5,
+      "max_health": 69,
+      "detection": 10.0,
+      "attack": {
+        "damage": 2,
+        "reach": 9.0,
+        "cooldown_ticks": 90,
+        "arrow_speed": 13.0
+      },
+      "body_radius": 0.4,
+      "keep_distance": 4.0,
+      "hunts": 1
+    },
+    {
+      "position": [
+        40.5,
+        3.5
+      ],
+      "speed": 2.0,
+      "max_health": 276,
+      "detection": 9.0,
+      "attack": {
+        "damage": 4,
+        "reach": 2.2,
+        "cooldown_ticks": 60,
+        "prepare_ticks": 48
+      },
+      "body_radius": 0.6,
+      "hunts": 1
+    },
+    {
+      "position": [
+        32.5,
+        8.5
+      ],
+      "speed": 2.8,
+      "max_health": 69,
+      "detection": 8.0,
+      "attack": {
+        "damage": 1,
+        "reach": 6.0,
+        "cooldown_ticks": 100,
+        "arrow_speed": 8.0
+      },
+      "body_radius": 0.4,
+      "keep_distance": 4.0,
+      "heal": {
+        "damage": 0,
+        "reach": 6.0,
+        "cooldown_ticks": 80,
+        "prepare_ticks": 45,
+        "healing": 15
+      },
+      "hunts": 1
+    },
+    {
+      "position": [
+        52.5,
+        33.5
+      ],
+      "speed": 4.0,
+      "max_health": 104,
+      "detection": 8.0,
+      "attack": {
+        "damage": 1,
+        "reach": 1.5,
+        "cooldown_ticks": 60
+      },
+      "body_radius": 0.4,
+      "hunts": 1
+    },
+    {
+      "position": [
+        54.5,
+        35.5
+      ],
+      "speed": 4.0,
+      "max_health": 104,
+      "detection": 8.0,
+      "attack": {
+        "damage": 1,
+        "reach": 1.5,
+        "cooldown_ticks": 60
+      },
+      "body_radius": 0.4,
+      "hunts": 1
+    },
+    {
+      "position": [
+        54.5,
+        39.5
+      ],
+      "speed": 4.0,
+      "max_health": 104,
+      "detection": 8.0,
+      "attack": {
+        "damage": 1,
+        "reach": 1.5,
+        "cooldown_ticks": 60
+      },
+      "body_radius": 0.4,
+      "hunts": 1
+    },
+    {
+      "position": [
+        48.5,
+        35.5
+      ],
+      "speed": 4.0,
+      "max_health": 104,
+      "detection": 8.0,
+      "attack": {
+        "damage": 1,
+        "reach": 1.5,
+        "cooldown_ticks": 60
+      },
+      "body_radius": 0.4,
+      "hunts": 1
+    },
+    {
+      "position": [
+        55.5,
+        43.5
+      ],
+      "speed": 4.0,
+      "max_health": 104,
+      "detection": 8.0,
+      "attack": {
+        "damage": 1,
+        "reach": 1.5,
+        "cooldown_ticks": 60
+      },
+      "body_radius": 0.4,
+      "hunts": 1
+    },
+    {
+      "position": [
+        52.5,
+        42.5
+      ],
+      "speed": 4.0,
+      "max_health": 104,
+      "detection": 8.0,
+      "attack": {
+        "damage": 1,
+        "reach": 1.5,
+        "cooldown_ticks": 60
+      },
+      "body_radius": 0.4,
+      "hunts": 1
+    },
+    {
+      "position": [
+        53.5,
+        34.5
+      ],
+      "speed": 4.0,
+      "max_health": 104,
+      "detection": 8.0,
+      "attack": {
+        "damage": 1,
+        "reach": 1.5,
+        "cooldown_ticks": 60
+      },
+      "body_radius": 0.4,
+      "hunts": 1
+    },
+    {
+      "position": [
+        50.5,
+        43.5
+      ],
+      "speed": 2.5,
+      "max_health": 207,
+      "detection": 9.0,
+      "attack": {
+        "damage": 2,
+        "reach": 7.0,
+        "cooldown_ticks": 60,
+        "prepare_ticks": 54,
+        "charge_speed": 10.0,
+        "stun_ticks": 90
+      },
+      "body_radius": 0.5,
+      "hunts": 1
+    },
+    {
+      "position": [
+        57.5,
+        34.5
+      ],
+      "speed": 2.0,
+      "max_health": 276,
+      "detection": 9.0,
+      "attack": {
+        "damage": 4,
+        "reach": 2.2,
+        "cooldown_ticks": 60,
+        "prepare_ticks": 48
+      },
+      "body_radius": 0.6,
+      "hunts": 1
+    },
+    {
+      "position": [
+        53.5,
+        35.5
+      ],
+      "speed": 2.8,
+      "max_health": 69,
+      "detection": 8.0,
+      "attack": {
+        "damage": 1,
+        "reach": 6.0,
+        "cooldown_ticks": 100,
+        "arrow_speed": 8.0
+      },
+      "body_radius": 0.4,
+      "keep_distance": 4.0,
+      "heal": {
+        "damage": 0,
+        "reach": 6.0,
+        "cooldown_ticks": 80,
+        "prepare_ticks": 45,
+        "healing": 15
+      },
+      "hunts": 1
+    },
+    {
+      "position": [
+        4.5,
+        34.5
+      ],
+      "speed": 2.2,
+      "max_health": 828,
+      "detection": 30.0,
+      "attack": {
+        "damage": 4,
+        "reach": 2.8,
+        "cooldown_ticks": 90,
+        "prepare_ticks": 60
+      },
+      "body_radius": 0.9,
+      "volley": {
+        "damage": 1,
+        "reach": 9.0,
+        "cooldown_ticks": 90,
+        "prepare_ticks": 54,
+        "arrow_speed": 8.0,
+        "directions": 8
+      },
+      "haste": 1.5,
+      "hunts": 1,
+      "room": [
+        1.0,
+        31.0,
+        13.0,
+        13.0
+      ]
+    }
+  ],
+  "commands": [
+    {
+      "tick": 1,
+      "actor": 1,
+      "move": [
+        24.5,
+        16.5
+      ]
+    },
+    {
+      "tick": 84,
+      "actor": 1,
+      "attack": 5
+    },
+    {
+      "tick": 104,
+      "actor": 1,
+      "blow": true
+    },
+    {
+      "tick": 254,
+      "actor": 1,
+      "attack": 7
+    },
+    {
+      "tick": 314,
+      "actor": 1,
+      "attack": 4
+    },
+    {
+      "tick": 464,
+      "actor": 1,
+      "move": [
+        24.85888671875,
+        16.0
+      ]
+    },
+    {
+      "tick": 469,
+      "actor": 1,
+      "attack": 2
+    },
+    {
+      "tick": 483,
+      "actor": 1,
+      "move": [
+        24.192211151123047,
+        16.0
+      ]
+    },
+    {
+      "tick": 484,
+      "actor": 1,
+      "move": [
+        24.192211151123047,
+        16.0
+      ]
+    },
+    {
+      "tick": 485,
+      "actor": 1,
+      "move": [
+        24.192211151123047,
+        16.0
+      ]
+    },
+    {
+      "tick": 486,
+      "actor": 1,
+      "move": [
+        24.192211151123047,
+        16.0
+      ]
+    },
+    {
+      "tick": 487,
+      "actor": 1,
+      "move": [
+        24.192211151123047,
+        16.0
+      ]
+    },
+    {
+      "tick": 488,
+      "actor": 1,
+      "move": [
+        24.192211151123047,
+        16.0
+      ]
+    },
+    {
+      "tick": 489,
+      "actor": 1,
+      "move": [
+        24.192211151123047,
+        16.0
+      ]
+    },
+    {
+      "tick": 490,
+      "actor": 1,
+      "attack": 8
+    },
+    {
+      "tick": 498,
+      "actor": 1,
+      "attack": 2
+    },
+    {
+      "tick": 511,
+      "actor": 1,
+      "move": [
+        23.24526023864746,
+        15.26356315612793
+      ]
+    },
+    {
+      "tick": 569,
+      "actor": 1,
+      "blow": true
+    },
+    {
+      "tick": 570,
+      "actor": 1,
+      "attack": 8
+    }
+  ],
+  "floor": [
+    "###############################################################",
+    "###############################################################",
+    "#################............##.............###################",
+    "#################............##.............###################",
+    "#################............##.............###################",
+    "#################............##.............###################",
+    "#################............##.............###################",
+    "#################............##.............###################",
+    "#################............##.............###################",
+    "#################............##.............###################",
+    "#################............##..#########..###################",
+    "#################............##.............###################",
+    "#################............##.............###################",
+    "#################............########..########################",
+    "######################..#############..########################",
+    "######################..#############..########################",
+    "#################...........###.............###################",
+    "#################...........###.............###################",
+    "#################...........###..........#..###################",
+    "#################...........###..........#..###################",
+    "#################...........###..........#..###################",
+    "#################...........###..........#..###################",
+    "#################........................#..###################",
+    "#################........................#..###################",
+    "######################......###..........#..###################",
+    "######################......###.............###################",
+    "######################......###.............###################",
+    "######################......##########..#######################",
+    "######################......##########..#######################",
+    "######################################..#######################",
+    "######################################..#######################",
+    "#.............####.........######...........##............#####",
+    "#.............###...........#####...........##............#####",
+    "#.............##.............####..#.....#..##..#......#..#####",
+    "#.............##.............####...........##............#####",
+    "#.............##.............####...........##............#####",
+    "#.............##..........................................#####",
+    "#.........................................................#####",
+    "#............................####...........##............#####",
+    "#.............##.............####..#.....#..##............#####",
+    "#.............##.............####...........##............#####",
+    "#.............##.............####...........##..#......#..#####",
+    "#.............###...........##################............#####",
+    "#.............####.........###################............#####",
+    "###############################################################",
+    "###############################################################",
+    "###############################################################",
+    "###############################################################",
+    "###############################################################",
+    "###############################################################",
+    "###############################################################",
+    "###############################################################",
+    "###############################################################",
+    "###############################################################",
+    "###############################################################",
+    "###############################################################",
+    "###############################################################",
+    "###############################################################",
+    "###############################################################",
+    "###############################################################",
+    "###############################################################",
+    "###############################################################",
+    "###############################################################"
+  ],
+  "exit": {
+    "position": [
+      7.5,
+      37.5
+    ],
+    "radius": 1.0,
+    "guard": 49
+  },
+  "waves": [
+    {
+      "area": [
+        16,
+        31,
+        13,
+        13
+      ],
+      "waves": [
+        [
+          {
+            "speed": 4.0,
+            "max_health": 104,
+            "detection": 8.0,
+            "attack": {
+              "damage": 1,
+              "reach": 1.5,
+              "cooldown_ticks": 60
+            },
+            "body_radius": 0.4
+          },
+          {
+            "speed": 4.0,
+            "max_health": 104,
+            "detection": 8.0,
+            "attack": {
+              "damage": 1,
+              "reach": 1.5,
+              "cooldown_ticks": 60
+            },
+            "body_radius": 0.4
+          },
+          {
+            "speed": 4.0,
+            "max_health": 104,
+            "detection": 8.0,
+            "attack": {
+              "damage": 1,
+              "reach": 1.5,
+              "cooldown_ticks": 60
+            },
+            "body_radius": 0.4
+          },
+          {
+            "speed": 4.0,
+            "max_health": 104,
+            "detection": 8.0,
+            "attack": {
+              "damage": 1,
+              "reach": 1.5,
+              "cooldown_ticks": 60
+            },
+            "body_radius": 0.4
+          },
+          {
+            "speed": 4.0,
+            "max_health": 104,
+            "detection": 8.0,
+            "attack": {
+              "damage": 1,
+              "reach": 1.5,
+              "cooldown_ticks": 60
+            },
+            "body_radius": 0.4
+          },
+          {
+            "speed": 4.0,
+            "max_health": 104,
+            "detection": 8.0,
+            "attack": {
+              "damage": 1,
+              "reach": 1.5,
+              "cooldown_ticks": 60
+            },
+            "body_radius": 0.4
+          }
+        ],
+        [
+          {
+            "speed": 4.0,
+            "max_health": 104,
+            "detection": 8.0,
+            "attack": {
+              "damage": 1,
+              "reach": 1.5,
+              "cooldown_ticks": 60
+            },
+            "body_radius": 0.4
+          },
+          {
+            "speed": 4.0,
+            "max_health": 104,
+            "detection": 8.0,
+            "attack": {
+              "damage": 1,
+              "reach": 1.5,
+              "cooldown_ticks": 60
+            },
+            "body_radius": 0.4
+          },
+          {
+            "speed": 4.0,
+            "max_health": 104,
+            "detection": 8.0,
+            "attack": {
+              "damage": 1,
+              "reach": 1.5,
+              "cooldown_ticks": 60
+            },
+            "body_radius": 0.4
+          },
+          {
+            "speed": 4.0,
+            "max_health": 104,
+            "detection": 8.0,
+            "attack": {
+              "damage": 1,
+              "reach": 1.5,
+              "cooldown_ticks": 60
+            },
+            "body_radius": 0.4
+          },
+          {
+            "speed": 4.0,
+            "max_health": 104,
+            "detection": 8.0,
+            "attack": {
+              "damage": 1,
+              "reach": 1.5,
+              "cooldown_ticks": 60
+            },
+            "body_radius": 0.4
+          },
+          {
+            "speed": 4.0,
+            "max_health": 104,
+            "detection": 8.0,
+            "attack": {
+              "damage": 1,
+              "reach": 1.5,
+              "cooldown_ticks": 60
+            },
+            "body_radius": 0.4
+          },
+          {
+            "speed": 2.5,
+            "max_health": 69,
+            "detection": 10.0,
+            "attack": {
+              "damage": 2,
+              "reach": 9.0,
+              "cooldown_ticks": 90,
+              "arrow_speed": 13.0
+            },
+            "body_radius": 0.4,
+            "keep_distance": 4.0
+          },
+          {
+            "speed": 2.5,
+            "max_health": 69,
+            "detection": 10.0,
+            "attack": {
+              "damage": 2,
+              "reach": 9.0,
+              "cooldown_ticks": 90,
+              "arrow_speed": 13.0
+            },
+            "body_radius": 0.4,
+            "keep_distance": 4.0
+          }
+        ],
+        [
+          {
+            "speed": 4.0,
+            "max_health": 104,
+            "detection": 8.0,
+            "attack": {
+              "damage": 1,
+              "reach": 1.5,
+              "cooldown_ticks": 60
+            },
+            "body_radius": 0.4
+          },
+          {
+            "speed": 4.0,
+            "max_health": 104,
+            "detection": 8.0,
+            "attack": {
+              "damage": 1,
+              "reach": 1.5,
+              "cooldown_ticks": 60
+            },
+            "body_radius": 0.4
+          },
+          {
+            "speed": 4.0,
+            "max_health": 104,
+            "detection": 8.0,
+            "attack": {
+              "damage": 1,
+              "reach": 1.5,
+              "cooldown_ticks": 60
+            },
+            "body_radius": 0.4
+          },
+          {
+            "speed": 4.0,
+            "max_health": 104,
+            "detection": 8.0,
+            "attack": {
+              "damage": 1,
+              "reach": 1.5,
+              "cooldown_ticks": 60
+            },
+            "body_radius": 0.4
+          },
+          {
+            "speed": 4.0,
+            "max_health": 104,
+            "detection": 8.0,
+            "attack": {
+              "damage": 1,
+              "reach": 1.5,
+              "cooldown_ticks": 60
+            },
+            "body_radius": 0.4
+          },
+          {
+            "speed": 4.0,
+            "max_health": 104,
+            "detection": 8.0,
+            "attack": {
+              "damage": 1,
+              "reach": 1.5,
+              "cooldown_ticks": 60
+            },
+            "body_radius": 0.4
+          },
+          {
+            "speed": 4.0,
+            "max_health": 104,
+            "detection": 8.0,
+            "attack": {
+              "damage": 1,
+              "reach": 1.5,
+              "cooldown_ticks": 60
+            },
+            "body_radius": 0.4
+          },
+          {
+            "speed": 2.5,
+            "max_health": 69,
+            "detection": 10.0,
+            "attack": {
+              "damage": 2,
+              "reach": 9.0,
+              "cooldown_ticks": 90,
+              "arrow_speed": 13.0
+            },
+            "body_radius": 0.4,
+            "keep_distance": 4.0
+          },
+          {
+            "speed": 2.5,
+            "max_health": 69,
+            "detection": 10.0,
+            "attack": {
+              "damage": 2,
+              "reach": 9.0,
+              "cooldown_ticks": 90,
+              "arrow_speed": 13.0
+            },
+            "body_radius": 0.4,
+            "keep_distance": 4.0
+          },
+          {
+            "speed": 2.5,
+            "max_health": 207,
+            "detection": 9.0,
+            "attack": {
+              "damage": 2,
+              "reach": 7.0,
+              "cooldown_ticks": 60,
+              "prepare_ticks": 54,
+              "charge_speed": 10.0,
+              "stun_ticks": 90
+            },
+            "body_radius": 0.5
+          },
+          {
+            "speed": 2.5,
+            "max_health": 207,
+            "detection": 9.0,
+            "attack": {
+              "damage": 2,
+              "reach": 7.0,
+              "cooldown_ticks": 60,
+              "prepare_ticks": 54,
+              "charge_speed": 10.0,
+              "stun_ticks": 90
+            },
+            "body_radius": 0.5
+          }
+        ],
+        [
+          {
+            "speed": 4.0,
+            "max_health": 104,
+            "detection": 8.0,
+            "attack": {
+              "damage": 1,
+              "reach": 1.5,
+              "cooldown_ticks": 60
+            },
+            "body_radius": 0.4
+          },
+          {
+            "speed": 4.0,
+            "max_health": 104,
+            "detection": 8.0,
+            "attack": {
+              "damage": 1,
+              "reach": 1.5,
+              "cooldown_ticks": 60
+            },
+            "body_radius": 0.4
+          },
+          {
+            "speed": 4.0,
+            "max_health": 104,
+            "detection": 8.0,
+            "attack": {
+              "damage": 1,
+              "reach": 1.5,
+              "cooldown_ticks": 60
+            },
+            "body_radius": 0.4
+          },
+          {
+            "speed": 4.0,
+            "max_health": 104,
+            "detection": 8.0,
+            "attack": {
+              "damage": 1,
+              "reach": 1.5,
+              "cooldown_ticks": 60
+            },
+            "body_radius": 0.4
+          },
+          {
+            "speed": 4.0,
+            "max_health": 104,
+            "detection": 8.0,
+            "attack": {
+              "damage": 1,
+              "reach": 1.5,
+              "cooldown_ticks": 60
+            },
+            "body_radius": 0.4
+          },
+          {
+            "speed": 4.0,
+            "max_health": 104,
+            "detection": 8.0,
+            "attack": {
+              "damage": 1,
+              "reach": 1.5,
+              "cooldown_ticks": 60
+            },
+            "body_radius": 0.4
+          },
+          {
+            "speed": 2.5,
+            "max_health": 69,
+            "detection": 10.0,
+            "attack": {
+              "damage": 2,
+              "reach": 9.0,
+              "cooldown_ticks": 90,
+              "arrow_speed": 13.0
+            },
+            "body_radius": 0.4,
+            "keep_distance": 4.0
+          },
+          {
+            "speed": 2.5,
+            "max_health": 69,
+            "detection": 10.0,
+            "attack": {
+              "damage": 2,
+              "reach": 9.0,
+              "cooldown_ticks": 90,
+              "arrow_speed": 13.0
+            },
+            "body_radius": 0.4,
+            "keep_distance": 4.0
+          },
+          {
+            "speed": 2.5,
+            "max_health": 69,
+            "detection": 10.0,
+            "attack": {
+              "damage": 2,
+              "reach": 9.0,
+              "cooldown_ticks": 90,
+              "arrow_speed": 13.0
+            },
+            "body_radius": 0.4,
+            "keep_distance": 4.0
+          },
+          {
+            "speed": 2.0,
+            "max_health": 276,
+            "detection": 9.0,
+            "attack": {
+              "damage": 4,
+              "reach": 2.2,
+              "cooldown_ticks": 60,
+              "prepare_ticks": 48
+            },
+            "body_radius": 0.6
+          },
+          {
+            "speed": 2.0,
+            "max_health": 276,
+            "detection": 9.0,
+            "attack": {
+              "damage": 4,
+              "reach": 2.2,
+              "cooldown_ticks": 60,
+              "prepare_ticks": 48
+            },
+            "body_radius": 0.6
+          },
+          {
+            "speed": 2.0,
+            "max_health": 276,
+            "detection": 9.0,
+            "attack": {
+              "damage": 4,
+              "reach": 2.2,
+              "cooldown_ticks": 60,
+              "prepare_ticks": 48
+            },
+            "body_radius": 0.6
+          }
+        ],
+        [
+          {
+            "speed": 4.0,
+            "max_health": 104,
+            "detection": 8.0,
+            "attack": {
+              "damage": 1,
+              "reach": 1.5,
+              "cooldown_ticks": 60
+            },
+            "body_radius": 0.4
+          },
+          {
+            "speed": 4.0,
+            "max_health": 104,
+            "detection": 8.0,
+            "attack": {
+              "damage": 1,
+              "reach": 1.5,
+              "cooldown_ticks": 60
+            },
+            "body_radius": 0.4
+          },
+          {
+            "speed": 4.0,
+            "max_health": 104,
+            "detection": 8.0,
+            "attack": {
+              "damage": 1,
+              "reach": 1.5,
+              "cooldown_ticks": 60
+            },
+            "body_radius": 0.4
+          },
+          {
+            "speed": 4.0,
+            "max_health": 104,
+            "detection": 8.0,
+            "attack": {
+              "damage": 1,
+              "reach": 1.5,
+              "cooldown_ticks": 60
+            },
+            "body_radius": 0.4
+          },
+          {
+            "speed": 4.0,
+            "max_health": 104,
+            "detection": 8.0,
+            "attack": {
+              "damage": 1,
+              "reach": 1.5,
+              "cooldown_ticks": 60
+            },
+            "body_radius": 0.4
+          },
+          {
+            "speed": 4.0,
+            "max_health": 104,
+            "detection": 8.0,
+            "attack": {
+              "damage": 1,
+              "reach": 1.5,
+              "cooldown_ticks": 60
+            },
+            "body_radius": 0.4
+          },
+          {
+            "speed": 4.0,
+            "max_health": 104,
+            "detection": 8.0,
+            "attack": {
+              "damage": 1,
+              "reach": 1.5,
+              "cooldown_ticks": 60
+            },
+            "body_radius": 0.4
+          },
+          {
+            "speed": 2.5,
+            "max_health": 69,
+            "detection": 10.0,
+            "attack": {
+              "damage": 2,
+              "reach": 9.0,
+              "cooldown_ticks": 90,
+              "arrow_speed": 13.0
+            },
+            "body_radius": 0.4,
+            "keep_distance": 4.0
+          },
+          {
+            "speed": 2.5,
+            "max_health": 69,
+            "detection": 10.0,
+            "attack": {
+              "damage": 2,
+              "reach": 9.0,
+              "cooldown_ticks": 90,
+              "arrow_speed": 13.0
+            },
+            "body_radius": 0.4,
+            "keep_distance": 4.0
+          },
+          {
+            "speed": 2.5,
+            "max_health": 69,
+            "detection": 10.0,
+            "attack": {
+              "damage": 2,
+              "reach": 9.0,
+              "cooldown_ticks": 90,
+              "arrow_speed": 13.0
+            },
+            "body_radius": 0.4,
+            "keep_distance": 4.0
+          },
+          {
+            "speed": 2.5,
+            "max_health": 69,
+            "detection": 10.0,
+            "attack": {
+              "damage": 2,
+              "reach": 9.0,
+              "cooldown_ticks": 90,
+              "arrow_speed": 13.0
+            },
+            "body_radius": 0.4,
+            "keep_distance": 4.0
+          },
+          {
+            "speed": 2.5,
+            "max_health": 207,
+            "detection": 9.0,
+            "attack": {
+              "damage": 2,
+              "reach": 7.0,
+              "cooldown_ticks": 60,
+              "prepare_ticks": 54,
+              "charge_speed": 10.0,
+              "stun_ticks": 90
+            },
+            "body_radius": 0.5
+          },
+          {
+            "speed": 2.5,
+            "max_health": 207,
+            "detection": 9.0,
+            "attack": {
+              "damage": 2,
+              "reach": 7.0,
+              "cooldown_ticks": 60,
+              "prepare_ticks": 54,
+              "charge_speed": 10.0,
+              "stun_ticks": 90
+            },
+            "body_radius": 0.5
+          },
+          {
+            "speed": 2.0,
+            "max_health": 276,
+            "detection": 9.0,
+            "attack": {
+              "damage": 4,
+              "reach": 2.2,
+              "cooldown_ticks": 60,
+              "prepare_ticks": 48
+            },
+            "body_radius": 0.6
+          },
+          {
+            "speed": 2.0,
+            "max_health": 276,
+            "detection": 9.0,
+            "attack": {
+              "damage": 4,
+              "reach": 2.2,
+              "cooldown_ticks": 60,
+              "prepare_ticks": 48
+            },
+            "body_radius": 0.6
+          },
+          {
+            "speed": 2.0,
+            "max_health": 276,
+            "detection": 9.0,
+            "attack": {
+              "damage": 4,
+              "reach": 2.2,
+              "cooldown_ticks": 60,
+              "prepare_ticks": 48
+            },
+            "body_radius": 0.6
+          }
+        ]
+      ],
+      "pause_ticks": 120,
+      "warning_ticks": 60,
+      "min_distance": 4.0,
+      "max_alive": 5,
+      "margin": 1.5
+    }
+  ],
+  "rewards": {
+    "heal_percent": 40,
+    "rooms": [
+      [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      [
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18
+      ],
+      [
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28
+      ],
+      [
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38
+      ],
+      [
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48
+      ]
+    ]
+  },
+  "reactions": {
+    "mark_ticks": 180,
+    "boss_limit_ticks": 45,
+    "table": [
+      {
+        "of": [
+          "water",
+          "water"
+        ],
+        "effect": "freeze",
+        "ticks": 90
+      },
+      {
+        "of": [
+          "water",
+          "lightning"
+        ],
+        "effect": "jump",
+        "reach": 3.0,
+        "damage": 12
+      },
+      {
+        "of": [
+          "water",
+          "fire"
+        ],
+        "effect": "blind",
+        "ticks": 180,
+        "reach": 2.5
+      },
+      {
+        "of": [
+          "lightning",
+          "lightning"
+        ],
+        "effect": "stun",
+        "ticks": 90
+      },
+      {
+        "of": [
+          "lightning",
+          "fire"
+        ],
+        "effect": "explode",
+        "reach": 2.5,
+        "damage": 25
+      },
+      {
+        "of": [
+          "fire",
+          "fire"
+        ],
+        "effect": "burn",
+        "ticks": 180,
+        "damage": 6,
+        "every_ticks": 30
+      }
+    ]
+  },
+  "companion": {
+    "position": [
+      22.299999237060547,
+      9.100000381469727
+    ],
+    "speed": 7.0,
+    "stay": 1.5,
+    "leash": 10.0,
+    "attack": {
+      "damage": 3,
+      "reach": 6.0,
+      "cooldown_ticks": 20,
+      "element": "water"
+    }
+  },
+  "power_ups": {
+    "offer_ticks": [],
+    "table": [
+      {
+        "name": "kindle",
+        "effect": "kindle"
+      },
+      {
+        "name": "spread",
+        "effect": "spread",
+        "reach": 3.0
+      },
+      {
+        "name": "trail",
+        "effect": "trail",
+        "reach": 1.2
+      },
+      {
+        "name": "twin",
+        "effect": "twin"
+      },
+      {
+        "name": "might",
+        "effect": "stat",
+        "stat": "damage",
+        "amount": 1.5,
+        "multiply": true
+      },
+      {
+        "name": "vigor",
+        "effect": "stat",
+        "stat": "health",
+        "amount": 40.0
+      }
+    ]
+  },
+  "ticks": 600
+}

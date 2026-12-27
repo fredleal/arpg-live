@@ -21,3 +21,15 @@ extends Resource
 @export var charge_speed: float
 ## Ticks a charge that a wall ends leaves the attacker stunned.
 @export var stun_ticks: int
+## Degrees of the arc in front of the attacker that it hits all of (`ArcRules`). 0 hits only the
+## target.
+@export var arc_degrees: int
+## Meters around the place where it bursts: every enemy there that no wall hides is hurt. An arrow
+## bursts where it stops, and a strong attack is then a spell at an aim (`SpellRules`). 0 is none.
+@export var burst_radius: float
+## Meters across the line in front of the attacker that a quick one hits all of (`QuickRules`).
+@export var line_width: float
+## Meters a quick one pushes whoever it hits away (`QuickRules`).
+@export var push: float
+## The mark a hit leaves, or that a finisher reacts with (`ElementRules`).
+@export var element: ElementState.Element

@@ -10,7 +10,9 @@ static func obey(simulation: Simulation, command: SimCommand) -> void:
 		SimCommand.Kind.DASH:
 			DashRules.begin(simulation, simulation.actor(command.actor), command.point)
 		SimCommand.Kind.BLOW:
-			BlowRules.begin(simulation, simulation.actor(command.actor))
+			BlowRules.begin(simulation, simulation.actor(command.actor), command)
+		SimCommand.Kind.QUICK:
+			QuickRules.use(simulation, simulation.actor(command.actor))
 		_:
 			DeveloperCommands.apply(simulation, command)
 

@@ -43,15 +43,17 @@ Non-goals: live streaming, a commercial release, a custom engine on the critical
 | 0010 | Test framework = **gdUnit4** (`godot-gdunit-labs/gdUnit4`) with its official CI action. GUT has wider adoption but no Godot 4.8 support. |
 | 0011 | Web deploy = GitHub Pages with the **PWA cross-origin isolation** workaround; build and deploy are separate jobs so the host stays swappable. |
 
-## 4. Current state (Dec 26, 2026)
+## 4. Current state (Dec 27, 2026)
 
 - M0 is done except the Discord notifications, which wait for Fred at the computer. M1 is released. Its subscription
   decision is still open (ADR 0006).
 - M2 is in `develop` since the first night. The second package adds most of M3: the boss guards a shut exit, torches,
   dash, a blow all around, potions, chests, items with bonuses, two more enemies (healer and charger), characters,
   music, a title, a pause, options, the summary of a run and progress that goes on.
-- A run has three floors that get harder, with the boss on the third (#219). A loss goes back to the first floor, and so
-  does closing the page: going on with a run is #223, after the companion.
+- A run has three floors that get harder, with the boss on the third (#219). A loss goes back to the first
+  floor. A run that was left goes on from the title screen (#223).
+- The prototype `?scene=companion` has a floor of rooms, two weapons, three companions and elements that react. Nothing
+  of it is in the published game.
 - **The numbers aim at a careful player:** the robot that dodges wins 104 of 200 runs, the simple one that never dodges
   wins 3 (#220). No person has judged the difficulty yet.
 - Agents take issues from a queue (`scripts/queue.sh`) and open pull requests into `night`. CI merges what passes there;
@@ -115,6 +117,16 @@ Follow `docs/setup.md` Phase 7. Record the Claude usage consumed by the run in t
 ## 6. Log
 
 Append dated entries here (newest first): what was done, versions installed, problems found.
+
+- 2026-12-27 — **Fourth package: `night` into `develop`.** 24 pull requests since the third one, frozen at `78d9a318`.
+  The published game gains a run that goes on after the page was closed (#300, #301). Everything else a player can see
+  is in the prototype `?scene=companion`. The rules lost what locked them to one hero against everyone (#287 to #294).
+  The README has a story and a film, and there is a diary.
+  New in the pipeline: a picture that changes by accident (#284) and a game that gets clearly heavier (#285) fail a
+  pull request. If the job `metrics` fails for a reason outside the pull request, it has to be started again by hand.
+  **What Fred said about the prototype:** one shut room was not fun, and after #310 to #313 the staff still means
+  standing still and taking damage that cannot be avoided. The cause is in the data: enemies had 345% of the health and
+  12% of the damage of the game, and the common enemy hits without a warning.
 
 - 2026-12-26 — **Third package: `night` into `develop`.** 20 pull requests since the second one, frozen at `31913c8e`,
   before the first change for the companion (#287), so that `develop` gets a version to play and share. What is new:

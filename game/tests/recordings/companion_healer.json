@@ -1,0 +1,182 @@
+{
+  "seed": 7,
+  "bounds": [
+    -8.0,
+    -8.0,
+    16.0,
+    16.0
+  ],
+  "actors": [
+    {
+      "position": [
+        -3.0,
+        0.0
+      ],
+      "speed": 4.0,
+      "max_health": 100,
+      "detection": 0.0,
+      "attack": {
+        "damage": 10,
+        "reach": 1.5,
+        "cooldown_ticks": 30
+      },
+      "body_radius": 0.4,
+      "picks_up": true,
+      "dash": {
+        "distance": 3.0,
+        "ticks": 12,
+        "cooldown_ticks": 90
+      },
+      "blow": {
+        "damage": 12,
+        "reach": 2.0,
+        "cooldown_ticks": 240,
+        "prepare_ticks": 18
+      }
+    },
+    {
+      "position": [
+        4.0,
+        -1.0
+      ],
+      "speed": 4.0,
+      "max_health": 30,
+      "detection": 8.0,
+      "attack": {
+        "damage": 2,
+        "reach": 1.5,
+        "cooldown_ticks": 60
+      },
+      "body_radius": 0.4,
+      "hunts": 1
+    },
+    {
+      "position": [
+        5.0,
+        1.5
+      ],
+      "speed": 4.0,
+      "max_health": 30,
+      "detection": 8.0,
+      "attack": {
+        "damage": 2,
+        "reach": 1.5,
+        "cooldown_ticks": 60
+      },
+      "body_radius": 0.4,
+      "hunts": 1
+    },
+    {
+      "position": [
+        3.5,
+        3.0
+      ],
+      "speed": 4.0,
+      "max_health": 30,
+      "detection": 8.0,
+      "attack": {
+        "damage": 2,
+        "reach": 1.5,
+        "cooldown_ticks": 60
+      },
+      "body_radius": 0.4,
+      "hunts": 1
+    }
+  ],
+  "commands": [
+    {
+      "tick": 150,
+      "actor": 1,
+      "blow": true
+    },
+    {
+      "tick": 400,
+      "actor": 1,
+      "blow": true
+    },
+    {
+      "tick": 1,
+      "actor": 1,
+      "move": [
+        1.0,
+        0.0
+      ]
+    }
+  ],
+  "reactions": {
+    "mark_ticks": 180,
+    "boss_limit_ticks": 45,
+    "table": [
+      {
+        "of": [
+          "water",
+          "water"
+        ],
+        "effect": "freeze",
+        "ticks": 90
+      },
+      {
+        "of": [
+          "water",
+          "lightning"
+        ],
+        "effect": "jump",
+        "reach": 3.0,
+        "damage": 12
+      },
+      {
+        "of": [
+          "water",
+          "fire"
+        ],
+        "effect": "blind",
+        "ticks": 180,
+        "reach": 2.5
+      },
+      {
+        "of": [
+          "lightning",
+          "lightning"
+        ],
+        "effect": "stun",
+        "ticks": 90
+      },
+      {
+        "of": [
+          "lightning",
+          "fire"
+        ],
+        "effect": "explode",
+        "reach": 2.5,
+        "damage": 25
+      },
+      {
+        "of": [
+          "fire",
+          "fire"
+        ],
+        "effect": "burn",
+        "ticks": 180,
+        "damage": 6,
+        "every_ticks": 30
+      }
+    ]
+  },
+  "companion": {
+    "position": [
+      -4.0,
+      1.0
+    ],
+    "speed": 7.0,
+    "stay": 1.5,
+    "leash": 10.0,
+    "attack": {
+      "damage": 0,
+      "reach": 6.0,
+      "cooldown_ticks": 90,
+      "healing": 5
+    },
+    "shield_limit": 20
+  },
+  "ticks": 600
+}

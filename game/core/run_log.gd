@@ -80,19 +80,26 @@ func _add_event(of_tick: int, text: String) -> void:
 
 
 static func _event_text(event: SimEvent) -> String:
-	if event.kind in [SimEvent.Kind.DEATH, SimEvent.Kind.BLOW, SimEvent.Kind.STUN]:
-		var alone: Dictionary[SimEvent.Kind, String] = {
-			SimEvent.Kind.DEATH: "died",
-			SimEvent.Kind.BLOW: "struck all around",
-			SimEvent.Kind.STUN: "ran into a wall and is stunned",
-		}
+	var alone: Dictionary[SimEvent.Kind, String] = {
+		SimEvent.Kind.DEATH: "died",
+		SimEvent.Kind.BLOW: "struck all around",
+		SimEvent.Kind.QUICK: "used the quick ability",
+		SimEvent.Kind.STUN: "ran into a wall and is stunned",
+		SimEvent.Kind.BURST: "shot what burst",
+	}
+	if alone.has(event.kind):
 		return "actor %d %s" % [event.actor, alone[event.kind]]
-	if event.kind == SimEvent.Kind.PREPARE:
-		return "actor %d prepares to hit or heal actor %d" % [event.actor, event.target]
-	if event.kind == SimEvent.Kind.SWAP:
-		return "actor %d traded places with actor %d" % [event.actor, event.target]
-	if event.kind == SimEvent.Kind.FIND:
-		return "actor %d found item %d" % [event.actor, event.target]
+	if event.kind == SimEvent.Kind.REACTION:
+		var what := event.reaction.effect_name()
+		return "actor %d set off %s on actor %d" % [event.actor, what, event.target]
+	var pair: Dictionary[SimEvent.Kind, String] = {
+		SimEvent.Kind.PREPARE: "actor %d prepares to hit or heal actor %d",
+		SimEvent.Kind.SWAP: "actor %d traded places with actor %d",
+		SimEvent.Kind.FIND: "actor %d found item %d",
+		SimEvent.Kind.SWING: "actor %d swung at actor %d",
+	}
+	if pair.has(event.kind):
+		return pair[event.kind] % [event.actor, event.target]
 	if event.kind == SimEvent.Kind.HEAL:
 		return "actor %d healed actor %d by %d" % [event.actor, event.target, event.healing]
 	return "actor %d hit actor %d for %d" % [event.actor, event.target, event.damage]

@@ -63,13 +63,21 @@ static func _advance(simulation: Simulation, arrow: Arrow) -> bool:
 	var step := arrow.attack.arrow_speed / Simulation.TICKS_PER_SECOND
 	var next := arrow.position.move_toward(arrow.end, step)
 	var struck := _first_in_way(simulation, arrow, next)
+	var bursts := arrow.attack.burst_radius > 0.0
 	if struck != null:
-		StrikeRules.damage(simulation, arrow.shooter, struck, arrow.attack)
+		if bursts:
+			SpellRules.burst(simulation, arrow, struck.position)
+		else:
+			StrikeRules.damage(simulation, simulation.actor(arrow.shooter), struck, arrow.attack)
 		return false
 	var walled := not simulation.sees(arrow.position, next)
 	var outside := next != next.clamp(simulation.bounds.position, simulation.bounds.end)
+	var flies := not walled and not outside and next != arrow.end
+	# Behind a wall there is nothing to hit: it bursts on the near side.
+	if bursts and not flies:
+		SpellRules.burst(simulation, arrow, arrow.position if walled or outside else next)
 	arrow.position = next
-	return not walled and not outside and next != arrow.end
+	return flies
 
 
 ## The first actor that this step of the arrow touches, with no wall between, or null.

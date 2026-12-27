@@ -1,0 +1,130 @@
+{
+  "seed": 1,
+  "bounds": [
+    -10,
+    -10,
+    20,
+    20
+  ],
+  "power_ups": {
+    "offer_ticks": [
+      2
+    ],
+    "table": [
+      {
+        "name": "kindle",
+        "effect": "kindle"
+      },
+      {
+        "name": "spread",
+        "effect": "spread",
+        "reach": 3
+      },
+      {
+        "name": "trail",
+        "effect": "trail",
+        "reach": 1.2
+      },
+      {
+        "name": "twin",
+        "effect": "twin"
+      },
+      {
+        "name": "might",
+        "effect": "stat",
+        "stat": "damage",
+        "amount": 1.5,
+        "multiply": true
+      },
+      {
+        "name": "vigor",
+        "effect": "stat",
+        "stat": "health",
+        "amount": 40
+      }
+    ]
+  },
+  "name": "A power-up that was not offered is not taken, and the run stays where it was",
+  "ticks": 20,
+  "actors": [
+    {
+      "position": [
+        0,
+        0
+      ],
+      "speed": 4,
+      "max_health": 100,
+      "detection": 0,
+      "attack": {
+        "damage": 10,
+        "reach": 1.5,
+        "cooldown_ticks": 30
+      }
+    },
+    {
+      "position": [
+        5,
+        0
+      ],
+      "speed": 4,
+      "max_health": 100,
+      "detection": 0,
+      "attack": {
+        "damage": 10,
+        "reach": 1.5,
+        "cooldown_ticks": 30
+      }
+    }
+  ],
+  "commands": [
+    {
+      "tick": 1,
+      "actor": 1,
+      "move": [
+        3,
+        0
+      ]
+    },
+    {
+      "tick": 3,
+      "actor": 1,
+      "choose": 6
+    },
+    {
+      "tick": 3,
+      "actor": 1,
+      "move": [
+        0,
+        3
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "tick": 2,
+      "actor": 1,
+      "position": [
+        0.133333,
+        0
+      ],
+      "order": "move"
+    },
+    {
+      "tick": 20,
+      "offer": [
+        4,
+        5,
+        2
+      ]
+    },
+    {
+      "tick": 20,
+      "actor": 1,
+      "position": [
+        0.133333,
+        0
+      ],
+      "order": "move"
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+{
+  "reason": "24 pull requests at once, each measured alone before: the companion prototype adds its rules, scenes and recordings, and the scene that lists the sounds has six more, one for each reaction. No picture, sound or font file is large.",
+  "metrics": ["size.gzip.game", "drawing.sound.draw_calls"]
+}

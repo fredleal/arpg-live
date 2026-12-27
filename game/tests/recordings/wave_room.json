@@ -1,0 +1,239 @@
+{
+  "seed": 3,
+  "bounds": [
+    0,
+    0,
+    16,
+    10
+  ],
+  "floor": [
+    "################",
+    "###..........###",
+    "###..........###",
+    "###..........###",
+    "................",
+    "................",
+    "###..........###",
+    "###..........###",
+    "###..........###",
+    "################"
+  ],
+  "actors": [
+    {
+      "position": [
+        8,
+        5
+      ],
+      "speed": 6,
+      "max_health": 200,
+      "detection": 0,
+      "body_radius": 0.4,
+      "attack": {
+        "damage": 20,
+        "reach": 1.8,
+        "cooldown_ticks": 20
+      }
+    }
+  ],
+  "waves": [
+    {
+      "area": [
+        3,
+        1,
+        10,
+        8
+      ],
+      "waves": [
+        [
+          {
+            "speed": 3,
+            "max_health": 20,
+            "detection": 20,
+            "body_radius": 0.4,
+            "attack": {
+              "damage": 2,
+              "reach": 1,
+              "cooldown_ticks": 45
+            }
+          },
+          {
+            "speed": 3,
+            "max_health": 20,
+            "detection": 20,
+            "body_radius": 0.4,
+            "attack": {
+              "damage": 2,
+              "reach": 1,
+              "cooldown_ticks": 45
+            }
+          },
+          {
+            "speed": 3,
+            "max_health": 20,
+            "detection": 20,
+            "body_radius": 0.4,
+            "attack": {
+              "damage": 2,
+              "reach": 1,
+              "cooldown_ticks": 45
+            }
+          }
+        ],
+        [
+          {
+            "speed": 3,
+            "max_health": 20,
+            "detection": 20,
+            "body_radius": 0.4,
+            "attack": {
+              "damage": 2,
+              "reach": 1,
+              "cooldown_ticks": 45
+            }
+          },
+          {
+            "speed": 3,
+            "max_health": 20,
+            "detection": 20,
+            "body_radius": 0.4,
+            "attack": {
+              "damage": 2,
+              "reach": 1,
+              "cooldown_ticks": 45
+            }
+          },
+          {
+            "speed": 3,
+            "max_health": 20,
+            "detection": 20,
+            "body_radius": 0.4,
+            "attack": {
+              "damage": 2,
+              "reach": 1,
+              "cooldown_ticks": 45
+            }
+          },
+          {
+            "speed": 3,
+            "max_health": 20,
+            "detection": 20,
+            "body_radius": 0.4,
+            "attack": {
+              "damage": 2,
+              "reach": 1,
+              "cooldown_ticks": 45
+            }
+          },
+          {
+            "speed": 3,
+            "max_health": 20,
+            "detection": 20,
+            "body_radius": 0.4,
+            "attack": {
+              "damage": 2,
+              "reach": 1,
+              "cooldown_ticks": 45
+            }
+          }
+        ]
+      ],
+      "pause_ticks": 90,
+      "warning_ticks": 60,
+      "min_distance": 4,
+      "max_alive": 4,
+      "margin": 1.5
+    }
+  ],
+  "win": "waves",
+  "commands": [
+    {
+      "tick": 90,
+      "actor": 1,
+      "attack": 2
+    },
+    {
+      "tick": 120,
+      "actor": 1,
+      "attack": 3
+    },
+    {
+      "tick": 150,
+      "actor": 1,
+      "attack": 4
+    },
+    {
+      "tick": 180,
+      "actor": 1,
+      "attack": 5
+    },
+    {
+      "tick": 210,
+      "actor": 1,
+      "attack": 6
+    },
+    {
+      "tick": 240,
+      "actor": 1,
+      "attack": 7
+    },
+    {
+      "tick": 270,
+      "actor": 1,
+      "attack": 8
+    },
+    {
+      "tick": 300,
+      "actor": 1,
+      "attack": 9
+    },
+    {
+      "tick": 330,
+      "actor": 1,
+      "attack": 2
+    },
+    {
+      "tick": 360,
+      "actor": 1,
+      "attack": 3
+    },
+    {
+      "tick": 390,
+      "actor": 1,
+      "attack": 4
+    },
+    {
+      "tick": 420,
+      "actor": 1,
+      "attack": 5
+    },
+    {
+      "tick": 450,
+      "actor": 1,
+      "attack": 6
+    },
+    {
+      "tick": 480,
+      "actor": 1,
+      "attack": 7
+    },
+    {
+      "tick": 510,
+      "actor": 1,
+      "attack": 8
+    },
+    {
+      "tick": 540,
+      "actor": 1,
+      "attack": 9
+    },
+    {
+      "tick": 560,
+      "actor": 1,
+      "move": [
+        0.5,
+        5
+      ]
+    }
+  ],
+  "ticks": 680
+}

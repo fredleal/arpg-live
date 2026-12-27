@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="Weapon" format=3]
+
+[ext_resource type="Script" path="res://sim/weapon.gd" id="1_weapon"]
+[ext_resource type="Script" path="res://sim/attack_stats.gd" id="2_attack"]
+
+[sub_resource type="Resource" id="attack"]
+script = ExtResource("2_attack")
+damage = 9
+reach = 7.0
+cooldown_ticks = 42
+arrow_speed = 12.0
+burst_radius = 1.2
+
+[sub_resource type="Resource" id="strong"]
+script = ExtResource("2_attack")
+damage = 20
+reach = 7.0
+cooldown_ticks = 300
+prepare_ticks = 36
+burst_radius = 2.0
+
+[sub_resource type="Resource" id="quick"]
+script = ExtResource("2_attack")
+damage = 8
+reach = 2.0
+cooldown_ticks = 90
+arc_degrees = 120
+push = 1.5
+
+[resource]
+script = ExtResource("1_weapon")
+title = "WEAPON_STAFF"
+attack = SubResource("attack")
+strong = SubResource("strong")
+quick = SubResource("quick")
+health_percent = 70

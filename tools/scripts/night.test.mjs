@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { repo, sandbox } from "./sandbox.mjs";
 
 const sha = "1234567aaaa";
-const passed = { "godot-build": "success", "godot-quality": "success", review: "success" };
+const passed = { "godot-build": "success", "godot-quality": "success", review: "success", metrics: "success" };
 
 // `checks` has the conclusion of each check, or null while it runs. The merge itself stops at its first `git fetch`,
 // because the folder is no repository, so getting that far means that the checks did not stop it.
@@ -23,7 +23,7 @@ async function merge(context, checks) {
   return stdout;
 }
 
-test("night takes a pull request only when all three checks passed", async (context) => {
+test("night takes a pull request only when all four checks passed", async (context) => {
   assert.doesNotMatch(await merge(context, passed), /Not merged/);
 });
 
@@ -36,7 +36,11 @@ for (const conclusion of ["failure", "cancelled", "skipped"]) {
 test("night waits for a build that still runs or has not started", async (context) => {
   const late = /did not end in time: godot-build\./;
   assert.match(await merge(context, { ...passed, "godot-build": null }), late);
-  assert.match(await merge(context, { "godot-quality": "success", review: "success" }), late);
+  assert.match(await merge(context, { "godot-quality": "success", review: "success", metrics: "success" }), late);
+});
+
+test("night refuses a pull request that makes the game slower", async (context) => {
+  assert.match(await merge(context, { ...passed, metrics: "failure" }), /Not merged: metrics did not pass/);
 });
 
 async function start(context, checks) {

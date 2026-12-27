@@ -84,7 +84,12 @@ func test_every_kind_has_one_voice_and_all_together_stay_under_full_volume() -> 
 	for kind: SoundMaker.Kind in SoundMaker.Kind.values():
 		assert_int(_sounds.voice(kind).max_polyphony).is_equal(1)
 		# A fight is won or lost, not both, and the exit opens instead of a death.
-		if kind != SoundMaker.Kind.LOSE and kind != SoundMaker.Kind.OPEN:
+		# One reaction is heard instead of the hits, and is no louder than them.
+		if kind in FightSounds.KIND_OF_REACTION:
+			assert_float(SoundMaker.PEAKS[kind]).is_less_equal(
+				SoundMaker.PEAKS[SoundMaker.Kind.HIT]
+			)
+		elif kind != SoundMaker.Kind.LOSE and kind != SoundMaker.Kind.OPEN:
 			loudest += SoundMaker.PEAKS[kind]
 
 	assert_float(loudest).is_less_equal(1.0)
@@ -94,6 +99,19 @@ func test_every_kind_has_one_voice_and_all_together_stay_under_full_volume() -> 
 	assert_float(SoundMaker.PEAKS[SoundMaker.Kind.LOSE]).is_less_equal(
 		SoundMaker.PEAKS[SoundMaker.Kind.WIN]
 	)
+
+
+func test_the_hit_and_the_reactions_share_one_voice_so_that_they_never_add_up() -> void:
+	for kind in FightSounds.KIND_OF_REACTION:
+		assert_object(_sounds.voice(kind)).is_same(_sounds.voice(SoundMaker.Kind.HIT))
+
+
+func test_a_hit_does_not_cut_off_a_reaction_that_is_still_heard() -> void:
+	_sounds.play(SoundMaker.Kind.EXPLODE)
+	_sounds.play(SoundMaker.Kind.HIT)
+	_sounds.play(SoundMaker.Kind.FREEZE)
+
+	assert_array(_played).contains_exactly([SoundMaker.Kind.EXPLODE, SoundMaker.Kind.FREEZE])
 
 
 func test_listening_does_not_change_the_fight() -> void:

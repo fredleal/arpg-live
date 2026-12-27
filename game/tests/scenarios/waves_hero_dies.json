@@ -1,0 +1,30 @@
+{
+	"name": "A hero who dies inside a shut room has lost",
+	"seed": 1,
+	"bounds": [0, 0, 11, 7],
+	"ticks": 600,
+	"floor": [
+		"###########",
+		"###......##",
+		"###......##",
+		"..........#",
+		"###......##",
+		"###......##",
+		"###########"
+	],
+	"actors": [
+		{"position": [1.5, 3.5], "speed": 6, "max_health": 5, "detection": 0, "body_radius": 0.4, "attack": {"damage": 0, "reach": 1.5, "cooldown_ticks": 20}}
+	],
+	"waves": [
+		{"area": [3, 1, 6, 5], "waves": [[{"speed": 3, "max_health": 10, "detection": 20, "body_radius": 0.4, "attack": {"damage": 10, "reach": 1, "cooldown_ticks": 30}}]], "pause_ticks": 30, "warning_ticks": 30, "min_distance": 2.5, "max_alive": 2, "margin": 1}
+	],
+	"win": "waves",
+	"commands": [
+		{"tick": 1, "actor": 1, "move": [6.5, 3.5]}
+	],
+	"expect": [
+		{"tick": 1, "outcome": "ongoing"},
+		{"tick": 600, "actor": 1, "health": 0},
+		{"tick": 600, "outcome": "lost"}
+	]
+}

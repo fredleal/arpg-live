@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="PowerUpDeck" format=3]
+
+[ext_resource type="Script" path="res://sim/power_up.gd" id="1"]
+[ext_resource type="Script" path="res://sim/power_up_deck.gd" id="2"]
+
+[sub_resource type="Resource" id="kindle"]
+script = ExtResource("1")
+title = "kindle"
+effect = 1
+
+[sub_resource type="Resource" id="spread"]
+script = ExtResource("1")
+title = "spread"
+effect = 2
+reach = 3.0
+
+[sub_resource type="Resource" id="trail"]
+script = ExtResource("1")
+title = "trail"
+effect = 3
+reach = 1.2
+
+[sub_resource type="Resource" id="twin"]
+script = ExtResource("1")
+title = "twin"
+effect = 4
+
+[sub_resource type="Resource" id="might"]
+script = ExtResource("1")
+title = "might"
+effect = 0
+stat = 0
+amount = 1.5
+multiply = true
+
+[sub_resource type="Resource" id="vigor"]
+script = ExtResource("1")
+title = "vigor"
+effect = 0
+stat = 1
+amount = 40.0
+
+[resource]
+script = ExtResource("2")
+offer_ticks = PackedInt32Array(600, 1800)
+cards = Array[ExtResource("1")]([SubResource("kindle"), SubResource("spread"), SubResource("trail"), SubResource("twin"), SubResource("might"), SubResource("vigor")])

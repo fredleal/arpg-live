@@ -16,7 +16,7 @@ async function merge(context, filename) {
   return stdout;
 }
 
-for (const file of ["Taskfile.yml", "scripts/night.sh", ".github/workflows/claude-review.yml"]) {
+for (const file of ["Taskfile.yml", "scripts/night.sh", ".github/workflows/claude-review.yml", "tools/measure/limits.json"]) {
   test(`a change to ${file} waits for Fred`, async (context) => {
     assert.match(await merge(context, file), /it changes the rules of the pipeline, so it waits for Fred/);
   });

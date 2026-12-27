@@ -27,6 +27,7 @@ static func step(simulation: Simulation, dasher: SimActor) -> void:
 	dasher.position = Walking.slid(simulation, dasher.position, to)
 	dasher.stay_in_room()
 	dasher.dash.trail.append(dasher.position)
+	PowerUpRules.leave_trail(simulation, dasher)
 	if simulation.tick_count == dasher.dash.end:
 		dasher.position = _landing(simulation, dasher)
 

@@ -49,9 +49,10 @@ func refresh() -> void:
 	visible = map != null
 	if map == null:
 		return
-	# Opening a situation replaces the simulation, and with it the floor.
-	if seen == null or seen.map != map:
+	# Opening a situation replaces the simulation, and with it the floor. A door keeps the floor.
+	if seen == null or seen.map.floor_of() != map.floor_of():
 		_forget(map)
+	seen.map = map
 	var at := _world.simulation.actor(_hero_id).position
 	# Once per tile: looking tests a line to every unseen tile around.
 	if Vector2i(at.floor()) != _looked_from:
@@ -62,6 +63,14 @@ func refresh() -> void:
 	_exit.visible = exit.is_finite() and seen.has(map.floor_tile_at(exit))
 	if _exit.visible:
 		_place(_exit, exit)
+
+
+## Also shows what was seen from `places`, where the hero has been in this run.
+func remember(places: Array) -> void:
+	refresh()
+	if seen != null:
+		for place: Vector2 in places:
+			_draw_tiles(seen.look(place))
 
 
 ## How many chests the map shows.

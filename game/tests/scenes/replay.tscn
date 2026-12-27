@@ -13,6 +13,8 @@
 
 [ext_resource type="PackedScene" path="res://features/dungeon/exit_marker.tscn" id="22_exit"]
 
+[ext_resource type="Script" path="res://features/waves/wave_view.gd" id="30_waves"]
+
 [node name="ReplayTest" type="Node3D"]
 script = ExtResource("1_replay")
 
@@ -30,6 +32,9 @@ visible = false
 camera = NodePath("../IsoCamera")
 
 [node name="CombatEffects" parent="." instance=ExtResource("5_effects")]
+
+[node name="WaveView" type="Node3D" parent="."]
+script = ExtResource("30_waves")
 
 [node name="LootView" parent="." instance=ExtResource("20_loot")]
 

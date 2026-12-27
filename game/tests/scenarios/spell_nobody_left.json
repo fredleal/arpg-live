@@ -1,0 +1,85 @@
+{
+ "name": "A spell lands on its aim even when nobody is left there, and hurts nobody",
+ "seed": 1,
+ "bounds": [
+  -10,
+  -10,
+  20,
+  20
+ ],
+ "ticks": 41,
+ "actors": [
+  {
+   "position": [
+    0,
+    0
+   ],
+   "speed": 0,
+   "max_health": 100,
+   "detection": 0,
+   "side": 1,
+   "attack": {
+    "damage": 0,
+    "reach": 0,
+    "cooldown_ticks": 0
+   },
+   "blow": {
+    "damage": 20,
+    "reach": 7,
+    "cooldown_ticks": 300,
+    "prepare_ticks": 36,
+    "burst_radius": 2.0,
+    "element": "lightning"
+   }
+  },
+  {
+   "position": [
+    4,
+    0
+   ],
+   "speed": 6,
+   "max_health": 50,
+   "detection": 0,
+   "side": 2,
+   "attack": {
+    "damage": 0,
+    "reach": 0,
+    "cooldown_ticks": 0
+   }
+  }
+ ],
+ "commands": [
+  {
+   "tick": 5,
+   "actor": 1,
+   "blow": [
+    4,
+    0
+   ]
+  },
+  {
+   "tick": 6,
+   "actor": 2,
+   "move": [
+    4,
+    8
+   ]
+  }
+ ],
+ "expect": [
+  {
+   "tick": 41,
+   "events": [
+    {
+     "kind": "blow",
+     "actor": 1
+    }
+   ]
+  },
+  {
+   "tick": 41,
+   "actor": 2,
+   "health": 50
+  }
+ ]
+}

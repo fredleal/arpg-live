@@ -86,6 +86,10 @@ CHEST_READY,Tap or attack to open,Toque ou ataque para abrir
 POTION_BUTTON,Potion %d,Poção %d
 POTION_HEALS,Heals %d,Cura %d
 Healing potion,Healing potion,Poção de cura
+CONTINUE_RUN,Continue the run,Continuar a partida
+KEPT_BROKEN,The kept run is broken and was deleted.,A partida guardada está com defeito e foi apagada.
+KEPT_TOO_LONG,The kept run is too long and was deleted.,A partida guardada é longa demais e foi apagada.
+KEPT_OTHER_VERSION,The kept run is from another version and was deleted.,A partida guardada é de outra versão e foi apagada.
 HINT_WALK_TOUCH,Tap the floor to walk. Hold to keep going.,Toque no chão para andar. Segure para continuar.
 HINT_WALK_KEYS,"Walk with WASD or the arrows, or click the floor","Ande com WASD ou as setas, ou clique no chão"
 HINT_WALK_PAD,Walk with the left stick,Ande com o analógico esquerdo
@@ -98,7 +102,51 @@ HINT_DASH_PAD,Press RB to dash out of the way,Aperte RB para esquivar
 HINT_DRINK_TOUCH,Hurt? Tap the Potion button to drink,Ferido? Toque no botão Poção para beber
 HINT_DRINK_KEYS,Hurt? Press Q to drink a potion,Ferido? Aperte Q para beber uma poção
 HINT_DRINK_PAD,Hurt? Press Y to drink a potion,Ferido? Aperte Y para beber uma poção
+HINT_QUICK_TOUCH,Tap STAB or PUSH to set off a mark,Toque em FURAR ou AFASTA para reagir a uma marca
+HINT_QUICK_KEYS,Press F to set off a mark,Aperte F para reagir a uma marca
+HINT_QUICK_PAD,Press RT to set off a mark,Aperte RT para reagir a uma marca
 SHOW_HINTS,Show the hints again,Mostrar as dicas de novo
 HINTS_AGAIN,The hints will show again,As dicas vão voltar
 SAVE_SET_ASIDE,"The save could not be read. It was kept aside and a new one was started.","Não foi possível ler o progresso salvo. Ele foi guardado à parte e um novo foi iniciado."
 SAVE_NOT_KEPT,"The game cannot save on this device. Your progress may be lost when you leave.","O jogo não consegue salvar neste aparelho. O progresso pode se perder ao sair."
+POWER_CHOOSE,Choose a power,Escolha um poder
+POWER_KINDLE,"Kindling
+Companion marks with fire","Brasa
+Companheiro marca com fogo"
+POWER_SPREAD,"Chain
+Reactions hit one more","Corrente
+Reações pegam mais um"
+POWER_TRAIL,"Wake
+Your dash leaves marks","Rastro
+Sua esquiva deixa marcas"
+POWER_TWIN,"Twin
+Companion hits two enemies","Gêmeo
+Companheiro acerta dois"
+POWER_MIGHT,"Might
+Half as much damage again","Força
+Metade a mais de dano"
+POWER_VIGOR,"Vigor
+40 more health","Vigor
+Mais 40 de vida"
+TRIAL_WEAPON,Choose your weapon,Escolha sua arma
+WEAPON_SWORD,Sword,Espada
+WEAPON_STAFF,Staff,Cajado
+SPELL,Spell,Magia
+TRIAL_COMPANION,Choose your companion,Escolha seu companheiro
+TRIAL_ELEMENT,Choose your element,Escolha seu elemento
+TRIAL_FAIRY,Water fairy,Fada da água
+TRIAL_ROBOT,Lightning robot,Robô elétrico
+TRIAL_HEALER,Healer,Curandeira
+TRIAL_WATER,Water,Água
+TRIAL_LIGHTNING,Lightning,Raio
+TRIAL_FIRE,Fire,Fogo
+TRIAL_REACTIONS,Reactions: %d,Reações: %d
+TRIAL_AGAIN,Play with another companion,Jogar com outro companheiro
+REACTION_FREEZE,Freeze,Congelou
+REACTION_JUMP,Jump,Salto
+REACTION_BLIND,Steam,Vapor
+REACTION_STUN,Stun,Atordoou
+REACTION_EXPLODE,Boom,Explosão
+REACTION_BURN,Burn,Queimou
+THRUST,STAB,FURAR
+PUSH,PUSH,AFASTA

@@ -1,0 +1,126 @@
+{
+ "name": "A bolt bursts on the enemy it hits, and hurts every enemy in the circle",
+ "seed": 1,
+ "bounds": [
+  -10,
+  -10,
+  20,
+  20
+ ],
+ "ticks": 20,
+ "actors": [
+  {
+   "position": [
+    0,
+    0
+   ],
+   "speed": 0,
+   "max_health": 100,
+   "detection": 0,
+   "attack": {
+    "damage": 9,
+    "reach": 7,
+    "cooldown_ticks": 42,
+    "arrow_speed": 12,
+    "burst_radius": 1.2
+   }
+  },
+  {
+   "position": [
+    4.1,
+    0
+   ],
+   "speed": 0,
+   "max_health": 50,
+   "detection": 0,
+   "attack": {
+    "damage": 0,
+    "reach": 0,
+    "cooldown_ticks": 0
+   }
+  },
+  {
+   "position": [
+    4,
+    0.8
+   ],
+   "speed": 0,
+   "max_health": 50,
+   "detection": 0,
+   "attack": {
+    "damage": 0,
+    "reach": 0,
+    "cooldown_ticks": 0
+   }
+  },
+  {
+   "position": [
+    4.6,
+    -0.5
+   ],
+   "speed": 0,
+   "max_health": 50,
+   "detection": 0,
+   "attack": {
+    "damage": 0,
+    "reach": 0,
+    "cooldown_ticks": 0
+   }
+  },
+  {
+   "position": [
+    4,
+    2.5
+   ],
+   "speed": 0,
+   "max_health": 50,
+   "detection": 0,
+   "attack": {
+    "damage": 0,
+    "reach": 0,
+    "cooldown_ticks": 0
+   }
+  }
+ ],
+ "commands": [
+  {
+   "tick": 1,
+   "actor": 1,
+   "attack": 2
+  }
+ ],
+ "expect": [
+  {
+   "tick": 20,
+   "events": [
+    {
+     "kind": "burst",
+     "actor": 1
+    },
+    {
+     "kind": "hit",
+     "actor": 1,
+     "target": 2,
+     "damage": 9
+    },
+    {
+     "kind": "hit",
+     "actor": 1,
+     "target": 3,
+     "damage": 9
+    },
+    {
+     "kind": "hit",
+     "actor": 1,
+     "target": 4,
+     "damage": 9
+    }
+   ]
+  },
+  {
+   "tick": 20,
+   "actor": 5,
+   "health": 50
+  }
+ ]
+}

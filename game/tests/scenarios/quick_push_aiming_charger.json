@@ -1,0 +1,15 @@
+{
+ "name": "A push hits a charger that aims down its lane, but does not move it off the lane",
+ "seed": 1,
+ "bounds": [-10, -10, 20, 20],
+ "ticks": 6,
+ "actors": [
+  {"position": [0, 0], "speed": 0, "max_health": 100, "detection": 0, "side": 1, "attack": {"damage": 0, "reach": 0, "cooldown_ticks": 0}, "quick": {"damage": 8, "reach": 2, "cooldown_ticks": 90, "arc_degrees": 120, "push": 1.5}},
+  {"position": [1.5, 0], "speed": 0, "max_health": 100, "detection": 20, "side": 2, "hunts": 1, "attack": {"damage": 5, "reach": 7, "cooldown_ticks": 60, "prepare_ticks": 60, "charge_speed": 6, "stun_ticks": 30}}
+ ],
+ "commands": [{"tick": 5, "actor": 1, "quick": true}],
+ "expect": [
+  {"tick": 5, "events": [{"kind": "quick", "actor": 1}, {"kind": "hit", "actor": 1, "target": 2, "damage": 8}]},
+  {"tick": 5, "actor": 2, "position": [1.5, 0]}
+ ]
+}
