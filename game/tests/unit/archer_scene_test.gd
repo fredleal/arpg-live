@@ -22,7 +22,7 @@ func test_the_arrow_hits_and_is_drawn_no_more() -> void:
 	var scene: Node3D = auto_free(load(SCENE).instantiate())
 	add_child(scene)
 	var world: World = scene.get_node("World")
-	for tick in 30:
+	for tick in 20:
 		world.step()
 	var view: ArrowsView = scene.find_children("*", "Node3D", true, false).filter(_is_view)[0]
 	view.refresh()

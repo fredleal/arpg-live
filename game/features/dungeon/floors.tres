@@ -15,7 +15,7 @@ script = ExtResource("2_floor")
 enemy = ExtResource("enemy")
 more_enemies = Array[ExtResource("3_stats")]([ExtResource("archer")])
 enemies_min = 1
-enemies_max = 3
+enemies_max = 2
 health_percent = 65
 damage_percent = 65
 
@@ -26,8 +26,8 @@ more_enemies = Array[ExtResource("3_stats")]([ExtResource("archer"), ExtResource
 healer = ExtResource("healer")
 enemies_min = 1
 enemies_max = 3
-health_percent = 95
-damage_percent = 95
+health_percent = 110
+damage_percent = 160
 
 [sub_resource type="Resource" id="floor_3"]
 script = ExtResource("2_floor")
@@ -37,8 +37,8 @@ healer = ExtResource("healer")
 boss = ExtResource("boss")
 enemies_min = 1
 enemies_max = 4
-health_percent = 110
-damage_percent = 110
+health_percent = 125
+damage_percent = 185
 
 [resource]
 script = ExtResource("1_run")

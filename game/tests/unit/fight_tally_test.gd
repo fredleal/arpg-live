@@ -11,6 +11,9 @@ func test_counts_the_hits_damage_deaths_and_commands_of_each_tick() -> void:
 
 	simulation.step(commands)
 	tally.add_tick(simulation, commands.size())
+	for tick in Fight.ENEMY_STATS.attack.prepare_ticks:
+		simulation.step()
+		tally.add_tick(simulation, 0)
 	simulation.step()
 	simulation.events = [SimEvent.new(SimEvent.Kind.DEATH, 2)]
 	tally.add_tick(simulation, 0)

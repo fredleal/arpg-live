@@ -35,3 +35,4 @@ healer_group = 3
 boss = ExtResource("7_boss")
 chest_percent = 60
 chest_drops = ExtResource("6_chest")
+close_attackers = 2

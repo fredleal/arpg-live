@@ -5,8 +5,8 @@ extends "res://tests/scenes/hero.gd"
 const ARCHER_STATS: ActorStats = preload("res://features/archer/archer.tres")
 ## Meters from the hero: farther than the archer keeps, and within its reach.
 const ARCHER_AWAY := Vector2(3.5, -3.5)
-## Ticks the scene runs before it pauses: the arrow is about half way.
-const OPENING_TICKS := 16
+## Ticks the scene runs before it pauses: the archer has aimed and the arrow is about half way.
+const OPENING_TICKS := 52
 
 var _hero_id: int
 var _archer_id: int

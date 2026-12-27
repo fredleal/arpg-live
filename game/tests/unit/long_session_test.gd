@@ -15,10 +15,12 @@ const TICKS_PER_FRAME := 10
 func test_twenty_dungeons_leave_nothing_behind(_timeout := 600000) -> void:
 	var scene := await _open_game()
 
-	var rows := await _play(scene, DUNGEONS)
+	# The same dungeons twice: what the engine keeps once, the first round fills.
+	var rows := await _play(scene, 2 * DUNGEONS)
 
 	print(SessionMeter.table(rows))
-	assert_array(SessionMeter.grown(rows)).is_empty()
+	var second := rows.slice(DUNGEONS - 1 - SessionMeter.WARM_UP)
+	assert_array(SessionMeter.grown(second)).is_empty()
 
 
 func test_a_leak_made_on_purpose_is_found() -> void:
@@ -49,7 +51,8 @@ func _open_game() -> GdUnitSceneRunner:
 func _play(scene: GdUnitSceneRunner, count: int, after := Callable()) -> Array[Dictionary]:
 	var rows: Array[Dictionary] = []
 	for index in count:
-		await _play_dungeon(scene, index + 1, index % FLOORS + 1)
+		var nth := index % DUNGEONS
+		await _play_dungeon(scene, nth + 1, nth % FLOORS + 1)
 		if after.is_valid():
 			after.call()
 		scene.invoke("start", STILL_SEED)

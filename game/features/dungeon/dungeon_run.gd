@@ -42,6 +42,7 @@ static func fill(simulation: Simulation, dungeon: Dungeon, rules: DungeonRules) 
 	simulation.floor_map = dungeon.floor_map()
 	simulation.exit_point = dungeon.exit
 	simulation.exit_radius = EXIT_RADIUS
+	simulation.close_attackers = rules.close_attackers
 	var hero_id := simulation.add_actor(HERO_STATS, dungeon.start)
 	for room in range(1, dungeon.enemies.size()):
 		if rules.boss != null and room == dungeon.exit_room:

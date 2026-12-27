@@ -7,6 +7,8 @@ const HUNTERS := 5
 ## Meters from the hero to the first enemy, and between one and the next.
 const AWAY := 3.0
 const GAP := 0.9
+## Meters per second.
+const FAST := 4.0
 ## Ticks the scene runs before it pauses.
 const OPENING_TICKS := 150
 
@@ -23,7 +25,7 @@ func _ready() -> void:
 	_effects.track(_hero_id, _hero)
 	for index in HUNTERS:
 		var start := _room.bounds.get_center() + Vector2(AWAY + index * GAP, -AWAY)
-		var id := _world.simulation.add_actor(ENEMY_STATS, start)
+		var id := _world.simulation.add_actor(_at_once(), start)
 		_world.simulation.hunt(id, _hero_id)
 		_effects.track(id, Enemy.add_to(self, _world, id))
 	_hud.restart_requested.connect(func() -> void: get_tree().reload_current_scene())
@@ -31,6 +33,16 @@ func _ready() -> void:
 	for tick in OPENING_TICKS:
 		_world.step()
 	_world.paused = true
+
+
+## Enemies that hit at once and are fast, so that all keep walking: these scenes show bodies and
+## blows, not warnings.
+func _at_once() -> ActorStats:
+	var stats: ActorStats = ENEMY_STATS.duplicate(true)
+	stats.attack.prepare_ticks = 0
+	stats.attack.recover_ticks = 0
+	stats.speed = FAST
+	return stats
 
 
 ## For a scene that adds to the run before its first tick.

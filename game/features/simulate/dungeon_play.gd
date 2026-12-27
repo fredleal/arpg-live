@@ -25,6 +25,7 @@ var _robot: Callable = DungeonRobot.commands
 ## The robot of `_robot`, which alone would not keep it. Each floor gets a new one.
 var _player: CarefulRobot
 var _careful := false
+var _walks := false
 var _tally := RunTally.new(DungeonRobot.HERO)
 ## The kinds the hero fought.
 var _met := {}
@@ -38,6 +39,13 @@ func _init(seed_value: int) -> void:
 static func careful(seed_value: int) -> DungeonPlay:
 	var run := DungeonPlay.new(seed_value)
 	run._careful = true
+	return run
+
+
+## The same, played by the `WalkingRobot`.
+static func walking(seed_value: int) -> DungeonPlay:
+	var run := careful(seed_value)
+	run._walks = true
 	return run
 
 
@@ -80,7 +88,7 @@ func _result(
 ## Plays one floor and returns the broken rule, or nothing.
 func _play_floor(simulation: Simulation, floor_number: int) -> Dictionary:
 	if _careful:
-		_player = CarefulRobot.new(HABITS)
+		_player = WalkingRobot.new(HABITS) if _walks else CarefulRobot.new(HABITS)
 		_robot = _player.commands
 	recording = Recording.of_start(simulation)
 	var failure := _run(simulation)
