@@ -51,7 +51,7 @@ func test_the_cooldown_is_part_of_the_state_hash_until_it_is_over() -> void:
 	_simulation.step([SimCommand.dash(1, Vector2(0, 1))])
 	assert_str(StateHash.text(_simulation)).contains("\ndash 1 12 91\n")
 
-	for tick in DASHER.dash.cooldown_ticks:
+	for tick in _simulation.actor(1).stats.dash.cooldown_ticks:
 		_simulation.step()
 	assert_str(StateHash.text(_simulation)).not_contains("\ndash ")
 

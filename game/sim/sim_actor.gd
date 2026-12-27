@@ -49,13 +49,13 @@ var added := false
 ## (`ArrivalRules`).
 var first_tick: int
 var last_attack_tick: int
-## Its last dash, or null before the first one.
-var dash: Dash
+var dash: Dash  # Its last dash, or null before the first one.
 ## The tick the blow being prepared lands, or 0 when none is.
 var blow_strike: int
 var blow_at: Vector2  # Where the spell being cast lands (`SpellRules`).
 var blow_ready: int  # The first tick on which the next blow is allowed.
 var quick_ready: int  # The first tick on which the next quick one is allowed (`QuickRules`).
+var ready_at: Dictionary[String, int] = {}  # Ticks by name (`CommandAbility`).
 var attack: AttackStats  # The one it uses now. Only a boss and a healer change it.
 ## The last attack it prepared, or null.
 var prepared: AttackStats
