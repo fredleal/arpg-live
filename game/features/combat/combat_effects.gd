@@ -15,6 +15,7 @@ var shake := HitShake.new()
 var arcs := ArcView.new()
 var signs := ElementSigns.new()
 var bursts := ReactionBursts.new()
+var magic := MagicView.new()
 
 var _world: World
 ## Opening a situation or a new fight replaces the run of the world.
@@ -28,6 +29,7 @@ func _ready() -> void:
 	add_child(numbers)
 	add_child(shake)
 	add_child(arcs)
+	add_child(magic)
 
 
 func _process(_delta: float) -> void:
@@ -43,6 +45,8 @@ func follow(world: World) -> void:
 	arcs.world = world
 	signs.world = world
 	bursts.follow(world)
+	magic.world = world
+	_world.ticked.connect(magic.show_events)
 	_world.ticked.connect(_show_events)
 	var arrows := ArrowsView.new()
 	arrows.world = world
@@ -84,3 +88,4 @@ func _forget_old_run() -> void:
 		numbers.clear()
 		shake.stop()
 		arcs.clear()
+		magic.clear()

@@ -1,7 +1,7 @@
 class_name TrialRobot
 extends RefCounted
-## Plays the companion prototype: dodges and attacks as `CarefulRobot` does, strikes all around to
-## finish a mark or to hit several, and takes a power-up at random.
+## Plays the companion prototype: dodges and attacks as `CarefulRobot` does, strikes all around, or
+## casts the spell of a staff, to finish a mark or to hit several, and takes a power-up at random.
 
 const HABITS: RobotHabits = preload("res://features/simulate/careful_habits.tres")
 
@@ -19,19 +19,41 @@ func commands(simulation: Simulation) -> Array[SimCommand]:
 	if not offered.is_empty():
 		var card := offered[_cards.range_int(0, offered.size() - 1)]
 		return [SimCommand.choose(Outcome.HERO, card)]
-	if _strikes(simulation):
-		return [SimCommand.blow(Outcome.HERO)]
+	var strike := _strike(simulation)
+	if strike != null:
+		return [strike]
 	return _player.commands(simulation)
 
 
-func _strikes(simulation: Simulation) -> bool:
-	if not CommandRules.why_ignored(simulation, SimCommand.blow(Outcome.HERO)).is_empty():
-		return false
+## The blow or the spell to send now, or null.
+func _strike(simulation: Simulation) -> SimCommand:
+	var blow := SimCommand.blow(Outcome.HERO)
+	if not CommandRules.why_ignored(simulation, blow).is_empty():
+		return null
 	var hero := simulation.actor(Outcome.HERO)
+	if SpellRules.is_spell(hero.stats.blow):
+		return _spell(simulation, hero)
 	var reached := BlowRules.reached(simulation, hero)
-	var finishes := func(each: SimActor) -> bool:
-		var state := each.elements
-		if simulation.tick_count >= state.mark_until:
-			return false
-		return simulation.reactions.find(state.mark, hero.stats.blow.element) != null
-	return reached.size() >= DungeonRobot.BLOW_AT or reached.any(finishes)
+	var many := reached.size() >= DungeonRobot.BLOW_AT
+	return blow if many or reached.any(_finishes.bind(simulation, hero)) else null
+
+
+## On a mark it can finish, else on the best group when that has several.
+func _spell(simulation: Simulation, hero: SimActor) -> SimCommand:
+	var used := hero.stats.blow
+	var reach := hero.reach(used)
+	for each: SimActor in BlowRules.enemies_near(simulation, hero, hero.position, reach):
+		if _finishes(each, simulation, hero):
+			return SimCommand.cast(Outcome.HERO, each.position)
+	var point := SpellRules.best_point(simulation, hero, used)
+	if point == Vector2.INF:
+		return null
+	var many := SpellRules.group(simulation, hero, point, used).size() >= DungeonRobot.BLOW_AT
+	return SimCommand.blow(Outcome.HERO) if many else null
+
+
+static func _finishes(each: SimActor, simulation: Simulation, hero: SimActor) -> bool:
+	var state := each.elements
+	if simulation.tick_count >= state.mark_until:
+		return false
+	return simulation.reactions.find(state.mark, hero.stats.blow.element) != null

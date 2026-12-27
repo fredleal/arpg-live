@@ -5,7 +5,9 @@ extends RefCounted
 
 
 ## An attack that was being prepared is given up. The order stays, and goes on after the blow.
-static func begin(simulation: Simulation, striker: SimActor) -> void:
+static func begin(simulation: Simulation, striker: SimActor, command: SimCommand) -> void:
+	if SpellRules.is_spell(striker.stats.blow):
+		striker.blow_at = SpellRules.aim(simulation, striker, command)
 	striker.preparing = 0
 	striker.blow_strike = simulation.tick_count + striker.stats.blow.prepare_ticks
 
@@ -21,8 +23,10 @@ static func finish(simulation: Simulation, striker: SimActor) -> void:
 	_strike(simulation, striker)
 
 
-## The enemies a blow would hit from where the striker stands.
+## The enemies a blow would hit from where the striker stands, or a spell where it is aimed.
 static func reached(simulation: Simulation, striker: SimActor) -> Array[SimActor]:
+	if SpellRules.is_spell(striker.stats.blow):
+		return SpellRules.group(simulation, striker, striker.blow_at, striker.stats.blow)
 	var reach := striker.reach(striker.stats.blow)
 	return enemies_near(simulation, striker, striker.position, reach)
 

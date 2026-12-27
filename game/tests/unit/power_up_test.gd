@@ -100,7 +100,7 @@ func test_spread_sets_the_reaction_off_on_a_second_enemy() -> void:
 	_take(simulation, "spread")
 	var hero := simulation.actor(HERO)
 	ElementRules.mark(simulation, simulation.actor(3), ElementState.Element.WATER)
-	BlowRules.begin(simulation, hero)
+	BlowRules.begin(simulation, hero, SimCommand.blow(HERO))
 	hero.blow_strike = simulation.tick_count
 	BlowRules.finish(simulation, hero)
 

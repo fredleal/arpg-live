@@ -8,9 +8,12 @@ extends Resource
 @export var attack: AttackStats
 ## What the blow command does.
 @export var strong: AttackStats
+## Percent of its health that an actor has with this weapon: less makes it weaker up close.
+@export var health_percent := 100
 
 
 ## Puts the attacks of this weapon into the numbers of an actor.
 func arm(stats: ActorStats) -> void:
 	stats.attack = attack
 	stats.blow = strong
+	stats.max_health = stats.max_health * health_percent / 100

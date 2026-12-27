@@ -62,10 +62,12 @@ func test_at_the_start_no_enemy_has_noticed_the_hero() -> void:
 		assert_int(simulation.waves.arenas.size()).is_equal(1)
 
 
-func test_two_taps_begin_a_run_and_its_end_leads_back_to_the_choice() -> void:
+func test_three_taps_begin_a_run_and_its_end_leads_back_to_the_choice() -> void:
 	var runner := scene_runner(SCENE)
 	var game := runner.scene()
 
+	(game.find_child("Sword", true, false) as Button).pressed.emit()
+	await runner.simulate_frames(1)
 	(game.find_child("Robot", true, false) as Button).pressed.emit()
 	(game.find_child("Lightning", true, false) as Button).pressed.emit()
 	await runner.simulate_frames(3)
@@ -83,5 +85,5 @@ func test_two_taps_begin_a_run_and_its_end_leads_back_to_the_choice() -> void:
 	again.pressed.emit()
 	await runner.simulate_frames(3)
 
-	assert_object(game.find_child("Fairy", true, false)).is_not_null()
+	assert_object(game.find_child("Sword", true, false)).is_not_null()
 	assert_bool(is_instance_valid(run)).is_false()

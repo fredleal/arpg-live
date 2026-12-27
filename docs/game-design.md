@@ -46,6 +46,10 @@ a strong attack and its texts (ADR 0053). It is chosen before the run.
 The first one is the sword: its normal attack hits everyone in an arc in front of the hero, so that standing against a
 group pays, and its strong attack is the blow all around.
 
+The second one is the mage's staff: its normal attack is a bolt that bursts where it hits, and its strong attack is a
+spell on the floor where the player aims, which lands after a moment and carries the element of the run (ADR 0055).
+The mage has 70% of the health, so that standing among enemies ends sooner.
+
 ## Elements and reactions
 
 A hit of the companion leaves a mark for a short time. An ability of the hero that has an element uses up the mark and

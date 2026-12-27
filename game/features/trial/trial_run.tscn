@@ -83,7 +83,8 @@ orders = NodePath("../HeroOrders")
 action = NodePath("../ActionMove")
 hero = NodePath("../Hero")
 
-[node name="Blow" parent="." node_paths=PackedStringArray("orders") instance=ExtResource("blow")]
+[node name="Blow" parent="." node_paths=PackedStringArray("orders", "camera") instance=ExtResource("blow")]
 orders = NodePath("../HeroOrders")
+camera = NodePath("../IsoCamera")
 
 [node name="PowerUpChoice" parent="." instance=ExtResource("choice")]

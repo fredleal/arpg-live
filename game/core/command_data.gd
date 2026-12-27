@@ -49,7 +49,8 @@ static func write(command: SimCommand) -> Dictionary:
 	var point := [command.point.x, command.point.y]
 	match command.kind:
 		SimCommand.Kind.HEAL, SimCommand.Kind.KILL, SimCommand.Kind.DRINK, SimCommand.Kind.BLOW:
-			data[FLAGS[command.kind]] = true
+			# Only a blow can have an aim.
+			data[FLAGS[command.kind]] = point if command.aimed else true
 		SimCommand.Kind.DASH:
 			data["dash"] = point
 		SimCommand.Kind.CHOOSE:
@@ -88,6 +89,15 @@ static func _read_order(
 			return _read_pointed(kind, actor, data, where, check)
 		"invincible":
 			return SimCommand.invincible(actor, check.boolean(data, kind, where))
+	return _read_flag(kind, actor, data, where, check)
+
+
+## The commands written as `true`, and a blow with its aim.
+static func _read_flag(
+	kind: String, actor: int, data: Dictionary, where: String, check: DataCheck
+) -> SimCommand:
+	if kind == "blow" and data[kind] is Array:
+		return SimCommand.cast(actor, check.point(data, kind, where))
 	if not (data[kind] is bool and data[kind]):
 		check.fail(where, "'%s' must be true" % kind)
 	var plain := {
