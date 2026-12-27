@@ -7,13 +7,15 @@ and plays a recording back, stopping after its last tick.
 ## Format
 
 One JSON object with the run part of a scenario (`seed`, `bounds`, `actors`, `commands`: see `docs/scenarios.md`)
-and `ticks`: how many ticks the run lasted, at 60 per second. All five keys are required, `floor`, `exit`, `chests`, `developer`, `loot_seed`, `waves`, `win`, `rewards` and `close_attackers` are optional, and no
+and `ticks`: how many ticks the run lasted, at 60 per second. All five keys are required, `floor`, `exit`, `chests`, `developer`, `loot_seed`, `waves`, `win`, `rewards`, `class` and `close_attackers` are optional, and no
 command may come after the last tick. `ticks` is from 0 to **216000** (one hour), in scenarios too; a longer run is
 refused. The replay refuses a text over 32 million characters, and a copied situation one over 4 million. The limits of the other numbers are in `docs/scenarios.md`. `game/tests/recordings/hero_walk.json` is an example.
 
 To replay it, start the run, then for each tick from 1 to `ticks` give the simulation the commands of that tick and
 advance one tick.
 
+- `class` is the name of the class of the hero (`features/classes/`). The stats of the hero are in `actors`, so a
+  replay needs no class file. Without it the hero is a warrior.
 - An actor with a side has it as `side`, also in an `add` command (`docs/scenarios.md`). The state hash does not
   hold it: it never changes.
 - A recording starts at tick 0: the format cannot describe a run already in progress.
@@ -68,6 +70,7 @@ compressed with gzip, in base64. Recordings and scenarios both read it.
 
 ```
 tick <tick count>
+class <name>
 exit <x> <y> <radius>
 actor <id> <x> <y> <health>
 sees <id> <x> <y>
@@ -78,6 +81,7 @@ shield <id> <amount>
 arrow <id> <x> <y> <end x> <end y>
 ```
 
+- The `class` line is there only in a run that names a class.
 - The `exit` line is there only in a run with an exit: its point and radius, in millimeters as below.
 - One `actor` line per actor, dead ones too, in order of id.
 - `x` and `y` are the position on the ground plane in **whole millimeters**: meters times 1000, rounded to the nearest

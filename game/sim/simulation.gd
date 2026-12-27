@@ -8,8 +8,8 @@ const ARRIVAL_TOLERANCE := 0.0001
 
 var tick_count: int = 0
 var seed_value: int
-## The walkable area.
-var bounds: Rect2
+var hero_class: String  # The name of the class of the hero, or "" in runs without one.
+var bounds: Rect2  # The walkable area.
 ## The walls inside `bounds`, or null when all of it is floor. Set it before adding actors.
 var floor_map: FloorMap
 var exit_point: Vector2  # The hero's goal (`Outcome`).

@@ -91,5 +91,8 @@ func _draw_face(middle: Vector2, radius: float, color: Color) -> void:
 func _draw_text(text: String, base: float, font_size: int, color: Color) -> void:
 	var font := get_theme_default_font()
 	var at := Vector2(0, base)
-	draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_CENTER, size.x, font_size, 6, BACK)
-	draw_string(font, at, text, HORIZONTAL_ALIGNMENT_CENTER, size.x, font_size, color)
+	# A long word on a small button gets smaller letters, so that the ring does not cut it.
+	var wide := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	var fitted := mini(font_size, floori(font_size * (size.x - 2.0 * RING) / wide))
+	draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_CENTER, size.x, fitted, 6, BACK)
+	draw_string(font, at, text, HORIZONTAL_ALIGNMENT_CENTER, size.x, fitted, color)

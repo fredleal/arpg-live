@@ -62,9 +62,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		back()
 
 
-## `?seed=` and `?scene=` go straight to the run.
+## `?seed=`, `?class=` and `?scene=` go straight to the run.
 static func skips_title(address_query: String) -> bool:
-	return ["seed", "scene"].any(
+	return ["seed", "class", "scene"].any(
 		func(key: String) -> bool:
 			return not BrowserAddress.parameter(address_query, key).is_empty()
 	)

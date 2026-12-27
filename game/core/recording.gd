@@ -27,6 +27,8 @@ static func of_start(simulation: Simulation) -> Dictionary:
 	# Left out when it is the seed, so that older recordings are written as before.
 	if simulation.rng.seeded_with() != simulation.seed_value:
 		data["loot_seed"] = simulation.rng.seeded_with()
+	if not simulation.hero_class.is_empty():
+		data["class"] = simulation.hero_class
 	if simulation.allows_developer:
 		data["developer"] = true
 	_write_rules(simulation, data)

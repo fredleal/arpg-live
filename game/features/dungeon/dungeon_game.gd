@@ -10,6 +10,9 @@ var shows_title := true
 var address_query := ""
 
 var _progress: DungeonProgress
+## The class that the address asks for, and the one of the run that is played.
+var _asked_class: HeroClass
+var _class: HeroClass
 ## The run that `start` began, until it is won: no other run counts, such as an opened situation.
 var _own: Simulation
 ## Where best times are kept, also with `?seed=`, or "" when they are not.
@@ -36,6 +39,8 @@ func _ready() -> void:
 	)
 	_set_up_light(query)
 	_times_path = save_path if published else ""
+	_asked_class = HeroClasses.in_query(query)
+	_class = _asked_class
 	($Hints as Hints).path = _times_path
 	_progress = DungeonProgress.open(query, _times_path)
 	if published:
@@ -65,7 +70,7 @@ func _process(_delta: float) -> void:
 ## begin further down.
 func start(seed_value: int, floor_number: int = 1) -> void:
 	_progress.seed_value = seed_value
-	_descent = DungeonDescent.new(seed_value)
+	_descent = DungeonDescent.new(seed_value, _class)
 	_descent.rules.floor_number = floor_number
 	_show_floor(_descent.enter(_world, _progress.worn))
 	SkillLocks.lock_first_run(_times_path, _world.simulation.actor(_hero_id))
@@ -108,18 +113,21 @@ func _on_kept_run(kept: KeptRun) -> void:
 	_progress = DungeonProgress.resume(kept.seed_value, kept.chosen, kept.worn, save_path)
 	_descent = DungeonDescent.new(kept.seed_value)
 	_show_floor(_keeper.go_on(_descent, kept))
+	_class = _descent.hero_class
 	_minimap.remember(kept.places)
 
 
 func _on_new_dungeon() -> void:
 	_progress = DungeonProgress.open("", save_path)
 	_progress.skip()
+	_class = _asked_class
 	start(_progress.seed_value)
 
 
 ## As `?seed=` does: the kept progress is neither read nor written.
 func _on_seed_chosen(seed_value: int) -> void:
 	_progress = DungeonProgress.open("?seed=%d" % seed_value, save_path)
+	_class = _asked_class
 	start(_progress.seed_value)
 
 
