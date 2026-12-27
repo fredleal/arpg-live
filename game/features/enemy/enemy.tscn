@@ -149,7 +149,7 @@ material = SubResource("area")
 top_radius = 1.0
 bottom_radius = 1.0
 height = 0.02
-radial_segments = 32
+radial_segments = 40
 rings = 0
 cap_bottom = false
 
@@ -163,7 +163,7 @@ material = SubResource("fill")
 top_radius = 1.0
 bottom_radius = 1.0
 height = 0.02
-radial_segments = 32
+radial_segments = 40
 rings = 0
 cap_bottom = false
 
