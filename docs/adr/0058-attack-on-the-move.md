@@ -1,4 +1,4 @@
-# 0057: The hero attacks while it walks
+# 0058: The hero attacks while it walks
 
 Status: Accepted
 Date: 2026-12-27

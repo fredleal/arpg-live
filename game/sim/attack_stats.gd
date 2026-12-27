@@ -11,6 +11,10 @@ extends Resource
 @export var cooldown_ticks: int
 ## Ticks the attacker stands still before the hit lands. 0 hits at once.
 @export var prepare_ticks: int
+## Ticks a prepared attack leaves the attacker standing after its end, hit or miss.
+@export var recover_ticks: int
+## A prepared arrow flies along the aim taken when the preparation began, also with the target gone.
+@export var locks_aim: bool
 ## Meters per second of the arrow it shoots, which flies as far as `reach`. 0 hits without one.
 @export var arrow_speed: float
 ## Arrows shot at once, spread evenly all around, one of them at the target as it was when the
@@ -31,7 +35,7 @@ extends Resource
 @export var line_width: float
 ## Meters a quick one pushes whoever it hits away (`QuickRules`).
 @export var push: float
-## Percent of its speed the actor walks at while this attack is under way (ADR 0057). For an attack,
+## Percent of its speed the actor walks at while this attack is under way (ADR 0058). For an attack,
 ## above 0 also lets it go on by itself while the actor walks. 0 means it stands for it.
 @export var walk_percent: int
 ## Ticks after a hit of an attack during which the actor walks at `walk_percent`.

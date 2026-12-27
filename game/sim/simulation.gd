@@ -15,6 +15,7 @@ var floor_map: FloorMap
 var exit_point: Vector2  # The hero's goal (`Outcome`).
 var exit_radius: float  # 0 means there is no exit.
 var exit_guard: int  # Actor id that keeps the exit shut while it lives, or 0 (`Outcome`).
+var close_attackers: int  # Close attacks on one prey at once, 0 for any (`CloseTurns`).
 var allows_developer: bool  # Whether developer commands are obeyed; else they are ignored.
 var winner: int  # Actor id of who has won for good, or 0 (`Outcome.settle`).
 var rng: Rng
@@ -155,9 +156,8 @@ func _obey(command: SimCommand) -> void:
 	if not reason.is_empty():
 		ignored.append({"command": command, "reason": reason})
 		return
-	if PowerUpRules.obeys(self, command) or Potions.obeys(self, command):
-		return
-	OrderRules.obey(self, command)
+	if not (PowerUpRules.obeys(self, command) or Potions.obeys(self, command)):
+		OrderRules.obey(self, command)
 
 
 ## What one living actor does in one tick.
@@ -173,7 +173,7 @@ func _act(each: SimActor) -> void:
 	var left := BossRules.is_left(self, each)
 	if left:
 		BossRules.go_home(each)
-	if each.preparing != 0 or ChargerRules.busy(each):
+	if PrepareRules.holds(self, each):
 		PrepareRules.finish(self, each)
 		return
 	if each.prey != 0 and not left:

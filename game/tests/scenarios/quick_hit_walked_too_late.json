@@ -1,0 +1,61 @@
+{
+	"name": "A hero that starts to walk too late is hit",
+	"seed": 1,
+	"bounds": [
+		-10,
+		-10,
+		20,
+		20
+	],
+	"ticks": 31,
+	"actors": [
+		{
+			"position": [
+				1.4,
+				0
+			],
+			"speed": 4,
+			"max_health": 100,
+			"detection": 0,
+			"attack": {
+				"damage": 0,
+				"reach": 0,
+				"cooldown_ticks": 0
+			}
+		},
+		{
+			"position": [
+				0,
+				0
+			],
+			"speed": 3.4,
+			"max_health": 30,
+			"detection": 20,
+			"attack": {
+				"damage": 12,
+				"reach": 1.5,
+				"cooldown_ticks": 60,
+				"prepare_ticks": 30,
+				"recover_ticks": 30
+			},
+			"hunts": 1
+		}
+	],
+	"commands": [
+		{
+			"tick": 31,
+			"actor": 1,
+			"move": [
+				8,
+				0
+			]
+		}
+	],
+	"expect": [
+		{
+			"tick": 31,
+			"actor": 1,
+			"health": 88
+		}
+	]
+}

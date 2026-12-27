@@ -1,6 +1,6 @@
 class_name StrideRules
 extends RefCounted
-## Attacking while walking (ADR 0057), for an actor whose attack has a `walk_percent`: its attack
+## Attacking while walking (ADR 0058), for an actor whose attack has a `walk_percent`: its attack
 ## goes on by itself, the enemy it chose comes first, and a hit may take a short step.
 
 ## Meters of each part of a step, so that a wall or a body stops it.

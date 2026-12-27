@@ -22,6 +22,8 @@ const OPTIONAL_KEYS: Array[String] = [
 ]
 const ATTACK_OPTIONAL: Array[String] = [
 	"prepare_ticks",
+	"recover_ticks",
+	"locks_aim",
 	"arrow_speed",
 	"directions",
 	"healing",
@@ -83,7 +85,6 @@ static func read_attack(
 	attack.damage = check.integer(data, "damage", where)
 	attack.reach = check.number(data, "reach", where)
 	attack.cooldown_ticks = check.integer(data, "cooldown_ticks", where)
-	# Optional: without them the attack hits at once, and its arrows, if any, fly at the target.
 	attack.prepare_ticks = check.integer(data, "prepare_ticks", where)
 	attack.arrow_speed = check.number(data, "arrow_speed", where)
 	attack.directions = check.integer(data, "directions", where)
@@ -94,7 +95,7 @@ static func read_attack(
 	attack.element = ReactionData.read_element(data, where, check)
 	for key: String in data:
 		check.at_least(data, key, 0, where)
-	_check_directions(attack, where, check)
+	ArcData.check_directions(attack, where, check)
 	if name != "blow" and attack.burst_radius > 0.0 and attack.arrow_speed <= 0.0:
 		check.fail(where, "'burst_radius' needs 'arrow_speed', except in 'blow'")
 	if (name == "heal") != (attack.healing > 0):
@@ -107,6 +108,7 @@ static func read_attack(
 static func _read_shape(
 	attack: AttackStats, data: Dictionary, where: String, name: String, check: DataCheck
 ) -> void:
+	TurnData.read_attack_into(attack, data, where, check)
 	ArcData.read_into(attack, data, where, check)
 	StrideData.read_into(attack, data, where, name, check)
 	AbilityData.read_shape(attack, data, where, name, check)
@@ -172,6 +174,7 @@ static func attack_data(attack: AttackStats) -> Dictionary:
 	# Left out at 0, so that older recordings are written as before.
 	if attack.prepare_ticks > 0:
 		data["prepare_ticks"] = attack.prepare_ticks
+	TurnData.write_attack(attack, data)
 	if attack.arrow_speed > 0.0:
 		data["arrow_speed"] = attack.arrow_speed
 	if attack.directions > 0:
