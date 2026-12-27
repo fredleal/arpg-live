@@ -10,6 +10,11 @@ import { openBuild, sceneQuery, testScenes, waitForProbe } from "./build.mjs";
 const FORMAT = 1;
 const VISITS = 5;
 const VIEWPORT = { width: 1280, height: 720 };
+// Same shape, so the game draws the same things, with a quarter of the pixels for a machine without a graphics card.
+// At 320x180 the menus draw a little less.
+const COUNTING_VIEWPORT = { width: 640, height: 360 };
+// Counts do not depend on the speed of the machine, so two scenes can share it. Four were hardly faster.
+const COUNTING_PAGES = 2;
 const ENGINE_FILE = /\.wasm$|^index\.js$|\.worklet\.js$/;
 const LINES = {
   rules: /^game\/sim\/.*\.gd$/,
@@ -49,8 +54,8 @@ function sizes(buildDir) {
 }
 
 // Opens one address as a first-time visitor and gives the started game to `read`. Any console error fails.
-async function visit(site, query, read) {
-  const { context, ...game } = await site.openPage(VIEWPORT, query);
+async function visit(site, viewport, query, read) {
+  const { context, ...game } = await site.openPage(viewport, query);
   try {
     const result = await read(game);
     if (game.errors.length > 0) throw new Error("the game printed errors to the browser console");
@@ -81,17 +86,21 @@ async function withBuild(build, read) {
 
 const drawing = () =>
   withBuild("probed", async (site) => {
-    const scenes = {};
-    for (const scene of ["main", "start", ...testScenes(scenesDir)]) {
-      scenes[scene] = await visit(site, sceneQuery(scene), readFrame);
-    }
+    const names = ["main", "start", ...testScenes(scenesDir)];
+    const scenes = Object.fromEntries(names.map((scene) => [scene, null]));
+    const countTheRest = async () => {
+      for (let scene = names.shift(); scene; scene = names.shift()) {
+        scenes[scene] = await visit(site, COUNTING_VIEWPORT, sceneQuery(scene), readFrame);
+      }
+    };
+    await Promise.all(Array.from({ length: COUNTING_PAGES }, countTheRest));
     return scenes;
   });
 
 const startTime = () =>
   withBuild("published", async (site) => {
     const times = [];
-    for (let i = 0; i < VISITS; i++) times.push(await visit(site, "", ({ startMs }) => startMs));
+    for (let i = 0; i < VISITS; i++) times.push(await visit(site, VIEWPORT, "", ({ startMs }) => startMs));
     times.sort((a, b) => a - b);
     const median = positive(Math.round(times[Math.floor(VISITS / 2)]), "start_time.median_ms");
     return { median_ms: median, visits: VISITS, comparable: "same machine only" };
