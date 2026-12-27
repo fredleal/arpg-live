@@ -123,10 +123,11 @@ static func _items(simulation: Simulation) -> String:
 	var lines := ""
 	for each: SimActor in simulation.actors():
 		for item: Item in each.worn_items():
-			lines += "worn %d %s\n" % [each.id, _item(item)] + _bonuses(item)
+			lines += "worn %d %s\n" % [each.id, _item(item)] + _attack(item) + _bonuses(item)
 	for found: FloorItem in simulation.floor_items:
 		var values := [millimeters(found.position.x), millimeters(found.position.y)]
-		lines += "item %d %d %s\n" % (values + [_item(found.item)]) + _bonuses(found.item)
+		lines += "item %d %d %s\n" % (values + [_item(found.item)])
+		lines += _attack(found.item) + _bonuses(found.item)
 	return lines
 
 
@@ -143,6 +144,18 @@ static func _chests(simulation: Simulation) -> String:
 static func _item(item: Item) -> String:
 	var kind: String = Item.Kind.find_key(item.kind)
 	return "%s %s" % [kind.to_lower(), item.title]
+
+
+## Nothing for a weapon of numbers only, so that its hash is the one it had.
+static func _attack(item: Item) -> String:
+	var attack := item.attack
+	if attack == null:
+		return ""
+	var distances := [attack.reach, attack.arrow_speed, attack.burst_radius, attack.step]
+	var values := [attack.damage, attack.cooldown_ticks, attack.arc_degrees]
+	values.append_array([attack.walk_percent, attack.walk_ticks])
+	values.append_array(distances.map(millimeters))
+	return "attack %s\n" % " ".join(values.map(str))
 
 
 ## One line for each, in the order of the kinds, after the line of the item.

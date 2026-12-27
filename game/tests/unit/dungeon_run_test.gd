@@ -56,15 +56,19 @@ func test_the_rooms_take_the_kinds_of_enemies_in_turn_and_large_groups_a_healer(
 		for place in count - 1:
 			expected.append(RULES.kind_of(room))
 		expected.append(RULES.healer if count >= RULES.healer_group else RULES.kind_of(room))
+	# By name: a kind that drops weapons is a copy with those of the class of the hero.
 	var enemies := world.simulation.actors().slice(1)
-	(
-		assert_array(enemies.map(func(each: SimActor) -> ActorStats: return each.stats))
-		. is_equal(expected)
-	)
+	var names := enemies.map(func(each: SimActor) -> String: return _name(each.stats))
+	assert_array(names).is_equal(expected.map(_name))
 	assert_array(expected).contains([RULES.kind_of(1), RULES.kind_of(2), RULES.kind_of(3)])
 	assert_array(expected).contains([RULES.healer])
 	assert_object(RULES.kind_of(1)).is_not_same(RULES.kind_of(2))
 	assert_object(RULES.kind_of(3)).is_not_same(RULES.kind_of(2))
+
+
+func _name(stats: ActorStats) -> String:
+	var path := stats.resource_path
+	return stats.resource_name if path.is_empty() else path.get_file().get_basename()
 
 
 func test_reaching_the_exit_of_a_run_wins_it() -> void:

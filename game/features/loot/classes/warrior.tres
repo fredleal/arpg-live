@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ClassWeapons" format=3]
+
+[ext_resource type="Script" path="res://features/loot/class_weapons.gd" id="script"]
+[ext_resource type="Script" path="res://sim/item.gd" id="item"]
+[ext_resource type="Resource" path="res://features/loot/rusty_sword.tres" id="rusty_sword"]
+[ext_resource type="Resource" path="res://features/loot/weapons/crescent_axe.tres" id="crescent_axe"]
+[ext_resource type="Resource" path="res://features/chest/keen_blade.tres" id="keen_blade"]
+
+[resource]
+script = ExtResource("script")
+found = Array[ExtResource("item")]([ExtResource("rusty_sword"), ExtResource("crescent_axe")])
+chest = Array[ExtResource("item")]([ExtResource("keen_blade"), ExtResource("crescent_axe")])

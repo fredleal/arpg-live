@@ -12,7 +12,7 @@ The options screen keeps `volume` (0 to 100), `language` (`en`, `pt` or empty fo
 `full_screen` and `large_text` (true or false) in `options` (`GameOptions`).
 
 ```json
-{ "version": 5, "options": {}, "last_seed": 0, "dungeons_won": 0, "worn": [], "best_times": {}, "run_times": {} }
+{ "version": 6, "options": {}, "last_seed": 0, "dungeons_won": 0, "worn": [], "best_times": {}, "run_times": {} }
 ```
 
 | Key | Value |
@@ -26,7 +26,8 @@ The options screen keeps `volume` (0 to 100), `language` (`en`, `pt` or empty fo
 | `best_times` | Times from before version 5, in the same form: kept as they are, never compared or shown |
 
 Version 1 had no `worn` and version 2 no `best_times`; their steps add them empty. Version 3 had no `bonuses` on items; its step changes nothing.
-The `best_times` of version 4 can be of one floor or of a whole run, so its step adds `run_times` empty.
+The `best_times` of version 4 can be of one floor or of a whole run, so its step adds `run_times` empty. Version 5 had no
+`attack` on weapons; its step changes nothing.
 
 ```gdscript
 var save := PlayerSave.load_file()

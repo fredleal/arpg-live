@@ -87,7 +87,7 @@ static func keep_option(option: String, value: Variant, path: String = PATH) -> 
 ## One function for each change of the format: the first one turns version 1 into version 2.
 ## A step gets data that nothing checked yet, and does not set `version`.
 static func steps() -> Array[Callable]:
-	return [_add_worn, _add_best_times, _allow_bonuses, _add_run_times]
+	return [_add_worn, _add_best_times, _allow_bonuses, _add_run_times, _allow_bonuses]
 
 
 ## Version 1 had no items.
@@ -114,7 +114,7 @@ static func keep_time(path: String, seed_value: int, ticks: int) -> bool:
 
 
 ## Version 3 had no bonuses on items: its data is valid as it is. The new version makes an older
-## build see a newer file instead of a broken one.
+## build see a newer file instead of a broken one. Version 5 had no attack on a weapon: the same.
 static func _allow_bonuses(data: Dictionary) -> Dictionary:
 	return data
 
