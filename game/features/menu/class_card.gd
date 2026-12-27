@@ -7,7 +7,7 @@ extends Button
 const MOST_HEALTH := 100.0
 const LONGEST_REACH := 8.0
 const HARDEST := 3.0
-const WIDE := Vector2(300, 480)
+const WIDE := Vector2(360, 420)
 const UPRIGHT := Vector2(640, 232)
 const PADDING := 16
 const BACK_OF_CARD := Color(0.07, 0.07, 0.1, 0.92)
@@ -34,10 +34,12 @@ func _init(hero_class: HeroClass) -> void:
 	arrange(false)
 
 
-## Picture over the words on a wide screen, and beside them on an upright one.
-func arrange(upright: bool) -> void:
+## Picture over the words on a wide screen, and beside them on an upright one. Side by side, the
+## cards can be narrower than `WIDE`.
+func arrange(upright: bool, wide: float = WIDE.x) -> void:
 	_parts.vertical = not upright
-	_base = UPRIGHT if upright else WIDE
+	_base = UPRIGHT if upright else Vector2(wide, WIDE.y)
+	_picture.custom_minimum_size = ClassPicture.SIZE if upright else ClassPicture.SHORT
 	_fit()
 
 
@@ -53,7 +55,7 @@ static func _words(hero_class: HeroClass) -> VBoxContainer:
 	words.alignment = BoxContainer.ALIGNMENT_CENTER
 	words.add_theme_constant_override("separation", 0)
 	words.add_child(_label(hero_class.shown_name(), 32))
-	words.add_child(_label(hero_class.about.get(HeroClass.language(), ""), 22))
+	words.add_child(_label(hero_class.about.get(Language.shown(), ""), 22))
 	words.add_child(_bars(hero_class))
 	return words
 

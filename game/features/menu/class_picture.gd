@@ -4,6 +4,8 @@ extends Control
 ## and its weapon.
 
 const SIZE := Vector2(180, 190)
+## Over the words, where the screen has no height to spare.
+const SHORT := Vector2(180, 130)
 ## Turned a little, so that the weapon is seen. The front of a body is -Z.
 const TURN := 160.0
 

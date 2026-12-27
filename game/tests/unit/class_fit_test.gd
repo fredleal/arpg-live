@@ -17,7 +17,7 @@ func test_one_two_or_three_classes_fit_wide_and_upright(
 	for index in count:
 		var each: HeroClass = HeroClasses.named("warrior").duplicate()
 		classes.append(each)
-	var choice := ClassChoice.new(classes, "")
+	var choice := ClassChoice.new(classes, "", "NEW_DUNGEON")
 	viewport.add_child(choice)
 	await get_tree().process_frame
 	await get_tree().process_frame
@@ -58,7 +58,12 @@ func _fits() -> Array:
 	var found := []
 	for count: int in [1, 2, 3]:
 		for size: Vector2i in [
-			Vector2i(1280, 720), Vector2i(720, 1280), Vector2i(960, 720), Vector2i(720, 960)
+			Vector2i(1280, 720),
+			Vector2i(720, 1280),
+			Vector2i(960, 720),
+			Vector2i(720, 960),
+			Vector2i(720, 720),
+			Vector2i(900, 720)
 		]:
 			found.append([count, size])
 	return found

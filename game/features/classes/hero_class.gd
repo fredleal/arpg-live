@@ -27,13 +27,8 @@ func id() -> String:
 	return resource_path.get_file().get_basename()
 
 
-## The code of the language that `names` and `about` are read in: any other one shows English.
-static func language() -> String:
-	return "pt" if TranslationServer.get_locale().begins_with("pt") else "en"
-
-
 func shown_name() -> String:
-	return names.get(language(), id())
+	return names.get(Language.shown(), id())
 
 
 ## The numbers of its hero at the start: a copy of `stats` with the attacks of `weapon`.

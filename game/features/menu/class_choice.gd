@@ -9,6 +9,9 @@ signal new_dungeon_asked
 signal seed_asked
 signal back_asked
 
+## The room left beside and between cards that are side by side.
+const GAPS := 24.0
+
 ## The class to mark: the last one played.
 var marked := ""
 
@@ -66,14 +69,20 @@ func _add_ways() -> void:
 	]:
 		var asked: Signal = way[2]
 		var button := MenuRows.add_to(_ways, way[0], way[1], asked.emit)
-		button.custom_minimum_size = Vector2(300, 68)
-		button.add_theme_font_size_override("font_size", 28)
+		button.custom_minimum_size = Vector2(200, 68)
+		button.add_theme_font_size_override("font_size", 22)
 
 
 func _arrange() -> void:
 	var screen := get_viewport().get_visible_rect().size
 	var upright := screen.y > screen.x
-	_cards.columns = 1 if upright else maxi(_cards.get_child_count(), 1)
-	_ways.columns = 2 if upright else 3
+	var count := _cards.get_child_count()
+	_cards.columns = 1 if upright else maxi(count, 1)
+	# Side by side they share the width, so that they also fit a square window.
+	var share := (screen.x - GAPS) / maxi(count, 1)
 	for card: ClassCard in _cards.get_children():
-		card.arrange(upright)
+		card.arrange(upright, minf(share, ClassCard.WIDE.x))
+	# Longer or larger texts make the buttons wider, so the grid tells what it needs.
+	_ways.columns = 3
+	while _ways.columns > 1 and _ways.get_combined_minimum_size().x > screen.x:
+		_ways.columns -= 1
