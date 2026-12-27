@@ -5,6 +5,7 @@ const HABITS: RobotHabits = preload("res://features/simulate/careful_habits.tres
 const BRUTE: ActorStats = preload("res://features/brute/brute.tres")
 const SWORD: Item = preload("res://features/loot/rusty_sword.tres")
 const EXIT := Vector2(9, 0)
+const POTION: Item = preload("res://features/potion/healing_potion.tres")
 
 
 func _room() -> Simulation:
@@ -20,6 +21,28 @@ func _after_reaction(robot: CarefulRobot, simulation: Simulation) -> Array[SimCo
 	robot.commands(simulation)
 	simulation.tick_count += HABITS.reaction_ticks
 	return robot.commands(simulation)
+
+
+func test_it_drinks_a_potion_when_badly_hurt() -> void:
+	var simulation := _room()
+	Potions.take(simulation.actor(1), POTION)
+	simulation.actor(1).health.apply_damage(simulation.actor(1).health.maximum - 1)
+
+	var commands := CarefulRobot.new(HABITS).commands(simulation)
+
+	assert_int(commands[-1].kind).is_equal(SimCommand.Kind.DRINK)
+
+
+func test_it_leaves_a_potion_it_has_no_room_for() -> void:
+	var simulation := _room()
+	for index in POTION.carry:
+		Potions.take(simulation.actor(1), POTION)
+	Loot.lay(simulation, POTION, Vector2(0, 3))
+
+	var commands := _after_reaction(CarefulRobot.new(HABITS), simulation)
+
+	assert_int(commands[0].order).is_equal(SimActor.Order.MOVE)
+	assert_vector(commands[0].point).is_equal(EXIT)
 
 
 func test_it_does_nothing_about_an_enemy_before_it_could_react() -> void:

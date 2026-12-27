@@ -1,9 +1,10 @@
 class_name CombatEffects
 extends Node3D
 ## Shows a fight: the arrows in the air, the arc of a swing, how much each hit took and each heal
-## gave, and a short shake after a strong hit. A body without movements of its own disappears when
-## its actor dies. It only draws: the flash of whoever is hit is in `BodyFlash`, marks and reactions
-## of the elements are in `ElementSigns` and `ReactionBursts`.
+## gave, a short shake after a strong hit, and a freeze of the picture after a hit on a group. A
+## body without movements of its own disappears when its actor dies. It only draws: the flash of
+## whoever is hit is in `BodyFlash`, marks and reactions of the elements are in `ElementSigns` and
+## `ReactionBursts`.
 
 ## The hero is the first actor of every run.
 const HERO_ID := 1
@@ -12,10 +13,12 @@ const STRONG_SHARE := 0.2
 
 var numbers := DamageNumbers.new()
 var shake := HitShake.new()
+var freeze := HitFreeze.new()
 var arcs := ArcView.new()
 var signs := ElementSigns.new()
 var bursts := ReactionBursts.new()
 var magic := MagicView.new()
+var heavy := HeavyView.new()
 
 var _world: World
 ## Opening a situation or a new fight replaces the run of the world.
@@ -28,8 +31,10 @@ func _ready() -> void:
 	add_child(bursts)
 	add_child(numbers)
 	add_child(shake)
+	add_child(freeze)
 	add_child(arcs)
 	add_child(magic)
+	add_child(heavy)
 
 
 func _process(_delta: float) -> void:
@@ -46,6 +51,8 @@ func follow(world: World) -> void:
 	signs.world = world
 	bursts.follow(world)
 	magic.world = world
+	heavy.world = world
+	_world.ticked.connect(heavy.show_events)
 	_world.ticked.connect(magic.show_events)
 	_world.ticked.connect(_show_events)
 	var arrows := ArrowsView.new()
@@ -75,6 +82,14 @@ func _show_events(events: Array[SimEvent]) -> void:
 			_bodies[event.actor].hide()
 	for id in lost:
 		_show_loss(id, lost[id])
+	_weigh(GroupHit.data_for(events, HERO_ID))
+
+
+func _weigh(group: GroupHitData) -> void:
+	if group == null or not ShakeChoice.is_on(shake.choice_path):
+		return
+	shake.start(group.shake_meters)
+	freeze.start(group.freeze_seconds)
 
 
 func _show_loss(actor_id: int, amount: int) -> void:
@@ -89,5 +104,7 @@ func _forget_old_run() -> void:
 		_run = _world.simulation
 		numbers.clear()
 		shake.stop()
+		freeze.stop()
 		arcs.clear()
 		magic.clear()
+		heavy.clear()

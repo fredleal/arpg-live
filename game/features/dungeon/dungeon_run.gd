@@ -2,6 +2,7 @@ class_name DungeonRun
 extends RefCounted
 ## A run in a generated dungeon: reads its seed from the address and sets the simulation up.
 
+## The hero before its weapon, for runs that are set up by hand. A run takes those of its class.
 const HERO_STATS: ActorStats = preload("res://features/hero/hero.tres")
 const DEFAULT_SEED := 1
 ## A larger seed would lose digits in a recording, which is JSON.
@@ -27,9 +28,15 @@ static func seed_after(seed_value: int, result: Outcome.Result) -> int:
 
 
 ## Begins a run of `world` in `dungeon`, whose enemies hunt the hero. Returns the id of the hero.
-static func start(world: World, dungeon: Dungeon, rules: DungeonRules, seed_value: int) -> int:
+static func start(
+	world: World,
+	dungeon: Dungeon,
+	rules: DungeonRules,
+	seed_value: int,
+	hero_class: HeroClass = null
+) -> int:
 	world.start(bounds_of(dungeon), seed_value)
-	return fill(world.simulation, dungeon, rules)
+	return fill(world.simulation, dungeon, rules, hero_class)
 
 
 static func bounds_of(dungeon: Dungeon) -> Rect2:
@@ -38,11 +45,18 @@ static func bounds_of(dungeon: Dungeon) -> Rect2:
 
 ## Puts the floor, the exit, the hero and the enemies of `dungeon` in a new simulation, whose
 ## bounds are `bounds_of` it. Returns the id of the hero.
-static func fill(simulation: Simulation, dungeon: Dungeon, rules: DungeonRules) -> int:
+static func fill(
+	simulation: Simulation, dungeon: Dungeon, rules: DungeonRules, hero_class: HeroClass = null
+) -> int:
+	if hero_class == null:
+		hero_class = HeroClasses.named(HeroClasses.WARRIOR)
+	simulation.hero_class = hero_class.id()
+	rules = ClassLoot.of(hero_class.id()).applied_to(rules)
 	simulation.floor_map = dungeon.floor_map()
 	simulation.exit_point = dungeon.exit
 	simulation.exit_radius = EXIT_RADIUS
-	var hero_id := simulation.add_actor(HERO_STATS, dungeon.start)
+	simulation.close_attackers = rules.close_attackers
+	var hero_id := simulation.add_actor(hero_class.armed_stats(), dungeon.start)
 	for room in range(1, dungeon.enemies.size()):
 		if rules.boss != null and room == dungeon.exit_room:
 			_add_boss(simulation, dungeon, rules.boss, hero_id)

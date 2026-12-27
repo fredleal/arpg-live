@@ -23,8 +23,13 @@ func _markers() -> Array[Node]:
 
 func _texts(label: String) -> Array:
 	return _markers().map(
-		func(marker: Node) -> String: return marker.get_node("Text/Lines/" + label).text
+		func(marker: Node) -> String: return _text_of(marker.get_node("Text/Lines/" + label))
 	)
+
+
+## Without the colors of a comparison.
+func _text_of(label: Control) -> String:
+	return (label as RichTextLabel).get_parsed_text() if label is RichTextLabel else label.text
 
 
 func _worn() -> String:

@@ -17,6 +17,8 @@ const BROKEN := [
 	'{"version": 3, "best_times": []}',
 	'{"version": 3, "best_times": {"x": 60}}',
 	'{"version": 3, "best_times": {"4": 0}}',
+	'{"version": 5, "run_times": []}',
+	'{"version": 5, "run_times": {"4": 0}}',
 	'{"version": 2, "worn": 3}',
 	'{"version": 2, "worn": [{"name": "x", "kind": "hat"}]}',
 	'{"version": 2, "worn": [{"name": "a", "kind": "charm"}, {"name": "b", "kind": "charm"}]}',
@@ -176,5 +178,5 @@ func test_a_save_of_version_3_still_loads() -> void:
 
 	var data := PlayerSave.upgrade({"version": 3, "worn": worn}, PlayerSave.steps())
 
-	assert_int(int(data["version"])).is_equal(4)
+	assert_int(int(data["version"])).is_equal(PlayerSave.newest(PlayerSave.steps()))
 	assert_array(data["worn"]).is_equal(worn)

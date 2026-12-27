@@ -113,20 +113,20 @@ func _aimed_at(hit: SimEvent) -> Vector2:
 
 
 func _broken_by_blow(hit: SimEvent, attacker: SimActor) -> String:
-	var aimed_at := _aimed_at(hit)
 	var used := _attacks.used(attacker)
 	var reach := FightAttacks.reach(attacker, used) + Simulation.ARRIVAL_TOLERANCE
 	# A trade later in the tick moves them away from where the hit was.
 	var moved: bool = _swapped.has(hit.actor) or _swapped.has(hit.target)
-	if not moved and attacker.position.distance_to(aimed_at) > reach:
+	if not moved and attacker.position.distance_to(_aimed_at(hit)) > reach:
 		return "hit within reach"
 	var prepare := used.prepare_ticks
 	if prepare > 0 and _due.get(hit.actor, Vector3i.ZERO).x != _simulation.tick_count:
 		return "hit after preparing"
 	# A prepared attack also waits its preparation after the cooldown, which haste shortens.
-	var cooldown := FightAttacks.cooldown(attacker, used)
-	var wait := maxi(cooldown, 1) + prepare
-	if _simulation.tick_count - _last_hits.get(hit.actor, -wait) < wait:
+	var wait := maxi(FightAttacks.cooldown(attacker, used), 1) + prepare
+	var swung := used.arc_degrees > 0 and _attacks.is_first_on(hit)
+	var same_swing: bool = swung and _last_hits.get(hit.actor) == _simulation.tick_count
+	if not same_swing and _simulation.tick_count - _last_hits.get(hit.actor, -wait) < wait:
 		return "hit after cooldown"
 	_last_hits[hit.actor] = _simulation.tick_count
 	return ""

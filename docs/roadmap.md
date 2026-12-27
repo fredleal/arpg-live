@@ -26,6 +26,13 @@ Fred played it on Dec 26 and 27. The parts work, the fight is not fun yet: damag
 too much time went by waiting. #310 to #313 brought rooms, weapons and a second ability; #314 to #316 and the pace of
 the fight come next. A base, expeditions and more items still wait.
 
+## Before the first release: three classes
+
+On Dec 27, 2026, after playing the prototype, Fred chose to release the game without the companion first: warrior, archer
+and mage, a town and a church (`docs/base-version.md`, #341 to #364). One version to play each day; the release on `main`
+is expected between Jan 2 and Jan 6, 2027. The first version, with the warrior, goes into `develop` on Dec 27. The
+warlock, who brings the companion, is the first novelty after it.
+
 ## Out of scope for the MVP
 
 - Live streaming, overlays, Twitch or Kick integration.

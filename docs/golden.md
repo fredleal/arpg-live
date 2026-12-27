@@ -15,6 +15,9 @@ fails it, and so the required check `godot-build`; a very small difference can r
 with before, after and the difference (changed pixels in magenta). A red `golden` job also means no preview: it
 comes, with its pictures of the changes ([screens.md](screens.md)), once the new look is accepted.
 
+Only Fred accepts a picture. CI does not merge a pull request into `night` that changes `tools/web/golden/` or what
+decides the comparison (`own_rules` in `scripts/night.sh`): it says that the pull request waits for him.
+
 The pictures are taken as in `task screens`: one tick per frame, paused 30 ticks after the scene opens, and drawn
 without a graphics card, so the same commit gives the same pixels.
 

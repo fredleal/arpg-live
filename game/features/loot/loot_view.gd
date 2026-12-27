@@ -44,7 +44,8 @@ func _show_floor(hero: SimActor) -> void:
 		var marker: ItemMarker = _floor.get_child(index)
 		marker.visible = index < items.size()
 		if marker.visible:
-			marker.show_item(items[index], hero.worn.get(items[index].item.kind))
+			var worn: Item = hero.worn.get(items[index].item.kind)
+			marker.show_item(items[index], worn, hero.stats.attack)
 
 
 ## One line for each kind, in the color of the rarity of what is worn.

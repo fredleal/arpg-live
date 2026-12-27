@@ -20,24 +20,34 @@ var floors: RunFloors = DungeonDescent.FLOORS
 var checked := true
 
 var _seed: int
+var _class: HeroClass
 ## Gives the commands for the next tick of a simulation.
 var _robot: Callable = DungeonRobot.commands
 ## The robot of `_robot`, which alone would not keep it. Each floor gets a new one.
 var _player: CarefulRobot
 var _careful := false
+var _walks := false
 var _tally := RunTally.new(DungeonRobot.HERO)
 ## The kinds the hero fought.
 var _met := {}
 
 
-func _init(seed_value: int) -> void:
+func _init(seed_value: int, hero_class: HeroClass = null) -> void:
 	_seed = seed_value
+	_class = hero_class
 
 
 ## The same, played by the `CarefulRobot`.
-static func careful(seed_value: int) -> DungeonPlay:
-	var run := DungeonPlay.new(seed_value)
+static func careful(seed_value: int, hero_class: HeroClass = null) -> DungeonPlay:
+	var run := DungeonPlay.new(seed_value, hero_class)
 	run._careful = true
+	return run
+
+
+## The same, played by the `WalkingRobot`.
+static func walking(seed_value: int, hero_class: HeroClass = null) -> DungeonPlay:
+	var run := careful(seed_value, hero_class)
+	run._walks = true
 	return run
 
 
@@ -47,16 +57,16 @@ static func careful(seed_value: int) -> DungeonPlay:
 func play() -> Dictionary:
 	var descent := Descent.new(_seed, rules, floors)
 	var hashes := ""
-	var worn: Array[Item] = []
+	var brought: Array[Item] = []
 	while true:
-		var simulation := _simulation(descent, worn)
+		var simulation := _simulation(descent, brought)
 		var failure := _play_floor(simulation, descent.floor_number)
 		hashes += StateHash.of(simulation)
 		var hero := simulation.actor(DungeonRobot.HERO)
 		if not failure.is_empty() or not descent.leads_down(simulation, DungeonRobot.HERO):
 			var outcome := Outcome.of(simulation, DungeonRobot.HERO)
 			return _result(hero, outcome, descent.floor_number, hashes, failure)
-		worn = descent.go_down(simulation, DungeonRobot.HERO)
+		brought = descent.go_down(simulation, DungeonRobot.HERO)
 		_tally.next_floor()
 	return {}
 
@@ -80,7 +90,7 @@ func _result(
 ## Plays one floor and returns the broken rule, or nothing.
 func _play_floor(simulation: Simulation, floor_number: int) -> Dictionary:
 	if _careful:
-		_player = CarefulRobot.new(HABITS)
+		_player = WalkingRobot.new(HABITS) if _walks else CarefulRobot.new(HABITS)
 		_robot = _player.commands
 	recording = Recording.of_start(simulation)
 	var failure := _run(simulation)
@@ -95,11 +105,11 @@ func _play_floor(simulation: Simulation, floor_number: int) -> Dictionary:
 	return failure
 
 
-func _simulation(descent: Descent, worn: Array[Item]) -> Simulation:
+func _simulation(descent: Descent, brought: Array[Item]) -> Simulation:
 	var dungeon := descent.dungeon()
 	var simulation := Simulation.new(_seed, DungeonRun.bounds_of(dungeon))
-	var hero_id := DungeonRun.fill(simulation, dungeon, descent.rules())
-	descent.enter(simulation, hero_id, worn)
+	var hero_id := DungeonRun.fill(simulation, dungeon, descent.rules(), _class)
+	descent.enter(simulation, hero_id, brought)
 	return simulation
 
 

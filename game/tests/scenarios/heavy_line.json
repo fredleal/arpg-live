@@ -1,0 +1,222 @@
+{
+ "name": "Held long enough, letting go hits everybody in a line and pushes the weak ones",
+ "seed": 1,
+ "bounds": [
+  -10,
+  -10,
+  20,
+  20
+ ],
+ "ticks": 38,
+ "actors": [
+  {
+   "position": [
+    0,
+    0
+   ],
+   "speed": 6,
+   "max_health": 100,
+   "detection": 0,
+   "side": 1,
+   "attack": {
+    "damage": 14,
+    "reach": 2,
+    "cooldown_ticks": 30
+   },
+   "heavy": {
+    "damage": 42,
+    "reach": 6,
+    "cooldown_ticks": 30,
+    "hold_ticks": 36,
+    "walk_percent": 60,
+    "line_width": 1.5,
+    "push": 1.5,
+    "push_health": 60
+   }
+  },
+  {
+   "position": [
+    1,
+    0
+   ],
+   "speed": 0,
+   "max_health": 100,
+   "detection": 0,
+   "side": 2,
+   "attack": {
+    "damage": 0,
+    "reach": 0,
+    "cooldown_ticks": 0
+   }
+  },
+  {
+   "position": [
+    3,
+    0.7
+   ],
+   "speed": 0,
+   "max_health": 30,
+   "detection": 0,
+   "side": 2,
+   "attack": {
+    "damage": 0,
+    "reach": 0,
+    "cooldown_ticks": 0
+   }
+  },
+  {
+   "position": [
+    5.9,
+    0
+   ],
+   "speed": 0,
+   "max_health": 30,
+   "detection": 0,
+   "side": 2,
+   "attack": {
+    "damage": 0,
+    "reach": 0,
+    "cooldown_ticks": 0
+   }
+  },
+  {
+   "position": [
+    3,
+    1
+   ],
+   "speed": 0,
+   "max_health": 30,
+   "detection": 0,
+   "side": 2,
+   "attack": {
+    "damage": 0,
+    "reach": 0,
+    "cooldown_ticks": 0
+   }
+  },
+  {
+   "position": [
+    -1,
+    0
+   ],
+   "speed": 0,
+   "max_health": 30,
+   "detection": 0,
+   "side": 2,
+   "attack": {
+    "damage": 0,
+    "reach": 0,
+    "cooldown_ticks": 0
+   }
+  },
+  {
+   "position": [
+    6.5,
+    0
+   ],
+   "speed": 0,
+   "max_health": 30,
+   "detection": 0,
+   "side": 2,
+   "attack": {
+    "damage": 0,
+    "reach": 0,
+    "cooldown_ticks": 0
+   }
+  }
+ ],
+ "commands": [
+  {
+   "tick": 1,
+   "actor": 1,
+   "heavy": true
+  },
+  {
+   "tick": 38,
+   "actor": 1,
+   "heavy": [
+    1,
+    0
+   ]
+  }
+ ],
+ "expect": [
+  {
+   "tick": 13,
+   "events": [
+    {
+     "kind": "heavy_raise",
+     "actor": 1
+    }
+   ]
+  },
+  {
+   "tick": 37,
+   "events": [
+    {
+     "kind": "heavy_ready",
+     "actor": 1
+    }
+   ]
+  },
+  {
+   "tick": 38,
+   "events": [
+    {
+     "kind": "heavy",
+     "actor": 1
+    },
+    {
+     "kind": "hit",
+     "actor": 1,
+     "target": 2,
+     "damage": 42
+    },
+    {
+     "kind": "hit",
+     "actor": 1,
+     "target": 3,
+     "damage": 42
+    },
+    {
+     "kind": "death",
+     "actor": 3
+    },
+    {
+     "kind": "hit",
+     "actor": 1,
+     "target": 4,
+     "damage": 42
+    },
+    {
+     "kind": "death",
+     "actor": 4
+    }
+   ]
+  },
+  {
+   "tick": 38,
+   "actor": 2,
+   "position": [
+    1,
+    0
+   ],
+   "health": 58
+  },
+  {
+   "tick": 38,
+   "actor": 5,
+   "health": 30
+  },
+  {
+   "tick": 38,
+   "actor": 6,
+   "health": 30
+  },
+  {
+   "tick": 38,
+   "actor": 7,
+   "health": 30
+  }
+ ]
+}

@@ -51,8 +51,11 @@ func test_the_music_and_the_sounds_of_a_fight_stay_under_full_volume() -> void:
 		# The exit opens instead of a death (`FightSounds`), and is not louder than one.
 		if kind == SoundMaker.Kind.OPEN:
 			continue
-		# One reaction is heard instead of the hits, and is no louder than them (`FightSounds`).
-		if kind in FightSounds.KIND_OF_REACTION:
+		# A reaction or group hit is heard instead of the hits, no louder than them (`FightSounds`).
+		if kind in FightSounds.ON_THE_HIT_VOICE:
+			continue
+		# The charged attack shares the player of the heal, no louder than it.
+		if kind in FightSounds.ON_THE_HEAL_VOICE:
 			continue
 		loudest += SoundMaker.PEAKS[kind]
 

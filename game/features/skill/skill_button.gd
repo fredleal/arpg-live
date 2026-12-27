@@ -1,7 +1,7 @@
 class_name SkillButton
 extends Control
-## The button of a skill on the screen, with what is left of its cooldown. It answers a touch of
-## any finger, so that it also works while another one holds the floor.
+## The button of a skill on the screen, with its cooldown or charge and its lock. It answers a
+## touch of any finger, so that it also works while another one holds the floor.
 
 signal pressed
 
@@ -10,12 +10,22 @@ const READY := Color(0.3, 0.75, 1)
 const WAITING := Color(1, 1, 1, 0.3)
 const FONT_SIZE := 34
 const RING := 8.0
+const FULL := Color(1, 0.8, 0.25)
+const DIMMED := Color(1, 1, 1, 0.3)
+const KEY_SIZE := 24
 
 ## The key of the text on it (`texts.csv`).
 @export var title: String
 
 ## The part of the cooldown still to wait, from 0 to 1.
 var waiting := 0.0
+## Drawn in the middle instead of the title.
+var icon: Texture2D
+## The key or gamepad button that does the same, or "" for touch.
+var key := ""
+var locked := false
+## Whether it has no clock and fills instead.
+var fills := false
 
 
 ## The GUI gives a touch of any finger to the control on top, so a panel over the button keeps it.
@@ -47,11 +57,44 @@ func _draw() -> void:
 	var middle := size / 2.0
 	var radius := minf(size.x, size.y) / 2.0 - RING
 	draw_circle(middle, radius, BACK)
+	var color := _ring_color()
 	var from := -PI / 2.0
-	var color := READY if waiting <= 0.0 else WAITING
-	# The ring closes again as the cooldown runs out.
-	draw_arc(middle, radius, from, from + TAU * (1.0 - waiting), 48, color, RING, true)
+	# The ring closes again as the cooldown runs out, or as the charge fills.
+	var part := 0.0 if locked else 1.0 - waiting
+	draw_arc(middle, radius, from, from + TAU * part, 48, color, RING, true)
+	_draw_face(middle, radius, color)
+	if not key.is_empty():
+		_draw_text(key, size.y - 2.0, KEY_SIZE, Color.WHITE)
+
+
+func _ring_color() -> Color:
+	if locked or waiting > 0.0:
+		return WAITING
+	return FULL if fills else READY
+
+
+## A lock, the icon or the title.
+func _draw_face(middle: Vector2, radius: float, color: Color) -> void:
+	if locked:
+		var body := Rect2(middle - Vector2(0.3, 0.05) * radius, Vector2(0.6, 0.45) * radius)
+		draw_rect(body, WAITING)
+		var shackle := middle - Vector2(0, 0.05 * radius)
+		draw_arc(shackle, 0.2 * radius, PI, TAU, 16, WAITING, 0.1 * radius, true)
+	elif icon != null:
+		var side := Vector2.ONE * radius * 1.2
+		var tint := DIMMED if waiting > 0.0 else color
+		draw_texture_rect(icon, Rect2(middle - side / 2.0, side), false, tint)
+	else:
+		_draw_text(tr(title), middle.y + FONT_SIZE * 0.35, FONT_SIZE, color)
+
+
+func _draw_text(text: String, base: float, font_size: int, color: Color) -> void:
 	var font := get_theme_default_font()
-	var at := Vector2(0, middle.y + FONT_SIZE * 0.35)
-	var text := tr(title)
-	draw_string(font, at, text, HORIZONTAL_ALIGNMENT_CENTER, size.x, FONT_SIZE, color)
+	var at := Vector2(0, base)
+	# A long word on a small button gets smaller letters, so that the ring does not cut it.
+	var wide := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	var fitted := mini(font_size, floori(font_size * (size.x - 2.0 * RING) / wide))
+	# Only the small text of a key lies on the ring and needs an edge.
+	if font_size == KEY_SIZE:
+		draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_CENTER, size.x, fitted, 6, BACK)
+	draw_string(font, at, text, HORIZONTAL_ALIGNMENT_CENTER, size.x, fitted, color)

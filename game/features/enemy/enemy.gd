@@ -15,7 +15,7 @@ var actor_id: int
 
 ## Adds to `parent` the body of one actor of `of_world`, already where its actor is. A boss is drawn
 ## as the boss, one that heals as the healer, an actor that shoots arrows as the archer, and one
-## that prepares as the brute.
+## that prepares without a moment to recover as the brute.
 static func add_to(parent: Node, of_world: World, id: int) -> Enemy:
 	# Not `preload`: the scene uses this script.
 	var stats := of_world.simulation.actor(id).stats
@@ -37,7 +37,9 @@ static func _look(stats: ActorStats) -> String:
 		return "charger/charger"
 	if attack and attack.arrow_speed > 0.0:
 		return "archer/archer"
-	return "brute/brute" if attack and attack.prepare_ticks > 0 else "enemy/enemy"
+	# The quick little one also prepares, but then needs a moment, which the slow brute never does.
+	var slow := attack and attack.prepare_ticks > 0 and attack.recover_ticks == 0
+	return "brute/brute" if slow else "enemy/enemy"
 
 
 func _process(_delta: float) -> void:

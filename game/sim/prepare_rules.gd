@@ -13,12 +13,23 @@ static func begin(simulation: Simulation, attacker: SimActor, target: SimActor) 
 	simulation.events.append(SimEvent.new(SimEvent.Kind.PREPARE, attacker.id, target.id))
 
 
+## Whether the actor does nothing else: it prepares, runs, is stunned or recovers.
+static func holds(simulation: Simulation, actor: SimActor) -> bool:
+	if actor.preparing != 0 or ChargerRules.busy(actor):
+		return true
+	return recovers(actor, simulation.tick_count)
+
+
 ## The attacker stands until the strike tick. A target out of reach or behind a wall is missed,
-## except by arrows all around, which leave anyway. A heal needs its target all the time: it ends at
-## once when the healer cannot get to it. A charger then runs, and goes on here until it is over.
+## except by arrows all around or with a locked aim, which leave. A heal needs its target all the
+## time: it ends at once when the healer cannot get to it. A charger then runs, and goes on here
+## until it is over.
 static func finish(simulation: Simulation, attacker: SimActor) -> void:
 	if ChargerRules.busy(attacker):
 		ChargerRules.act(simulation, attacker)
+		return
+	# Recovering: it only stands.
+	if attacker.preparing == 0:
 		return
 	var target := simulation.actor(attacker.preparing)
 	var cut := attacker.attack.healing > 0 and not AttackRules.can_hit(simulation, attacker, target)
@@ -30,6 +41,14 @@ static func finish(simulation: Simulation, attacker: SimActor) -> void:
 	if attacker.attack.charge_speed > 0.0:
 		attacker.charge.phase = Charge.Phase.RUN
 		return
-	var all_around := attacker.attack.directions > 1
-	if all_around or AttackRules.can_hit(simulation, attacker, target):
+	var leaves := attacker.attack.directions > 1 or attacker.attack.locks_aim
+	if leaves or AttackRules.can_hit(simulation, attacker, target):
 		StrikeRules.strike(simulation, attacker, target)
+
+
+## Whether it still stands after its prepared attack.
+static func recovers(actor: SimActor, tick: int) -> bool:
+	var used := actor.attack
+	if used == null or used.recover_ticks <= 0 or actor.prepared != used:
+		return false
+	return tick <= actor.last_attack_tick + used.recover_ticks

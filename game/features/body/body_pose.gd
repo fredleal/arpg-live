@@ -18,6 +18,7 @@ const TURN := PI / 12
 
 @export var moves: BodyMoves
 
+var flash := BodyFlash.new()
 var _world: World
 var _actor_id: int
 ## Another actor under the same id means another run.
@@ -30,7 +31,6 @@ var _died_at := -1
 ## On the floor, in the world: toward whom it attacks and away from who hit it.
 var _toward: Vector2
 var _away: Vector2
-var _flash := BodyFlash.new()
 ## Which way it looks and which way it is turning to, as angles in the world.
 var _facing: float
 var _look: float
@@ -48,7 +48,7 @@ func show_actor(world: World, actor_id: int) -> void:
 	_keep_actor()
 	var moment := _moment()
 	transform = moves.pose(moment)
-	_flash.show_on(self, moment.hit_age)
+	flash.show_on(self, moment.hit_age)
 	_move_limbs(moment)
 
 
@@ -106,7 +106,7 @@ func _on_ticked(events: Array[SimEvent]) -> void:
 
 
 func _note(event: SimEvent) -> void:
-	if event.kind == SimEvent.Kind.HIT and event.actor == _actor_id:
+	if event.actor == _actor_id and event.kind in [SimEvent.Kind.HIT, SimEvent.Kind.SWING]:
 		_aim_at(event.target)
 	if event.kind == SimEvent.Kind.HIT and event.target == _actor_id:
 		_hit_at = _world.clock()
@@ -124,19 +124,36 @@ func _aim() -> void:
 		_aim_at(_actor.preparing)
 	elif _actor.order == SimActor.Order.ATTACK:
 		_aim_at(_actor.order_target)
+	# Its arrow left just now, and nothing is hit yet: it looks where the arrow flies.
+	if StrideRules.strides(_actor) and _struck_now():
+		for arrow: Arrow in _world.simulation.arrows:
+			if arrow.shooter == _actor_id:
+				_toward = arrow.position.direction_to(arrow.end)
 
 
-## It looks where it walks. Standing, it looks at whom it attacks, and at once when it strikes.
+## It looks where it walks. Standing, it looks at whom it attacks, and at once when it strikes. One
+## that attacks on the move keeps looking there until its next attack is due: its legs still swing
+## with the walk, which reads as stepping around the enemy, and it does not jerk back and forth.
 func _turn(step: Vector2) -> void:
-	var struck := _actor.last_attack_tick == _world.simulation.tick_count
+	var struck := _struck_now()
 	var attacks := struck or _actor.preparing != 0 or _actor.order == SimActor.Order.ATTACK
-	var look := _toward if struck or (attacks and not _walking) else step
+	var look := _toward if struck or (attacks and not _walking) or _fights_on_the_move() else step
 	# The end of a dash can step back from a body: it still looks the way it dashed.
 	if _actor.is_dashing(_world.simulation.tick_count):
 		look = _actor.dash.way
 	if not look.is_zero_approx():
 		_look = _angle(look)
 	_facing = rotate_toward(_facing, _look, PI if struck else TURN)
+
+
+func _struck_now() -> bool:
+	return _actor.last_attack_tick == _world.simulation.tick_count
+
+
+func _fights_on_the_move() -> bool:
+	var since := _world.simulation.tick_count - _actor.last_attack_tick
+	var recent := _actor.last_attack_tick > 0 and since <= _actor.cooldown()
+	return StrideRules.strides(_actor) and recent
 
 
 ## Around the vertical. At 0 the front is -Z.
@@ -158,22 +175,17 @@ func _moment() -> BodyMoment:
 	# The state says when the last attack landed or missed.
 	var struck := _actor.last_attack_tick
 	moment.attack_age = now - struck if struck > 0 else -1
-	moment.wind_up = _wind_up()
+	moment.wind_up = BodyMoment.wind_up_of(_actor, _world.simulation.tick_count)
 	moment.hit_age = now - _hit_at if _hit_at >= 0 else -1
 	moment.death_age = now - _died_at if _died_at >= 0 else -1
-	moment.toward = _seen_by_parent(_toward, moment.toward)
+	# A held weapon is drawn back from where it looks, not from whom it attacked last.
+	var ahead := looks() if _actor.held_since != 0 else _toward
+	moment.toward = _seen_by_parent(ahead, moment.toward)
 	moment.away = _seen_by_parent(_away, moment.away)
 	var turned := (get_parent() as Node3D).basis.get_euler().y
 	# Without the last decimals, a body that looks straight ahead is not turned at all.
 	moment.facing = snappedf(angle_difference(turned, _facing), 0.0001)
 	return moment
-
-
-func _wind_up() -> float:
-	if _actor.preparing == 0:
-		return 0.0
-	var left := _actor.strike_tick - _world.simulation.tick_count
-	return clampf(1.0 - float(left) / _actor.attack.prepare_ticks, 0.0, 1.0)
 
 
 func _seen_by_parent(on_floor: Vector2, unknown: Vector3) -> Vector3:

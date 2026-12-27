@@ -38,10 +38,12 @@ func _kept_path() -> String:
 	return _path.get_base_dir().path_join("kept_run.json")
 
 
-func _open() -> Node:
+## `address_query` is what a browser would have in the address.
+func _open(address_query := "") -> Node:
 	get_tree().paused = false
 	var game: Node = auto_free((load(GAME) as PackedScene).instantiate())
 	game.save_path = _path
+	game.address_query = address_query
 	add_child(game)
 	return game
 

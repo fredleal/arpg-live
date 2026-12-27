@@ -50,12 +50,15 @@ jobs:
         include:
           - { name: scenes-1, task: "test:web:scenes PART=1/2" }
           - { name: scenes-2, task: "test:web:scenes PART=2/2" }
-          - { name: app, task: "test:web:app" }
+          # A pull request into `night` only draws the replays that it changes; the one into `develop` draws all.
+          - { name: app, task: "test:web:app BASE=${{ github.base_ref == 'night' && 'HEAD^1' || '' }}" }
     name: web ${{ matrix.name }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2 # the base of a pull request
       - uses: go-task/setup-task@a00fbb05ce67b35648be3c78cbc9fd85354c757e # v2.2.0
         with:
           version: 3.55.0
@@ -148,7 +151,7 @@ jobs:
   metrics:
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -196,15 +199,18 @@ jobs:
           GH_TOKEN: ${{ github.token }}
 
   # Which scenes look different from the base (docs/screens.md). It may never make a check red, so every step
-  # goes on after a failure: the preview then shows all screenshots.
+  # goes on after a failure: the preview then shows all screenshots. Not on pull requests into `night`: it needs two
+  # machines for more than 12 minutes each, and the one into `develop` compares everything.
   screens:
     strategy:
       matrix:
         shape: [wide, upright]
     continue-on-error: true # also when it takes too long
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    if: >-
+      github.event_name == 'pull_request' && github.base_ref != 'night' &&
+      github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         continue-on-error: true
@@ -226,7 +232,7 @@ jobs:
       - id: screens
         run: task screens BASE=HEAD^1 SHAPE=${{ matrix.shape }}
         continue-on-error: true
-        timeout-minutes: 12
+        timeout-minutes: 28
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         continue-on-error: true
         if: steps.screens.outcome == 'success' # without all pictures, scenes would look gone

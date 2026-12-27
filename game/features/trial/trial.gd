@@ -26,6 +26,7 @@ static func set_up(
 	simulation.power_ups.deck.offer_ticks = PackedInt32Array()
 	simulation.power_ups.deck.after_waves = false
 	simulation.rewards.heal_percent = HEAL_PERCENT
+	simulation.close_attackers = TrialFloor.RULES.close_attackers
 	simulation.exit_point = dungeon.exit
 	simulation.exit_radius = DungeonRun.EXIT_RADIUS
 	var hero := simulation.add_actor(_hero(element, weapon), dungeon.start)

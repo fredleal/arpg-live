@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="DungeonRules" format=3]
 
 [ext_resource type="Script" path="res://sim/dungeon_rules.gd" id="rules"]
-[ext_resource type="Resource" path="res://features/enemy/enemy.tres" id="g"]
+[ext_resource type="Resource" path="res://features/trial/trial_enemy.tres" id="g"]
 [ext_resource type="Resource" path="res://features/boss/boss.tres" id="B"]
 
 [resource]
@@ -23,3 +23,4 @@ enemies_max = 10
 enemy = ExtResource("g")
 boss = ExtResource("B")
 chest_percent = 0
+close_attackers = 2

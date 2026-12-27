@@ -11,6 +11,10 @@ extends Resource
 @export var cooldown_ticks: int
 ## Ticks the attacker stands still before the hit lands. 0 hits at once.
 @export var prepare_ticks: int
+## Ticks a prepared attack leaves the attacker standing after its end, hit or miss.
+@export var recover_ticks: int
+## A prepared arrow flies along the aim taken when the preparation began, also with the target gone.
+@export var locks_aim: bool
 ## Meters per second of the arrow it shoots, which flies as far as `reach`. 0 hits without one.
 @export var arrow_speed: float
 ## Arrows shot at once, spread evenly all around, one of them at the target as it was when the
@@ -27,9 +31,20 @@ extends Resource
 ## Meters around the place where it bursts: every enemy there that no wall hides is hurt. An arrow
 ## bursts where it stops, and a strong attack is then a spell at an aim (`SpellRules`). 0 is none.
 @export var burst_radius: float
-## Meters across the line in front of the attacker that a quick one hits all of (`QuickRules`).
+## Meters across the line in front of the attacker that a quick or a charged one hits all of.
 @export var line_width: float
-## Meters a quick one pushes whoever it hits away (`QuickRules`).
+## Meters a quick or a charged one pushes whoever it hits away.
 @export var push: float
+## A charged one pushes only those with at most this much full health (`HeavyRules`).
+@export var push_health: int
+## Ticks it is held up until letting go makes it (`HeavyRules`).
+@export var hold_ticks: int
+## Percent of its speed the actor walks at while this attack is under way (ADR 0058). For an attack,
+## above 0 also lets it go on by itself while the actor walks. 0 means it stands for it.
+@export var walk_percent: int
+## Ticks after a hit of an attack during which the actor walks at `walk_percent`.
+@export var walk_ticks: int
+## Meters of the step toward its target that a hit of an attack takes.
+@export var step: float
 ## The mark a hit leaves, or that a finisher reacts with (`ElementRules`).
 @export var element: ElementState.Element

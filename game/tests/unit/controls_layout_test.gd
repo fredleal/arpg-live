@@ -23,12 +23,17 @@ const CONTROLS: PackedStringArray = [
 	"PotionButton/Drink",
 	"Dash/Layer/Button",
 	"Blow/Layer/Button",
+	"Quick/Layer/Button",
 	"FightSounds/Buttons/Sound",
+	"Skills/Skill1",
+	"Skills/Skill2",
+	"Skills/Skill3",
+	"Skills/Skill4",
 	"Box",
 	"LootView/Hud/Panel",
 ]
 const MOST_USED: PackedStringArray = [
-	"PotionButton/Drink", "Dash/Layer/Button", "Blow/Layer/Button"
+	"PotionButton/Drink", "Dash/Layer/Button", "Blow/Layer/Button", "Quick/Layer/Button"
 ]
 const SMALLEST_PHONE := 360.0
 const SMALLEST_TARGET := 44.0

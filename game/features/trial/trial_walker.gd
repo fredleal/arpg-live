@@ -1,14 +1,51 @@
 class_name TrialWalker
 extends CarefulRobot
-## `CarefulRobot` for the floor of the prototype: it goes to every room, and only then to the exit.
+## `CarefulRobot` for the floor of the prototype: it goes to every room, and only then to the exit,
+## and it keeps walking around the enemy it fights.
 
 ## Meters.
 const BEHIND_CORNER := 1.5
+## Share of its reach at which it circles an enemy, and how far ahead on the circle it walks.
+const CIRCLE := 0.75
+const STRIDE := 1.2
+
+## Which way around: 1 or -1. It turns when a wall or a warning is in the way.
+var _around := 1.0
+var _floor: Simulation
+
+
+## A hero that attacks on the move circles the enemy while it can hit it.
+func _fight(hero: SimActor, danger: RobotDanger) -> Array[SimCommand]:
+	var target := _target(hero)
+	var reach := hero.reach(hero.attack)
+	var close := AttackRules.is_in_reach(hero.position, target.position, reach)
+	if not StrideRules.strides(hero) or not close:
+		return super(hero, danger)
+	for turn in 2:
+		var point := _on_circle(hero.position, target.position, reach * CIRCLE)
+		if RobotDanger.is_open(_floor, hero.position, point) and danger.is_safe(point):
+			return _walk(hero, point)
+		_around = -_around
+	return super(hero, danger)
+
+
+## A staff also circles instead of standing to shoot.
+func _shoot(simulation: Simulation, hero: SimActor, danger: RobotDanger) -> Array[SimCommand]:
+	_floor = simulation
+	var away := RobotRanged.step_back(simulation, hero, _eyes.enemies, danger)
+	return _walk(hero, away) if away != Vector2.INF else _fight(hero, danger)
+
+
+func _on_circle(from: Vector2, middle: Vector2, radius: float) -> Vector2:
+	var out := middle.direction_to(from)
+	var ahead := middle + out * radius + out.orthogonal() * _around * STRIDE
+	return middle + middle.direction_to(ahead) * radius
 
 
 ## With nothing in sight it also attacks an enemy just behind the corner of a wall, whose body can
 ## block the way.
 func _go_on(simulation: Simulation, hero: SimActor, danger: RobotDanger) -> Array[SimCommand]:
+	_floor = simulation
 	var hidden := _hidden_beside(simulation, hero) if _eyes.enemies.is_empty() else null
 	if hidden == null:
 		return super(simulation, hero, danger)

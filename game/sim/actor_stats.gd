@@ -10,12 +10,12 @@ extends Resource
 @export var attack: AttackStats
 ## What it can do besides its attack, such as `VolleyAbility` and `HealAbility`.
 @export var abilities: Array[Ability]
-## A blow that hits every enemy around it on command (`BlowRules`). Null for those without it.
-@export var blow: AttackStats
-## The short ability on command that finishes too (`QuickRules`). Null for those without it.
-@export var quick: AttackStats
-## A quick way out on command (`DashRules`). Null for the actors that cannot dash.
-@export var dash: DashStats
+## The skills of the bar, from slot 1 (ADR 0061). Each is used by its slot or its name.
+@export var skills: Array[CommandAbility]
+## Ticks that each swing of the basic attack that lands takes off the cooldowns of the skills.
+@export var hit_refund_ticks: int
+## How many skills are open on the first floor of the first run. Each floor below opens one more.
+@export var skills_at_first: int
 ## Below half of its health it walks this many times as fast, and waits this much less from one
 ## attack to the next. 0 changes nothing.
 @export var haste: float
@@ -52,6 +52,85 @@ var heal: AttackStats:
 		var made := HealAbility.new()
 		made.heal = value
 		_put(_heal_ability(), made if value != null else null)
+
+## The blow that hits every enemy around it (`BlowAbility`), or null without one.
+var blow: AttackStats:
+	get:
+		var found := command("blow") as BlowAbility
+		return null if found == null else found.attack
+	set(value):
+		var made := BlowAbility.new()
+		made.attack = value
+		_put(command("blow"), made if value != null else null)
+
+## The second ability of its weapon (`QuickAbility`), or null without one.
+var quick: AttackStats:
+	get:
+		var found := command("quick") as QuickAbility
+		return null if found == null else found.attack
+	set(value):
+		var made := QuickAbility.new()
+		made.attack = value
+		_put(command("quick"), made if value != null else null)
+
+## The charged attack of its weapon (`HeavyAbility`), or null without one.
+var heavy: AttackStats:
+	get:
+		var found := command("heavy") as HeavyAbility
+		return null if found == null else found.attack
+	set(value):
+		var made := HeavyAbility.new()
+		made.attack = value
+		_put(command("heavy"), made if value != null else null)
+
+## Its way out (`DashAbility`), or null for the actors that cannot dash.
+var dash: DashStats:
+	get:
+		var found := command("dash") as DashAbility
+		return null if found == null else found.dash
+	set(value):
+		var made := DashAbility.new()
+		made.dash = value
+		_put(command("dash"), made if value != null else null)
+
+
+## The ability on command of that name, or null.
+func command(name: String) -> CommandAbility:
+	for each: Ability in abilities:
+		if each is CommandAbility and each.command_name() == name:
+			return each
+	for each: CommandAbility in skills:
+		if each.command_name() == name:
+			return each
+	return null
+
+
+## The ability that a `USE` or a `SKILL` command asks for, or null.
+func used_by(command: SimCommand) -> CommandAbility:
+	if command.kind != SimCommand.Kind.SKILL:
+		return self.command(command.skill)
+	var slot := command.target
+	return skills[slot - 1] if slot >= 1 and slot <= skills.size() else null
+
+
+## The abilities on command, by their rank.
+func commands() -> Array[CommandAbility]:
+	var found: Array[CommandAbility] = []
+	if abilities.is_empty():
+		return skills
+	for rank in CommandAbility.RANKS:
+		for each: Ability in abilities:
+			if each is CommandAbility and each.rank() == rank:
+				found.append(each)
+	found.append_array(skills)
+	return found
+
+
+## The abilities that say how it hunts: all that are not used on command.
+func ways() -> Array[Ability]:
+	if abilities.is_empty():
+		return abilities
+	return abilities.filter(func(each: Ability) -> bool: return not each is CommandAbility)
 
 
 ## No attack at all, or one with every number at 0, which is how data writes "no attack".

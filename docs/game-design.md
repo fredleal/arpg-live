@@ -5,6 +5,9 @@ Where a point is from a later day, it says so.
 The others are proposals. Rules that already exist are in `docs/scenarios.md`; the reasons behind the code are in
 `docs/adr/`.
 
+The first release does not have the companion: three classes come first, as `docs/base-version.md` says. What follows is
+the direction after it, and the prototype in `?scene=companion` keeps it alive.
+
 ## In one sentence
 
 An isometric ARPG in which **the companion prepares and you finish**: it fights without a pause and leaves enemies wet,
@@ -49,6 +52,9 @@ group pays, and its strong attack is the blow all around.
 The second one is the mage's staff: its normal attack is a bolt that bursts where it hits, and its strong attack is a
 spell on the floor where the player aims, which lands after a moment and carries the element of the run (ADR 0055).
 The mage has 70% of the health, so that standing among enemies ends sooner.
+
+The hero attacks while it walks (ADR 0058): the player walks with one thumb and uses the abilities with the other, and
+taps an enemy only to choose it.
 
 Each weapon also has a second ability on a short cooldown that uses up marks: the sword thrusts through a line, and
 the staff pushes a cone of enemies away (ADR 0056). It is weaker and shorter than the strong attack.

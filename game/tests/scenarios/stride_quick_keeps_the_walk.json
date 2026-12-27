@@ -1,0 +1,17 @@
+{
+	"name": "The quick ability does not stop a walk",
+	"seed": 1,
+	"bounds": [-10, -10, 20, 20],
+	"ticks": 3,
+	"actors": [
+		{"position": [0, 0], "speed": 6, "max_health": 100, "detection": 0, "side": 1, "attack": {"damage": 5, "reach": 3, "cooldown_ticks": 30, "walk_percent": 50, "walk_ticks": 30}, "quick": {"damage": 1, "reach": 2, "cooldown_ticks": 90, "arc_degrees": 120}},
+		{"position": [1, 0], "speed": 0, "max_health": 100, "detection": 0, "side": 2, "attack": {"damage": 0, "reach": 0, "cooldown_ticks": 0}}
+	],
+	"commands": [
+		{"tick": 1, "actor": 1, "move": [-5, 0]},
+		{"tick": 2, "actor": 1, "quick": true}
+	],
+	"expect": [
+		{"tick": 3, "actor": 1, "order": "move", "position": [-0.2, 0]}
+	]
+}

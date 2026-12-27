@@ -7,13 +7,15 @@ and plays a recording back, stopping after its last tick.
 ## Format
 
 One JSON object with the run part of a scenario (`seed`, `bounds`, `actors`, `commands`: see `docs/scenarios.md`)
-and `ticks`: how many ticks the run lasted, at 60 per second. All five keys are required, `floor`, `exit`, `chests`, `developer`, `loot_seed`, `waves`, `win` and `rewards` are optional, and no
+and `ticks`: how many ticks the run lasted, at 60 per second. All five keys are required, `floor`, `exit`, `chests`, `developer`, `loot_seed`, `waves`, `win`, `rewards`, `class` and `close_attackers` are optional, and no
 command may come after the last tick. `ticks` is from 0 to **216000** (one hour), in scenarios too; a longer run is
 refused. The replay refuses a text over 32 million characters, and a copied situation one over 4 million. The limits of the other numbers are in `docs/scenarios.md`. `game/tests/recordings/hero_walk.json` is an example.
 
 To replay it, start the run, then for each tick from 1 to `ticks` give the simulation the commands of that tick and
 advance one tick.
 
+- `class` is the name of the class of the hero (`features/classes/`). The stats of the hero are in `actors`, so a
+  replay needs no class file. Without it the hero is a warrior.
 - An actor with a side has it as `side`, also in an `add` command (`docs/scenarios.md`). The state hash does not
   hold it: it never changes.
 - A recording starts at tick 0: the format cannot describe a run already in progress.
@@ -31,7 +33,8 @@ the expected hash and the one that came out.
 `task replay:gif` draws them to `build/evidence/replays/` with the web build (`task export:web` first; once before,
 `task setup:browser`). It needs no GPU. `RECORDING=<file>` draws one, which needs its `.hash` file. A GIF lasts at
 most 10 seconds, so a longer run plays faster. `task test:web` draws them too, and the preview comment of a pull
-request shows them.
+request shows them. `BASE=<git ref>` only draws those that changed and one whole run, as CI does on a pull request into
+`night`: `task test` still replays them all there.
 
 To add one:
 
@@ -67,6 +70,7 @@ compressed with gzip, in base64. Recordings and scenarios both read it.
 
 ```
 tick <tick count>
+class <name>
 exit <x> <y> <radius>
 actor <id> <x> <y> <health>
 sees <id> <x> <y>
@@ -77,6 +81,7 @@ shield <id> <amount>
 arrow <id> <x> <y> <end x> <end y>
 ```
 
+- The `class` line is there only in a run that names a class.
 - The `exit` line is there only in a run with an exit: its point and radius, in millimeters as below.
 - One `actor` line per actor, dead ones too, in order of id.
 - `x` and `y` are the position on the ground plane in **whole millimeters**: meters times 1000, rounded to the nearest
@@ -86,6 +91,8 @@ arrow <id> <x> <y> <end x> <end y>
   of id: `sees` while it notices it, `seeks` while it walks to where it last saw it (`docs/scenarios.md`). `x` and
   `y` are that place, in millimeters.
 - After those, one line `chooses <id> <prey id>` for each actor with `seeks` that has chosen a prey, in order of id.
+- After those, one line `chosen <id> <enemy id>` for each actor that has chosen an enemy for its attack on the move
+  (`walk_percent`), in order of id, each right after the `chooses` line of its actor.
 - After those, one line for each charger that runs or is stunned, in order of id: `runs` with the end of its lane in
   millimeters, or `stunned <id> <tick>` with the tick its stun is over. A run without either has no such lines.
 - After those, one line `potions <id> <number>` for each actor that carries potions, in order of id. An actor that
@@ -97,6 +104,12 @@ arrow <id> <x> <y> <end x> <end y>
 - After those, `blow <id> <strike tick> <ready tick>` for each blow all around that is being prepared or cooling
   down, in order of actor: the tick it lands, 0 once it has, and the first on which a new one is allowed.
   Right after it, `spell <id> <x> <y>` while that blow is a spell being cast: where it lands, in millimeters.
+- With the `quick` and `blow` lines of each actor, after them, `heavy <id> <raised tick> <ready tick>` for each
+  charged attack that is held or cooling down.
+- With the `quick` and `blow` lines of each actor, after them, `ready <id> <name> <ready tick>` for each other ability
+  on command that is cooling down (ADR 0059).
+- After those, for each actor in order, `filled <id> <count>` for one whose skill without a clock has any defeats, and
+  `open <id> <slots>` for one with locked skills (ADR 0061).
 - After those, for each living actor, in order of actor, what of this has not run out: `mark <id> <element> <tick>`,
   `frozen <id> <tick>`, `shocked <id> <tick>` (stunned by a reaction), `blind <id> <tick>`, each with the first tick
   on which it is over, and `burn <id> <damage> <every> <next tick> <last tick> <by>`. `steady <id> <tick>` during
@@ -107,7 +120,7 @@ arrow <id> <x> <y> <end x> <end y>
 - A run with items has more lines after all of those: `worn <id> <kind> <name>` for each worn item, in order of actor,
   then weapon, armor and charm; then `item <x> <y> <kind> <name>` for each item on the floor, in the order they
   got there. `kind` is as in
-  `docs/scenarios.md`, and `name` is the rest of the line. A run without items has no such lines. An item with bonuses is followed by one `bonus <kind> <amount>` line each, in the
+  `docs/scenarios.md`, and `name` is the rest of the line. A run without items has no such lines. A weapon with its own attack is followed by `attack <damage> <cooldown> <arc> <walk percent> <walk ticks> <reach> <arrow speed> <burst> <step>`, lengths in millimeters. An item with bonuses is followed by one `bonus <kind> <amount>` line each, in the
   order `damage`, `health`, `speed`, `attack_speed`, `reach`, `armor`.
 - A run with chests has one line `chest <id> <x> <y> <opened>` for each, in order of id, after the item lines:
   its position in millimeters, and 1 once it is open, else 0. A run without chests has no such lines.

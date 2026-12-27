@@ -26,12 +26,17 @@
 [ext_resource type="PackedScene" path="res://features/chest/chest_view.tscn" id="24_chests"]
 [ext_resource type="PackedScene" path="res://features/dash/dash.tscn" id="30_dash"]
 [ext_resource type="PackedScene" path="res://features/blow/blow.tscn" id="31_blow"]
+[ext_resource type="PackedScene" path="res://features/quick/dungeon_quick.tscn" id="34_quick"]
+[ext_resource type="PackedScene" path="res://features/heavy/heavy.tscn" id="35_heavy"]
 
 [ext_resource type="PackedScene" path="res://features/potion/potion_button.tscn" id="26_potion"]
+[ext_resource type="PackedScene" path="res://features/skill/skill_bar.tscn" id="34_skills"]
 
 [ext_resource type="PackedScene" path="res://features/hints/hints.tscn" id="32_hints"]
 
 [ext_resource type="PackedScene" path="res://features/save_notice/save_notice.tscn" id="33_notice"]
+
+[ext_resource type="PackedScene" path="res://features/turn/turn_guard.tscn" id="34_turn"]
 
 [node name="DungeonGame" type="Node3D"]
 script = ExtResource("1_test")
@@ -61,22 +66,24 @@ script = ExtResource("11_bodies")
 [node name="ExitMarker" parent="." node_paths=PackedStringArray("camera", "avoid") instance=ExtResource("12_exit")]
 process_mode = 3
 camera = NodePath("../IsoCamera")
-avoid = [NodePath("../Hud/Shake"), NodePath("../Minimap/Box"), NodePath("../Dash/Layer/Button"), NodePath("../PotionButton/Drink"), NodePath("../Blow/Layer/Button")]
+avoid = [NodePath("../Hud/Shake"), NodePath("../Minimap/Box"), NodePath("../Dash/Layer/Button"), NodePath("../PotionButton/Drink"), NodePath("../Blow/Layer/Button"), NodePath("../Quick/Layer/Button"), NodePath("../Skills/Skill1"), NodePath("../Skills/Skill2"), NodePath("../Skills/Skill3"), NodePath("../Skills/Skill4")]
 
 [node name="HeroOrders" type="Node" parent="."]
 script = ExtResource("8_orders")
 
-[node name="PointerMove" type="Node" parent="." node_paths=PackedStringArray("camera", "orders", "floor_view")]
+[node name="PointerMove" type="Node" parent="." node_paths=PackedStringArray("camera", "orders", "floor_view", "heavy")]
 script = ExtResource("9_pointer")
 camera = NodePath("../IsoCamera")
 orders = NodePath("../HeroOrders")
 floor_view = NodePath("../FloorView")
+heavy = NodePath("../Heavy")
 
-[node name="ActionMove" type="Node" parent="." node_paths=PackedStringArray("camera", "orders", "hero")]
+[node name="ActionMove" type="Node" parent="." node_paths=PackedStringArray("camera", "orders", "hero", "heavy")]
 script = ExtResource("21_action")
 camera = NodePath("../IsoCamera")
 orders = NodePath("../HeroOrders")
 hero = NodePath("../Hero")
+heavy = NodePath("../Heavy")
 
 [node name="IsoCamera" parent="." node_paths=PackedStringArray("target") instance=ExtResource("5_camera")]
 process_mode = 3
@@ -91,6 +98,9 @@ min_view = Vector2(18, 13)
 
 [node name="PotionButton" parent="." node_paths=PackedStringArray("orders") instance=ExtResource("26_potion")]
 orders = NodePath("../HeroOrders")
+
+[node name="Drink" parent="PotionButton" index="0"]
+offset_left = -184.0
 
 [node name="Hud" parent="." instance=ExtResource("22_hud")]
 
@@ -154,11 +164,31 @@ hero = NodePath("../Hero")
 [node name="Blow" parent="." node_paths=PackedStringArray("orders") instance=ExtResource("31_blow")]
 orders = NodePath("../HeroOrders")
 
+[node name="Skills" parent="." node_paths=PackedStringArray("orders") instance=ExtResource("34_skills")]
+orders = NodePath("../HeroOrders")
+
+[node name="Quick" parent="." node_paths=PackedStringArray("orders") instance=ExtResource("34_quick")]
+orders = NodePath("../HeroOrders")
+
+[node name="Heavy" parent="." node_paths=PackedStringArray("orders", "effects", "hero", "action") instance=ExtResource("35_heavy")]
+orders = NodePath("../HeroOrders")
+effects = NodePath("../CombatEffects")
+hero = NodePath("../Hero")
+action = NodePath("../ActionMove")
+
 [node name="Hints" parent="." node_paths=PackedStringArray("orders", "camera", "avoid") instance=ExtResource("32_hints")]
 orders = NodePath("../HeroOrders")
 camera = NodePath("../IsoCamera")
-avoid = [NodePath("../Menu/Pause"), NodePath("../FightSounds/Buttons/Sound"), NodePath("../Hud/Shake"), NodePath("../Hud/HeroHealth"), NodePath("../Hud/EnemyHealth"), NodePath("../Hud/Seed"), NodePath("../Hud/Floor"), NodePath("../LootView/Hud/Panel"), NodePath("../Minimap/Box"), NodePath("../Dash/Layer/Button"), NodePath("../Blow/Layer/Button"), NodePath("../PotionButton/Drink"), NodePath("../ExitMarker/Layer/Sign")]
+avoid = [NodePath("../Menu/Pause"), NodePath("../FightSounds/Buttons/Sound"), NodePath("../Hud/Shake"), NodePath("../Hud/HeroHealth"), NodePath("../Hud/EnemyHealth"), NodePath("../Hud/Seed"), NodePath("../Hud/Floor"), NodePath("../LootView/Hud/Panel"), NodePath("../Minimap/Box"), NodePath("../Dash/Layer/Button"), NodePath("../Blow/Layer/Button"), NodePath("../Quick/Layer/Button"), NodePath("../Skills/Skill1"), NodePath("../Skills/Skill2"), NodePath("../Skills/Skill3"), NodePath("../Skills/Skill4"), NodePath("../PotionButton/Drink"), NodePath("../ExitMarker/Layer/Sign"), NodePath("../TurnGuard/Tip")]
+
+[node name="TurnGuard" parent="." node_paths=PackedStringArray("world", "orders", "pointer") instance=ExtResource("34_turn")]
+world = NodePath("../World")
+orders = NodePath("../HeroOrders")
+pointer = NodePath("../PointerMove")
 
 [node name="Menu" parent="." instance=ExtResource("26_menu")]
 
 [node name="SaveNotice" parent="." instance=ExtResource("33_notice")]
+
+[editable path="PotionButton"]
+

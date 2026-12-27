@@ -7,6 +7,8 @@
 [ext_resource type="Script" path="res://features/body/body_shape.gd" id="10_shape"]
 [ext_resource type="Script" path="res://features/body/shape_mesh.gd" id="11_mesh"]
 
+[ext_resource type="Script" path="res://features/brute/prepare_warning.gd" id="12_warning"]
+
 [sub_resource type="Gradient" id="skin_colors"]
 interpolation_mode = 1
 offsets = PackedFloat32Array(0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875)
@@ -137,6 +139,45 @@ script = ExtResource("11_mesh")
 shapes = Array[ExtResource("10_shape")]([SubResource("shin"), SubResource("foot")])
 material = SubResource("skin")
 
+[sub_resource type="StandardMaterial3D" id="area"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 0.75, 0, 0.3)
+
+[sub_resource type="CylinderMesh" id="area_mesh"]
+material = SubResource("area")
+top_radius = 1.0
+bottom_radius = 1.0
+height = 0.02
+radial_segments = 40
+rings = 0
+cap_bottom = false
+
+[sub_resource type="StandardMaterial3D" id="fill"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 0.3, 0, 0.55)
+
+[sub_resource type="CylinderMesh" id="fill_mesh"]
+material = SubResource("fill")
+top_radius = 1.0
+bottom_radius = 1.0
+height = 0.02
+radial_segments = 40
+rings = 0
+cap_bottom = false
+
+[sub_resource type="StandardMaterial3D" id="rim"]
+shading_mode = 0
+albedo_color = Color(0.07, 0.03, 0, 1)
+
+[sub_resource type="TorusMesh" id="rim_mesh"]
+material = SubResource("rim")
+inner_radius = 0.9
+outer_radius = 1.0
+rings = 32
+ring_segments = 4
+
 [node name="Enemy" type="Node3D"]
 script = ExtResource("1_enemy")
 
@@ -162,6 +203,31 @@ mesh = SubResource("leg")
 [node name="LegRight" type="MeshInstance3D" parent="Pose"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.14, 0.48, 0.04)
 mesh = SubResource("leg")
+
+[node name="PrepareWarning" type="Node3D" parent="."]
+visible = false
+script = ExtResource("12_warning")
+
+[node name="Area" type="MeshInstance3D" parent="PrepareWarning"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
+mesh = SubResource("area_mesh")
+
+[node name="Rim" type="MeshInstance3D" parent="PrepareWarning/Area"]
+mesh = SubResource("rim_mesh")
+
+[node name="Fill" type="MeshInstance3D" parent="PrepareWarning"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0)
+mesh = SubResource("fill_mesh")
+
+[node name="Mark" type="Label3D" parent="PrepareWarning"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 0)
+billboard = 1
+no_depth_test = true
+pixel_size = 0.02
+modulate = Color(1, 0.85, 0, 1)
+outline_size = 24
+text = "!"
+font_size = 96
 
 [node name="HealthBar" parent="." instance=ExtResource("7_health")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.0, 0)

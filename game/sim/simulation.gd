@@ -8,13 +8,14 @@ const ARRIVAL_TOLERANCE := 0.0001
 
 var tick_count: int = 0
 var seed_value: int
-## The walkable area.
-var bounds: Rect2
+var hero_class: String  # The name of the class of the hero, or "" in runs without one.
+var bounds: Rect2  # The walkable area.
 ## The walls inside `bounds`, or null when all of it is floor. Set it before adding actors.
 var floor_map: FloorMap
 var exit_point: Vector2  # The hero's goal (`Outcome`).
 var exit_radius: float  # 0 means there is no exit.
 var exit_guard: int  # Actor id that keeps the exit shut while it lives, or 0 (`Outcome`).
+var close_attackers: int  # Close attacks on one prey at once, 0 for any (`CloseTurns`).
 var allows_developer: bool  # Whether developer commands are obeyed; else they are ignored.
 var winner: int  # Actor id of who has won for good, or 0 (`Outcome.settle`).
 var rng: Rng
@@ -142,9 +143,12 @@ func die(dead: SimActor) -> void:
 	for each: SimActor in near.living:
 		if each.preparing == dead.id:
 			each.preparing = 0
+		if each.chosen == dead.id:
+			each.chosen = 0
 		if each.order == SimActor.Order.ATTACK and each.order_target == dead.id:
 			each.order = SimActor.Order.NONE
 	events.append(SimEvent.new(SimEvent.Kind.DEATH, dead.id))
+	SkillRules.count_defeat(self, dead)
 	Loot.drop(self, dead)
 
 
@@ -153,48 +157,26 @@ func _obey(command: SimCommand) -> void:
 	if not reason.is_empty():
 		ignored.append({"command": command, "reason": reason})
 		return
-	if PowerUpRules.obeys(self, command) or Potions.obeys(self, command):
-		return
-	OrderRules.obey(self, command)
+	if not (PowerUpRules.obeys(self, command) or Potions.obeys(self, command)):
+		OrderRules.obey(self, command)
 
 
 ## What one living actor does in one tick.
 func _act(each: SimActor) -> void:
 	if ElementRules.suffer(self, each):
+		each.held_since = 0
 		return
-	if each.is_dashing(tick_count):
-		DashRules.step(self, each)
-		return
-	if each.blow_strike != 0:
-		BlowRules.finish(self, each)
-		return
+	for ability: CommandAbility in each.stats.commands():
+		if ability.goes_on(self, each):
+			return
 	var left := BossRules.is_left(self, each)
 	if left:
 		BossRules.go_home(each)
-	if each.preparing != 0 or ChargerRules.busy(each):
+	if PrepareRules.holds(self, each):
 		PrepareRules.finish(self, each)
 		return
 	if each.prey != 0 and not left:
 		HuntRules.decide(self, each)
-	if each.order == SimActor.Order.MOVE:
-		Walking.follow(self, each)
-	elif each.order == SimActor.Order.ATTACK:
-		_fight(each, _actors[each.order_target])
-	elif each.order == SimActor.Order.TAKE:
-		Loot.take(self, each)
-	elif each.order == SimActor.Order.OPEN:
-		ChestRules.open(self, each)
+	OrderRules.follow(self, each)
+	StrideRules.attack(self, each)
 	each.stay_in_room()
-
-
-func _fight(attacker: SimActor, target: SimActor) -> void:
-	if not AttackRules.can_hit(self, attacker, target):
-		Walking.step(self, attacker, target.position)
-	if not AttackRules.can_hit(self, attacker, target):
-		return
-	if not AttackRules.is_cooldown_over(attacker.last_attack_tick, tick_count, attacker.cooldown()):
-		return
-	if attacker.attack.prepare_ticks > 0:
-		PrepareRules.begin(self, attacker, target)
-		return
-	StrikeRules.strike(self, attacker, target)

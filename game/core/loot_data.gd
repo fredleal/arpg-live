@@ -4,7 +4,9 @@ extends RefCounted
 
 const KINDS: Array[String] = ["weapon", "armor", "charm", "potion"]
 const NUMBERS: Array[String] = ["damage", "max_health", "speed", "heals", "carry"]
-const OPTIONAL: Array[String] = ["damage", "max_health", "speed", "heals", "carry", "bonuses"]
+const OPTIONAL: Array[String] = [
+	"damage", "max_health", "speed", "heals", "carry", "bonuses", "attack"
+]
 ## The sum of the weights of a table must fit a draw of `Rng`.
 const MAX_WEIGHTS := 1000000000
 
@@ -36,6 +38,30 @@ static func _check_weights(table: DropTable, where: String, check: DataCheck) ->
 	weights.append(table.nothing)
 	if weights.any(too_large) or table.total_weight() > MAX_WEIGHTS:
 		check.fail(where, "the weights must add up to at most %d" % MAX_WEIGHTS)
+
+
+## What an actor has at the start: what it `wears` and the potions it `carries`.
+static func read_brought(data: Dictionary, where: String, check: DataCheck) -> Array[Item]:
+	var items: Array[Item] = []
+	if data.has("wears"):
+		items = read_worn(check.list(data, "wears", where), where + " wears", check)
+	if data.has("carries"):
+		var carried := check.list(data, "carries", where)
+		items.append_array(_read_carried(carried, where + " carries", check))
+	return items
+
+
+static func _read_carried(values: Array, where: String, check: DataCheck) -> Array[Item]:
+	var items: Array[Item] = []
+	for value: Variant in values:
+		var data := check.object(value, where, ["name", "kind"], OPTIONAL)
+		var item := _read_item(data, where, check)
+		if item.kind != Item.Kind.POTION:
+			check.fail(where, "only potions are carried")
+		elif values.size() > item.carry:
+			check.fail(where, "more potions than 'carry' allows")
+		items.append(item)
+	return items
 
 
 ## A list of worn items, at most one of each kind, and no potion.
@@ -85,6 +111,8 @@ static func _read_item(data: Dictionary, where: String, check: DataCheck) -> Ite
 		check.fail(where, "a potion needs 'heals' and 'carry' above 0")
 	if data.has("bonuses"):
 		item.bonuses = RarityData.read_bonuses(data["bonuses"], where + " bonuses", check)
+	if data.has("attack"):
+		item.attack = ActorData.read_attack(data["attack"], where, "attack", check)
 	return item
 
 
@@ -103,4 +131,6 @@ static func _item_data(item: Item) -> Dictionary:
 			data[NUMBERS[index]] = added[index]
 	if not item.bonuses.is_empty():
 		data["bonuses"] = RarityData.write_bonuses(item.bonuses)
+	if item.attack != null:
+		data["attack"] = ActorData.attack_data(item.attack)
 	return data

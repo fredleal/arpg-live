@@ -17,15 +17,16 @@ const KINDS: Array[String] = [
 	"drink",
 	"blow",
 	"choose",
-	"quick"
+	"quick",
+	"heavy",
+	"use",
+	"skill"
 ]
 ## The commands that are written as `true`.
 const FLAGS: Dictionary[SimCommand.Kind, String] = {
 	SimCommand.Kind.HEAL: "heal",
 	SimCommand.Kind.KILL: "kill",
 	SimCommand.Kind.DRINK: "drink",
-	SimCommand.Kind.BLOW: "blow",
-	SimCommand.Kind.QUICK: "quick",
 }
 
 
@@ -36,6 +37,8 @@ static func read(data: Dictionary, where: String, check: DataCheck) -> SimComman
 		check.fail(where, "needs exactly one of '%s'" % "', '".join(KINDS))
 		return null
 	var kind: String = found[0]
+	if data.has("at") and kind not in ["use", "skill"]:
+		check.fail(where, "only 'use' and 'skill' have an 'at'")
 	if data.has("actor") == (kind == "add"):
 		check.fail(where, "every command but 'add' needs an 'actor'")
 		return null
@@ -51,10 +54,9 @@ static func write(command: SimCommand) -> Dictionary:
 	var point := [command.point.x, command.point.y]
 	match command.kind:
 		_ when FLAGS.has(command.kind):
-			# Only a blow can have an aim.
-			data[FLAGS[command.kind]] = point if command.aimed else true
-		SimCommand.Kind.DASH:
-			data["dash"] = point
+			data[FLAGS[command.kind]] = true
+		SimCommand.Kind.USE, SimCommand.Kind.SKILL:
+			_write_use(command, data)
 		SimCommand.Kind.CHOOSE:
 			data["choose"] = command.target
 		SimCommand.Kind.INVINCIBLE:
@@ -70,6 +72,38 @@ static func write(command: SimCommand) -> Dictionary:
 		SimCommand.Kind.ORDER:
 			data["move"] = point
 	return data
+
+
+## The dash, blow, quick ability and charged attack have keys of their own, a skill of the bar is
+## its slot, and any other is named.
+static func _write_use(command: SimCommand, data: Dictionary) -> void:
+	var point := [command.point.x, command.point.y]
+	if CommandRules.MISSING.has(command.skill):
+		data[command.skill] = point if command.aimed else true
+		return
+	if command.kind == SimCommand.Kind.SKILL:
+		data["skill"] = command.target
+	else:
+		data["use"] = command.skill
+	if command.aimed:
+		data["at"] = point
+
+
+static func _read_use(actor: int, data: Dictionary, where: String, check: DataCheck) -> SimCommand:
+	var skill := str(data["use"])
+	if AbilityBook.find(skill) == null:
+		check.fail(where, "no ability is named '%s'" % skill)
+	if not data.has("at"):
+		return SimCommand.use(actor, skill)
+	return SimCommand.use_at(actor, skill, check.point(data, "at", where))
+
+
+static func _read_skill(
+	actor: int, data: Dictionary, where: String, check: DataCheck
+) -> SimCommand:
+	var slot := check.integer(data, "skill", where)
+	var at := check.point(data, "at", where) if data.has("at") else Vector2.INF
+	return SimCommand.skill_at(actor, slot, at)
 
 
 static func _read_order(
@@ -89,17 +123,21 @@ static func _read_order(
 			return make.call(actor, check.integer(data, kind, where))
 		"dash", "teleport":
 			return _read_pointed(kind, actor, data, where, check)
+		"use", "skill":
+			var read := _read_use if kind == "use" else _read_skill
+			return read.call(actor, data, where, check)
 		"invincible":
 			return SimCommand.invincible(actor, check.boolean(data, kind, where))
 	return _read_flag(kind, actor, data, where, check)
 
 
-## The commands written as `true`, and a blow with its aim.
+## The commands written as `true`, and those that may have an aim.
 static func _read_flag(
 	kind: String, actor: int, data: Dictionary, where: String, check: DataCheck
 ) -> SimCommand:
-	if kind == "blow" and data[kind] is Array:
-		return SimCommand.cast(actor, check.point(data, kind, where))
+	if kind in ["blow", "heavy"] and data[kind] is Array:
+		var make: Callable = SimCommand.cast if kind == "blow" else SimCommand.let_go
+		return make.call(actor, check.point(data, kind, where))
 	if not (data[kind] is bool and data[kind]):
 		check.fail(where, "'%s' must be true" % kind)
 	var plain := {
@@ -108,6 +146,7 @@ static func _read_flag(
 		"drink": SimCommand.drink,
 		"blow": SimCommand.blow,
 		"quick": SimCommand.quick,
+		"heavy": SimCommand.heavy,
 	}
 	return plain[kind].call(actor)
 

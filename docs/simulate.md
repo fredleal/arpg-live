@@ -44,9 +44,18 @@ recording is then saved as `build/simulate/failure-dungeon-seed-<seed>.json`, to
 
 A second robot plays the same dungeons as a person who dodges does (`game/features/simulate/careful_robot.gd`). It
 leaves the area of a warning, steps off the line of an arrow, goes back from a group to the last corridor it walked
-through and takes better items. It only knows what is in view, after a reaction time, and only gives the orders of a
+through, takes better items and drinks a potion when badly hurt, like the first robot. It only knows what is in view, after a reaction time, and only gives the orders of a
 player. Its habits, the reaction time among them, are in `careful_habits.tres`. Its report is saved as
 `build/simulate/careful-dungeons.json`. `task simulate` plays it on 25 runs, `CAREFUL=<dungeons>` on others. The rules of the game are not checked in its runs: the simple robot does that.
+
+### The walking robot
+
+The careful robot without its other tricks (`game/features/simulate/walking_robot.gd`): it only walks out of warnings
+and arrows. It shows that walking alone avoids enough. No task plays it:
+
+```bash
+godot --headless --path game -s res://features/simulate/simulate_dungeons.gd -- 1 200 "$PWD/build/simulate" walking
+```
 
 ## Balance
 

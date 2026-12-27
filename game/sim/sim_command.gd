@@ -1,21 +1,22 @@
 class_name SimCommand
 extends RefCounted
-## Plain data that changes one tick: a new order for an actor, a dash, a drink, a blow or a quick
-## ability, which leave the order as it is, the choice of a power-up, or a developer command,
+## Plain data that changes one tick: a new order for an actor, a drink or the use of an ability,
+## which leave the order as it is, the choice of a power-up, or a developer command,
 ## which only a simulation that allows them obeys.
-enum Kind { ORDER, INVINCIBLE, HEAL, KILL, TELEPORT, ADD_ACTOR, DASH, DRINK, BLOW, CHOOSE, QUICK }
+enum Kind { ORDER, INVINCIBLE, HEAL, KILL, TELEPORT, ADD_ACTOR, DRINK, CHOOSE, USE, SKILL }
 
 var kind := Kind.ORDER
 ## Who the command is about. 0 for `ADD_ACTOR`.
 var actor: int
 var order: SimActor.Order
-## Destination of a move or a teleport, the direction of a dash, or the aim of a spell.
+## Destination of a move or a teleport, or the aim of an ability.
 var point: Vector2
-## The id the order is about, or the card of a choice.
+## The id the order is about, the card of a choice, or the slot of a skill.
 var target: int
 ## Only for `INVINCIBLE`: on or off.
 var on: bool
-## Only for `BLOW`: whether `point` is an aim.
+## Only for `USE`: the name of the ability. For it and `SKILL`: whether `point` is an aim.
+var skill: String
 var aimed: bool
 ## Only for `ADD_ACTOR`: the new actor's numbers, and the id it hunts, or 0.
 var stats: ActorStats
@@ -46,34 +47,58 @@ static func take(actor_id: int, item_id: int) -> SimCommand:
 	return command
 
 
-static func dash(actor_id: int, way: Vector2) -> SimCommand:
+static func use(actor_id: int, ability: String) -> SimCommand:
 	var command := SimCommand.new()
-	command.kind = Kind.DASH
+	command.kind = Kind.USE
 	command.actor = actor_id
-	command.point = way
+	command.skill = ability
 	return command
 
 
-static func blow(actor_id: int) -> SimCommand:
-	var command := SimCommand.new()
-	command.kind = Kind.BLOW
-	command.actor = actor_id
-	return command
-
-
-## A blow at an aim, which only a spell has (`SpellRules`).
-static func cast(actor_id: int, at: Vector2) -> SimCommand:
-	var command := blow(actor_id)
+static func use_at(actor_id: int, ability: String, at: Vector2) -> SimCommand:
+	var command := use(actor_id, ability)
 	command.point = at
 	command.aimed = true
 	return command
 
 
-static func quick(actor_id: int) -> SimCommand:
+## The skill in `slot` of the bar, from 1.
+static func skill_at(actor_id: int, slot: int, at: Vector2 = Vector2.INF) -> SimCommand:
 	var command := SimCommand.new()
-	command.kind = Kind.QUICK
+	command.kind = Kind.SKILL
 	command.actor = actor_id
+	command.target = slot
+	command.aimed = at != Vector2.INF
+	if command.aimed:
+		command.point = at
 	return command
+
+
+static func dash(actor_id: int, way: Vector2) -> SimCommand:
+	return use_at(actor_id, "dash", way)
+
+
+static func blow(actor_id: int) -> SimCommand:
+	return use(actor_id, "blow")
+
+
+## A blow at an aim, which only a spell has (`SpellRules`).
+static func cast(actor_id: int, at: Vector2) -> SimCommand:
+	return use_at(actor_id, "blow", at)
+
+
+static func quick(actor_id: int) -> SimCommand:
+	return use(actor_id, "quick")
+
+
+## Raises the weapon of the charged attack (`HeavyRules`).
+static func heavy(actor_id: int) -> SimCommand:
+	return use(actor_id, "heavy")
+
+
+## Lets it go toward `way`, or toward the nearest enemy when `way` is zero.
+static func let_go(actor_id: int, way: Vector2) -> SimCommand:
+	return use_at(actor_id, "heavy", way)
 
 
 static func choose(actor_id: int, card: int) -> SimCommand:

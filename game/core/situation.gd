@@ -103,11 +103,10 @@ static func _document(situation: Dictionary, recording: Dictionary, commands: St
 	var parts := PackedStringArray()
 	parts.append('"situation": ' + JSON.stringify(situation, "  ", false))
 	parts.append('"name": "A copied situation"')
-	var keys := ["seed", "loot_seed", "bounds", "floor", "exit", "chests", "developer"]
-	keys += ["reactions", "ticks"]
-	for key: String in keys:
-		if recording.has(key):
-			parts.append('"%s": %s' % [key, JSON.stringify(recording[key], "", false, true)])
+	# Every part of the recording, so that one added later cannot be forgotten.
+	for key: String in recording:
+		if key != "actors" and key != "commands":
+			parts.append('"%s": %s' % [key, _exact(recording[key])])
 	var actor_line := func(actor: Dictionary) -> String: return _exact(actor)
 	parts.append('"actors": ' + _list(recording["actors"].map(actor_line)))
 	parts.append('"commands": ' + commands)
@@ -118,8 +117,8 @@ static func _list(lines: Array) -> String:
 	return "[]" if lines.is_empty() else "[\n  %s\n]" % ",\n  ".join(PackedStringArray(lines))
 
 
-static func _exact(data: Dictionary) -> String:
-	return JSON.stringify(data, "", false, true)
+static func _exact(value: Variant) -> String:
+	return JSON.stringify(value, "", false, true)
 
 
 ## A destination is a pair of 32-bit floats: its shortest digits are enough, and much shorter.

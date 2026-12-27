@@ -6,8 +6,12 @@ extends DungeonViews
 var save_path := PlayerSave.PATH
 ## Whether the published game begins on its title. Other tests of the game turn it off.
 var shows_title := true
+## What the address says after the `?`. A browser gives it, and tests set it.
+var address_query := ""
 
 var _progress: DungeonProgress
+## The class of the run that is played.
+var _class: HeroClass
 ## The run that `start` began, until it is won: no other run counts, such as an opened situation.
 var _own: Simulation
 ## Where best times are kept, also with `?seed=`, or "" when they are not.
@@ -22,19 +26,19 @@ var _keeper: RunKeeper
 
 
 func _ready() -> void:
-	var query := BrowserAddress.new().query() if OS.has_feature("web") else ""
+	var query := BrowserAddress.new().query() if OS.has_feature("web") else address_query
 	_world.opens_any_run = true
 	_world.ticked.connect(_on_tick)
 	_orders.world = _world
 	_effects.follow(_world)
 	_hud.shows_message = false
 	_hud.restart_requested.connect(_on_restart_requested)
-	var published: bool = (
-		scene_file_path == ProjectSettings.get_setting("application/run/main_scene")
-	)
+	var published := _is_published()
 	_set_up_light(query)
 	_times_path = save_path if published else ""
+	_class = HeroClasses.in_query(query)
 	($Hints as Hints).path = _times_path
+	($TurnGuard as TurnGuard).path = _times_path
 	_progress = DungeonProgress.open(query, _times_path)
 	if published:
 		_keeper = RunKeeper.new(_world, save_path)
@@ -45,6 +49,11 @@ func _ready() -> void:
 		_set_up_menu(query)
 	else:
 		_menu.queue_free()
+
+
+## A test scene may say it is, to be the whole game.
+func _is_published() -> bool:
+	return scene_file_path == ProjectSettings.get_setting("application/run/main_scene")
 
 
 func _set_up_light(query: String) -> void:
@@ -63,9 +72,11 @@ func _process(_delta: float) -> void:
 ## begin further down.
 func start(seed_value: int, floor_number: int = 1) -> void:
 	_progress.seed_value = seed_value
-	_descent = DungeonDescent.new(seed_value)
+	_menu_runs("")
+	_descent = DungeonDescent.new(seed_value, _class)
 	_descent.rules.floor_number = floor_number
 	_show_floor(_descent.enter(_world, _progress.worn))
+	SkillLocks.lock_first_run(_times_path, _world.simulation.actor(_hero_id))
 	if _keeper:
 		_keeper.begin(_descent, _progress.is_chosen(), _progress.worn)
 
@@ -89,22 +100,46 @@ func _show_floor(hero_id: int) -> void:
 func _set_up_menu(query: String) -> void:
 	_menu.options_path = save_path
 	_menu.apply_options(query)
+	if not BrowserAddress.parameter(query, "class").is_empty():
+		_menu.last_class = _class.id()
+	_menu.class_chosen.connect(_on_class_chosen)
+	_menu.play_chosen.connect(_on_play.bind(query))
 	_menu.new_dungeon_chosen.connect(_on_new_dungeon)
 	_menu.seed_chosen.connect(_on_seed_chosen)
 	# A press held since before the pause is over.
 	_menu.closed.connect(_pointer.release)
 	_menu.closed.connect(_action.release)
+	_menu.closed.connect(($Heavy as HeroHeavy).release)
 	_keeper.chosen.connect(_on_kept_run)
 	_keeper.offer(_menu)
-	if shows_title and not GameMenu.skips_title(query):
-		_menu.show_screen(GameMenu.Screen.TITLE)
+	var first := LinkQuestion.first_screen(query, _menu.offers_kept_run)
+	if shows_title and first != GameMenu.Screen.NONE:
+		_menu.show_screen(first)
 
 
 func _on_kept_run(kept: KeptRun) -> void:
 	_progress = DungeonProgress.resume(kept.seed_value, kept.chosen, kept.worn, save_path)
 	_descent = DungeonDescent.new(kept.seed_value)
 	_show_floor(_keeper.go_on(_descent, kept))
+	($Heavy as HeroHeavy).drop_left_over()
+	_class = _descent.hero_class
+	_menu_runs(_class.id())
 	_minimap.remember(kept.places)
+
+
+func _on_class_chosen(id: String) -> void:
+	_class = HeroClasses.named(id)
+
+
+func _on_play(query: String) -> void:
+	_progress = DungeonProgress.open(query, save_path)
+	start(_progress.seed_value)
+
+
+## What the title offers to go on with. The test scenes made of the game have no menu.
+func _menu_runs(id: String) -> void:
+	if is_instance_valid(_menu) and _keeper:
+		_menu.running_class = id
 
 
 func _on_new_dungeon() -> void:
@@ -127,16 +162,26 @@ func _on_restart_requested() -> void:
 ## The hero stays at the exit: an enemy must not kill the winner.
 func _on_tick(_events: Array[SimEvent]) -> void:
 	_tally.add_tick(_world.simulation)
-	if Outcome.of(_world.simulation, _hero_id) == Outcome.Result.WON:
+	var result := Outcome.of(_world.simulation, _hero_id)
+	var goes_on := result == Outcome.Result.ONGOING or _descent.leads_down(_world.simulation)
+	_menu_runs(_class.id() if goes_on else "")
+	if result == Outcome.Result.WON:
 		_world.paused = true
 		if _descent.leads_down(_world.simulation):
 			# Later: the run of the world must not change while it ticks.
 			_descend.call_deferred()
-		elif _world.simulation == _own:
-			_own = null
-			_progress.win(_world.simulation.actor(_hero_id))
-			var seed_value := _world.simulation.seed_value
-			_new_best = PlayerSave.keep_time(_times_path, seed_value, _tally.ticks)
+			return
+	if result != Outcome.Result.ONGOING and _world.simulation == _own:
+		_end_own_run(result)
+
+
+func _end_own_run(result: Outcome.Result) -> void:
+	_own = null
+	SkillLocks.end_run(_times_path)
+	if result == Outcome.Result.WON:
+		_progress.win(_world.simulation.actor(_hero_id))
+		var seed_value := _world.simulation.seed_value
+		_new_best = PlayerSave.keep_time(_times_path, seed_value, _tally.ticks)
 
 
 func _show_state() -> void:

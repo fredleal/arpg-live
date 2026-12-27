@@ -37,8 +37,9 @@ and the code in `tools/`, and `docs` is the Markdown in `docs/`.
 file by file. The time and random number that the export writes in the service worker are read as zeros. Nodes
 without an id in a scene file get a fixed one, because Godot would give them a random one.
 
-**Drawing** is read for the game (`main`) and each test scene, at 1280x720, 30 ticks after it opens, then paused. It
-uses a temporary copy of the game with a probe (`tools/measure/probe.gd`), so the published game does not have it.
+**Drawing** is read for the game (`main`) and each test scene, at 640x360, 30 ticks after it opens, then paused: the
+same shape and counts as 1280x720, but quicker to draw without a graphics card. Two scenes are open at a
+time. It uses a temporary copy of the game with a probe (`tools/measure/probe.gd`), so the published game does not have it.
 The copy has the developer panel, which some test scenes show. The game itself (`main`) is read without the panel.
 The times that the panel shows are replaced by a fixed text.
 
@@ -63,6 +64,9 @@ be measured (it is older than `task measure`, for example), the comment says tha
 No deploy waits for the `metrics` jobs. On a pull request, a failed `metrics` job stops `night-merge`. It is not in
 the branch rulesets, so on `develop` it is red and Fred decides.
 
+`task night:retry` starts a `metrics` job of a pull request into `night` again, once, if it failed, was cancelled or
+took too long without a verdict of the speed gate. It never does after the gate failed.
+
 ## The speed gate
 
 The `metrics` job of a pull request fails when a number grew past its limit. The log and the preview comment say what
@@ -82,6 +86,9 @@ counts for the pull request that adds or changes it:
 ```
 
 `*` stands for any text. Without a reason the gate fails.
+
+CI does not merge an accepted growth into `night`: that waits for Fred, and so does every change to what decides the
+gate. The list is `own_rules` in `scripts/night.sh`.
 
 ```bash
 task metrics:noise          # the commit against itself, 10 times, about 30 minutes on 4 processors

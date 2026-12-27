@@ -1,8 +1,8 @@
 class_name VolleyWarning
 extends Node3D
-## Warns of arrows all around: a lane on the floor for each, as wide as what it hits and as long as
-## it flies or up to the wall that stops it, which a second lane fills up until the shot. It only
-## draws.
+## Warns of arrows all around, or of one along a locked aim: a lane on the floor for each, as wide
+## as what it hits and as long as it flies or up to the wall that stops it, which a second lane
+## fills up until the shot. It only draws.
 
 ## Halvings of the length of a lane: to the nearest few centimeters.
 const STEPS := 8
@@ -19,7 +19,7 @@ var _fills: Array[MeshInstance3D] = []
 
 func show_actor(actor: SimActor, tick: int) -> void:
 	var attack := actor.attack
-	visible = actor.preparing != 0 and attack.directions > 1
+	visible = actor.preparing != 0 and (attack.directions > 1 or attack.locks_aim)
 	if not visible:
 		return
 	var left := float(actor.strike_tick - tick) / attack.prepare_ticks

@@ -3,8 +3,7 @@ extends RefCounted
 ## One actor of the simulation and the order it is following.
 
 enum Order { NONE, MOVE, ATTACK, TAKE, OPEN }
-## What a hunter knows of its prey on a floor with walls: it sees it, or it is on its way to where
-## it last saw it.
+## What a hunter knows of its prey behind walls: it sees it, or walks to where it last saw it.
 enum Memory { NONE, SEES, SEEKS }
 
 var id: int
@@ -27,6 +26,7 @@ var order := Order.NONE
 var order_point: Vector2
 ## Actor id of an attack order, item id of a take order, or chest id of an open order.
 var order_target: int
+var chosen: int  # The enemy that its attack on the move takes first, or 0 (`StrideRules`).
 ## The corners still to pass on the way around walls, and the tile the way leads to (`FloorRoutes`).
 var route: Array[Vector2] = []
 var route_tile: Vector2i
@@ -48,26 +48,24 @@ var added := false
 ## (`ArrivalRules`).
 var first_tick: int
 var last_attack_tick: int
-## Its last dash, or null before the first one.
-var dash: Dash
-## The tick the blow being prepared lands, or 0 when none is.
-var blow_strike: int
+var dash: Dash  # Its last dash, or null before the first one.
+var blow_strike: int  # The tick the blow being prepared lands, or 0 when none is.
 var blow_at: Vector2  # Where the spell being cast lands (`SpellRules`).
 var blow_ready: int  # The first tick on which the next blow is allowed.
 var quick_ready: int  # The first tick on which the next quick one is allowed (`QuickRules`).
+var held_since: int  # The tick it raised its weapon (`HeavyRules`), or 0.
+var heavy_ready: int  # The first tick on which it may raise it again.
+var ready_at: Dictionary[String, int] = {}  # Ticks by name (`CommandAbility`).
+var open_skills := 4  # The slots above this one are locked.
+var filled: int  # Defeats that the skill without a clock has (`SkillRules`).
+var refunded_tick: int  # The last tick a hit took time off the cooldowns.
 var attack: AttackStats  # The one it uses now. Only a boss and a healer change it.
-## The last attack it prepared, or null.
-var prepared: AttackStats
-## Toward the target when the preparation began.
-var aim := Vector2.RIGHT
-## Actor id of the attack being prepared, or 0 when none is.
-var preparing: int
-## The tick the prepared attack lands, or misses.
-var strike_tick: int
-## Its aim, run or stun as a charger, or null.
-var charge: Charge
-## At most one item of each kind.
-var worn: Dictionary[Item.Kind, Item] = {}
+var prepared: AttackStats  # The last attack it prepared, or null.
+var aim := Vector2.RIGHT  # Toward the target when the preparation began.
+var preparing: int  # Actor id of the attack being prepared, or 0.
+var strike_tick: int  # The tick the prepared attack lands, or misses.
+var charge: Charge  # Its aim, run or stun as a charger, or null.
+var worn: Dictionary[Item.Kind, Item] = {}  # At most one item of each kind.
 ## What changes its numbers: what is worn, and what was added during the run.
 var modifiers := Modifiers.new()
 var elements := ElementState.new()
@@ -104,6 +102,7 @@ func halt() -> void:
 	memory = Memory.NONE
 	preparing = 0
 	blow_strike = 0
+	held_since = 0
 	charge = null
 	route.clear()
 	turn = 0
@@ -181,6 +180,7 @@ func take_modifier(modifier: Modifier) -> void:
 func wear(item: Item) -> Item:
 	var old: Item = worn.get(item.kind)
 	worn[item.kind] = item
+	attack = Item.basic_attack(self) if item.kind == Item.Kind.WEAPON else attack
 	modifiers.set_items(worn.values())
 	_update_maximum_health()
 	return old

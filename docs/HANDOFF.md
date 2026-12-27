@@ -54,8 +54,9 @@ Non-goals: live streaming, a commercial release, a custom engine on the critical
   floor. A run that was left goes on from the title screen (#223).
 - The prototype `?scene=companion` has a floor of rooms, two weapons, three companions and elements that react. Nothing
   of it is in the published game.
-- **The numbers aim at a careful player:** the robot that dodges wins 104 of 200 runs, the simple one that never dodges
-  wins 3 (#220). No person has judged the difficulty yet.
+- The base game comes first: three classes, a town and a church (`docs/base-version.md`). The warrior can be played. The
+  town, gold, events, the dark look and the music (#356 to #364) wait until Fred has played and says so.
+- **The game is too easy for now:** see the entry of Dec 27 in §6. #347 changes the rooms and the numbers.
 - Agents take issues from a queue (`scripts/queue.sh`) and open pull requests into `night`. CI merges what passes there;
   only Fred merges `night` into `develop` (ADR 0026). At most 14 may be open until 2027-01-03, then 3 again.
 - The game is 3D with an isometric camera. Rules live in `game/sim/`, away from the engine (ADR 0015).
@@ -117,6 +118,23 @@ Follow `docs/setup.md` Phase 7. Record the Claude usage consumed by the run in t
 ## 6. Log
 
 Append dated entries here (newest first): what was done, versions installed, problems found.
+
+- 2026-12-27 (evening) — **Fifth package: `night` into `develop`, the first version of the base game.** 24 pull requests
+  since the fourth one, frozen at `f8b2163d`. What a player sees: a title and a choice of class (#378), a warrior with a
+  sword, a shield (#372, #379) and a charged attack (#377), warnings before every hit (#373), a bar with four stand-in
+  skills (#376), weapons of the class with a comparison (#380), a phone that can be turned during a run (#370), and an
+  About page (#367). The archer and the mage are drawn but cannot be played yet (#350, #351).
+  **The game is easy on purpose for now.** Of 200 dungeons, the careful
+  robot wins 182, the one that only walks out of hits 134, and the simple one none. #347 changes the rooms and the numbers.
+  **The checks were too slow, and why.** Time limits cut good runs (#366), pictures and replays were drawn for every push
+  (#368), the tests and the simulations shared a machine (#374), and the speed check opened 82 scenes twice, one by one
+  (#381).
+  **Lessons.** (1) #370, #373 and #377 passed alone and broke the check of the turned screen together: it asked that the
+  hero does not move at all, and the sword steps forward when it hits. It also let a hero through who walked on (#382).
+  (2) Four pull requests that touched the same files were joined in one stack, each holding the ones before it, so their
+  checks ran at the same time. Fred merged them in order within 15 minutes. (3) The golden pictures can be taken on Fred's
+  PC without installing anything: the missing libraries of the browser are unpacked in a folder and given in
+  `LD_LIBRARY_PATH`. They are the same as those of CI.
 
 - 2026-12-27 — **Fourth package: `night` into `develop`.** 24 pull requests since the third one, frozen at `78d9a318`.
   The published game gains a run that goes on after the page was closed (#300, #301). Everything else a player can see

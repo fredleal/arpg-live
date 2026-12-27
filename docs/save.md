@@ -7,12 +7,14 @@ dungeon is won, so that a loss or a reload starts the next dungeon again with wh
 The option of the shake is read and written everywhere. Best times are kept by the published game, also with
 `?seed=`.
 
-The title also writes it: "New dungeon" moves `last_seed` on, and "Choose a seed" does what `?seed=` does.
+The choice of class, after Play, also writes it: "New dungeon" moves `last_seed` on, and "Choose a seed" does what `?seed=` does.
 The options screen keeps `volume` (0 to 100), `language` (`en`, `pt` or empty for the one of the browser),
 `full_screen` and `large_text` (true or false) in `options` (`GameOptions`).
+The published game also sets `played_a_run` there once a run is won or lost: until then the third and fourth skills
+are locked on the floors above theirs (`SkillLocks`).
 
 ```json
-{ "version": 4, "options": {}, "last_seed": 0, "dungeons_won": 0, "worn": [], "best_times": {} }
+{ "version": 6, "options": {}, "last_seed": 0, "dungeons_won": 0, "worn": [], "best_times": {}, "run_times": {} }
 ```
 
 | Key | Value |
@@ -22,9 +24,12 @@ The options screen keeps `volume` (0 to 100), `language` (`en`, `pt` or empty fo
 | `last_seed` | Seed of the dungeon to play next, a whole number |
 | `dungeons_won` | How many dungeons were won, 0 or more |
 | `worn` | The items of the hero, as in `drops` (`docs/scenarios.md`) without `weight`, at most one of each kind |
-| `best_times` | For each seed, as text, the ticks of its shortest won run, 1 or more |
+| `run_times` | For each seed, as text, the ticks of its shortest won run of all floors, 1 or more |
+| `best_times` | Times from before version 5, in the same form: kept as they are, never compared or shown |
 
 Version 1 had no `worn` and version 2 no `best_times`; their steps add them empty. Version 3 had no `bonuses` on items; its step changes nothing.
+The `best_times` of version 4 can be of one floor or of a whole run, so its step adds `run_times` empty. Version 5 had no
+`attack` on weapons; its step changes nothing.
 
 ```gdscript
 var save := PlayerSave.load_file()
@@ -33,7 +38,9 @@ save.save_file()
 ```
 
 Options in use: `camera_shake` (true or false; without it, the reduced motion setting of the browser decides);
-`hints_done` (which hints of the first run are over, one bit each, `HintMemory`; 0 shows all again).
+`hints_done` (which hints of the first run are over, one bit each, `HintMemory`; 0 shows all again);
+`wide_tip_done` (true once the player was told that the game can be played wide, `TurnGuard`); `class` (the
+class chosen last, which the choice of class marks: the name of a file in `game/features/classes/`).
 
 A file that cannot be read, is larger than 1 MB or has a newer version is renamed to
 `player.json.<number>.old`, and the game starts with empty data. A save is written to `player.json.new`
@@ -64,7 +71,10 @@ the title offers to go on with it. It is one JSON object (`KeptRun`), in `localS
 
 Going on builds the state again, without running any tick. A run that is broken, too long, from another
 version or gives another hash is refused with a message and deleted. Dying, winning the last floor, and choosing a
-new dungeon or a seed on the title delete it.
+class on its card, also for a new dungeon or a typed seed, delete it.
+
+A `?seed=` link opened while a run is kept asks first (`LinkQuestion`): go on with that run, or play the
+seed of the link, which deletes it.
 
 ## Changing the format
 

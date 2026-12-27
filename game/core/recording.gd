@@ -27,6 +27,8 @@ static func of_start(simulation: Simulation) -> Dictionary:
 	# Left out when it is the seed, so that older recordings are written as before.
 	if simulation.rng.seeded_with() != simulation.seed_value:
 		data["loot_seed"] = simulation.rng.seeded_with()
+	if not simulation.hero_class.is_empty():
+		data["class"] = simulation.hero_class
 	if simulation.allows_developer:
 		data["developer"] = true
 	_write_rules(simulation, data)
@@ -37,6 +39,7 @@ static func of_start(simulation: Simulation) -> Dictionary:
 static func _write_rules(simulation: Simulation, data: Dictionary) -> void:
 	WaveData.write_into(simulation.waves, data)
 	RewardData.write_into(simulation.rewards, data)
+	TurnData.write_into(simulation, data)
 	if simulation.reactions != null:
 		data["reactions"] = ReactionData.write(simulation.reactions)
 	if simulation.companion != null:
@@ -86,9 +89,12 @@ static func save_file(path: String, data: Dictionary) -> Error:
 
 static func _actor_data(actor: SimActor) -> Dictionary:
 	var data := ActorData.write(actor.stats, actor.position, actor.prey)
+	AbilityData.write_state(actor, data)
 	var room := actor.room
 	if room.has_area():
 		data["room"] = [room.position.x, room.position.y, room.size.x, room.size.y]
 	if not actor.worn.is_empty():
 		data["wears"] = LootData.write_worn(actor.worn_items())
+	if actor.potions > 0:
+		data["carries"] = LootData.write_worn(Potions.carried(actor))
 	return data

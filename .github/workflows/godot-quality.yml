@@ -18,7 +18,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [code, rules]
+        include:
+          - { part: code, task: "quality:code" }
+          - { part: test, task: test }
+          - { part: simulate, task: simulate }
     name: quality ${{ matrix.part }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -35,8 +38,8 @@ jobs:
           version: 4.8.0 # keep in step with ADR 0001
           use-dotnet: false
       - run: task setup:lint
-      - run: task quality:${{ matrix.part }}
-        timeout-minutes: 5
+      - run: task ${{ matrix.task }}
+        timeout-minutes: 10
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

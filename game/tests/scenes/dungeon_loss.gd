@@ -2,7 +2,7 @@ extends "res://features/dungeon/dungeon_game.gd"
 ## The game after a run that a robot lost, to show the end summary.
 
 ## A run that the robot loses.
-const SEED := 1
+const SEED := 2
 ## Three minutes for each floor. It stops a run that no longer ends.
 const MAX_TICKS := 32400
 

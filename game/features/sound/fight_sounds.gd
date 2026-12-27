@@ -10,7 +10,11 @@ const KIND_OF: Dictionary[SimEvent.Kind, SoundMaker.Kind] = {
 	SimEvent.Kind.PREPARE: SoundMaker.Kind.PREPARE,
 	SimEvent.Kind.DEATH: SoundMaker.Kind.DEATH,
 	SimEvent.Kind.HEAL: SoundMaker.Kind.HEAL,
+	SimEvent.Kind.HEAVY_RAISE: SoundMaker.Kind.HEAVY_RAISE,
+	SimEvent.Kind.HEAVY_READY: SoundMaker.Kind.HEAVY_READY,
 }
+## These use the player of the heal, so that they never add up with it nor cut off a warning.
+const ON_THE_HEAL_VOICE: Array = [SoundMaker.Kind.HEAVY_RAISE, SoundMaker.Kind.HEAVY_READY]
 ## By `Reaction.Effect`.
 const KIND_OF_REACTION: Array[SoundMaker.Kind] = [
 	SoundMaker.Kind.FREEZE,
@@ -20,6 +24,22 @@ const KIND_OF_REACTION: Array[SoundMaker.Kind] = [
 	SoundMaker.Kind.EXPLODE,
 	SoundMaker.Kind.BURN,
 ]
+
+## The hit on a group has these, and like the reactions is heard instead of the hits.
+const ON_THE_HIT_VOICE: Array[SoundMaker.Kind] = [
+	SoundMaker.Kind.FREEZE,
+	SoundMaker.Kind.JUMP,
+	SoundMaker.Kind.STEAM,
+	SoundMaker.Kind.STUNNED,
+	SoundMaker.Kind.EXPLODE,
+	SoundMaker.Kind.BURN,
+	SoundMaker.Kind.GROUP,
+	SoundMaker.Kind.CRUSH,
+]
+## Many equal sounds of one tick are one: one of them this many decibels under full, and each more
+## this many louder, up to full.
+const ALONE_DB := -3.0
+const PER_MORE_DB := 1.0
 
 ## Tests use another file, so that they keep the choice of the player.
 var choice_path := SoundChoice.PATH
@@ -32,7 +52,8 @@ var _over := false
 var _shut := false
 var _on := true
 ## One player per kind, so that a sound that comes again starts over instead of adding up. The
-## reactions use the player of the hit: they last longer than a tick and must not add up with it.
+## reactions and hits on a group use the player of the hit: they last longer than a tick and must
+## not add up with it.
 var _voices: Dictionary[SoundMaker.Kind, AudioStreamPlayer] = {}
 var _streams: Dictionary[SoundMaker.Kind, AudioStreamWAV] = {}
 
@@ -69,22 +90,30 @@ func voice(kind: SoundMaker.Kind) -> AudioStreamPlayer:
 	return _voices[kind]
 
 
-func play(kind: SoundMaker.Kind) -> void:
+## `count` is how many of this kind happened in one tick.
+func play(kind: SoundMaker.Kind, count := 0) -> void:
 	if not _on or not _page_may_play() or _would_cut_a_reaction(kind):
 		return
 	# `stop` first: `max_polyphony` alone may leave the old sound of a browser playing.
 	_voices[kind].stop()
 	_voices[kind].stream = _streams[kind]
+	_voices[kind].volume_db = loudness(count) if count else 0.0
 	_voices[kind].play()
 	started.emit(kind)
 
 
-## `KIND_OF_REACTION` comes after the hit in `SoundMaker.Kind`, so its player is there.
+## Decibels under full for `count` equal sounds.
+static func loudness(count: int) -> float:
+	return minf(0.0, ALONE_DB + PER_MORE_DB * (count - 1))
+
+
+## The shared ones come after the owner of their player in `SoundMaker.Kind`, so it is there.
 func _make_voices() -> void:
 	for kind: SoundMaker.Kind in SoundMaker.Kind.values():
 		_streams[kind] = SoundMaker.make(kind)
-		if kind in KIND_OF_REACTION:
-			_voices[kind] = _voices[SoundMaker.Kind.HIT]
+		if kind in ON_THE_HIT_VOICE or kind in ON_THE_HEAL_VOICE:
+			var on_hit := kind in ON_THE_HIT_VOICE
+			_voices[kind] = _voices[SoundMaker.Kind.HIT if on_hit else SoundMaker.Kind.HEAL]
 			continue
 		var player := AudioStreamPlayer.new()
 		player.stream = _streams[kind]
@@ -97,19 +126,19 @@ func _would_cut_a_reaction(kind: SoundMaker.Kind) -> bool:
 	return kind == SoundMaker.Kind.HIT and voice.playing and voice.stream != _streams[kind]
 
 
-## What the events of one tick sound like, as a set: many of one kind are one sound. One reaction
-## is heard instead of the hits of its tick, so that all together stay under full volume.
-static func kinds_of(events: Array[SimEvent]) -> Dictionary[SoundMaker.Kind, bool]:
-	var kinds: Dictionary[SoundMaker.Kind, bool] = {}
+## What the events of one tick sound like, and how many of each: many of one kind are one sound. One
+## reaction is heard instead of the hits of its tick, so that all together stay under full volume.
+static func kinds_of(events: Array[SimEvent]) -> Dictionary[SoundMaker.Kind, int]:
+	var kinds: Dictionary[SoundMaker.Kind, int] = {}
 	var reaction: Reaction = null
 	for event: SimEvent in events:
 		if KIND_OF.has(event.kind):
-			kinds[KIND_OF[event.kind]] = true
+			kinds[KIND_OF[event.kind]] = kinds.get(KIND_OF[event.kind], 0) + 1
 		elif event.kind == SimEvent.Kind.REACTION and reaction == null:
 			reaction = event.reaction
 	if reaction != null:
 		kinds.erase(SoundMaker.Kind.HIT)
-		kinds[KIND_OF_REACTION[reaction.effect]] = true
+		kinds[KIND_OF_REACTION[reaction.effect]] = 0
 	return kinds
 
 
@@ -118,21 +147,33 @@ func _hear(events: Array[SimEvent]) -> void:
 	var result := Outcome.of(_world.simulation, _hero_id)
 	if not _over and result != Outcome.Result.ONGOING:
 		if result == Outcome.Result.LOST:
-			kinds[SoundMaker.Kind.LOSE] = true
+			kinds[SoundMaker.Kind.LOSE] = 0
 		elif not goes_on:
-			kinds[SoundMaker.Kind.WIN] = true
+			kinds[SoundMaker.Kind.WIN] = 0
 	_over = result != Outcome.Result.ONGOING
 	_hear_exit(kinds)
+	_hear_group(kinds, events)
 	for kind in kinds:
-		play(kind)
+		play(kind, kinds[kind])
+
+
+## A hit on a group is heard instead of its hits, deeper. A reaction of this tick already took
+## their place, and one that is still heard is not cut off.
+func _hear_group(kinds: Dictionary[SoundMaker.Kind, int], events: Array[SimEvent]) -> void:
+	var group := GroupHit.data_for(events, _hero_id)
+	var reacting := _would_cut_a_reaction(SoundMaker.Kind.HIT)
+	if group == null or reacting or not kinds.has(SoundMaker.Kind.HIT):
+		return
+	kinds.erase(SoundMaker.Kind.HIT)
+	kinds[SoundMaker.Kind.CRUSH if group == GroupHit.CRUSH else SoundMaker.Kind.GROUP] = 0
 
 
 ## The exit that opens is heard instead of the death that opened it.
-func _hear_exit(kinds: Dictionary[SoundMaker.Kind, bool]) -> void:
+func _hear_exit(kinds: Dictionary[SoundMaker.Kind, int]) -> void:
 	var shut := Outcome.is_shut(_world.simulation)
 	if _shut and not shut:
 		kinds.erase(SoundMaker.Kind.DEATH)
-		kinds[SoundMaker.Kind.OPEN] = true
+		kinds[SoundMaker.Kind.OPEN] = 0
 	_shut = shut
 
 

@@ -2,6 +2,7 @@ extends GdUnitTestSuite
 ## A run of the published game: down the floors, to the boss on the last one.
 
 const GAME := "res://features/dungeon/dungeon_game.tscn"
+const POTION: Item = preload("res://features/potion/healing_potion.tres")
 
 
 func test_an_open_exit_leads_to_the_next_floor_with_what_the_hero_wears() -> void:
@@ -22,6 +23,30 @@ func test_an_open_exit_leads_to_the_next_floor_with_what_the_hero_wears() -> voi
 	assert_bool(world.simulation.actor(1).worn.has(Item.Kind.ARMOR)).is_true()
 	assert_bool((scene.find_child("End") as Button).visible).is_false()
 	assert_int(PlayerSave.load_file(path).dungeons_won).is_equal(0)
+
+
+func test_saved_potions_are_there_on_the_next_floor_but_not_in_a_new_run() -> void:
+	var scene := _open_game(_empty_path())
+	await scene.simulate_frames(2)
+	var world: World = scene.find_child("World")
+	_start(scene, world, 4)
+	Potions.take(world.simulation.actor(1), POTION)
+	Potions.take(world.simulation.actor(1), POTION)
+
+	await _go_to_the_exit(scene, world)
+
+	assert_str(_floor_text(scene)).is_equal(tr("FLOOR") % [2, 3])
+	assert_int(world.simulation.actor(1).potions).is_equal(2)
+	var button: Button = scene.scene().get_node("PotionButton/Drink")
+	assert_str(button.text).is_equal(tr("POTION_BUTTON") % 2)
+
+	world.send(SimCommand.kill(1))
+	world.step()
+	(scene.scene().get_node("Hud") as FightHud).restart_requested.emit()
+	await scene.simulate_frames(2)
+
+	assert_int(world.simulation.actor(1).potions).is_equal(0)
+	assert_str(button.text).is_equal(tr("POTION_BUTTON") % 0)
 
 
 func test_the_run_is_won_on_the_last_floor() -> void:

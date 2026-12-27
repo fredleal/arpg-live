@@ -8,6 +8,7 @@ static func strike(simulation: Simulation, attacker: SimActor, target: SimActor)
 	attacker.last_attack_tick = simulation.tick_count
 	use(simulation, attacker, target)
 	PowerUpRules.second_strike(simulation, attacker, target)
+	StrideRules.lunge(simulation, attacker, target)
 
 
 ## One use of the attack on one target, without its cooldown.
@@ -37,6 +38,7 @@ static func damage(
 		var element := PowerUpRules.element_of(simulation, attacker, used.element)
 		ElementRules.mark(simulation, target, element)
 	hurt(simulation, attacker.id, target, attacker.damage(used) + extra)
+	SkillRules.refund(simulation, attacker, used)
 
 
 ## `amount` less the armor comes off the shield and then the health of `target`, on the account of

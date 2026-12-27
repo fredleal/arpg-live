@@ -1,7 +1,7 @@
 class_name CarefulRobot
 extends RefCounted
 ## Plays a dungeon as a person who dodges: leaves the area of a warning, steps off the line of an
-## arrow, goes back from a group to a corridor and takes better items. It only knows what
+## arrow, goes back from a group to a corridor, takes better items and drinks. It only knows what
 ## `RobotEyes` notices, and only gives the orders a player can give.
 
 const HERO := DungeonRobot.HERO
@@ -17,8 +17,13 @@ func _init(habits: RobotHabits) -> void:
 	_retreat = RobotRetreat.new(habits)
 
 
-## The commands for the next tick: none while the order of the hero is still the right one.
+## The commands for the next tick: none while nothing has to change.
 func commands(simulation: Simulation) -> Array[SimCommand]:
+	return _orders(simulation) + DungeonRobot.drinks(simulation)
+
+
+## None while the order of the hero is still the right one.
+func _orders(simulation: Simulation) -> Array[SimCommand]:
 	var hero := simulation.actor(HERO)
 	if hero.health.is_dead():
 		return []
@@ -103,6 +108,9 @@ func _target(hero: SimActor) -> SimActor:
 func _better_item(hero: SimActor) -> FloorItem:
 	var nearest: FloorItem = null
 	for found: FloorItem in _eyes.items:
+		# A potion it has no room for stays on the floor, however often it is ordered to take it.
+		if found.item.kind == Item.Kind.POTION and hero.potions >= found.item.carry:
+			continue
 		var worn: Item = hero.worn.get(found.item.kind)
 		if worn != null and ItemText.verdict(found.item, worn) != ItemText.Verdict.BETTER:
 			continue

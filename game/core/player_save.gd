@@ -7,7 +7,9 @@ const PATH := "user://player.json"
 ## Far above any real save; a longer file is refused unread, so that reading stays quick.
 const MAX_BYTES := 1_000_000
 ## One key for each part. A missing one starts empty.
-const PARTS: Array[String] = ["options", "last_seed", "dungeons_won", "worn", "best_times"]
+const PARTS: Array[String] = [
+	"options", "last_seed", "dungeons_won", "worn", "best_times", "run_times"
+]
 
 ## Refused files that could not be moved beside. They are never written over.
 static var _unmoved: Array[String] = []
@@ -19,8 +21,10 @@ var last_seed := 0
 var dungeons_won := 0
 ## What the hero wears when it starts that dungeon.
 var worn: Array[Item] = []
-## The shortest won run of each seed, in ticks.
+## Times from before version 5, some of one floor only: kept, never compared.
 var best_times: Dictionary[int, int] = {}
+## The shortest won run of all floors of each seed, in ticks.
+var run_times: Dictionary[int, int] = {}
 ## Where `load_file` moved a file that it could not read, or "".
 var set_aside := ""
 
@@ -62,6 +66,7 @@ func _write(path: String) -> Error:
 		"dungeons_won": dungeons_won,
 		"worn": LootData.write_worn(worn),
 		"best_times": best_times,
+		"run_times": run_times,
 	}
 	var text := JSON.stringify(data, "  ", false, true) + "\n"
 	file.store_string(text)
@@ -82,7 +87,7 @@ static func keep_option(option: String, value: Variant, path: String = PATH) -> 
 ## One function for each change of the format: the first one turns version 1 into version 2.
 ## A step gets data that nothing checked yet, and does not set `version`.
 static func steps() -> Array[Callable]:
-	return [_add_worn, _add_best_times, _allow_bonuses]
+	return [_add_worn, _add_best_times, _allow_bonuses, _add_run_times, _allow_bonuses]
 
 
 ## Version 1 had no items.
@@ -95,23 +100,28 @@ static func _add_best_times(data: Dictionary) -> Dictionary:
 	return data.merged({"best_times": {}}, true)
 
 
-## Saves `ticks` as the time of `seed_value` when it is its best, and tells whether it is. Without
-## a path nothing is kept.
+## Saves `ticks` of a whole run of `seed_value` when it is its best, and tells whether it is.
+## Without a path nothing is kept.
 static func keep_time(path: String, seed_value: int, ticks: int) -> bool:
 	if path.is_empty():
 		return false
 	var save := load_file(path)
-	if save.best_times.has(seed_value) and save.best_times[seed_value] <= ticks:
+	if save.run_times.has(seed_value) and save.run_times[seed_value] <= ticks:
 		return false
-	save.best_times[seed_value] = ticks
+	save.run_times[seed_value] = ticks
 	save.save_file(path)
 	return true
 
 
 ## Version 3 had no bonuses on items: its data is valid as it is. The new version makes an older
-## build see a newer file instead of a broken one.
+## build see a newer file instead of a broken one. Version 5 had no attack on a weapon: the same.
 static func _allow_bonuses(data: Dictionary) -> Dictionary:
 	return data
+
+
+## Version 4 kept one time for each seed, which does not say whether it is of a whole run.
+static func _add_run_times(data: Dictionary) -> Dictionary:
+	return data.merged({"run_times": {}}, true)
 
 
 static func newest(all_steps: Array[Callable]) -> int:
@@ -163,7 +173,8 @@ static func _read(data: Dictionary, check: DataCheck) -> PlayerSave:
 	save.dungeons_won = check.integer(data, "dungeons_won", "save")
 	if data.has("worn"):
 		save.worn = LootData.read_worn(check.list(data, "worn", "save"), "worn", check)
-	save.best_times = _read_times(data.get("best_times", {}), check)
+	save.best_times = SaveTimes.read(data, "best_times", check)
+	save.run_times = SaveTimes.read(data, "run_times", check)
 	return save
 
 
@@ -175,19 +186,6 @@ static func _read_options(value: Variant, check: DataCheck) -> Dictionary:
 		if not (value[key] is bool or value[key] is float or value[key] is String):
 			check.fail("options", "'%s' must be true or false, a number or a text" % key)
 	return value
-
-
-static func _read_times(value: Variant, check: DataCheck) -> Dictionary[int, int]:
-	var times: Dictionary[int, int] = {}
-	if not value is Dictionary:
-		check.fail("save", "'best_times' must be an object")
-		return times
-	for key: String in value:
-		var ticks := check.integer(value, key, "best_times")
-		if not key.is_valid_int() or ticks < 1:
-			check.fail("best_times", "'%s' must be a seed with 1 tick or more" % key)
-		times[key.to_int()] = ticks
-	return times
 
 
 ## Returns the new path. It never writes over a file that was set aside before.

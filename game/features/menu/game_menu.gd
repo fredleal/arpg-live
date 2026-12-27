@@ -1,28 +1,43 @@
 class_name GameMenu
 extends CanvasLayer
-## The title, the pause and the options of the game, and the button that pauses. While a screen
-## is open the tree is paused, so the simulation makes no tick.
+## The title, the choice of class, the pause and the options of the game, and the button that
+## pauses. While a screen is open the tree is paused, so the simulation makes no tick.
 
 signal new_dungeon_chosen
 signal seed_chosen(seed_value: int)
 ## The player wants to go on with the run of an earlier visit.
 signal kept_run_chosen
+## The player wants the seed of the link, and with it the end of the kept run.
+signal link_seed_chosen
+## The player chose who to be. The signal of the run that starts follows.
+signal class_chosen(id: String)
+## The player wants to play on: the next dungeon of the save, or the one of the address.
+signal play_chosen
 ## The run goes on.
 signal closed
 
-enum Screen { NONE, TITLE, PAUSE, OPTIONS, SEED }
+enum Screen { NONE, TITLE, PAUSE, OPTIONS, SEED, LINK, ABOUT, CHOICE }
 
 ## Where the options are kept.
 var options_path := PlayerSave.PATH
 var screen := Screen.NONE
 ## Whether an earlier visit left a run: the title then offers to go on with it.
 var offers_kept_run := false
+## The class of the kept run, or "" when it is not known.
+var kept_class := ""
+## The class of the run that goes on behind the menu, or "" when none has begun.
+var running_class := ""
 ## A key of `texts.csv` that the title says under its name, or "".
 var notice := ""
+## What the choice of class shows, and the class it marks.
+var classes := HeroClasses.playable()
+var last_class := ""
 
+var _next_run := NextRun.new(self)
 var _options := GameOptions.new()
-## The screen that the options go back to.
+## The screens that the options and the page "About" go back to.
 var _options_from := Screen.TITLE
+var _about_from := Screen.OPTIONS
 ## What had the focus in the game, such as the end message.
 var _focus_before: Control
 var _tab := TabWatch.new()
@@ -60,9 +75,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		back()
 
 
-## `?seed=` and `?scene=` go straight to the run.
+## `?seed=`, `?class=` and `?scene=` go straight to the run.
 static func skips_title(address_query: String) -> bool:
-	return ["seed", "scene"].any(
+	return ["seed", "class", "scene"].any(
 		func(key: String) -> bool:
 			return not BrowserAddress.parameter(address_query, key).is_empty()
 	)
@@ -71,6 +86,7 @@ static func skips_title(address_query: String) -> bool:
 ## Reads the kept options and applies them.
 func apply_options(address_query: String) -> void:
 	_options = GameOptions.load_from(options_path)
+	last_class = str(PlayerSave.load_file(options_path).options.get("class", ""))
 	_options.apply(address_query)
 
 
@@ -83,8 +99,13 @@ func back() -> void:
 	match screen:
 		Screen.OPTIONS:
 			show_screen(_options_from)
-		Screen.SEED:
+		Screen.ABOUT:
+			show_screen(_about_from)
+			_select("About")
+		Screen.CHOICE:
 			show_screen(Screen.TITLE)
+		Screen.SEED:
+			show_screen(Screen.CHOICE)
 		Screen.PAUSE:
 			show_screen(Screen.NONE)
 
@@ -98,6 +119,7 @@ func show_screen(next: Screen) -> void:
 	screen = next
 	get_tree().paused = next != Screen.NONE
 	_shade.visible = next != Screen.NONE
+	TitleBackdrop.behind(_shade, next in [Screen.TITLE, Screen.CHOICE, Screen.SEED])
 	_pause.visible = next == Screen.NONE
 	_rows.clear()
 	if next == Screen.NONE:
@@ -116,60 +138,41 @@ func _leave() -> void:
 func _select(button_name: String) -> void:
 	var buttons := _rows.find_children("*", "Button", true, false)
 	var named := _rows.find_child(button_name, true, false) if button_name else null
+	if not named and screen == Screen.CHOICE:
+		named = (_rows.find_child("Choice", false, false) as ClassChoice).marked_card()
 	((named if named else buttons[0]) as Button).grab_focus()
 
 
 func _fill() -> void:
 	match screen:
 		Screen.TITLE:
-			_fill_title()
+			_next_run.reset()
+			TitlePage.fill(self, _rows)
+		Screen.CHOICE:
+			_next_run.fill(_rows)
 		Screen.PAUSE:
-			_fill_pause()
+			PausePage.fill(self, _rows)
 		Screen.OPTIONS:
-			_fill_options()
+			OptionsPage.fill(self, _rows, _options)
 		Screen.SEED:
-			_fill_seed()
+			var pad := SeedPad.new(_rows.add_text(""))
+			pad.chosen.connect(_next_run.choose_seed)
+			_rows.add_child(pad)
+			_rows.add_button("Back", "BACK", back)
+		Screen.LINK:
+			var go_on_kept := play.bind(kept_run_chosen.emit)
+			_rows.add_child(LinkQuestion.new(go_on_kept, play.bind(link_seed_chosen.emit)))
+		Screen.ABOUT:
+			AboutPage.fill(_rows, back)
 
 
-func _fill_title() -> void:
-	_rows.add_text("ARPG Live", 72)
-	if not notice.is_empty():
-		var said := _rows.add_text(notice, 28)
-		said.name = "Notice"
-		said.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	var go_on := kept_run_chosen.emit if offers_kept_run else Callable()
-	var words := "CONTINUE_RUN" if offers_kept_run else "CONTINUE"
-	_rows.add_button("Continue", words, _play.bind(go_on))
-	_rows.add_button("NewDungeon", "NEW_DUNGEON", _play.bind(new_dungeon_chosen.emit))
-	_rows.add_button("ChooseSeed", "CHOOSE_SEED", show_screen.bind(Screen.SEED))
-	_rows.add_button("Options", "OPTIONS", _open_options)
-
-
-func _fill_pause() -> void:
-	_rows.add_text("PAUSED", 56)
-	_rows.add_button("Resume", "RESUME", show_screen.bind(Screen.NONE))
-	_rows.add_button("Options", "OPTIONS", _open_options)
-	_rows.add_button("Title", "TO_TITLE", show_screen.bind(Screen.TITLE))
-
-
-func _fill_options() -> void:
-	_rows.add_text("OPTIONS", 56)
-	_rows.add_text(tr("VOLUME") % _options.volume)
-	var grid := OptionGrid.new(_options, options_path)
-	grid.changed.connect(_keep)
-	_rows.add_child(grid)
-	_rows.add_button("Back", "BACK", back)
-
-
-func _fill_seed() -> void:
-	var pad := SeedPad.new(_rows.add_text(""))
-	pad.chosen.connect(func(value: int) -> void: _play(seed_chosen.emit.bind(value)))
-	_rows.add_child(pad)
-	_rows.add_button("Back", "BACK", back)
+## Goes on with the run that the title offers.
+func go_on() -> void:
+	play(kept_run_chosen.emit if offers_kept_run else Callable())
 
 
 ## Leaves the title for a run, after `choose` has set it up.
-func _play(choose: Callable) -> void:
+func play(choose: Callable) -> void:
 	# A browser allows full screen only now, in a press.
 	if _options.full_screen and GameOptions.full_screen_allowed():
 		GameOptions.show_full_screen(true)
@@ -180,12 +183,18 @@ func _play(choose: Callable) -> void:
 	show_screen(Screen.NONE if notice.is_empty() else Screen.TITLE)
 
 
-func _open_options() -> void:
+## Keeps and applies the options, which changed on the options screen.
+func keep_options() -> void:
+	_options.keep(options_path)
+	_options.apply(_options.address_query)
+	show_screen(screen)
+
+
+func open_options() -> void:
 	_options_from = screen
 	show_screen(Screen.OPTIONS)
 
 
-func _keep() -> void:
-	_options.keep(options_path)
-	_options.apply(_options.address_query)
-	show_screen(screen)
+func open_about() -> void:
+	_about_from = screen
+	show_screen(Screen.ABOUT)

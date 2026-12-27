@@ -21,6 +21,14 @@ static func lay(simulation: Simulation, item: Item, at: Vector2) -> void:
 	simulation.floor_items.append(FloorItem.new(simulation.items_laid, item, at))
 
 
+## Gives `actor` an item it brings into a run: a potion is carried, anything else is worn.
+static func give(actor: SimActor, item: Item) -> void:
+	if item.kind == Item.Kind.POTION:
+		Potions.take(actor, item)
+	else:
+		actor.wear(item)
+
+
 ## Returns null when no item on the floor has this id.
 static func find(simulation: Simulation, item_id: int) -> FloorItem:
 	for found: FloorItem in simulation.floor_items:

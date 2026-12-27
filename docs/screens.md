@@ -16,8 +16,9 @@ Both versions are built on the same machine, in a copy of the game with the prob
 stands at the same place in both, and any different pixel counts. The times that the developer panel shows are
 replaced by a fixed text.
 
-On a pull request, two `screens` jobs take the pictures of the base and the head, one for each screen shape
+On a pull request into `develop` or `main`, two `screens` jobs take the pictures of the base and the head, one for each screen shape
 (`task screens BASE=HEAD^1 SHAPE=wide`). The `preview-details` job compares them, and the preview comment shows the
 changed scenes first and only names the unchanged ones. The loading page and the screens in Portuguese are not
 compared, so it always shows them. The jobs never make a check red: if one fails, the comment shows all screenshots and
-says that they were not compared.
+says that they were not compared. Pull requests into `night` skip the comparison, because it takes too long for each
+of them; the golden pictures ([golden.md](golden.md)) still guard the chosen scenes there.

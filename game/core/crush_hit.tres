@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="GroupHitData" format=3]
+
+[ext_resource type="Script" path="res://core/group_hit_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+enemies = 6
+freeze_seconds = 0.09
+shake_meters = 0.13

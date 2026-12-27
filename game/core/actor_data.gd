@@ -3,6 +3,8 @@ extends RefCounted
 ## One actor as plain data, in both directions. The format is in `docs/scenarios.md`.
 
 const KEYS: Array[String] = ["position", "speed", "max_health", "detection", "attack"]
+## At the start of a run only: an enemy of a wave carries nothing.
+const RUN_KEYS: Array[String] = OPTIONAL_KEYS + ["carries", "open_skills", "filled"]
 const OPTIONAL_KEYS: Array[String] = [
 	"hunts",
 	"body_radius",
@@ -17,11 +19,17 @@ const OPTIONAL_KEYS: Array[String] = [
 	"dash",
 	"blow",
 	"quick",
+	"heavy",
+	"abilities",
+	"skills",
+	"hit_refund_ticks",
 	"side",
 	"seeks",
 ]
 const ATTACK_OPTIONAL: Array[String] = [
 	"prepare_ticks",
+	"recover_ticks",
+	"locks_aim",
 	"arrow_speed",
 	"directions",
 	"healing",
@@ -32,6 +40,11 @@ const ATTACK_OPTIONAL: Array[String] = [
 	"burst_radius",
 	"line_width",
 	"push",
+	"push_health",
+	"hold_ticks",
+	"walk_percent",
+	"walk_ticks",
+	"step"
 ]
 
 
@@ -63,11 +76,11 @@ static func read_stats(data: Dictionary, where: String, check: DataCheck) -> Act
 	return stats
 
 
-## What the actor wears at the start.
-static func read_worn(data: Dictionary, where: String, check: DataCheck) -> Array[Item]:
-	if not data.has("wears"):
-		return []
-	return LootData.read_worn(check.list(data, "wears", where), where + " wears", check)
+## What the actor wears and carries at the start, and the locks and charge of its skills.
+static func read_start(actor: SimActor, data: Dictionary, where: String, check: DataCheck) -> void:
+	for item: Item in LootData.read_brought(data, where, check):
+		Loot.give(actor, item)
+	AbilityData.read_state(actor, data, where, check)
 
 
 static func read_attack(
@@ -80,18 +93,17 @@ static func read_attack(
 	attack.damage = check.integer(data, "damage", where)
 	attack.reach = check.number(data, "reach", where)
 	attack.cooldown_ticks = check.integer(data, "cooldown_ticks", where)
-	# Optional: without them the attack hits at once, and its arrows, if any, fly at the target.
 	attack.prepare_ticks = check.integer(data, "prepare_ticks", where)
 	attack.arrow_speed = check.number(data, "arrow_speed", where)
 	attack.directions = check.integer(data, "directions", where)
 	attack.healing = check.integer(data, "healing", where)
-	_read_charge(attack, data, where, check)
+	ChargeData.read_into(attack, data, where, check)
 	_read_shape(attack, data, where, name, check)
 	attack.burst_radius = check.number(data, "burst_radius", where)
 	attack.element = ReactionData.read_element(data, where, check)
 	for key: String in data:
 		check.at_least(data, key, 0, where)
-	_check_directions(attack, where, check)
+	ArcData.check_directions(attack, where, check)
 	if name != "blow" and attack.burst_radius > 0.0 and attack.arrow_speed <= 0.0:
 		check.fail(where, "'burst_radius' needs 'arrow_speed', except in 'blow'")
 	if (name == "heal") != (attack.healing > 0):
@@ -104,28 +116,10 @@ static func read_attack(
 static func _read_shape(
 	attack: AttackStats, data: Dictionary, where: String, name: String, check: DataCheck
 ) -> void:
+	TurnData.read_attack_into(attack, data, where, check)
 	ArcData.read_into(attack, data, where, check)
+	StrideData.read_into(attack, data, where, name, check)
 	AbilityData.read_shape(attack, data, where, name, check)
-
-
-static func _check_directions(attack: AttackStats, where: String, check: DataCheck) -> void:
-	if attack.directions > 0 and ArrowRules.AROUND.size() % attack.directions != 0:
-		check.fail(where, "'directions' must be 0, 1, 2, 4 or 8")
-	if attack.directions > 1 and (attack.arrow_speed <= 0.0 or attack.prepare_ticks <= 0):
-		check.fail(where, "'directions' above 1 needs 'arrow_speed' and 'prepare_ticks'")
-
-
-## Optional: without them the attack is no charge.
-static func _read_charge(
-	attack: AttackStats, data: Dictionary, where: String, check: DataCheck
-) -> void:
-	attack.charge_speed = check.number(data, "charge_speed", where)
-	attack.stun_ticks = check.integer(data, "stun_ticks", where)
-	var runs := attack.charge_speed > 0.0
-	if runs and (attack.prepare_ticks <= 0 or attack.arrow_speed > 0.0 or attack.healing > 0):
-		check.fail(where, "'charge_speed' needs 'prepare_ticks', and no 'arrow_speed' or 'healing'")
-	if not runs and attack.stun_ticks > 0:
-		check.fail(where, "'stun_ticks' needs 'charge_speed'")
 
 
 ## A `prey` of 0 means that the actor hunts nobody.
@@ -170,6 +164,9 @@ static func _write_extras(stats: ActorStats, data: Dictionary) -> void:
 		data["blow"] = attack_data(stats.blow)
 	if stats.quick != null:
 		data["quick"] = attack_data(stats.quick)
+	if stats.heavy != null:
+		data["heavy"] = attack_data(stats.heavy)
+	AbilityData.write_named(stats, data)
 
 
 ## An actor without an attack, such as a training target, is written with all zeros.
@@ -181,6 +178,7 @@ static func attack_data(attack: AttackStats) -> Dictionary:
 	# Left out at 0, so that older recordings are written as before.
 	if attack.prepare_ticks > 0:
 		data["prepare_ticks"] = attack.prepare_ticks
+	TurnData.write_attack(attack, data)
 	if attack.arrow_speed > 0.0:
 		data["arrow_speed"] = attack.arrow_speed
 	if attack.directions > 0:
@@ -195,6 +193,7 @@ static func attack_data(attack: AttackStats) -> Dictionary:
 	if attack.burst_radius > 0.0:
 		data["burst_radius"] = attack.burst_radius
 	AbilityData.write_shape(attack, data)
+	StrideData.write(attack, data)
 	if attack.element != ElementState.Element.NONE:
 		data["element"] = ReactionData.element_name(attack.element)
 	return data

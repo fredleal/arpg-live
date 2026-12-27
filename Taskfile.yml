@@ -24,7 +24,7 @@ tasks:
       - task: quality:code
       - task: quality:rules
 
-  # CI runs the two parts on two machines. The output of each command is shown when it ends, so that they do not mix.
+  # CI runs the light checks, the tests and the simulations on three machines. The output of each command is shown when it ends, so that they do not mix.
   quality:code:
     desc: The first part of quality, the dungeons and the light checks
     cmds:
@@ -110,7 +110,7 @@ tasks:
     vars:
       RUNS: '{{.RUNS | default 1000}}'
       DUNGEONS: '{{.DUNGEONS | default 75}}'
-      # Fewer for the careful robot: its runs are long, and CI has 5 minutes. A run has up to three floors.
+      # Fewer for the careful robot: its runs are long, and CI has 10 minutes. A run has up to three floors.
       CAREFUL: '{{.CAREFUL | default 25}}'
       SEED: '{{.SEED | default 1}}'
       OUT: "{{.ROOT_DIR}}/build/simulate"
@@ -335,10 +335,11 @@ tasks:
       - node tools/web/smoke.mjs build/web {{.GAME}}/tests/scenes build/evidence {{.PART}}
 
   test:web:app:
-    desc: The second half of test:web, the app on a phone and the replays
+    desc: The second half of test:web, the app on a phone and the replays, BASE=<git ref> for the replays that changed
     cmds:
       - node tools/web/phone.mjs build/web build/evidence
       - task: replay:gif
+        vars: { BASE: '{{.BASE}}' }
 
   test:browsers:
     desc: Open the game, the start scene and one fight of the web build in Firefox and WebKit (export:web first, once before setup:browsers)
@@ -347,12 +348,11 @@ tasks:
       - xvfb-run --auto-servernum node tools/web/smoke.mjs build/web {{.GAME}}/tests/scenes build/browsers firefox,webkit
 
   replay:gif:
-    desc: Draw recordings to GIFs in build/evidence/replays with the web build (export:web first), RECORDING=<file> for one
+    desc: Draw recordings to GIFs in build/evidence/replays with the web build (export:web first), RECORDING=<file> for one, BASE=<git ref> for those that changed
     deps: [setup:web]
-    vars:
-      RECORDING: '{{.RECORDING | default (printf "%s/tests/recordings/*.json" .GAME)}}'
     cmds:
-      - node tools/web/replay-gif.mjs build/web build/evidence/replays {{.RECORDING}}
+      # Apart, so that a script that fails is not taken for an empty list.
+      - files="{{.RECORDING}}"; [ -n "$files" ] || files=$(scripts/replays.sh {{.BASE}}) || exit 1; node tools/web/replay-gif.mjs build/web build/evidence/replays $files
 
   film:
     desc: Make the films of the game again, into docs/media (docs/film.md; needs ffmpeg, once before task setup:browser)

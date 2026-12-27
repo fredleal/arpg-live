@@ -7,6 +7,9 @@ var floor_number := 1
 var _seed: int
 var _base: DungeonRules
 var _floors: RunFloors
+## What the hero takes down besides its items: open slots, or 0 on the first floor, and charge.
+var _open := 0
+var _filled := 0
 
 
 ## `base` has the numbers that all floors share. Without `floors` the run is its one dungeon.
@@ -34,18 +37,25 @@ func dungeon() -> Dungeon:
 	return DungeonGenerator.generate(_base, _seed)
 
 
-## Call it once the floor is filled and before its first tick: the hero wears what it brings, and
-## the floor draws its own loot.
-func enter(simulation: Simulation, hero_id: int, worn: Array[Item]) -> void:
+## Call it once the floor is filled and before its first tick: the hero wears and carries what it
+## brings, and the floor draws its own loot.
+func enter(simulation: Simulation, hero_id: int, brought: Array[Item]) -> void:
 	simulation.rng.reseed(RunFloors.seed_of(_seed, floor_number))
-	for item: Item in worn:
-		simulation.actor(hero_id).wear(item)
+	var hero := simulation.actor(hero_id)
+	for item: Item in brought:
+		Loot.give(hero, item)
+	if _open > 0:
+		hero.open_skills = _open
+		hero.filled = _filled
 
 
 ## Moves on to the floor below. Returns what the hero of `simulation` takes there.
 func go_down(simulation: Simulation, hero_id: int) -> Array[Item]:
 	floor_number += 1
-	return simulation.actor(hero_id).worn_items()
+	var hero := simulation.actor(hero_id)
+	_open = hero.open_skills + 1
+	_filled = hero.filled
+	return hero.worn_items() + Potions.carried(hero)
 
 
 ## Whether the floor of `simulation` has been won and has another one below.

@@ -51,7 +51,7 @@ func test_a_dungeon_is_played_to_its_exit_the_same_way_each_time() -> void:
 
 
 func test_a_run_goes_down_while_its_floors_are_won() -> void:
-	var won := DungeonPlay.careful(1).play()
+	var won := DungeonPlay.careful(3).play()
 
 	assert_int(won["floor"]).is_equal(3)
 

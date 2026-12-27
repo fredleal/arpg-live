@@ -1,0 +1,24 @@
+{
+  "name": "A worn weapon with an attack of its own takes the place of the basic attack, here one that hits in an arc",
+  "seed": 1,
+  "bounds": [-10, -10, 20, 20],
+  "developer": true,
+  "ticks": 130,
+  "actors": [
+    {"position": [0, 0], "speed": 6, "max_health": 100, "detection": 0, "attack": {"damage": 10, "reach": 1.5, "cooldown_ticks": 600}, "picks_up": true},
+    {"position": [0, 3], "speed": 4, "max_health": 100, "detection": 0, "attack": {"damage": 5, "reach": 1.5, "cooldown_ticks": 60}, "drops": {"nothing": 0, "items": [{"weight": 1, "name": "Crescent axe", "kind": "weapon", "attack": {"damage": 7, "reach": 1.5, "cooldown_ticks": 600, "arc_degrees": 180}}]}},
+    {"position": [1, 0], "speed": 4, "max_health": 100, "detection": 0, "attack": {"damage": 5, "reach": 1.5, "cooldown_ticks": 60}},
+    {"position": [0.8, 0.8], "speed": 4, "max_health": 100, "detection": 0, "attack": {"damage": 5, "reach": 1.5, "cooldown_ticks": 60}}
+  ],
+  "commands": [
+    {"tick": 1, "actor": 2, "kill": true},
+    {"tick": 2, "actor": 1, "move": [0, 3]},
+    {"tick": 60, "actor": 1, "move": [0, 0]},
+    {"tick": 120, "actor": 1, "attack": 3}
+  ],
+  "expect": [
+    {"tick": 59, "actor": 1, "wears": ["Crescent axe"]},
+    {"tick": 130, "actor": 3, "health": 93},
+    {"tick": 130, "actor": 4, "health": 93}
+  ]
+}

@@ -39,6 +39,17 @@ func test_the_choice_is_kept_and_enlarges_the_text() -> void:
 	assert_int(after.get_theme_font_size("font_size")).is_equal(20)
 
 
+func test_the_comparison_of_an_item_grows_too() -> void:
+	var text: RichTextLabel = auto_free(RichTextLabel.new())
+	text.add_theme_font_size_override("normal_font_size", 20)
+	add_child(text)
+
+	TextSize.apply(get_tree(), true)
+	assert_int(text.get_theme_font_size("normal_font_size")).is_equal(25)
+	TextSize.apply(get_tree(), false)
+	assert_int(text.get_theme_font_size("normal_font_size")).is_equal(20)
+
+
 func test_nothing_of_the_menu_or_the_end_is_cut_with_larger_text() -> void:
 	await _assert_nothing_cut(true)
 
@@ -53,15 +64,26 @@ func _assert_nothing_cut(large: bool) -> void:
 		for screen: Vector2 in SCREENS:
 			var game := await _game_on(screen, large)
 			var menu: GameMenu = game.get_node("Menu")
-			for shown: GameMenu.Screen in [1, 2, 3, 4]:
+			# The licenses take long to lay out, and this is the widest and highest case of their page.
+			var about := [GameMenu.Screen.ABOUT] if large and language == "pt" else []
+			for shown: GameMenu.Screen in [1, 2, 3, 4] + about:
 				menu.show_screen(shown)
 				await _assert_inside(menu, screen)
+			await _assert_choice_inside(menu, screen)
 			menu.show_screen(GameMenu.Screen.NONE)
 			var summary: RunSummary = game.find_child("Summary", true, false)
 			var tally := RunTally.new(1)
 			tally.killer = "healer"
 			summary.present(tally, false, 2000000000, 123456, false)
 			await _assert_inside(summary, screen)
+
+
+## With the extra line of a new dungeon, which makes the choice of class highest.
+func _assert_choice_inside(menu: GameMenu, screen: Vector2) -> void:
+	menu.show_screen(GameMenu.Screen.CHOICE)
+	await _assert_inside(menu, screen)
+	(menu.find_child("NewDungeon", true, false) as Button).pressed.emit()
+	await _assert_inside(menu, screen)
 
 
 func _label(size: int) -> Label:
@@ -75,7 +97,11 @@ func _assert_inside(parent: Node, screen: Vector2) -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	for each: Control in parent.find_children("*", "Control", true, false):
-		if (each is Button or each is Label) and each.is_visible_in_tree():
+		# The licenses scroll: the list has to fit, not what it holds.
+		if each.find_parent("Licenses"):
+			continue
+		var shows := each is Button or each is Label or each is LicenseList
+		if shows and each.is_visible_in_tree():
 			(
 				assert_bool(Rect2(Vector2.ZERO, screen).encloses(each.get_global_rect()))
 				. override_failure_message(
