@@ -7,7 +7,7 @@ dungeon is won, so that a loss or a reload starts the next dungeon again with wh
 The option of the shake is read and written everywhere. Best times are kept by the published game, also with
 `?seed=`.
 
-The title also writes it: "New dungeon" moves `last_seed` on, and "Choose a seed" does what `?seed=` does.
+The choice of class, after Play, also writes it: "New dungeon" moves `last_seed` on, and "Choose a seed" does what `?seed=` does.
 The options screen keeps `volume` (0 to 100), `language` (`en`, `pt` or empty for the one of the browser),
 `full_screen` and `large_text` (true or false) in `options` (`GameOptions`).
 
@@ -67,7 +67,7 @@ the title offers to go on with it. It is one JSON object (`KeptRun`), in `localS
 
 Going on builds the state again, without running any tick. A run that is broken, too long, from another
 version or gives another hash is refused with a message and deleted. Dying, winning the last floor, and choosing a
-new dungeon or a seed on the title delete it.
+class on its card, also for a new dungeon or a typed seed, delete it.
 
 A `?seed=` link opened while a run is kept asks first (`LinkQuestion`): go on with that run, or play the
 seed of the link, which deletes it.

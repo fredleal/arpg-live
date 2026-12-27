@@ -34,6 +34,5 @@ static func _add_left_run(menu: GameMenu, rows: MenuRows) -> void:
 		return
 	var words := TranslationServer.translate("CONTINUE_RUN" if menu.offers_kept_run else "CONTINUE")
 	if not id.is_empty():
-		var language := "pt" if TranslationServer.get_locale().begins_with("pt") else "en"
-		words = "%s: %s" % [words, HeroClasses.named(id).names.get(language, id)]
+		words = "%s: %s" % [words, HeroClasses.named(id).shown_name()]
 	rows.add_button("Continue", words, menu.go_on)

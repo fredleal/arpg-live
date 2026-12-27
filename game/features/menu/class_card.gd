@@ -14,6 +14,7 @@ const BACK_OF_CARD := Color(0.07, 0.07, 0.1, 0.92)
 
 var _parts := BoxContainer.new()
 var _picture: ClassPicture
+var _base := WIDE
 
 
 func _init(hero_class: HeroClass) -> void:
@@ -29,13 +30,21 @@ func _init(hero_class: HeroClass) -> void:
 	_parts.set_anchors_and_offsets_preset(PRESET_FULL_RECT, PRESET_MODE_MINSIZE, PADDING)
 	add_child(_parts)
 	_ignore_presses(_parts)
+	_parts.minimum_size_changed.connect(_fit)
 	arrange(false)
 
 
 ## Picture over the words on a wide screen, and beside them on an upright one.
 func arrange(upright: bool) -> void:
 	_parts.vertical = not upright
-	custom_minimum_size = UPRIGHT if upright else WIDE
+	_base = UPRIGHT if upright else WIDE
+	_fit()
+
+
+## Larger text needs a higher card: a button does not grow with what is in it.
+func _fit() -> void:
+	var needed := _parts.get_combined_minimum_size().y + 2 * PADDING
+	custom_minimum_size = Vector2(_base.x, maxf(_base.y, needed))
 
 
 static func _words(hero_class: HeroClass) -> VBoxContainer:
@@ -43,9 +52,8 @@ static func _words(hero_class: HeroClass) -> VBoxContainer:
 	words.size_flags_horizontal = SIZE_EXPAND_FILL
 	words.alignment = BoxContainer.ALIGNMENT_CENTER
 	words.add_theme_constant_override("separation", 0)
-	var language := "pt" if TranslationServer.get_locale().begins_with("pt") else "en"
-	words.add_child(_label(hero_class.names.get(language, hero_class.id()), 32))
-	words.add_child(_label(hero_class.about.get(language, ""), 22))
+	words.add_child(_label(hero_class.shown_name(), 32))
+	words.add_child(_label(hero_class.about.get(HeroClass.language(), ""), 22))
 	words.add_child(_bars(hero_class))
 	return words
 

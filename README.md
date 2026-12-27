@@ -69,7 +69,7 @@ The lesson so far: what an agent can get wrong should be caught by a check, not 
 
 Fight through a dungeon made from a number, the seed, to the boss that guards the exit. Click or tap the floor to
 walk and an enemy to attack it; a keyboard or a gamepad works too. Dash, strike all around, drink potions, open
-chests and wear what enemies drop. Choose a seed on the title, or add `?seed=7` to the address.
+chests and wear what enemies drop. Press Play and choose a seed there, or add `?seed=7` to the address.
 [`?scene=start`](https://arpg-live-staging.vercel.app/?scene=start) lists the test scenes.
 
 ## Open it in Godot
