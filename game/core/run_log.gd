@@ -7,6 +7,11 @@ const MAX_EVENTS := 50
 const MAX_ERRORS := 20
 ## A longer message is cut.
 const MAX_MESSAGE := 200
+const _SKILL_TEXTS: Dictionary[SimEvent.Kind, String] = {
+	SimEvent.Kind.GUARD: "raised its guard",
+	SimEvent.Kind.PARRY: "parried a hit",
+	SimEvent.Kind.QUAKE: "shook the ground",
+}
 
 ## The tick an error that arrives now belongs to.
 var tick := 0
@@ -88,6 +93,7 @@ static func _event_text(event: SimEvent) -> String:
 		SimEvent.Kind.STUN: "ran into a wall and is stunned",
 		SimEvent.Kind.BURST: "shot what burst",
 	}
+	alone.merge(_SKILL_TEXTS)
 	if alone.has(event.kind):
 		return "actor %d %s" % [event.actor, alone[event.kind]]
 	if event.kind == SimEvent.Kind.REACTION:

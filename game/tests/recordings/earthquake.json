@@ -1,0 +1,177 @@
+{
+ "seed": 1,
+ "bounds": [
+  -10,
+  -10,
+  20,
+  20
+ ],
+ "actors": [
+  {
+   "position": [
+    0,
+    0
+   ],
+   "speed": 4.0,
+   "max_health": 100,
+   "detection": 0,
+   "attack": {
+    "damage": 10,
+    "reach": 1.5,
+    "cooldown_ticks": 30
+   },
+   "body_radius": 0.4,
+   "skills": [
+    "test_one",
+    "test_two",
+    "parry",
+    "earthquake"
+   ],
+   "filled": 25
+  },
+  {
+   "position": [
+    3.0,
+    0.0
+   ],
+   "speed": 3.0,
+   "max_health": 30,
+   "detection": 12,
+   "attack": {
+    "damage": 12,
+    "reach": 1.5,
+    "cooldown_ticks": 60,
+    "prepare_ticks": 30
+   },
+   "body_radius": 0.4,
+   "hunts": 1
+  },
+  {
+   "position": [
+    1.5,
+    2.6
+   ],
+   "speed": 3.0,
+   "max_health": 30,
+   "detection": 12,
+   "attack": {
+    "damage": 12,
+    "reach": 1.5,
+    "cooldown_ticks": 60,
+    "prepare_ticks": 30
+   },
+   "body_radius": 0.4,
+   "hunts": 1
+  },
+  {
+   "position": [
+    -1.5,
+    2.6
+   ],
+   "speed": 3.0,
+   "max_health": 30,
+   "detection": 12,
+   "attack": {
+    "damage": 12,
+    "reach": 1.5,
+    "cooldown_ticks": 60,
+    "prepare_ticks": 30
+   },
+   "body_radius": 0.4,
+   "hunts": 1
+  },
+  {
+   "position": [
+    -3.0,
+    0.0
+   ],
+   "speed": 3.0,
+   "max_health": 30,
+   "detection": 12,
+   "attack": {
+    "damage": 12,
+    "reach": 1.5,
+    "cooldown_ticks": 60,
+    "prepare_ticks": 30
+   },
+   "body_radius": 0.4,
+   "hunts": 1
+  },
+  {
+   "position": [
+    -1.5,
+    -2.6
+   ],
+   "speed": 3.0,
+   "max_health": 30,
+   "detection": 12,
+   "attack": {
+    "damage": 12,
+    "reach": 1.5,
+    "cooldown_ticks": 60,
+    "prepare_ticks": 30
+   },
+   "body_radius": 0.4,
+   "hunts": 1
+  },
+  {
+   "position": [
+    1.5,
+    -2.6
+   ],
+   "speed": 3.0,
+   "max_health": 30,
+   "detection": 12,
+   "attack": {
+    "damage": 12,
+    "reach": 1.5,
+    "cooldown_ticks": 60,
+    "prepare_ticks": 30
+   },
+   "body_radius": 0.4,
+   "hunts": 1
+  },
+  {
+   "position": [
+    4.5,
+    0.5
+   ],
+   "speed": 3.0,
+   "max_health": 200,
+   "detection": 12,
+   "attack": {
+    "damage": 12,
+    "reach": 1.5,
+    "cooldown_ticks": 60,
+    "prepare_ticks": 30
+   },
+   "body_radius": 0.4,
+   "hunts": 1
+  },
+  {
+   "position": [
+    -4.5,
+    -0.5
+   ],
+   "speed": 3.0,
+   "max_health": 200,
+   "detection": 12,
+   "attack": {
+    "damage": 12,
+    "reach": 1.5,
+    "cooldown_ticks": 60,
+    "prepare_ticks": 30
+   },
+   "body_radius": 0.4,
+   "hunts": 1
+  }
+ ],
+ "commands": [
+  {
+   "tick": 40,
+   "actor": 1,
+   "skill": 4
+  }
+ ],
+ "ticks": 160
+}

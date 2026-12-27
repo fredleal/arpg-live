@@ -15,7 +15,7 @@ const BLOW_AT := 2
 
 ## The commands for the next tick: none while nothing has to change.
 static func commands(simulation: Simulation) -> Array[SimCommand]:
-	return _orders(simulation) + drinks(simulation)
+	return _orders(simulation) + WarriorSkills.commands(simulation) + drinks(simulation)
 
 
 ## A drink when the hero is badly hurt and has a potion, otherwise nothing.

@@ -19,7 +19,8 @@ func _init(habits: RobotHabits) -> void:
 
 ## The commands for the next tick: none while nothing has to change.
 func commands(simulation: Simulation) -> Array[SimCommand]:
-	return _orders(simulation) + DungeonRobot.drinks(simulation)
+	var skills := WarriorSkills.commands(simulation) + DungeonRobot.drinks(simulation)
+	return _orders(simulation) + skills
 
 
 ## None while the order of the hero is still the right one.

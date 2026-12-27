@@ -12,9 +12,13 @@ const KIND_OF: Dictionary[SimEvent.Kind, SoundMaker.Kind] = {
 	SimEvent.Kind.HEAL: SoundMaker.Kind.HEAL,
 	SimEvent.Kind.HEAVY_RAISE: SoundMaker.Kind.HEAVY_RAISE,
 	SimEvent.Kind.HEAVY_READY: SoundMaker.Kind.HEAVY_READY,
+	SimEvent.Kind.GUARD: SoundMaker.Kind.GUARD,
+	SimEvent.Kind.PARRY: SoundMaker.Kind.PARRY,
+	SimEvent.Kind.QUAKE: SoundMaker.Kind.QUAKE,
 }
+const HELD_KINDS: Array = [SoundMaker.Kind.HEAVY_RAISE, SoundMaker.Kind.HEAVY_READY]
 ## These use the player of the heal, so that they never add up with it nor cut off a warning.
-const ON_THE_HEAL_VOICE: Array = [SoundMaker.Kind.HEAVY_RAISE, SoundMaker.Kind.HEAVY_READY]
+const ON_THE_HEAL_VOICE: Array = HELD_KINDS + [SoundMaker.Kind.GUARD]
 ## By `Reaction.Effect`.
 const KIND_OF_REACTION: Array[SoundMaker.Kind] = [
 	SoundMaker.Kind.FREEZE,
@@ -22,20 +26,13 @@ const KIND_OF_REACTION: Array[SoundMaker.Kind] = [
 	SoundMaker.Kind.STEAM,
 	SoundMaker.Kind.STUNNED,
 	SoundMaker.Kind.EXPLODE,
-	SoundMaker.Kind.BURN,
+	SoundMaker.Kind.BURN
 ]
-
-## The hit on a group has these, and like the reactions is heard instead of the hits.
-const ON_THE_HIT_VOICE: Array[SoundMaker.Kind] = [
-	SoundMaker.Kind.FREEZE,
-	SoundMaker.Kind.JUMP,
-	SoundMaker.Kind.STEAM,
-	SoundMaker.Kind.STUNNED,
-	SoundMaker.Kind.EXPLODE,
-	SoundMaker.Kind.BURN,
-	SoundMaker.Kind.GROUP,
-	SoundMaker.Kind.CRUSH,
-]
+## The hit on a group and two skills use that voice too, and are heard instead of the hits.
+const ON_THE_HIT_VOICE: Array = (
+	KIND_OF_REACTION
+	+ [SoundMaker.Kind.GROUP, SoundMaker.Kind.CRUSH, SoundMaker.Kind.PARRY, SoundMaker.Kind.QUAKE]
+)
 ## Many equal sounds of one tick are one: one of them this many decibels under full, and each more
 ## this many louder, up to full.
 const ALONE_DB := -3.0
@@ -136,6 +133,9 @@ static func kinds_of(events: Array[SimEvent]) -> Dictionary[SoundMaker.Kind, int
 			kinds[KIND_OF[event.kind]] = kinds.get(KIND_OF[event.kind], 0) + 1
 		elif event.kind == SimEvent.Kind.REACTION and reaction == null:
 			reaction = event.reaction
+	# An earthquake is heard instead of its hits.
+	if kinds.has(SoundMaker.Kind.QUAKE):
+		kinds.erase(SoundMaker.Kind.HIT)
 	if reaction != null:
 		kinds.erase(SoundMaker.Kind.HIT)
 		kinds[KIND_OF_REACTION[reaction.effect]] = 0

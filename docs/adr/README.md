@@ -63,5 +63,6 @@
 | [0058](0058-attack-on-the-move.md) | The hero attacks while it walks | Accepted |
 | [0060](0060-charged-attack.md) | Holding the basic attack makes a charged one | Accepted |
 | [0061](0061-skill-bar.md) | Four skills on a bar | Accepted |
+| [0062](0062-parry-and-earthquake.md) | A parry and the stun of a skill | Accepted |
 
 New ADRs copy the structure of an existing one: Status, Date, Context, Decision, Alternatives considered, Rationale.

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="QuakeSkill" format=3]
+
+[ext_resource type="Script" path="res://sim/quake_skill.gd" id="1_quake"]
+[ext_resource type="Script" path="res://sim/attack_stats.gd" id="2_attack"]
+[ext_resource type="Script" path="res://sim/skill_stun.gd" id="3_stun"]
+
+[sub_resource type="Resource" id="attack"]
+script = ExtResource("2_attack")
+damage = 60
+reach = 6.0
+
+[sub_resource type="Resource" id="stun"]
+script = ExtResource("3_stun")
+ticks = 60
+boss_ticks = 30
+boss_pause_ticks = 300
+
+[resource]
+script = ExtResource("1_quake")
+title = "earthquake"
+attack = SubResource("attack")
+kills = 25
+weak_health = 40
+throw_meters = 4.0
+stun = SubResource("stun")
