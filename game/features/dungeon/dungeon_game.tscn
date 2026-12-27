@@ -26,7 +26,7 @@
 [ext_resource type="PackedScene" path="res://features/chest/chest_view.tscn" id="24_chests"]
 [ext_resource type="PackedScene" path="res://features/dash/dash.tscn" id="30_dash"]
 [ext_resource type="PackedScene" path="res://features/blow/blow.tscn" id="31_blow"]
-[ext_resource type="PackedScene" path="res://features/quick/quick.tscn" id="34_quick"]
+[ext_resource type="PackedScene" path="res://features/quick/dungeon_quick.tscn" id="34_quick"]
 
 [ext_resource type="PackedScene" path="res://features/potion/potion_button.tscn" id="26_potion"]
 
@@ -161,12 +161,6 @@ orders = NodePath("../HeroOrders")
 [node name="Quick" parent="." node_paths=PackedStringArray("orders") instance=ExtResource("34_quick")]
 orders = NodePath("../HeroOrders")
 
-[node name="Button" parent="Quick/Layer" index="0"]
-offset_left = -288.0
-offset_top = -256.0
-offset_right = -192.0
-offset_bottom = -160.0
-
 [node name="Hints" parent="." node_paths=PackedStringArray("orders", "camera", "avoid") instance=ExtResource("32_hints")]
 orders = NodePath("../HeroOrders")
 camera = NodePath("../IsoCamera")
@@ -178,4 +172,3 @@ avoid = [NodePath("../Menu/Pause"), NodePath("../FightSounds/Buttons/Sound"), No
 
 [editable path="PotionButton"]
 
-[editable path="Quick"]
