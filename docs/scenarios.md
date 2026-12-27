@@ -244,7 +244,7 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
   - `drops` (optional): what it may drop when it dies, as `{"nothing": 4, "items": [...]}`. Each item has `weight`,
     `name`, `kind` (`"weapon"`, `"armor"`, `"charm"` or `"potion"`) and, optional, what it adds: `damage`, `max_health` (whole
     numbers) and `speed` (meters per second). A potion also needs `heals` and `carry` (see "Potions"). `nothing` and the
-    weights are whole numbers, never negative, and add up to at most 1000000000. An item may also have `bonuses`, as below, and `drops` may have `rarity`
+    weights are whole numbers, never negative, and add up to at most 1000000000. A weapon may have an `attack`, which takes the place of the basic attack while it is worn. An item may also have `bonuses`, as below, and `drops` may have `rarity`
     (see "Items").
 - `chests` (optional): see "Chests". Each is `{"position": [x, y], "guards": [actor ids], "drops": {...}}`, with `drops` as
   of an actor. A position in a wall becomes the nearest point of the floor.

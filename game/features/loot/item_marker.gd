@@ -3,17 +3,13 @@ extends Node3D
 ## One item on the floor: a shape for its kind, its name and how it compares with the worn one.
 ## The text is a `Control`, so the zoom of the camera does not change its size. It only draws.
 
-const COLORS: Array[Color] = [
-	Color(0.45, 1, 0.45), Color(1, 0.45, 0.4), Color(1, 0.85, 0.35), Color(0.85, 0.85, 0.85)
-]
-
 var _words := ItemText.new()
 
 @onready var _shapes: Array[Node3D] = [$Weapon, $Armor, $Charm, $Potion]
 @onready var _text: Control = $Text
 @onready var _title: Label = $Text/Lines/Title
 @onready var _adds: Label = $Text/Lines/Adds
-@onready var _comparison: Label = $Text/Lines/Comparison
+@onready var _comparison: RichTextLabel = $Text/Lines/Comparison
 
 
 func _ready() -> void:
@@ -25,15 +21,15 @@ func _process(_delta: float) -> void:
 	_place()
 
 
-## `worn` is what the hero wears of that kind, or null.
-func show_item(found: FloorItem, worn: Item) -> void:
+## `worn` is what the hero wears of that kind, or null. `base` is its attack without a weapon.
+func show_item(found: FloorItem, worn: Item, base: AttackStats = null) -> void:
 	position = Vector3(found.position.x, 0, found.position.y)
 	for kind in _shapes.size():
 		_shapes[kind].visible = kind == found.item.kind
 	if found.item.kind == Item.Kind.POTION:
 		_show_potion(found.item)
 	else:
-		_show_gear(found.item, worn)
+		_show_gear(found.item, worn, base)
 	_place()
 
 
@@ -42,18 +38,24 @@ func _show_potion(potion: Item) -> void:
 	_title.text = tr(potion.title)
 	_title.self_modulate = Color.WHITE
 	_adds.visible = false
-	_comparison.text = tr("POTION_HEALS") % potion.heals
-	_comparison.self_modulate = COLORS[ItemText.Verdict.BETTER]
+	var heals := tr("POTION_HEALS") % potion.heals
+	_compare(ItemText.colored(heals, ItemText.BETTER_COLOR))
 
 
-func _show_gear(item: Item, worn: Item) -> void:
+func _show_gear(item: Item, worn: Item, base: AttackStats) -> void:
 	_title.text = _words.title(item)
 	_title.self_modulate = ItemText.color(item)
 	_adds.text = _words.adds(item)
 	# With nothing worn, the comparison already lists all that the item adds.
 	_adds.visible = worn != null
-	_comparison.text = _words.comparison(item, worn)
-	_comparison.self_modulate = COLORS[ItemText.verdict(item, worn)]
+	_compare(_words.comparison(item, worn, base))
+
+
+## Only when it changes: a `RichTextLabel` lays out again on each new text.
+func _compare(text: String) -> void:
+	var centered := "[center]%s[/center]" % text
+	if _comparison.text != centered:
+		_comparison.text = centered
 
 
 ## A `Control` neither moves nor hides with a `Node3D`.

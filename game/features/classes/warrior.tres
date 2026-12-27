@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://features/classes/hero_class.gd" id="1_class"]
 [ext_resource type="Resource" path="res://features/hero/hero.tres" id="2_stats"]
 [ext_resource type="Resource" path="res://features/weapons/sword.tres" id="3_weapon"]
+[ext_resource type="Resource" path="res://features/hero/looks/warrior.tres" id="4_look"]
 
 [resource]
 script = ExtResource("1_class")
@@ -13,4 +14,9 @@ names = Dictionary[String, String]({
 stats = ExtResource("2_stats")
 weapon = ExtResource("3_weapon")
 skills = Array[String](["blow", "quick", "dash"])
-holds_blade = true
+about = Dictionary[String, String]({
+"en": "Stands in the middle of them and cuts them down.",
+"pt": "Fica no meio deles e derruba um por um."
+})
+difficulty = 1
+look = ExtResource("4_look")

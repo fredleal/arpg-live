@@ -23,6 +23,8 @@ const MAX_BONUSES := 2
 @export var heals: int
 ## Only for a potion: the most that can be carried.
 @export var carry: int
+## Only for a weapon that changes the basic attack: the attack in place of the one of the class.
+@export var attack: AttackStats
 ## What the draw added on top (`RarityRules`). Their number is the rarity.
 @export var bonuses: Dictionary[Stat, int] = {}
 
@@ -30,6 +32,12 @@ const MAX_BONUSES := 2
 static func stat_name(stat: Stat) -> String:
 	var found: String = Stat.find_key(stat)
 	return found.to_lower()
+
+
+## The attack of an attack order of `actor`: the one of its worn weapon, or else its own.
+static func basic_attack(actor: SimActor) -> AttackStats:
+	var weapon: Item = actor.worn.get(Kind.WEAPON)
+	return weapon.attack if weapon != null and weapon.attack != null else actor.stats.attack
 
 
 ## The own number and the bonus together: meters for speed and reach, percent for attack speed.

@@ -26,6 +26,14 @@ static func hold(simulation: Simulation, holder: SimActor) -> void:
 		holder.stay_in_room()
 
 
+## How far a held charge has come at `tick`, from 0 to 1, as it is drawn: a tap does not show yet.
+static func shown_share(holder: SimActor, tick: int) -> float:
+	var held := tick - holder.held_since
+	if holder.held_since == 0 or held < TAP_TICKS:
+		return 0.0
+	return clampf(float(held) / holder.stats.heavy.hold_ticks, 0.0, 1.0)
+
+
 static func is_full(simulation: Simulation, holder: SimActor) -> bool:
 	if holder.held_since == 0:
 		return false

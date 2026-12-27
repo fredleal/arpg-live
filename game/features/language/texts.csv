@@ -166,3 +166,22 @@ ABOUT,About,Sobre
 VERSION,Version %s (%s),Versão %s (%s)
 REPOSITORY,Source code,Código-fonte
 REPORT_PROBLEM,Report a problem,Relatar um problema
+STAT_ARC,arc,de arco
+STAT_BURST,blast,de explosão
+STAT_LUNGE,lunge,de avanço
+STAT_ARROW_SPEED,arrow speed,de velocidade da flecha
+CHANGES_ATTACK,changes the attack,muda o ataque
+Crescent axe,Crescent axe,Machado crescente
+Ash bow,Ash bow,Arco de freixo
+Horn bow,Horn bow,Arco de chifre
+Thorn bow,Thorn bow,Arco de espinhos
+Charred wand,Charred wand,Varinha chamuscada
+Bone staff,Bone staff,Cajado de osso
+Bell rod,Bell rod,Vara do sino
+Scale coat,Scale coat,Cota de escamas
+Boar tooth,Boar tooth,Presa de javali
+PLAY,Play,Jogar
+CHOOSE_CLASS,Who will you be?,Quem você vai ser?
+HEALTH_BAR,Health,Vida
+REACH_BAR,Reach,Alcance
+DIFFICULTY_BAR,Difficulty,Dificuldade
