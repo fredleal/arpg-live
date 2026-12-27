@@ -84,8 +84,8 @@ func test_every_kind_has_one_voice_and_all_together_stay_under_full_volume() -> 
 	for kind: SoundMaker.Kind in SoundMaker.Kind.values():
 		assert_int(_sounds.voice(kind).max_polyphony).is_equal(1)
 		# A fight is won or lost, not both, and the exit opens instead of a death.
-		# One reaction is heard instead of the hits, and is no louder than them.
-		if kind in FightSounds.KIND_OF_REACTION:
+		# One reaction or group hit is heard instead of the hits, and is no louder than them.
+		if kind in FightSounds.ON_THE_HIT_VOICE:
 			assert_float(SoundMaker.PEAKS[kind]).is_less_equal(
 				SoundMaker.PEAKS[SoundMaker.Kind.HIT]
 			)
@@ -102,7 +102,7 @@ func test_every_kind_has_one_voice_and_all_together_stay_under_full_volume() -> 
 
 
 func test_the_hit_and_the_reactions_share_one_voice_so_that_they_never_add_up() -> void:
-	for kind in FightSounds.KIND_OF_REACTION:
+	for kind in FightSounds.ON_THE_HIT_VOICE:
 		assert_object(_sounds.voice(kind)).is_same(_sounds.voice(SoundMaker.Kind.HIT))
 
 

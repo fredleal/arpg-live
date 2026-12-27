@@ -21,7 +21,7 @@ static func is_close(attack: AttackStats) -> bool:
 
 ## Whether the hunter has no turn now. One with abilities never waits.
 static func waits(simulation: Simulation, hunter: SimActor, prey: SimActor) -> bool:
-	if simulation.close_attackers <= 0 or not hunter.stats.abilities.is_empty():
+	if simulation.close_attackers <= 0 or not hunter.stats.ways().is_empty():
 		return false
 	if not is_close(hunter.attack):
 		return false
@@ -77,7 +77,7 @@ static func _rank(simulation: Simulation, hunter: SimActor, prey: SimActor) -> i
 static func _wants_turn(simulation: Simulation, each: SimActor, prey: SimActor) -> bool:
 	if each.prey != prey.id or each.health.is_dead() or each.preparing != 0:
 		return false
-	if not each.stats.abilities.is_empty() or not is_close(each.attack):
+	if not each.stats.ways().is_empty() or not is_close(each.attack):
 		return false
 	# One that a reaction keeps from acting would hold its turn and never use it.
 	if ElementRules.is_held(simulation, each) or ElementRules.is_blind(simulation, each):

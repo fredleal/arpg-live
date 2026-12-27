@@ -7,7 +7,7 @@ extends RefCounted
 static func decide(simulation: Simulation, hunter: SimActor) -> void:
 	var prey := simulation.actor(hunter.prey)
 	var acts := hunter.stats.has_attack()
-	for ability: Ability in hunter.stats.abilities:
+	for ability: Ability in hunter.stats.ways():
 		acts = acts or ability.acts()
 	var able := acts and not prey.health.is_dead()
 	var near := AttackRules.is_in_reach(hunter.position, prey.position, hunter.stats.detection)
@@ -29,10 +29,10 @@ static func _chase(simulation: Simulation, hunter: SimActor, prey: SimActor) -> 
 	# Without abilities it fights: it keeps its distance, if it has one, and goes for its prey.
 	if CloseTurns.waits(simulation, hunter, prey):
 		CloseTurns.wait(simulation, hunter, prey)
-	elif hunter.stats.abilities.is_empty():
+	elif hunter.stats.ways().is_empty():
 		ArcherRules.decide(simulation, hunter, prey)
 	else:
-		hunter.stats.abilities[0].decide(simulation, hunter, prey)
+		hunter.stats.ways()[0].decide(simulation, hunter, prey)
 	# Without walls sight is never lost, so there is nothing to remember.
 	if simulation.floor_map != null:
 		hunter.memory = SimActor.Memory.SEES
@@ -40,7 +40,7 @@ static func _chase(simulation: Simulation, hunter: SimActor, prey: SimActor) -> 
 
 
 static func _tends(simulation: Simulation, hunter: SimActor) -> bool:
-	for ability: Ability in hunter.stats.abilities:
+	for ability: Ability in hunter.stats.ways():
 		if ability.tends(simulation, hunter):
 			return true
 	return false
