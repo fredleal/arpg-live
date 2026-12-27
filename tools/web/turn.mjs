@@ -13,7 +13,10 @@ const PHONES = [
 ];
 // Parts of the names of the buttons that a fight shows. The pause is there too.
 const BUTTONS = ["Menu/Pause", "Dash/Layer/Button", "PotionButton/Drink", "Hud/Shake", "FightSounds"];
+// Places away from the buttons, as parts of the width and the height, on all sides of the hero in the middle.
+const FLOOR = [[0.2, 0.6], [0.5, 0.25], [0.5, 0.85], [0.25, 0.3]];
 const TIMEOUT_MS = 30_000;
+const WALK_MS = 5_000;
 // `SimActor.Order.NONE` and `MOVE`.
 const [STANDS, WALKS] = [0, 1];
 // The run is watched for this many ticks after a turn, or a few more on a slow machine.
@@ -28,8 +31,8 @@ function expect(condition, message) {
 
 const read = (page) => callScene(page, "turnState", [], "turnStateAnswer", TIMEOUT_MS);
 
-async function until(page, what, holds) {
-  const deadline = performance.now() + TIMEOUT_MS;
+async function until(page, what, holds, timeout = TIMEOUT_MS) {
+  const deadline = performance.now() + timeout;
   let state;
   while (!holds((state = await read(page)))) {
     expect(performance.now() < deadline, `${what}: ${JSON.stringify(state)}`);
@@ -75,10 +78,26 @@ async function checkButtons(page, touch, shape) {
   await until(page, `${shape}: a tap on resume does nothing`, (now) => !now.paused);
 }
 
+// Puts a finger on the floor and leaves it there, and gives the state in which the hero walks to it. A hero beside a
+// wall may be there before it is seen walking, so another place is tried then.
+async function holdFloor(page, touch, shape) {
+  const { width, height } = page.viewportSize();
+  let failure;
+  for (const [x, y] of FLOOR) {
+    await down(touch, [width * x, height * y]);
+    try {
+      return await until(page, `${shape}: a held finger does not walk the hero`, (now) => now.order === WALKS, WALK_MS);
+    } catch (error) {
+      failure = error;
+      await up(touch);
+    }
+  }
+  throw failure;
+}
+
 // Turns the screen while a finger holds the floor.
 async function turn(page, touch, size, shape, picture) {
-  await down(touch, [page.viewportSize().width * 0.2, page.viewportSize().height * 0.6]);
-  const before = await until(page, `${shape}: a held finger does not walk the hero`, (now) => now.order === WALKS);
+  const before = await holdFloor(page, touch, shape);
   await page.screenshot({ path: picture("before") });
   await page.setViewportSize(size);
   await page.screenshot({ path: picture("during") });
