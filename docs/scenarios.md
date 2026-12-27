@@ -202,6 +202,7 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
       still be ordered to attack each other.
   - `wears` (optional): the items it has at the start, as a list like the `items` of `drops` without `weight`, at
     most one of each kind. It starts at full health, with what they add.
+  - `carries` (optional): the potions it has at the start, one entry each, written as in `wears`. At most `carry`.
   - `picks_up` (optional, `true` or `false`, `false` without it): the actor picks items up (see "Items").
   - `drops` (optional): what it may drop when it dies, as `{"nothing": 4, "items": [...]}`. Each item has `weight`,
     `name`, `kind` (`"weapon"`, `"armor"`, `"charm"` or `"potion"`) and, optional, what it adds: `damage`, `max_health` (whole
@@ -338,6 +339,7 @@ and while an offer is open. One room is rewarded a tick. A dead hero gets nothin
   and `carry` the most that an actor can carry, both whole numbers above 0. It is never worn.
 - An actor with `picks_up` takes it by walking over it, or with a `take` order, while it carries fewer than `carry`.
   Otherwise it stays on the floor.
+- The hero takes its potions down to the next floor of a run. A new run starts without them.
 - A `drink` command uses one potion up and gives back `heals` health, up to the maximum, at once. It is not an order:
   the actor goes on with what it does. With no potion, or with full health, it is ignored.
 

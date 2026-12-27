@@ -3,6 +3,8 @@ extends RefCounted
 ## One actor as plain data, in both directions. The format is in `docs/scenarios.md`.
 
 const KEYS: Array[String] = ["position", "speed", "max_health", "detection", "attack"]
+## At the start of a run only: an enemy of a wave carries nothing.
+const RUN_KEYS: Array[String] = OPTIONAL_KEYS + ["carries"]
 const OPTIONAL_KEYS: Array[String] = [
 	"hunts",
 	"body_radius",
@@ -63,11 +65,9 @@ static func read_stats(data: Dictionary, where: String, check: DataCheck) -> Act
 	return stats
 
 
-## What the actor wears at the start.
-static func read_worn(data: Dictionary, where: String, check: DataCheck) -> Array[Item]:
-	if not data.has("wears"):
-		return []
-	return LootData.read_worn(check.list(data, "wears", where), where + " wears", check)
+## What the actor wears and carries at the start.
+static func read_brought(data: Dictionary, where: String, check: DataCheck) -> Array[Item]:
+	return LootData.read_brought(data, where, check)
 
 
 static func read_attack(

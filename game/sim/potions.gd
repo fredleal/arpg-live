@@ -12,6 +12,14 @@ static func take(actor: SimActor, potion: Item) -> bool:
 	return true
 
 
+## One entry for each potion that the actor carries.
+static func carried(actor: SimActor) -> Array[Item]:
+	var found: Array[Item] = []
+	for index in actor.potions:
+		found.append(actor.potion)
+	return found
+
+
 ## Whether the command is a drink, which it then obeys (`CommandRules` allowed it).
 static func obeys(simulation: Simulation, command: SimCommand) -> bool:
 	if command.kind != SimCommand.Kind.DRINK:
