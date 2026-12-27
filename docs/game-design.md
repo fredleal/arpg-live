@@ -50,6 +50,9 @@ The second one is the mage's staff: its normal attack is a bolt that bursts wher
 spell on the floor where the player aims, which lands after a moment and carries the element of the run (ADR 0055).
 The mage has 70% of the health, so that standing among enemies ends sooner.
 
+The hero attacks while it walks (ADR 0058): the player walks with one thumb and uses the abilities with the other, and
+taps an enemy only to choose it.
+
 Each weapon also has a second ability on a short cooldown that uses up marks: the sword thrusts through a line, and
 the staff pushes a cone of enemies away (ADR 0056). It is weaker and shorter than the strong attack.
 

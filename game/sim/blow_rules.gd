@@ -12,6 +12,14 @@ static func begin(simulation: Simulation, striker: SimActor, command: SimCommand
 	striker.blow_strike = simulation.tick_count + striker.stats.blow.prepare_ticks
 
 
+## As `finish`, with the walk of a blow that has a walking pace.
+static func walk_and_finish(simulation: Simulation, striker: SimActor) -> void:
+	if striker.stats.blow.walk_percent > 0 and striker.order == SimActor.Order.MOVE:
+		Walking.follow(simulation, striker)
+		striker.stay_in_room()
+	finish(simulation, striker)
+
+
 ## One tick of a blow being prepared. The cooldown counts from when it lands.
 static func finish(simulation: Simulation, striker: SimActor) -> void:
 	var tick := simulation.tick_count
