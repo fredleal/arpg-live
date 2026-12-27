@@ -78,6 +78,15 @@ func boolean(data: Dictionary, key: String, where: String) -> bool:
 	return false
 
 
+## A text, or "" when there is none.
+func text(data: Dictionary, key: String, where: String) -> String:
+	var value: Variant = data.get(key, "")
+	if value is String:
+		return value
+	fail(where, "'%s' must be a text" % key)
+	return ""
+
+
 ## A list of exactly `size` numbers.
 func numbers(data: Dictionary, key: String, where: String, size: int) -> Array:
 	var zeros := []

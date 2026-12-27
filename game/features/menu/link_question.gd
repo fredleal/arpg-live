@@ -11,13 +11,17 @@ func _init(go_on: Callable, play_link: Callable) -> void:
 	add_button("PlayLink", "PLAY_LINK_SEED", play_link)
 
 
-## The screen that the published game begins on. A link starts at once, unless a run is kept.
+## The screen that the published game begins on. A link starts at once, unless a run is kept: then
+## a seed asks here, and a class alone shows the title, so that neither replaces it unasked.
 static func first_screen(address_query: String, is_kept: bool) -> GameMenu.Screen:
 	if not GameMenu.skips_title(address_query):
 		return GameMenu.Screen.TITLE
-	if is_kept and not BrowserAddress.parameter(address_query, "seed").is_empty():
+	var seeded := not BrowserAddress.parameter(address_query, "seed").is_empty()
+	if not is_kept or not BrowserAddress.parameter(address_query, "scene").is_empty():
+		return GameMenu.Screen.NONE
+	if seeded:
 		return GameMenu.Screen.LINK
-	return GameMenu.Screen.NONE
+	return GameMenu.Screen.TITLE
 
 
 func _say(label_name: String, text: String, size_of_font: int) -> void:

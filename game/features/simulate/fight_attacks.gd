@@ -8,6 +8,8 @@ var _simulation: Simulation
 var _arrows: Array[Arrow] = []
 ## For each archer: how many of its arrows left the air in this tick, so how many hits are theirs.
 var _landed: Dictionary[int, int] = {}
+## Who has hit whom in this tick, each as `Vector2i(actor, target)`.
+var _struck: Dictionary[Vector2i, bool] = {}
 
 
 func _init(simulation: Simulation) -> void:
@@ -20,6 +22,7 @@ func remember() -> void:
 
 func count_landed() -> void:
 	_landed = {}
+	_struck = {}
 	for arrow: Arrow in _arrows:
 		if arrow not in _simulation.arrows:
 			_landed[arrow.shooter] = _landed.get(arrow.shooter, 0) + 1
@@ -35,6 +38,15 @@ func is_arrow(attacker: SimActor) -> bool:
 		return false
 	_landed[attacker.id] -= 1
 	return true
+
+
+## Whether this is the first hit of the actor on this target in this tick. A swing in an arc
+## (`ArcRules`) hits several at once, and each only once.
+func is_first_on(hit: SimEvent) -> bool:
+	var pair := Vector2i(hit.actor, hit.target)
+	var first := not _struck.has(pair)
+	_struck[pair] = true
+	return first
 
 
 ## Which attack of its kind it is using. Only its own act changes that, and before it strikes.

@@ -36,6 +36,13 @@ func test_the_archer_misses_a_hero_who_walks_to_the_side() -> void:
 	assert_int(_lost_walking(simulation, Vector2(8, 0))).is_equal(0)
 
 
+func test_the_healer_warns_and_misses_a_hero_who_walks_to_the_side() -> void:
+	var simulation := _warned(RULES.healer, Vector2(0, 5))
+
+	assert_int(simulation.actor(2).preparing).is_not_equal(0)
+	assert_int(_lost_walking(simulation, Vector2(8, 0))).is_equal(0)
+
+
 func test_two_close_attacks_at_once_are_prepared_in_a_dungeon() -> void:
 	var dungeon := DungeonGenerator.generate(RULES, 1)
 	var simulation := Simulation.new(1, DungeonRun.bounds_of(dungeon))

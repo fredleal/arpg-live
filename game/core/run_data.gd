@@ -6,7 +6,7 @@ const KEYS: Array[String] = ["seed", "bounds", "actors", "commands"]
 const RULE_KEYS: Array[String] = [
 	"chests", "reactions", "power_ups", "waves", "win", "companion", "rewards", "close_attackers"
 ]
-const OPTIONAL_KEYS: Array[String] = ["developer", "floor", "exit", "loot_seed"] + RULE_KEYS
+const OPTIONAL_KEYS := ["developer", "floor", "exit", "loot_seed", "class"] + RULE_KEYS
 const MAX_TICKS := 216000  # One hour. A longer run would freeze the game while it is replayed.
 const MAX_FLOOR_SIDE := 256  # Tiles. A larger floor would be slow to search.
 const MAX_ACTORS := 1000  # With the added ones. More would make each tick too slow.
@@ -25,6 +25,7 @@ static func read(data: Dictionary, check: DataCheck) -> RunData:
 	run.simulation = Simulation.new(check.integer(data, "seed", "run"), bounds, developer)
 	if data.has("loot_seed"):
 		run.simulation.rng.reseed(check.integer(data, "loot_seed", "run"))
+	run.simulation.hero_class = check.text(data, "class", "run")
 	if data.has("floor"):
 		run.simulation.floor_map = _read_floor(data, bounds, check)
 	ReactionData.read_into(run.simulation, data, check)
@@ -194,7 +195,5 @@ func _read_command(value: Variant, where: String, check: DataCheck) -> void:
 	var command := CommandData.read(data, where, check)
 	if command == null:
 		return
-	if not _commands.has(tick):
-		_commands[tick] = []
-	_commands[tick].append(command)
+	_commands.get_or_add(tick, []).append(command)
 	last_command_tick = maxi(last_command_tick, tick)
