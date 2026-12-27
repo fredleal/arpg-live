@@ -20,6 +20,8 @@ const CHOICE: AttackChoice = preload("res://features/hero/attack_choice.tres")
 @export var orders: HeroOrders
 ## An attack looks for an enemy where this body looks.
 @export var hero: Hero
+## Holds the attack that is kept pressed. Without it a press attacks at once.
+@export var heavy: HeroHeavy
 
 ## On the floor, of the last walking order. Zero while nothing is pushed.
 var _direction := Vector2.ZERO
@@ -33,6 +35,8 @@ var _sent_tick := 0
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("attack"):
 		_attack()
+	elif event.is_action_released("attack") and heavy:
+		heavy.release(&"key")
 	elif event.is_action_pressed("take"):
 		_take()
 	elif event.is_action_pressed("drink") and not orders.is_over():
@@ -147,9 +151,16 @@ func _stop() -> void:
 func _attack() -> void:
 	if orders.hero().health.is_dead() or _open():
 		return
-	var target := pick(orders.targets().filter(_can_choose), orders.hero().position, hero.looks())
+	if heavy and heavy.press(&"key", _chosen):
+		return
+	var target := _chosen()
 	if target:
 		orders.attack(target.id)
+
+
+## The enemy an attack goes to now, or null.
+func _chosen() -> SimActor:
+	return pick(orders.targets().filter(_can_choose), orders.hero().position, hero.looks())
 
 
 ## Whether the hero sees it, and it is on the screen or close.

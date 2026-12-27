@@ -21,6 +21,8 @@ const TAP_RADIUS := 1.5
 @export var orders: HeroOrders
 ## With walls on the screen, a tap on one must not reach the floor behind it.
 @export var floor_view: FloorView
+## Holds a press that stays on an enemy. Without it the press attacks at once.
+@export var heavy: HeroHeavy
 
 var _held := false
 var _following := false
@@ -42,6 +44,8 @@ func handle(event: InputEvent) -> void:
 	var button := event as InputEventMouseButton
 	var motion := event as InputEventMouseMotion
 	if button and button.button_index == MOUSE_BUTTON_LEFT:
+		if not button.pressed and heavy:
+			heavy.release(&"pointer")
 		if orders.is_over():
 			release()
 			return
@@ -82,7 +86,7 @@ func _attack(at: Vector2) -> bool:
 		if distance <= best:
 			closest = target
 			best = distance
-	if closest:
+	if closest and not (heavy and heavy.press(&"pointer", _bound(closest.id))):
 		orders.attack(closest.id)
 	return closest != null
 
@@ -113,6 +117,11 @@ func _open(at: Vector2) -> bool:
 	if closest:
 		orders.open(closest.id)
 	return closest != null
+
+
+## Gives the actor of this id, as long as the run is the same.
+func _bound(actor_id: int) -> Callable:
+	return orders.world.simulation.actor.bind(actor_id)
 
 
 ## The camera is orthographic: one meter is as many pixels everywhere.

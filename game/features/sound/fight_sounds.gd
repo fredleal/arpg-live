@@ -10,7 +10,11 @@ const KIND_OF: Dictionary[SimEvent.Kind, SoundMaker.Kind] = {
 	SimEvent.Kind.PREPARE: SoundMaker.Kind.PREPARE,
 	SimEvent.Kind.DEATH: SoundMaker.Kind.DEATH,
 	SimEvent.Kind.HEAL: SoundMaker.Kind.HEAL,
+	SimEvent.Kind.HEAVY_RAISE: SoundMaker.Kind.HEAVY_RAISE,
+	SimEvent.Kind.HEAVY_READY: SoundMaker.Kind.HEAVY_READY,
 }
+## These use the player of the heal, so that they never add up with it nor cut off a warning.
+const ON_THE_HEAL_VOICE: Array = [SoundMaker.Kind.HEAVY_RAISE, SoundMaker.Kind.HEAVY_READY]
 ## By `Reaction.Effect`.
 const KIND_OF_REACTION: Array[SoundMaker.Kind] = [
 	SoundMaker.Kind.FREEZE,
@@ -103,12 +107,13 @@ static func loudness(count: int) -> float:
 	return minf(0.0, ALONE_DB + PER_MORE_DB * (count - 1))
 
 
-## `ON_THE_HIT_VOICE` comes after the hit in `SoundMaker.Kind`, so its player is there.
+## The shared ones come after the owner of their player in `SoundMaker.Kind`, so it is there.
 func _make_voices() -> void:
 	for kind: SoundMaker.Kind in SoundMaker.Kind.values():
 		_streams[kind] = SoundMaker.make(kind)
-		if kind in ON_THE_HIT_VOICE:
-			_voices[kind] = _voices[SoundMaker.Kind.HIT]
+		if kind in ON_THE_HIT_VOICE or kind in ON_THE_HEAL_VOICE:
+			var on_hit := kind in ON_THE_HIT_VOICE
+			_voices[kind] = _voices[SoundMaker.Kind.HIT if on_hit else SoundMaker.Kind.HEAL]
 			continue
 		var player := AudioStreamPlayer.new()
 		player.stream = _streams[kind]

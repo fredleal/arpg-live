@@ -19,6 +19,7 @@ const OPTIONAL_KEYS: Array[String] = [
 	"dash",
 	"blow",
 	"quick",
+	"heavy",
 	"abilities",
 	"side",
 	"seeks",
@@ -37,6 +38,8 @@ const ATTACK_OPTIONAL: Array[String] = [
 	"burst_radius",
 	"line_width",
 	"push",
+	"push_health",
+	"hold_ticks",
 	"walk_percent",
 	"walk_ticks",
 	"step"
@@ -115,13 +118,6 @@ static func _read_shape(
 	AbilityData.read_shape(attack, data, where, name, check)
 
 
-static func _check_directions(attack: AttackStats, where: String, check: DataCheck) -> void:
-	if attack.directions > 0 and ArrowRules.AROUND.size() % attack.directions != 0:
-		check.fail(where, "'directions' must be 0, 1, 2, 4 or 8")
-	if attack.directions > 1 and (attack.arrow_speed <= 0.0 or attack.prepare_ticks <= 0):
-		check.fail(where, "'directions' above 1 needs 'arrow_speed' and 'prepare_ticks'")
-
-
 ## A `prey` of 0 means that the actor hunts nobody.
 static func write(stats: ActorStats, position: Vector2, prey: int) -> Dictionary:
 	var data := {
@@ -164,6 +160,8 @@ static func _write_extras(stats: ActorStats, data: Dictionary) -> void:
 		data["blow"] = attack_data(stats.blow)
 	if stats.quick != null:
 		data["quick"] = attack_data(stats.quick)
+	if stats.heavy != null:
+		data["heavy"] = attack_data(stats.heavy)
 	if not AbilityData.named(stats).is_empty():
 		data["abilities"] = AbilityData.named(stats)
 

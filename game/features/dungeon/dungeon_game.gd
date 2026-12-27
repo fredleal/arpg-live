@@ -101,6 +101,7 @@ func _set_up_menu(query: String) -> void:
 	# A press held since before the pause is over.
 	_menu.closed.connect(_pointer.release)
 	_menu.closed.connect(_action.release)
+	_menu.closed.connect(($Heavy as HeroHeavy).release)
 	_keeper.chosen.connect(_on_kept_run)
 	_keeper.offer(_menu)
 	var first := LinkQuestion.first_screen(query, _menu.offers_kept_run)
@@ -112,6 +113,7 @@ func _on_kept_run(kept: KeptRun) -> void:
 	_progress = DungeonProgress.resume(kept.seed_value, kept.chosen, kept.worn, save_path)
 	_descent = DungeonDescent.new(kept.seed_value)
 	_show_floor(_keeper.go_on(_descent, kept))
+	($Heavy as HeroHeavy).drop_left_over()
 	_class = _descent.hero_class
 	_minimap.remember(kept.places)
 
