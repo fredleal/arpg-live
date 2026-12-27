@@ -31,10 +31,15 @@ var _playback_ticks := 0
 var _ticks_past_end := 0
 ## The part of a tick that the frames so far have not reached.
 var _due := 0.0
+## Seconds for which the physics frames still do not advance the run (`hold`).
+var _held := 0.0
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	if paused:
+		return
+	if _held > 0.0:
+		_held -= delta
 		return
 	_due += speed
 	while _due >= 1.0:
@@ -50,7 +55,17 @@ func start(bounds: Rect2, seed_value: int = 0) -> void:
 	_playback = null
 	_ticks_past_end = 0
 	_due = 0.0
+	_held = 0.0
 	history.clear()
+
+
+## The run waits this long, in seconds, and then goes on by itself. `paused` is not touched.
+func hold(seconds: float) -> void:
+	_held = maxf(_held, seconds)
+
+
+func is_held() -> bool:
+	return _held > 0.0
 
 
 ## Goes on with a run that was begun before (`Snapshot`).

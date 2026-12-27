@@ -36,7 +36,8 @@ save.save_file()
 ```
 
 Options in use: `camera_shake` (true or false; without it, the reduced motion setting of the browser decides);
-`hints_done` (which hints of the first run are over, one bit each, `HintMemory`; 0 shows all again).
+`hints_done` (which hints of the first run are over, one bit each, `HintMemory`; 0 shows all again);
+`wide_tip_done` (true once the player was told that the game can be played wide, `TurnGuard`).
 
 A file that cannot be read, is larger than 1 MB or has a newer version is renamed to
 `player.json.<number>.old`, and the game starts with empty data. A save is written to `player.json.new`

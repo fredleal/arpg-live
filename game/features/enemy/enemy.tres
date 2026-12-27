@@ -9,10 +9,12 @@ script = ExtResource("2_attack")
 damage = 12
 reach = 1.5
 cooldown_ticks = 60
+prepare_ticks = 30
+recover_ticks = 30
 
 [resource]
 script = ExtResource("1_actor")
-speed = 4.0
+speed = 3.4
 max_health = 30
 detection = 8.0
 body_radius = 0.4

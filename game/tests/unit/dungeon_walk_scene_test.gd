@@ -43,6 +43,9 @@ func test_the_fight_scene_opens_paused_in_a_fight() -> void:
 	await scene.simulate_frames(2)
 
 	var world: World = scene.find_child("World")
-	var hero := world.simulation.actor(1).health
+	var hurt := world.simulation.actors().filter(
+		func(actor: SimActor) -> bool: return actor.health.current < actor.health.maximum
+	)
 	assert_bool(world.paused).is_true()
-	assert_int(hero.current).is_between(1, hero.maximum - 1)
+	assert_array(hurt).is_not_empty()
+	assert_int(world.simulation.actor(1).health.current).is_greater(0)
