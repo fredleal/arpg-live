@@ -1,0 +1,72 @@
+{
+	"name": "A hero that walks to the side of an announced arrow is not hit",
+	"seed": 1,
+	"bounds": [
+		-10,
+		-10,
+		20,
+		20
+	],
+	"ticks": 90,
+	"actors": [
+		{
+			"position": [
+				6,
+				0
+			],
+			"speed": 4,
+			"max_health": 100,
+			"detection": 0,
+			"attack": {
+				"damage": 0,
+				"reach": 0,
+				"cooldown_ticks": 0
+			}
+		},
+		{
+			"position": [
+				0,
+				0
+			],
+			"speed": 2.5,
+			"max_health": 20,
+			"detection": 20,
+			"hunts": 1,
+			"attack": {
+				"damage": 15,
+				"reach": 9,
+				"cooldown_ticks": 90,
+				"prepare_ticks": 36,
+				"arrow_speed": 13,
+				"locks_aim": true
+			}
+		}
+	],
+	"commands": [
+		{
+			"tick": 2,
+			"actor": 1,
+			"move": [
+				6,
+				6
+			]
+		}
+	],
+	"expect": [
+		{
+			"tick": 1,
+			"events": [
+				{
+					"kind": "prepare",
+					"actor": 2,
+					"target": 1
+				}
+			]
+		},
+		{
+			"tick": 90,
+			"actor": 1,
+			"health": 100
+		}
+	]
+}
