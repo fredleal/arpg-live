@@ -1,0 +1,88 @@
+{
+ "name": "Rolling gives the charge up",
+ "seed": 1,
+ "bounds": [
+  -10,
+  -10,
+  20,
+  20
+ ],
+ "ticks": 60,
+ "actors": [
+  {
+   "position": [
+    0,
+    0
+   ],
+   "speed": 6,
+   "max_health": 100,
+   "detection": 0,
+   "side": 1,
+   "attack": {
+    "damage": 14,
+    "reach": 2,
+    "cooldown_ticks": 30
+   },
+   "heavy": {
+    "damage": 42,
+    "reach": 6,
+    "cooldown_ticks": 30,
+    "hold_ticks": 36,
+    "walk_percent": 60,
+    "line_width": 1.5,
+    "push": 1.5,
+    "push_health": 60
+   },
+   "dash": {
+    "distance": 3,
+    "ticks": 12,
+    "cooldown_ticks": 60
+   }
+  },
+  {
+   "position": [
+    1,
+    0
+   ],
+   "speed": 0,
+   "max_health": 100,
+   "detection": 0,
+   "side": 2,
+   "attack": {
+    "damage": 0,
+    "reach": 0,
+    "cooldown_ticks": 0
+   }
+  }
+ ],
+ "commands": [
+  {
+   "tick": 1,
+   "actor": 1,
+   "heavy": true
+  },
+  {
+   "tick": 40,
+   "actor": 1,
+   "dash": [
+    0,
+    1
+   ]
+  },
+  {
+   "tick": 60,
+   "actor": 1,
+   "heavy": [
+    1,
+    0
+   ]
+  }
+ ],
+ "expect": [
+  {
+   "tick": 60,
+   "actor": 2,
+   "health": 100
+  }
+ ]
+}

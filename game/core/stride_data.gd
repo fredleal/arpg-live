@@ -12,8 +12,8 @@ static func read_into(
 	attack.step = check.number(data, "step", where)
 	if attack.walk_percent > 100:
 		check.fail(where, "'walk_percent' must be at most 100")
-	if attack.walk_percent > 0 and name not in ["attack", "blow"]:
-		check.fail(where, "'walk_percent' is only in 'attack' and 'blow'")
+	if attack.walk_percent > 0 and name not in ["attack", "blow", "heavy"]:
+		check.fail(where, "'walk_percent' is only in 'attack', 'blow' and 'heavy'")
 	var walks := name == "attack" and attack.walk_percent > 0
 	if walks and attack.prepare_ticks > 0:
 		check.fail(where, "an 'attack' with 'walk_percent' has no 'prepare_ticks'")

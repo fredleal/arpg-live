@@ -104,6 +104,8 @@ arrow <id> <x> <y> <end x> <end y>
 - After those, `blow <id> <strike tick> <ready tick>` for each blow all around that is being prepared or cooling
   down, in order of actor: the tick it lands, 0 once it has, and the first on which a new one is allowed.
   Right after it, `spell <id> <x> <y>` while that blow is a spell being cast: where it lands, in millimeters.
+- With the `quick` and `blow` lines of each actor, after them, `heavy <id> <raised tick> <ready tick>` for each
+  charged attack that is held or cooling down.
 - With the `quick` and `blow` lines of each actor, after them, `ready <id> <name> <ready tick>` for each other ability
   on command that is cooling down (ADR 0059).
 - After those, for each living actor, in order of actor, what of this has not run out: `mark <id> <element> <tick>`,

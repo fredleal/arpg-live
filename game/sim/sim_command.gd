@@ -79,6 +79,16 @@ static func quick(actor_id: int) -> SimCommand:
 	return use(actor_id, "quick")
 
 
+## Raises the weapon of the charged attack (`HeavyRules`).
+static func heavy(actor_id: int) -> SimCommand:
+	return use(actor_id, "heavy")
+
+
+## Lets it go toward `way`, or toward the nearest enemy when `way` is zero.
+static func let_go(actor_id: int, way: Vector2) -> SimCommand:
+	return use_at(actor_id, "heavy", way)
+
+
 static func choose(actor_id: int, card: int) -> SimCommand:
 	var command := SimCommand.new()
 	command.kind = Kind.CHOOSE

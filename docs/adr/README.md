@@ -62,5 +62,6 @@
 | [0059](0059-abilities-on-command.md) | Abilities on command are part of the list | Accepted |
 | [0058](0058-attack-on-the-move.md) | The hero attacks while it walks | Accepted |
 | [0060](0060-class-weapons.md) | A worn weapon can carry its own basic attack | Accepted |
+| [0060](0060-charged-attack.md) | Holding the basic attack makes a charged one | Accepted |
 
 New ADRs copy the structure of an existing one: Status, Date, Context, Decision, Alternatives considered, Rationale.
