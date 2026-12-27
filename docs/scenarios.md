@@ -144,8 +144,8 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
     - It hits at once, with a `quick` event and then the `hit` events. It finishes marks as a blow does and leaves
       none. It has its own cooldown, from the command, and `dash`, `blow`, `frozen`, `shocked` and `blind` keep the
       actor from it as from a blow.
-    - `push` then moves whoever it hit straight away, as far as walls allow. A boss (with `volley`), a running
-      charger and a dashing enemy stay.
+    - `push` then moves whoever it hit straight away, as far as walls allow. A boss (with `volley`), a charger
+      that aims or runs and a dashing enemy stay.
   - An attack with `arrow_speed` may have `burst_radius` (meters): its arrow bursts where it stops (on an actor, at a
     wall or edge, or at the end of its flight), with a `burst` event, and then hits every enemy within that radius that
     no wall hides.

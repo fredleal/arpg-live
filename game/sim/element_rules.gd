@@ -12,16 +12,23 @@ static func mark(simulation: Simulation, target: SimActor, element: ElementState
 	target.elements.mark_until = simulation.tick_count + simulation.reactions.mark_ticks
 
 
-## Uses up the mark of `target` for a finisher of `element`, and returns their reaction, or null.
-static func take_mark(
+## The reaction that a finisher of `element` would set off on the mark of `target`, or null.
+static func reaction_to(
 	simulation: Simulation, target: SimActor, element: ElementState.Element
 ) -> Reaction:
 	var state := target.elements
 	if simulation.reactions == null or simulation.tick_count >= state.mark_until:
 		return null
-	var found := simulation.reactions.find(state.mark, element)
+	return simulation.reactions.find(state.mark, element)
+
+
+## Uses up the mark of `target` for a finisher of `element`, and returns their reaction, or null.
+static func take_mark(
+	simulation: Simulation, target: SimActor, element: ElementState.Element
+) -> Reaction:
+	var found := reaction_to(simulation, target, element)
 	if found != null:
-		state.mark_until = 0
+		target.elements.mark_until = 0
 	return found
 
 

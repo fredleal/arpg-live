@@ -67,7 +67,4 @@ func _spell(simulation: Simulation, hero: SimActor) -> SimCommand:
 
 
 static func _finishes(each: SimActor, simulation: Simulation, hero: SimActor) -> bool:
-	var state := each.elements
-	if simulation.tick_count >= state.mark_until:
-		return false
-	return simulation.reactions.find(state.mark, hero.stats.blow.element) != null
+	return QuickRules.finishes(each, simulation, hero.stats.blow)

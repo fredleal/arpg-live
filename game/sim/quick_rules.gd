@@ -35,10 +35,7 @@ static func aim(simulation: Simulation, striker: SimActor) -> Vector2:
 
 ## Whether a finisher of `used` sets off a reaction on the mark of `target`.
 static func finishes(target: SimActor, simulation: Simulation, used: AttackStats) -> bool:
-	var state := target.elements
-	if simulation.reactions == null or simulation.tick_count >= state.mark_until:
-		return false
-	return simulation.reactions.find(state.mark, used.element) != null
+	return ElementRules.reaction_to(simulation, target, used.element) != null
 
 
 ## The enemies it hits toward `way`, which has length 1: those in the arc, or in the line.
@@ -55,11 +52,13 @@ static func reached(simulation: Simulation, striker: SimActor, way: Vector2) -> 
 	)
 
 
-## Straight away from the striker. A boss stays where it is, and so does one that runs or dashes.
+## Straight away from the striker. A boss stays where it is, and so does one that dashes, and a
+## charger that aims or runs: its lane was checked for walls from where it stands.
 static func _push(
 	simulation: Simulation, striker: SimActor, target: SimActor, meters: float
 ) -> void:
-	var held_fast := target.stats.volley != null or ChargerRules.runs(target)
+	var aims := target.charge != null and target.charge.phase == Charge.Phase.AIM
+	var held_fast := target.stats.volley != null or aims or ChargerRules.runs(target)
 	if held_fast or target.health.is_dead() or target.is_dashing(simulation.tick_count):
 		return
 	var way := ArrowRules.toward(striker.position, target.position)
