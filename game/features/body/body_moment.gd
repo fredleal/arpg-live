@@ -17,3 +17,12 @@ var toward := Vector3.FORWARD
 var away := Vector3.BACK
 ## Which way the body looks, as an angle around the vertical. At 0 the front is -Z.
 var facing := 0.0
+
+
+## How far the weapon of `actor` is drawn back at `tick`: for a prepared attack, or for a charged
+## one that is held, which a tap does not show yet.
+static func wind_up_of(actor: SimActor, tick: int) -> float:
+	if actor.preparing != 0:
+		var left := actor.strike_tick - tick
+		return clampf(1.0 - float(left) / actor.attack.prepare_ticks, 0.0, 1.0)
+	return HeavyRules.shown_share(actor, tick)

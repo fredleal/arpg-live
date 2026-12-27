@@ -80,13 +80,9 @@ static func _white_copy(own: StandardMaterial3D) -> StandardMaterial3D:
 
 
 static func _white_palette(own: GradientTexture1D, tint: Color) -> GradientTexture1D:
-	var palette: GradientTexture1D = own.duplicate()
-	palette.gradient = own.gradient.duplicate()
 	var colors := Array(own.gradient.colors)
-	palette.gradient.colors = PackedColorArray(
-		colors.map(func(color: Color) -> Color: return _whitened(color * tint))
-	)
-	return palette
+	var white := colors.map(func(color: Color) -> Color: return _whitened(color * tint))
+	return Palette.recolored(own, PackedColorArray(white))
 
 
 static func _whitened(color: Color) -> Color:
