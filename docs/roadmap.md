@@ -11,8 +11,8 @@ estimates, reviewed at each weekly retro.
 | M3 MVP | Started early, Dec 25 (planned Feb 9 – Mar 8) | Boss, loot, versioned save, golden image, performance lane | A full run is playable; the whole pipeline is live |
 | M4 Portfolio | Mar 9 – Mar 29 | Site with devlog, README case study, agent metrics, demo video | The project can be shown in a 10-minute interview |
 
-Already in the game from M3: the boss, loot, the save of the player and golden images. Still missing: a check
-that stops a slower game (#226), three floors (#219) and numbers that make a fair run (#220).
+Already in the game from M3: the boss, loot, the save of the player, a run that goes on after the page is closed, three
+floors, numbers that aim at a fair run, golden images and a check that stops a slower game.
 
 Still open from the finished milestones: the Discord notifications (M0) and the subscription decision (M1, ADR 0006).
 
@@ -20,8 +20,11 @@ Still open from the finished milestones: the Discord notifications (M0) and the 
 
 Fred chose a direction on Dec 25, 2026: a dungeon with hordes and a companion that fights by itself
 (`docs/game-design.md`). First the rules lose what locks them to one hero against everyone (#256 to #260). Then a
-prototype in a test scene (#261 to #265) answers whether the idea is fun. A base, expeditions and more items wait for
-that answer.
+prototype in a test scene (#261 to #265) answers whether the idea is fun.
+
+Fred played it on Dec 26 and 27. The parts work, the fight is not fun yet: damage could not be avoided by walking, and
+too much time went by waiting. #310 to #313 brought rooms, weapons and a second ability; #314 to #316 and the pace of
+the fight come next. A base, expeditions and more items still wait.
 
 ## Out of scope for the MVP
 

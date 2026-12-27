@@ -67,9 +67,11 @@ The lesson so far: what an agent can get wrong should be caught by a check, not 
 
 ## What you can play
 
-Fight through a dungeon made from a number, the seed, to the boss that guards the exit. Click or tap the floor to
-walk and an enemy to attack it; a keyboard or a gamepad works too. Dash, strike all around, drink potions, open
-chests and wear what enemies drop. Choose a seed on the title, or add `?seed=7` to the address.
+Fight through three floors made from a number, the seed, to the boss that guards the last exit. Click or tap the floor
+to walk and an enemy to attack it; a keyboard or a gamepad works too. Dash, strike all around, drink potions, open
+chests and wear what enemies drop. Close the page and go on later. Choose a seed on the title, or add `?seed=7` to the
+address. The prototype of the next idea, a companion that fights beside you, is at
+[`?scene=companion`](https://arpg-live-staging.vercel.app/?scene=companion).
 [`?scene=start`](https://arpg-live-staging.vercel.app/?scene=start) lists the test scenes.
 
 ## Open it in Godot
