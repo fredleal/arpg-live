@@ -84,6 +84,7 @@ static func _event_text(event: SimEvent) -> String:
 		SimEvent.Kind.DEATH: "died",
 		SimEvent.Kind.BLOW: "struck all around",
 		SimEvent.Kind.QUICK: "used the quick ability",
+		SimEvent.Kind.FULL: "filled a skill",
 		SimEvent.Kind.STUN: "ran into a wall and is stunned",
 		SimEvent.Kind.BURST: "shot what burst",
 	}

@@ -30,6 +30,7 @@
 [ext_resource type="PackedScene" path="res://features/heavy/heavy.tscn" id="35_heavy"]
 
 [ext_resource type="PackedScene" path="res://features/potion/potion_button.tscn" id="26_potion"]
+[ext_resource type="PackedScene" path="res://features/skill/skill_bar.tscn" id="34_skills"]
 
 [ext_resource type="PackedScene" path="res://features/hints/hints.tscn" id="32_hints"]
 
@@ -65,7 +66,7 @@ script = ExtResource("11_bodies")
 [node name="ExitMarker" parent="." node_paths=PackedStringArray("camera", "avoid") instance=ExtResource("12_exit")]
 process_mode = 3
 camera = NodePath("../IsoCamera")
-avoid = [NodePath("../Hud/Shake"), NodePath("../Minimap/Box"), NodePath("../Dash/Layer/Button"), NodePath("../PotionButton/Drink"), NodePath("../Blow/Layer/Button"), NodePath("../Quick/Layer/Button")]
+avoid = [NodePath("../Hud/Shake"), NodePath("../Minimap/Box"), NodePath("../Dash/Layer/Button"), NodePath("../PotionButton/Drink"), NodePath("../Blow/Layer/Button"), NodePath("../Quick/Layer/Button"), NodePath("../Skills/Skill1"), NodePath("../Skills/Skill2"), NodePath("../Skills/Skill3"), NodePath("../Skills/Skill4")]
 
 [node name="HeroOrders" type="Node" parent="."]
 script = ExtResource("8_orders")
@@ -163,6 +164,9 @@ hero = NodePath("../Hero")
 [node name="Blow" parent="." node_paths=PackedStringArray("orders") instance=ExtResource("31_blow")]
 orders = NodePath("../HeroOrders")
 
+[node name="Skills" parent="." node_paths=PackedStringArray("orders") instance=ExtResource("34_skills")]
+orders = NodePath("../HeroOrders")
+
 [node name="Quick" parent="." node_paths=PackedStringArray("orders") instance=ExtResource("34_quick")]
 orders = NodePath("../HeroOrders")
 
@@ -175,7 +179,7 @@ action = NodePath("../ActionMove")
 [node name="Hints" parent="." node_paths=PackedStringArray("orders", "camera", "avoid") instance=ExtResource("32_hints")]
 orders = NodePath("../HeroOrders")
 camera = NodePath("../IsoCamera")
-avoid = [NodePath("../Menu/Pause"), NodePath("../FightSounds/Buttons/Sound"), NodePath("../Hud/Shake"), NodePath("../Hud/HeroHealth"), NodePath("../Hud/EnemyHealth"), NodePath("../Hud/Seed"), NodePath("../Hud/Floor"), NodePath("../LootView/Hud/Panel"), NodePath("../Minimap/Box"), NodePath("../Dash/Layer/Button"), NodePath("../Blow/Layer/Button"), NodePath("../Quick/Layer/Button"), NodePath("../PotionButton/Drink"), NodePath("../ExitMarker/Layer/Sign"), NodePath("../TurnGuard/Tip")]
+avoid = [NodePath("../Menu/Pause"), NodePath("../FightSounds/Buttons/Sound"), NodePath("../Hud/Shake"), NodePath("../Hud/HeroHealth"), NodePath("../Hud/EnemyHealth"), NodePath("../Hud/Seed"), NodePath("../Hud/Floor"), NodePath("../LootView/Hud/Panel"), NodePath("../Minimap/Box"), NodePath("../Dash/Layer/Button"), NodePath("../Blow/Layer/Button"), NodePath("../Quick/Layer/Button"), NodePath("../Skills/Skill1"), NodePath("../Skills/Skill2"), NodePath("../Skills/Skill3"), NodePath("../Skills/Skill4"), NodePath("../PotionButton/Drink"), NodePath("../ExitMarker/Layer/Sign"), NodePath("../TurnGuard/Tip")]
 
 [node name="TurnGuard" parent="." node_paths=PackedStringArray("world", "orders", "pointer") instance=ExtResource("34_turn")]
 world = NodePath("../World")

@@ -12,27 +12,60 @@ static func read_into(stats: ActorStats, data: Dictionary, where: String, check:
 	if data.has("heavy"):
 		stats.heavy = read_heavy(data["heavy"], where, check)
 	if data.has("abilities"):
-		_read_named(stats, check.list(data, "abilities", where), where, check)
+		var named := check.list(data, "abilities", where)
+		stats.abilities = stats.abilities + _found(named, where, check)
+	if data.has("skills"):
+		stats.skills.assign(_found(check.list(data, "skills", where), where, check))
+	stats.hit_refund_ticks = check.integer(data, "hit_refund_ticks", where)
+	check.at_least(data, "hit_refund_ticks", 0, where)
 
 
-static func _read_named(stats: ActorStats, names: Array, where: String, check: DataCheck) -> void:
-	var abilities := stats.abilities.duplicate()
+static func _found(names: Array, where: String, check: DataCheck) -> Array[Ability]:
+	var abilities: Array[Ability] = []
 	for name: Variant in names:
 		var found := AbilityBook.find(str(name))
 		if found == null:
 			check.fail(where, "no ability is named '%s'" % name)
 		else:
 			abilities.append(found)
-	stats.abilities = abilities
+	return abilities
 
 
 ## The names of those that have no key of their own.
 static func named(stats: ActorStats) -> Array:
 	var found: Array = []
 	for each: CommandAbility in stats.commands():
-		if not CommandRules.MISSING.has(each.command_name()):
+		if not (CommandRules.MISSING.has(each.command_name()) or each in stats.skills):
 			found.append(each.command_name())
 	return found
+
+
+## The other abilities and the skills of the bar by name, and what hits give back to these. Left out
+## without any.
+static func write_named(stats: ActorStats, data: Dictionary) -> void:
+	if not named(stats).is_empty():
+		data["abilities"] = named(stats)
+	if not stats.skills.is_empty():
+		data["skills"] = stats.skills.map(
+			func(each: CommandAbility) -> String: return each.command_name()
+		)
+	if stats.hit_refund_ticks > 0:
+		data["hit_refund_ticks"] = stats.hit_refund_ticks
+
+
+## The locks and the charge that an actor starts a run with. Left out when all open and empty.
+static func write_state(actor: SimActor, data: Dictionary) -> void:
+	if actor.open_skills < actor.stats.skills.size():
+		data["open_skills"] = actor.open_skills
+	if actor.filled > 0:
+		data["filled"] = actor.filled
+
+
+static func read_state(actor: SimActor, data: Dictionary, where: String, check: DataCheck) -> void:
+	for key: String in ["open_skills", "filled"]:
+		if data.has(key):
+			actor.set(key, check.integer(data, key, where))
+			check.at_least(data, key, 0, where)
 
 
 ## A blow is an attack that only hits: it has no target to aim an arrow or a heal at.

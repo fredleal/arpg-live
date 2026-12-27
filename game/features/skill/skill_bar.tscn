@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://features/skill/hero_skills.gd" id="1_skills"]
+[ext_resource type="PackedScene" path="res://features/skill/skill_button.tscn" id="2_button"]
+
+[node name="Skills" type="CanvasLayer"]
+script = ExtResource("1_skills")
+
+[node name="Skill1" parent="." instance=ExtResource("2_button")]
+offset_left = -332.0
+offset_top = -372.0
+offset_right = -232.0
+offset_bottom = -272.0
+
+[node name="Skill2" parent="." instance=ExtResource("2_button")]
+offset_left = -332.0
+offset_top = -484.0
+offset_right = -232.0
+offset_bottom = -384.0
+
+[node name="Skill3" parent="." instance=ExtResource("2_button")]
+offset_left = -444.0
+offset_top = -392.0
+offset_right = -344.0
+offset_bottom = -292.0
+
+[node name="Skill4" parent="." instance=ExtResource("2_button")]
+offset_left = -444.0
+offset_top = -504.0
+offset_right = -344.0
+offset_bottom = -404.0

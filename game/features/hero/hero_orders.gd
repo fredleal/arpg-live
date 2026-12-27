@@ -60,6 +60,11 @@ func quick() -> void:
 	world.send(SimCommand.quick(actor_id))
 
 
+## The skill in `slot` of the bar, from 1. What the hero was doing goes on.
+func skill(slot: int) -> void:
+	world.send(SimCommand.skill_at(actor_id, slot))
+
+
 ## Raises the weapon of the charged attack. Not counted in `given`: a held direction goes on.
 func raise() -> void:
 	world.send(SimCommand.heavy(actor_id))
