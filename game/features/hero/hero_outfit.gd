@@ -107,7 +107,7 @@ func _mark(rarity: int) -> void:
 	mark.position = look.mark_at
 	mark.visible = rarity > 0
 	if rarity > 0:
-		mark.mesh = MARKS[mini(rarity, MARKS.size()) - 1]
+		_change(mark, MARKS[mini(rarity, MARKS.size()) - 1])
 
 
 static func _tint(body: Mesh, color: Color) -> Mesh:
@@ -115,12 +115,9 @@ static func _tint(body: Mesh, color: Color) -> Mesh:
 	if not _tinted.has(key):
 		var copy: PrimitiveMesh = body.duplicate()
 		var material: StandardMaterial3D = copy.material.duplicate()
-		var palette: GradientTexture1D = material.albedo_texture.duplicate()
-		palette.gradient = palette.gradient.duplicate()
-		var colors := palette.gradient.colors.duplicate()
+		var colors: PackedColorArray = material.albedo_texture.gradient.colors.duplicate()
 		colors[CLOTHES] = color
-		palette.gradient.colors = colors
-		material.albedo_texture = palette
+		material.albedo_texture = Palette.recolored(material.albedo_texture, colors)
 		copy.material = material
 		_tinted[key] = copy
 	return _tinted[key]

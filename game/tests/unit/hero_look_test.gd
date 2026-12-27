@@ -177,3 +177,20 @@ func test_in_the_classes_scene_every_attacker_looks_at_its_target() -> void:
 		var way := actor.position.direction_to(target)
 		assert_vector(hero.looks()).is_equal_approx(way, Vector2.ONE * 0.01)
 	assert_int(attackers).is_equal(3)
+
+
+func test_a_rarer_weapon_found_during_a_flash_keeps_the_color_of_its_mark() -> void:
+	var outfit := HeroOutfit.new(_hero, ARCHER)
+	var actor := _world.simulation.actor(_id)
+	actor.wear(_rarity(RUSTY, 1))
+	outfit.wear(actor)
+	var mark: MeshInstance3D = outfit.pose.get_node(ARCHER.weapon_arm + "/Mark")
+
+	# As while the hero is hit: the flash is on before and after the weapon is put in the hand.
+	outfit.pose.flash.show_on(outfit.pose, 0)
+	actor.wear(_rarity(RUSTY, 2))
+	outfit.wear(actor)
+	outfit.pose.flash.show_on(outfit.pose, 1)
+	outfit.pose.flash.show_on(outfit.pose, -1)
+
+	assert_object(mark.get_surface_override_material(0)).is_null()
