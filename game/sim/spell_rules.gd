@@ -1,0 +1,52 @@
+class_name SpellRules
+extends RefCounted
+## The spell and the burst of a ranged weapon (ADR 0054). A strong attack with a `burst_radius` is
+## a spell: a blow that lands where it was aimed, up to its reach, and not around the striker.
+
+
+static func is_spell(used: AttackStats) -> bool:
+	return used != null and used.burst_radius > 0.0
+
+
+## Where the spell of this command goes: its aim, or the best group. `Vector2.INF` when there is
+## no enemy to choose, or a wall hides the aim.
+static func aim(simulation: Simulation, striker: SimActor, command: SimCommand) -> Vector2:
+	if not command.aimed:
+		return best_point(simulation, striker, striker.stats.blow)
+	var reach := striker.reach(striker.stats.blow)
+	var way := (command.point - striker.position).limit_length(reach)
+	var point := simulation.inside_bounds(striker.position + way)
+	return point if simulation.sees(striker.position, point) else Vector2.INF
+
+
+## The place of the enemy within reach of `used` that has the most enemies within its burst
+## radius. Of equal ones the nearest. `Vector2.INF` when no enemy is in reach.
+static func best_point(simulation: Simulation, striker: SimActor, used: AttackStats) -> Vector2:
+	var best := Vector2.INF
+	var most := 0
+	var from := striker.position
+	for each: SimActor in BlowRules.enemies_near(simulation, striker, from, striker.reach(used)):
+		var count := group(simulation, striker, each.position, used).size()
+		var closer := from.distance_to(each.position) < from.distance_to(best)
+		if count > most or (count == most and closer):
+			best = each.position
+			most = count
+	return best
+
+
+## The enemies that `used` hurts when it bursts at `at`.
+static func group(
+	simulation: Simulation, striker: SimActor, at: Vector2, used: AttackStats
+) -> Array[SimActor]:
+	return BlowRules.enemies_near(simulation, striker, at, used.burst_radius)
+
+
+## An arrow with a burst radius stops at `at` and hurts every enemy around it.
+static func burst(simulation: Simulation, arrow: Arrow, at: Vector2) -> void:
+	var shooter := simulation.actor(arrow.shooter)
+	var event := SimEvent.new(SimEvent.Kind.BURST, shooter.id)
+	event.at = at
+	simulation.events.append(event)
+	for each: SimActor in group(simulation, shooter, at, arrow.attack):
+		if not each.is_dashing(simulation.tick_count):
+			StrikeRules.damage(simulation, shooter, each, arrow.attack)

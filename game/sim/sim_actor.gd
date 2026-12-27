@@ -52,10 +52,10 @@ var last_attack_tick: int
 var dash: Dash
 ## The tick the blow being prepared lands, or 0 when none is.
 var blow_strike: int
+var blow_at: Vector2  # Where the spell being cast lands (`SpellRules`).
 ## The first tick on which the next blow is allowed.
 var blow_ready: int
-## The attack it uses now. Only a boss and a healer change it.
-var attack: AttackStats
+var attack: AttackStats  # The one it uses now. Only a boss and a healer change it.
 ## The last attack it prepared, or null.
 var prepared: AttackStats
 ## Toward the target when the preparation began.

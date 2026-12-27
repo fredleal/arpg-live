@@ -22,7 +22,10 @@ func refresh() -> void:
 		_run = world.simulation
 		NodePool.free_all(_drawn)
 		_drawn.clear()
-	var arrows := world.simulation.arrows
+	# A bolt that bursts is drawn by `MagicView`.
+	var arrows := world.simulation.arrows.filter(
+		func(each: Arrow) -> bool: return each.attack.burst_radius <= 0.0
+	)
 	while _drawn.size() < arrows.size():
 		var node: Node3D = ARROW.instantiate()
 		_drawn.append(node)

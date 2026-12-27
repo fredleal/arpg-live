@@ -37,6 +37,8 @@ func _go_on(simulation: Simulation, hero: SimActor, danger: RobotDanger) -> Arra
 	if place != Vector2.INF:
 		return _walk_clear(hero, danger, place)
 	if not _eyes.enemies.is_empty():
+		if SpellRules.is_spell(hero.attack):
+			return _shoot(simulation, hero, danger)
 		return _fight(hero, danger)
 	var item := _better_item(hero)
 	if item != null:
@@ -50,6 +52,19 @@ func _walk_clear(hero: SimActor, danger: RobotDanger, to: Vector2) -> Array[SimC
 	if danger.is_safe(hero.position) and not danger.is_safe(ahead):
 		return _walk(hero, hero.position)
 	return _walk(hero, to)
+
+
+## With a bolt that bursts: keeps its distance and aims at the best group.
+func _shoot(simulation: Simulation, hero: SimActor, danger: RobotDanger) -> Array[SimCommand]:
+	var away := RobotRanged.step_back(simulation, hero, _eyes.enemies, danger)
+	if away != Vector2.INF:
+		return _walk(hero, away)
+	var target := RobotRanged.target(simulation, hero, null)
+	if target == null or not _eyes.enemies.has(target):
+		return _fight(hero, danger)
+	if hero.order == SimActor.Order.ATTACK and hero.order_target == target.id:
+		return []
+	return [SimCommand.attack(HERO, target.id)]
 
 
 ## Attacks the nearest enemy, but does not walk into a warning to get to it.

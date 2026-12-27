@@ -4,17 +4,19 @@ extends GdUnitTestSuite
 const SCENE := "res://tests/scenes/sword.tscn"
 const COMPANION_SCENE := "res://tests/scenes/companion.tscn"
 const SWORD: Weapon = preload("res://features/weapons/sword.tres")
+const STAFF: Weapon = preload("res://features/weapons/staff.tres")
 const HERO: ActorStats = preload("res://features/hero/hero.tres")
 ## Ticks within which a fight of the tests below is over.
 const LIMIT := 40 * Simulation.TICKS_PER_SECOND
 
 
-func test_the_sword_is_the_only_weapon_and_arms_an_actor() -> void:
+func test_the_weapons_are_the_staff_and_the_sword_which_arms_an_actor() -> void:
 	var stats: ActorStats = HERO.duplicate()
 
-	Weapons.all()[0].arm(stats)
+	SWORD.arm(stats)
 
-	assert_array(Weapons.all()).contains_exactly([SWORD])
+	assert_array(Weapons.all()).contains_exactly([STAFF, SWORD])
+	assert_int(stats.max_health).is_equal(HERO.max_health)
 	assert_object(stats.attack).is_same(SWORD.attack)
 	assert_object(stats.blow).is_same(SWORD.strong)
 
@@ -78,6 +80,9 @@ func test_the_test_scene_opens_on_a_swing_with_its_arc_in_view() -> void:
 
 func test_the_prototype_asks_for_the_weapon_only_with_more_than_one() -> void:
 	var game := scene_runner(COMPANION_SCENE).scene()
+	game.weapons = [SWORD] as Array[Weapon]
+	game.choose_weapon()
+	await get_tree().process_frame
 	assert_object(game.find_child("Sword", true, false)).is_null()
 	assert_object(game.find_child("Fairy", true, false)).is_not_null()
 

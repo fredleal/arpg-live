@@ -97,7 +97,7 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
   - `position`, `speed` (meters per second), `max_health` (whole number), `detection` (meters).
   - `attack`: `damage` (whole number), `reach` (meters), `cooldown_ticks` (whole number) and, optional,
     `prepare_ticks` (whole number, 0 without it), `arrow_speed` and `charge_speed` (meters per second, 0 without them)
-    and `stun_ticks` (whole number, 0 without it), `arc_degrees` (see below), and `element` (`"water"`, `"lightning"` or `"fire"`, none without
+    and `stun_ticks` (whole number, 0 without it), `arc_degrees` and `burst_radius` (see below), and `element` (`"water"`, `"lightning"` or `"fire"`, none without
     it, see "Elements").
   - An attack with `arc_degrees` (60, 90, 120, 180 or 240; 0, as without it, is none) hits everyone in an arc
     (ADR 0053): where it would hit its target, every enemy within `reach` and within half of the angle to either
@@ -130,6 +130,13 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
     - The next dash is allowed `cooldown_ticks` after the command of this one, and never while it lasts.
   - `blow` (optional): an attack that only hits, written as `attack`, without `arrow_speed`, `directions` and `arc_degrees`: what a
     `blow` command does (ADR 0041). Without it the actor cannot strike all around.
+    - With a `burst_radius` it is a spell (ADR 0054): it hits every enemy within that many meters of its aim that no
+      wall hides from there. The aim is that of the command, cut back to `reach`; behind a wall the command is ignored.
+      Without one it is the place of the enemy in `reach` with the most enemies around it, of equal ones the nearest.
+      With no enemy in reach the command is ignored.
+  - An attack with `arrow_speed` may have `burst_radius` (meters): its arrow bursts where it stops (on an actor, at a
+    wall or edge, or at the end of its flight), with a `burst` event, and then hits every enemy within that radius that
+    no wall hides.
     - The actor stands for `prepare_ticks`, keeping its order, and then every enemy in `reach` that no wall hides is
       hit once (no friend, see `side`), in the order of the actors: a `blow` event, then the `hit` events. A dashing enemy is missed.
     - The next blow is allowed `cooldown_ticks` after this one lands. A dash gives it up, at no cooldown.
@@ -196,7 +203,7 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
   of an actor. A position in a wall becomes the nearest point of the floor.
 - `developer` (optional, `true` or `false`, `false` without it): whether the simulation obeys developer commands.
 - `commands` (may be empty, or one packed string, see `docs/recordings.md`): `tick` (from 1), `actor`, and exactly one of `move` (`[x, y]`), `attack` (actor id),
-  `dash` (`[x, y]`, a direction of any length; `[0, 0]` is taken as `[1, 0]`), `blow` (`true`),
+  `dash` (`[x, y]`, a direction of any length; `[0, 0]` is taken as `[1, 0]`), `blow` (`true`, or `[x, y]` as the aim of a spell),
   `choose` (card number, see "Power-ups"),
   `take` (item id, see "Items"), `open` (chest id, see "Chests"), `drink` (`true`, see "Potions") or a developer command. Ids of actors that do not exist are allowed. Commands of the same tick apply in the order listed.
 
@@ -337,7 +344,7 @@ Cards are named by their place in `table`, from 1. Actor 1 is the hero, and its 
   - `offer`: the cards offered now, as their numbers in the order drawn; `[]` means none;
   - `floor`: all the items on the floor, as `{"item": <name>, "position": [x, y]}`, in the order they got there;
   - `events`: everything that happened in that tick, in order; `[]` means nothing. An event is
-    `{"kind": "blow", "actor"}`, `{"kind": "hit", "actor", "target", "damage"}`, `{"kind": "prepare", "actor", "target"}`,
+    `{"kind": "blow", "actor"}`, `{"kind": "burst", "actor"}`, `{"kind": "hit", "actor", "target", "damage"}`, `{"kind": "prepare", "actor", "target"}`,
     `{"kind": "heal", "actor", "target", "healing"}` (what the target really got back, above 0),
     `{"kind": "death", "actor"}`, `{"kind": "swing", "actor", "target"}`,
     `{"kind": "reaction", "actor", "target", "reaction"}` (the effect, such as `"freeze"`), `{"kind": "stun", "actor"}`, `{"kind": "swap", "actor", "target"}` or

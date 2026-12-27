@@ -27,7 +27,8 @@ const ATTACK_OPTIONAL: Array[String] = [
 	"charge_speed",
 	"stun_ticks",
 	"element",
-	"arc_degrees"
+	"arc_degrees",
+	"burst_radius",
 ]
 
 
@@ -84,10 +85,13 @@ static func read_attack(
 	attack.healing = check.integer(data, "healing", where)
 	_read_charge(attack, data, where, check)
 	ArcData.read_into(attack, data, where, check)
+	attack.burst_radius = check.number(data, "burst_radius", where)
 	attack.element = ReactionData.read_element(data, where, check)
 	for key: String in data:
 		check.at_least(data, key, 0, where)
 	_check_directions(attack, where, check)
+	if name != "blow" and attack.burst_radius > 0.0 and attack.arrow_speed <= 0.0:
+		check.fail(where, "'burst_radius' needs 'arrow_speed', except in 'blow'")
 	if (name == "heal") != (attack.healing > 0):
 		check.fail(where, "'healing' must be above 0 in 'heal', and only there")
 	if name == "heal" and (attack.damage > 0 or attack.arrow_speed > 0.0):
@@ -185,6 +189,8 @@ static func attack_data(attack: AttackStats) -> Dictionary:
 		data["stun_ticks"] = attack.stun_ticks
 	if attack.arc_degrees > 0:
 		data["arc_degrees"] = attack.arc_degrees
+	if attack.burst_radius > 0.0:
+		data["burst_radius"] = attack.burst_radius
 	if attack.element != ElementState.Element.NONE:
 		data["element"] = ReactionData.element_name(attack.element)
 	return data

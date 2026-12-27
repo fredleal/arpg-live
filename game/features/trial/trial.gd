@@ -56,8 +56,8 @@ static func _room() -> FloorMap:
 ## The element is that of the blow, which is what finishes a mark.
 static func _hero(element: ElementState.Element, weapon: Weapon) -> ActorStats:
 	var stats: ActorStats = HERO.duplicate()
-	weapon.arm(stats)
 	stats.max_health = HERO_HEALTH
+	weapon.arm(stats)
 	stats.blow = stats.blow.duplicate()
 	stats.blow.element = element
 	return stats

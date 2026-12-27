@@ -20,6 +20,7 @@ const NO_DASH := "no dash"
 const DASH_NOT_READY := "dash not ready"
 const NO_BLOW := "no blow"
 const BLOW_NOT_READY := "blow not ready"
+const NO_AIM := "no aim"
 const UNKNOWN_CHEST := "unknown chest"
 const OPEN_CHEST := "open chest"
 const NO_POTION := "no potion"
@@ -47,6 +48,7 @@ const REASONS: Array[String] = [
 	BLIND,
 	CHOOSING,
 	NOT_OFFERED,
+	NO_AIM,
 ]
 
 
@@ -71,7 +73,7 @@ static func why_ignored(simulation: Simulation, command: SimCommand) -> String:
 static func _why_no_order(simulation: Simulation, subject: SimActor, command: SimCommand) -> String:
 	if command.kind != SimCommand.Kind.ORDER:
 		var unable := _why_unable(simulation, subject, command.kind)
-		return unable if unable else _why_no_skill(simulation, subject, command.kind)
+		return unable if unable else _why_no_skill(simulation, subject, command)
 	if command.order == SimActor.Order.ATTACK:
 		return _why_no_attack(simulation, subject, command.target)
 	if command.order == SimActor.Order.TAKE:
@@ -93,14 +95,13 @@ static func _why_unable(simulation: Simulation, subject: SimActor, kind: SimComm
 
 
 ## A developer command has no reason here.
-static func _why_no_skill(
-	simulation: Simulation, subject: SimActor, kind: SimCommand.Kind
-) -> String:
+static func _why_no_skill(simulation: Simulation, subject: SimActor, command: SimCommand) -> String:
+	var kind := command.kind
 	if kind == SimCommand.Kind.DASH:
 		return _why_no_dash(simulation, subject)
 	if kind == SimCommand.Kind.DRINK:
 		return _why_no_drink(subject)
-	return _why_no_blow(simulation, subject) if kind == SimCommand.Kind.BLOW else ""
+	return _why_no_blow(simulation, subject, command) if kind == SimCommand.Kind.BLOW else ""
 
 
 static func _why_no_drink(drinker: SimActor) -> String:
@@ -119,12 +120,16 @@ static func _why_no_dash(simulation: Simulation, dasher: SimActor) -> String:
 	return ""
 
 
-static func _why_no_blow(simulation: Simulation, striker: SimActor) -> String:
+static func _why_no_blow(simulation: Simulation, striker: SimActor, command: SimCommand) -> String:
 	if striker.stats.blow == null:
 		return NO_BLOW
 	var tick := simulation.tick_count
 	var busy := striker.blow_strike != 0 or striker.is_dashing(tick)
-	return BLOW_NOT_READY if busy or tick < striker.blow_ready else ""
+	if busy or tick < striker.blow_ready:
+		return BLOW_NOT_READY
+	if not SpellRules.is_spell(striker.stats.blow):
+		return ""
+	return NO_AIM if SpellRules.aim(simulation, striker, command) == Vector2.INF else ""
 
 
 ## A guarded chest is no reason: the actor walks there and finds it shut.

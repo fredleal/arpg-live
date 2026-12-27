@@ -89,12 +89,15 @@ static func _dashes(simulation: Simulation) -> String:
 	return lines
 
 
-## As for dashes: only for a blow that is being prepared or cooling down.
+## As for dashes: only for a blow being prepared or cooling down, and where a spell will land.
 static func _blows(simulation: Simulation) -> String:
 	var lines := ""
 	for each: SimActor in simulation.actors():
 		if each.blow_strike != 0 or simulation.tick_count < each.blow_ready:
 			lines += "blow %d %d %d\n" % [each.id, each.blow_strike, each.blow_ready]
+		if each.blow_strike != 0 and SpellRules.is_spell(each.stats.blow):
+			var at := [_millimeters(each.blow_at.x), _millimeters(each.blow_at.y)]
+			lines += "spell %d %d %d\n" % ([each.id] + at)
 	return lines
 
 

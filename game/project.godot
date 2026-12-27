@@ -60,6 +60,22 @@ dash={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,"device":-1,"keycode":4194325), Object(InputEventJoypadButton,"device":-1,"button_index":10)]
 }
+aim_left={
+"deadzone": 0.3,
+"events": [Object(InputEventJoypadMotion,"device":-1,"axis":2,"axis_value":-1.0)]
+}
+aim_right={
+"deadzone": 0.3,
+"events": [Object(InputEventJoypadMotion,"device":-1,"axis":2,"axis_value":1.0)]
+}
+aim_up={
+"deadzone": 0.3,
+"events": [Object(InputEventJoypadMotion,"device":-1,"axis":3,"axis_value":-1.0)]
+}
+aim_down={
+"deadzone": 0.3,
+"events": [Object(InputEventJoypadMotion,"device":-1,"axis":3,"axis_value":1.0)]
+}
 blow={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,"device":-1,"keycode":82), Object(InputEventJoypadButton,"device":-1,"button_index":9)]

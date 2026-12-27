@@ -80,12 +80,13 @@ func _add_event(of_tick: int, text: String) -> void:
 
 
 static func _event_text(event: SimEvent) -> String:
-	if event.kind in [SimEvent.Kind.DEATH, SimEvent.Kind.BLOW, SimEvent.Kind.STUN]:
-		var alone: Dictionary[SimEvent.Kind, String] = {
-			SimEvent.Kind.DEATH: "died",
-			SimEvent.Kind.BLOW: "struck all around",
-			SimEvent.Kind.STUN: "ran into a wall and is stunned",
-		}
+	var alone: Dictionary[SimEvent.Kind, String] = {
+		SimEvent.Kind.DEATH: "died",
+		SimEvent.Kind.BLOW: "struck all around",
+		SimEvent.Kind.STUN: "ran into a wall and is stunned",
+		SimEvent.Kind.BURST: "shot what burst",
+	}
+	if alone.has(event.kind):
 		return "actor %d %s" % [event.actor, alone[event.kind]]
 	if event.kind == SimEvent.Kind.REACTION:
 		var what := event.reaction.effect_name()
