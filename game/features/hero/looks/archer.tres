@@ -18,72 +18,6 @@ width = 8
 albedo_texture = SubResource("palette")
 texture_filter = 0
 
-[sub_resource type="Resource" id="held_0"]
-script = ExtResource("shape")
-bottom = Vector2(0.055, 0.055)
-top = Vector2(0.085, 0.085)
-height = 0.56
-at = Vector3(0, -0.56, 0)
-
-[sub_resource type="Resource" id="held_1"]
-script = ExtResource("shape")
-bottom = Vector2(0.057, 0.057)
-top = Vector2(0.057, 0.057)
-height = 0.2
-at = Vector3(0.06, -0.601, 0.062)
-turn = Vector3(-50.555, 0, 37.132)
-color = 4
-
-[sub_resource type="Resource" id="held_2"]
-script = ExtResource("shape")
-bottom = Vector2(0.045, 0.045)
-top = Vector2(0.045, 0.045)
-height = 0.386
-at = Vector3(-0.024, -0.53, -0.025)
-turn = Vector3(-39.121, 0, 21.962)
-color = 5
-
-[sub_resource type="Resource" id="held_3"]
-script = ExtResource("shape")
-bottom = Vector2(0.045, 0.045)
-top = Vector2(0.036, 0.036)
-height = 0.41
-at = Vector3(-0.169, -0.252, -0.251)
-turn = Vector3(-30.181, 0, 6.539)
-color = 5
-
-[sub_resource type="Resource" id="held_4"]
-script = ExtResource("shape")
-bottom = Vector2(0.045, 0.045)
-top = Vector2(0.045, 0.045)
-height = 0.386
-at = Vector3(0.024, -0.57, 0.025)
-turn = Vector3(112.582, 0, -50.672)
-color = 5
-
-[sub_resource type="Resource" id="held_5"]
-script = ExtResource("shape")
-bottom = Vector2(0.045, 0.045)
-top = Vector2(0.036, 0.036)
-height = 0.41
-at = Vector3(0.323, -0.664, 0.251)
-turn = Vector3(85.766, 0, -59.945)
-color = 5
-
-[sub_resource type="Resource" id="held_6"]
-script = ExtResource("shape")
-bottom = Vector2(0.014, 0.014)
-top = Vector2(0.014, 0.014)
-height = 1.48
-at = Vector3(0.678, -0.649, 0.456)
-turn = Vector3(-50.555, 0, 37.132)
-color = 7
-
-[sub_resource type="PrimitiveMesh" id="held"]
-script = ExtResource("mesh")
-shapes = Array[ExtResource("shape")]([SubResource("held_0"), SubResource("held_1"), SubResource("held_2"), SubResource("held_3"), SubResource("held_4"), SubResource("held_5"), SubResource("held_6")])
-material = SubResource("skin")
-
 [sub_resource type="Resource" id="rusty_0"]
 script = ExtResource("shape")
 bottom = Vector2(0.055, 0.055)
@@ -318,7 +252,6 @@ material = SubResource("skin")
 script = ExtResource("look")
 pose = ExtResource("pose")
 weapon_arm = "ArmLeft"
-held = SubResource("held")
 found = Dictionary[String, Mesh]({
 "Rusty sword": SubResource("rusty"),
 "Keen blade": SubResource("keen")

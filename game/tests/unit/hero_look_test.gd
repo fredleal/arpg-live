@@ -54,7 +54,9 @@ func test_the_archer_and_the_mage_have_bodies_of_their_own() -> void:
 		_dress(look)
 
 		assert_bool((_hero.get_node("Pose") as Node3D).visible).is_false()
-		assert_object(_mesh(_part(look))).is_same(look.held)
+		var own: Node = auto_free(look.pose.instantiate())
+		var drawn := own.get_node(look.weapon_arm) as MeshInstance3D
+		assert_object(_mesh(_part(look))).is_same(drawn.mesh)
 
 	assert_int(_hero.find_children("ClassPose*", "", false, false).size()).is_equal(1)
 	_dress(null)
@@ -156,3 +158,22 @@ func _rarity(base: Item, bonuses: int) -> Item:
 func _tunic(path: String) -> Color:
 	var material := _mesh(path).surface_get_material(0) as StandardMaterial3D
 	return (material.albedo_texture as GradientTexture1D).gradient.colors[0]
+
+
+func test_in_the_classes_scene_every_attacker_looks_at_its_target() -> void:
+	var scene: Node3D = auto_free(load("res://tests/scenes/classes.tscn").instantiate())
+	add_child(scene)
+	var world: World = scene.get_node("World")
+
+	var attackers := 0
+	for hero: Hero in scene.find_children("*", "Node3D", false, false).filter(
+		func(node: Node) -> bool: return node is Hero
+	):
+		var actor := world.simulation.actor(hero.actor_id())
+		if actor.order != SimActor.Order.ATTACK:
+			continue
+		attackers += 1
+		var target := world.simulation.actor(actor.order_target).position
+		var way := actor.position.direction_to(target)
+		assert_vector(hero.looks()).is_equal_approx(way, Vector2.ONE * 0.01)
+	assert_int(attackers).is_equal(3)

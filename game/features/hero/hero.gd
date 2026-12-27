@@ -34,6 +34,11 @@ func dress(look: HeroLook) -> void:
 	_outfit = HeroOutfit.new(self, look)
 
 
+## Whom it draws.
+func actor_id() -> int:
+	return _actor_id
+
+
 ## Which way the player sees it looking, on the floor.
 func looks() -> Vector2:
 	return _outfit.pose.looks() if _outfit else ($Pose as BodyPose).looks()

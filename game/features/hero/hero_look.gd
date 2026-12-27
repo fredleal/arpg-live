@@ -8,8 +8,6 @@ extends Resource
 @export var weapon_arm := "ArmRight"
 ## The other arm, if it carries something, such as a shield.
 @export var other_arm: Mesh
-## The weapon arm with the weapon of the class. Empty keeps the sword of `hero.tscn`.
-@export var held: Mesh
 ## The weapon arm with a worn weapon, by the title of the item.
 @export var found: Dictionary[String, Mesh] = {}
 ## The weapon arm with any other worn weapon.
@@ -21,9 +19,8 @@ extends Resource
 @export var other_armor: Color
 
 
-## The mesh of the weapon arm that holds `weapon`, or `sword` where the class has none of its own.
-func arm_with(weapon: Item, sword: Mesh) -> Mesh:
-	var own := held if held else sword
+## The mesh of the weapon arm that holds `weapon`. `own` is the arm with the weapon of the class.
+func arm_with(weapon: Item, own: Mesh) -> Mesh:
 	if weapon == null:
 		return own
 	return found.get(weapon.title, worn if worn else own)

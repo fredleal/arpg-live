@@ -20,6 +20,8 @@ var pose: BodyPose
 var _hero: Hero
 var _bare_body: Mesh
 var _bare_left: Mesh
+## The weapon arm with the weapon of the class: of its own body, or the sword of `hero.tscn`.
+var _own_arm: Mesh
 
 
 func _init(hero: Hero, worn_look: HeroLook) -> void:
@@ -36,6 +38,7 @@ func _init(hero: Hero, worn_look: HeroLook) -> void:
 	if look and look.other_arm:
 		_part("ArmLeft").mesh = look.other_arm
 	if look:
+		_own_arm = _part(look.weapon_arm).mesh if look.pose else hero.sword_arm
 		_add_mark()
 
 
@@ -62,7 +65,7 @@ func wear(actor: SimActor) -> void:
 	if look == null:
 		_change(_part("ArmRight"), _hero.sword_arm if weapon else _hero.stick_arm)
 		return
-	_change(_part(look.weapon_arm), look.arm_with(weapon, _hero.sword_arm))
+	_change(_part(look.weapon_arm), look.arm_with(weapon, _own_arm))
 	_mark(weapon.bonuses.size() if weapon else 0)
 	var armor: Item = actor.worn.get(Item.Kind.ARMOR)
 	var body := _bare_body if armor == null else _tint(_bare_body, look.armor_color(armor))

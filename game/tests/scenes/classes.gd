@@ -56,6 +56,8 @@ func _add(look: HeroLook, at: Vector2) -> int:
 	add_child(hero)
 	hero.follow(_world, id)
 	hero.dress(look)
+	# Now: a new body learns whom it attacks only after it is first shown.
+	hero.refresh()
 	_heroes.append(hero)
 	return id
 
