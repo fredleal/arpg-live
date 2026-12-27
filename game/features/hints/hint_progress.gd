@@ -9,6 +9,7 @@ var _hero: SimActor
 var _at: Vector2
 var _walked := 0.0
 var _potions := 0
+var _since := 0
 ## The same for the quick ability.
 var _quick_ready := 0
 ## The dash from before the watching began, which does not count.
@@ -24,9 +25,11 @@ func done_by(hero: SimActor) -> int:
 		_potions = hero.potions
 		_dash = hero.dash
 		_quick_ready = hero.quick_ready
+		_since = hero.last_attack_tick
 	if hero.order == SimActor.Order.MOVE:
 		_walked += _at.distance_to(hero.position)
 	var done := {
+		HintRules.Hint.STRIDE: _struck_on_the_move(hero),
 		HintRules.Hint.WALK: _walked >= WALK,
 		HintRules.Hint.ATTACK: hero.order == SimActor.Order.ATTACK,
 		HintRules.Hint.DASH: hero.dash != _dash,
@@ -41,3 +44,10 @@ func done_by(hero: SimActor) -> int:
 		if done[hint]:
 			result |= HintRules.bit(hint)
 	return result
+
+
+func _struck_on_the_move(hero: SimActor) -> bool:
+	var walks := hero.order == SimActor.Order.MOVE
+	var struck := walks and hero.last_attack_tick > _since
+	_since = maxi(_since, hero.last_attack_tick)
+	return StrideRules.strides(hero) and struck

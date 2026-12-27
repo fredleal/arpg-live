@@ -49,6 +49,8 @@ static func _targets(simulation: Simulation) -> String:
 	for each: SimActor in simulation.actors():
 		if each.stats.seeks and each.prey != 0:
 			lines += "chooses %d %d\n" % [each.id, each.prey]
+		if each.chosen != 0:
+			lines += "chosen %d %d\n" % [each.id, each.chosen]
 	return lines
 
 

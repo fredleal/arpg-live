@@ -5,6 +5,9 @@
 
 [sub_resource type="Resource" id="attack"]
 script = ExtResource("2_attack")
+walk_percent = 40
+walk_ticks = 12
+step = 0.35
 damage = 14
 reach = 2.0
 cooldown_ticks = 30

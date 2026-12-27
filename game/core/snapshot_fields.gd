@@ -13,7 +13,7 @@ const SAVED: Dictionary[String, String] = {
 	),
 	"SimActor":
 	(
-		"id position home room stats health order order_point order_target route route_tile "
+		"id position home room stats health order order_point order_target chosen route route_tile "
 		+ "turn prey memory seen_at invincible shield added first_tick last_attack_tick dash "
 		+ "blow_strike blow_at blow_ready quick_ready attack prepared aim preparing strike_tick "
 		+ "charge worn modifiers elements potions potion"
