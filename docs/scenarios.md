@@ -152,6 +152,8 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
       goes on. For `walk_ticks` ticks after a hit the actor walks at `walk_percent`.
     - With `step` (meters) a hit takes a short step toward its target. Walls, the room and bodies stop it. It does not
       end where an enemy's preparation, charge or arrow would hit, unless the actor walks a `move` toward that side.
+  - `abilities` (optional): the names of the other abilities it can use on command (ADR 0059), each the name of a file
+    in `res://features/abilities/` or `res://tests/abilities/`. No path comes from data.
   - `quick` (optional): the second ability, written as `attack`, with exactly one of `arc_degrees` and `line_width`
     (meters across a line in front of the actor), and optional `push` (meters); no arrow, burst, `directions` or
     `prepare_ticks`. It is what a `quick` command does (ADR 0056). It aims itself at the nearest enemy in `reach`
@@ -221,6 +223,7 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
       still be ordered to attack each other.
   - `wears` (optional): the items it has at the start, as a list like the `items` of `drops` without `weight`, at
     most one of each kind. It starts at full health, with what they add.
+  - `carries` (optional): the potions it has at the start, one entry each, written as in `wears`. At most `carry`.
   - `picks_up` (optional, `true` or `false`, `false` without it): the actor picks items up (see "Items").
   - `drops` (optional): what it may drop when it dies, as `{"nothing": 4, "items": [...]}`. Each item has `weight`,
     `name`, `kind` (`"weapon"`, `"armor"`, `"charm"` or `"potion"`) and, optional, what it adds: `damage`, `max_health` (whole
@@ -232,6 +235,7 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
 - `developer` (optional, `true` or `false`, `false` without it): whether the simulation obeys developer commands.
 - `commands` (may be empty, or one packed string, see `docs/recordings.md`): `tick` (from 1), `actor`, and exactly one of `move` (`[x, y]`), `attack` (actor id),
   `dash` (`[x, y]`, a direction of any length; `[0, 0]` is taken as `[1, 0]`), `blow` (`true`, or `[x, y]` as the aim of a spell), `quick` (`true`),
+  `use` (the name of another ability, see `abilities`, with an optional `at` of `[x, y]` as its aim),
   `choose` (card number, see "Power-ups"),
   `take` (item id, see "Items"), `open` (chest id, see "Chests"), `drink` (`true`, see "Potions") or a developer command. Ids of actors that do not exist are allowed. Commands of the same tick apply in the order listed.
 
@@ -357,6 +361,7 @@ and while an offer is open. One room is rewarded a tick. A dead hero gets nothin
   and `carry` the most that an actor can carry, both whole numbers above 0. It is never worn.
 - An actor with `picks_up` takes it by walking over it, or with a `take` order, while it carries fewer than `carry`.
   Otherwise it stays on the floor.
+- The hero takes its potions down to the next floor of a run. A new run starts without them.
 - A `drink` command uses one potion up and gives back `heals` health, up to the maximum, at once. It is not an order:
   the actor goes on with what it does. With no potion, or with full health, it is ignored.
 

@@ -17,7 +17,8 @@ func test_the_element_is_that_of_the_blow_of_the_hero_only() -> void:
 
 	var stats := simulation.actor(1).stats
 	assert_int(stats.blow.element).is_equal(ElementState.Element.FIRE)
-	assert_int(Trial.HERO.blow.element).is_equal(ElementState.Element.NONE)
+	var hero: ActorStats = load("res://features/hero/hero.tres")
+	assert_int(hero.blow.element).is_equal(ElementState.Element.NONE)
 	assert_object(simulation.companion.stats).is_same(FAIRY)
 
 

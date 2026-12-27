@@ -15,6 +15,8 @@ Issue #179 adds potions that enemies drop and the player drinks. This adds a com
 - `drink` is a command that is not an order: it takes effect in its tick and the order goes on.
 - With no potion or with full health the command is ignored, with its reason, like any command that does nothing.
 - The state hash gets a `potions` line only for an actor that carries some.
+- The hero takes its potions down to the next floor (issue #333). A recording of that floor lists them as `carries`
+  of the actor.
 
 ## Alternatives considered
 

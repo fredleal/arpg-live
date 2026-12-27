@@ -27,7 +27,8 @@ func test_the_blow_is_part_of_the_state_hash_until_its_cooldown_is_over() -> voi
 	_simulation.step([SimCommand.blow(1)])
 	assert_str(StateHash.text(_simulation)).contains("\nblow 1 19 0\n")
 
-	for tick in HERO.blow.prepare_ticks + HERO.blow.cooldown_ticks:
+	var blow := _simulation.actor(1).stats.blow
+	for tick in blow.prepare_ticks + blow.cooldown_ticks:
 		_simulation.step()
 	assert_str(StateHash.text(_simulation)).not_contains("\nblow ")
 
@@ -60,7 +61,7 @@ func test_the_robot_strikes_all_around_only_with_two_in_reach() -> void:
 	var two := DungeonRobot.commands(_simulation)
 
 	assert_int(one[0].kind).is_equal(SimCommand.Kind.ORDER)
-	assert_int(two[0].kind).is_equal(SimCommand.Kind.BLOW)
+	assert_str(two[0].skill).is_equal("blow")
 
 
 func test_the_key_and_the_gamepad_button_strike_and_the_button_shows_the_cooldown() -> void:
@@ -86,7 +87,7 @@ func test_the_key_and_the_gamepad_button_strike_and_the_button_shows_the_cooldow
 	PointerInput.click(runner.scene().get_viewport(), button.get_global_rect().get_center())
 	world.step()
 	assert_int(hero.blow_strike).is_greater(0)
-	for tick in HERO.blow.prepare_ticks:
+	for tick in hero.stats.blow.prepare_ticks:
 		world.step()
 	await get_tree().process_frame
 	assert_float(button.waiting).is_greater(0.9)
