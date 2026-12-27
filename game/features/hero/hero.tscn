@@ -5,19 +5,9 @@
 [ext_resource type="Resource" path="res://features/hero/hero_moves.tres" id="9_moves"]
 [ext_resource type="Script" path="res://features/body/body_shape.gd" id="10_shape"]
 [ext_resource type="Script" path="res://features/body/shape_mesh.gd" id="11_mesh"]
-
-[sub_resource type="Gradient" id="skin_colors"]
-interpolation_mode = 1
-offsets = PackedFloat32Array(0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875)
-colors = PackedColorArray(0.16, 0.5, 0.85, 1, 0.92, 0.7, 0.54, 1, 0.86, 0.9, 0.95, 1, 1, 0.8, 0.3, 1, 0.26, 0.17, 0.12, 1, 0.5, 0.33, 0.17, 1, 0.06, 0.07, 0.1, 1, 0.06, 0.07, 0.1, 1)
-
-[sub_resource type="GradientTexture1D" id="skin_palette"]
-gradient = SubResource("skin_colors")
-width = 8
-
-[sub_resource type="StandardMaterial3D" id="skin"]
-albedo_texture = SubResource("skin_palette")
-texture_filter = 0
+[ext_resource type="Material" path="res://features/hero/looks/warrior_skin.tres" id="skin"]
+[ext_resource type="Resource" path="res://features/hero/looks/sleeve.tres" id="sleeve"]
+[ext_resource type="Resource" path="res://features/hero/looks/glove.tres" id="glove"]
 
 [sub_resource type="Resource" id="chest"]
 script = ExtResource("10_shape")
@@ -99,27 +89,12 @@ color = 3
 [sub_resource type="PrimitiveMesh" id="body"]
 script = ExtResource("11_mesh")
 shapes = Array[ExtResource("10_shape")]([SubResource("chest"), SubResource("skirt"), SubResource("belt"), SubResource("shoulder"), SubResource("helmet"), SubResource("helmet_top"), SubResource("visor"), SubResource("crest"), SubResource("cape")])
-material = SubResource("skin")
-
-[sub_resource type="Resource" id="sleeve"]
-script = ExtResource("10_shape")
-bottom = Vector2(0.085, 0.085)
-top = Vector2(0.12, 0.12)
-height = 0.34
-at = Vector3(0, -0.32, 0)
-
-[sub_resource type="Resource" id="glove"]
-script = ExtResource("10_shape")
-bottom = Vector2(0.09, 0.09)
-top = Vector2(0.075, 0.075)
-height = 0.26
-at = Vector3(0, -0.58, 0)
-color = 2
+material = ExtResource("skin")
 
 [sub_resource type="PrimitiveMesh" id="arm_left"]
 script = ExtResource("11_mesh")
-shapes = Array[ExtResource("10_shape")]([SubResource("sleeve"), SubResource("glove")])
-material = SubResource("skin")
+shapes = Array[ExtResource("10_shape")]([ExtResource("sleeve"), ExtResource("glove")])
+material = ExtResource("skin")
 
 [sub_resource type="Resource" id="stick"]
 script = ExtResource("10_shape")
@@ -133,8 +108,8 @@ color = 5
 
 [sub_resource type="PrimitiveMesh" id="arm_right"]
 script = ExtResource("11_mesh")
-shapes = Array[ExtResource("10_shape")]([SubResource("sleeve"), SubResource("glove"), SubResource("stick")])
-material = SubResource("skin")
+shapes = Array[ExtResource("10_shape")]([ExtResource("sleeve"), ExtResource("glove"), SubResource("stick")])
+material = ExtResource("skin")
 
 [sub_resource type="Resource" id="blade"]
 script = ExtResource("10_shape")
@@ -164,8 +139,8 @@ color = 3
 
 [sub_resource type="PrimitiveMesh" id="sword_arm"]
 script = ExtResource("11_mesh")
-shapes = Array[ExtResource("10_shape")]([SubResource("sleeve"), SubResource("glove"), SubResource("blade"), SubResource("tip"), SubResource("guard")])
-material = SubResource("skin")
+shapes = Array[ExtResource("10_shape")]([ExtResource("sleeve"), ExtResource("glove"), SubResource("blade"), SubResource("tip"), SubResource("guard")])
+material = ExtResource("skin")
 
 [sub_resource type="Resource" id="thigh"]
 script = ExtResource("10_shape")
@@ -186,7 +161,7 @@ color = 2
 [sub_resource type="PrimitiveMesh" id="leg"]
 script = ExtResource("11_mesh")
 shapes = Array[ExtResource("10_shape")]([SubResource("thigh"), SubResource("boot")])
-material = SubResource("skin")
+material = ExtResource("skin")
 
 [node name="Hero" type="Node3D"]
 script = ExtResource("1_hero")
