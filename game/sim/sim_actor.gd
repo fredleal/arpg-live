@@ -57,15 +57,15 @@ var quick_ready: int  # The first tick on which the next quick one is allowed (`
 var held_since: int  # The tick it raised its weapon (`HeavyRules`), or 0.
 var heavy_ready: int  # The first tick on which it may raise it again.
 var ready_at: Dictionary[String, int] = {}  # Ticks by name (`CommandAbility`).
+var open_skills := 4  # The slots above this one are locked.
+var filled: int  # Defeats that the skill without a clock has (`SkillRules`).
+var refunded_tick: int  # The last tick a hit took time off the cooldowns.
 var attack: AttackStats  # The one it uses now. Only a boss and a healer change it.
-## The last attack it prepared, or null.
-var prepared: AttackStats
+var prepared: AttackStats  # The last attack it prepared, or null.
 var aim := Vector2.RIGHT  # Toward the target when the preparation began.
 var preparing: int  # Actor id of the attack being prepared, or 0.
-## The tick the prepared attack lands, or misses.
-var strike_tick: int
-## Its aim, run or stun as a charger, or null.
-var charge: Charge
+var strike_tick: int  # The tick the prepared attack lands, or misses.
+var charge: Charge  # Its aim, run or stun as a charger, or null.
 var worn: Dictionary[Item.Kind, Item] = {}  # At most one item of each kind.
 ## What changes its numbers: what is worn, and what was added during the run.
 var modifiers := Modifiers.new()

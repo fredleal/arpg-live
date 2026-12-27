@@ -25,6 +25,7 @@ const NO_QUICK := "no quick ability"
 const QUICK_NOT_READY := "quick ability not ready"
 const NO_SKILL := "no such ability"
 const SKILL_NOT_READY := "ability not ready"
+const LOCKED := "locked"
 const NO_HEAVY := "no charged attack"
 const HEAVY_NOT_READY := "charged attack not ready"
 const UNKNOWN_CHEST := "unknown chest"
@@ -59,6 +60,7 @@ const REASONS: Array[String] = [
 	QUICK_NOT_READY,
 	NO_SKILL,
 	SKILL_NOT_READY,
+	LOCKED,
 	NO_HEAVY,
 	HEAVY_NOT_READY,
 ]
@@ -67,12 +69,15 @@ const MISSING: Dictionary[String, String] = {
 	"dash": NO_DASH, "blow": NO_BLOW, "quick": NO_QUICK, "heavy": NO_HEAVY
 }
 
+## The kinds that use an ability.
+const USES: Array[SimCommand.Kind] = [SimCommand.Kind.USE, SimCommand.Kind.SKILL]
+
 
 ## The reason to ignore the command, or an empty text when the simulation obeys it.
 static func why_ignored(simulation: Simulation, command: SimCommand) -> String:
 	if command.kind == SimCommand.Kind.CHOOSE or PowerUpRules.is_waiting(simulation):
 		return PowerUpRules.why_ignored(simulation, command)
-	if command.kind not in [SimCommand.Kind.ORDER, SimCommand.Kind.DRINK, SimCommand.Kind.USE]:
+	if command.kind not in [SimCommand.Kind.ORDER, SimCommand.Kind.DRINK] + USES:
 		if not simulation.allows_developer:
 			return DEVELOPER_OFF
 		if command.kind == SimCommand.Kind.ADD_ACTOR:
@@ -86,7 +91,7 @@ static func why_ignored(simulation: Simulation, command: SimCommand) -> String:
 
 
 static func _why_no_order(simulation: Simulation, subject: SimActor, command: SimCommand) -> String:
-	if command.kind == SimCommand.Kind.USE:
+	if command.kind in USES:
 		return _why_no_use(simulation, subject, command)
 	# A developer command is obeyed, whatever the actor is in.
 	if command.kind != SimCommand.Kind.ORDER:
@@ -104,9 +109,11 @@ static func _why_no_order(simulation: Simulation, subject: SimActor, command: Si
 static func _why_no_use(simulation: Simulation, subject: SimActor, command: SimCommand) -> String:
 	if ElementRules.is_held(simulation, subject):
 		return HELD
-	var ability := subject.stats.command(command.skill)
+	var ability := subject.stats.used_by(command)
 	if ability == null:
 		return MISSING.get(command.skill, NO_SKILL)
+	if subject.stats.skills.find(ability) >= subject.open_skills:
+		return LOCKED
 	if ability.strikes() and ElementRules.is_blind(simulation, subject):
 		return BLIND
 	return ability.why_ignored(simulation, subject, command)

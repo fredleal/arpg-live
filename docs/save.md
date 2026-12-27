@@ -10,6 +10,8 @@ The option of the shake is read and written everywhere. Best times are kept by t
 The choice of class, after Play, also writes it: "New dungeon" moves `last_seed` on, and "Choose a seed" does what `?seed=` does.
 The options screen keeps `volume` (0 to 100), `language` (`en`, `pt` or empty for the one of the browser),
 `full_screen` and `large_text` (true or false) in `options` (`GameOptions`).
+The published game also sets `played_a_run` there once a run is won or lost: until then the third and fourth skills
+are locked on the floors above theirs (`SkillLocks`).
 
 ```json
 { "version": 5, "options": {}, "last_seed": 0, "dungeons_won": 0, "worn": [], "best_times": {}, "run_times": {} }

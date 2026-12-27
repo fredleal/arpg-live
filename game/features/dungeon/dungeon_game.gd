@@ -76,6 +76,7 @@ func start(seed_value: int, floor_number: int = 1) -> void:
 	_descent = DungeonDescent.new(seed_value, _class)
 	_descent.rules.floor_number = floor_number
 	_show_floor(_descent.enter(_world, _progress.worn))
+	SkillLocks.lock_first_run(_times_path, _world.simulation.actor(_hero_id))
 	if _keeper:
 		_keeper.begin(_descent, _progress.is_chosen(), _progress.worn)
 
@@ -169,11 +170,18 @@ func _on_tick(_events: Array[SimEvent]) -> void:
 		if _descent.leads_down(_world.simulation):
 			# Later: the run of the world must not change while it ticks.
 			_descend.call_deferred()
-		elif _world.simulation == _own:
-			_own = null
-			_progress.win(_world.simulation.actor(_hero_id))
-			var seed_value := _world.simulation.seed_value
-			_new_best = PlayerSave.keep_time(_times_path, seed_value, _tally.ticks)
+			return
+	if result != Outcome.Result.ONGOING and _world.simulation == _own:
+		_end_own_run(result)
+
+
+func _end_own_run(result: Outcome.Result) -> void:
+	_own = null
+	SkillLocks.end_run(_times_path)
+	if result == Outcome.Result.WON:
+		_progress.win(_world.simulation.actor(_hero_id))
+		var seed_value := _world.simulation.seed_value
+		_new_best = PlayerSave.keep_time(_times_path, seed_value, _tally.ticks)
 
 
 func _show_state() -> void:

@@ -152,6 +152,11 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
       goes on. For `walk_ticks` ticks after a hit the actor walks at `walk_percent`.
     - With `step` (meters) a hit takes a short step toward its target. Walls, the room and bodies stop it. It does not
       end where an enemy's preparation, charge or arrow would hit, unless the actor walks a `move` toward that side.
+  - `skills` (optional): the skills of the bar from slot 1, by name as in `abilities` (ADR 0061). `skill` uses the one of a
+    slot and `use` the one of a name. `hit_refund_ticks` (optional) is what each swing of the basic `attack` that lands
+    takes off their cooldowns, once a tick. A skill without a clock fills with defeated enemies, and says so with a
+    `full` event. `open_skills` and `filled` (optional, only at the start of a run) are how many slots are open and
+    how many enemies it has filled with.
   - `abilities` (optional): the names of the other abilities it can use on command (ADR 0059), each the name of a file
     in `res://features/abilities/` or `res://tests/abilities/`. No path comes from data.
   - `heavy` (optional): the charged attack, written as `attack`, with `hold_ticks` and `line_width` above 0 and
@@ -246,6 +251,7 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
 - `developer` (optional, `true` or `false`, `false` without it): whether the simulation obeys developer commands.
 - `commands` (may be empty, or one packed string, see `docs/recordings.md`): `tick` (from 1), `actor`, and exactly one of `move` (`[x, y]`), `attack` (actor id),
   `dash` (`[x, y]`, a direction of any length; `[0, 0]` is taken as `[1, 0]`), `blow` (`true`, or `[x, y]` as the aim of a spell), `quick` (`true`), `heavy` (`true` or `[x, y]`),
+  `skill` (the slot of a skill, from 1, with an optional `at` as for `use`),
   `use` (the name of another ability, see `abilities`, with an optional `at` of `[x, y]` as its aim),
   `choose` (card number, see "Power-ups"),
   `take` (item id, see "Items"), `open` (chest id, see "Chests"), `drink` (`true`, see "Potions") or a developer command. Ids of actors that do not exist are allowed. Commands of the same tick apply in the order listed.
@@ -398,7 +404,7 @@ and while an offer is open. One room is rewarded a tick. A dead hero gets nothin
   - `offer`: the cards offered now, as their numbers in the order drawn; `[]` means none;
   - `floor`: all the items on the floor, as `{"item": <name>, "position": [x, y]}`, in the order they got there;
   - `events`: everything that happened in that tick, in order; `[]` means nothing. An event is
-    `{"kind": "blow", "actor"}`, `{"kind": "quick", "actor"}`, `{"kind": "heavy_raise", "actor"}`, `{"kind": "heavy_ready", "actor"}`, `{"kind": "heavy", "actor"}`, `{"kind": "burst", "actor"}`, `{"kind": "hit", "actor", "target", "damage"}`, `{"kind": "prepare", "actor", "target"}`,
+    `{"kind": "blow", "actor"}`, `{"kind": "quick", "actor"}`, `{"kind": "heavy_raise", "actor"}`, `{"kind": "heavy_ready", "actor"}`, `{"kind": "heavy", "actor"}`, `{"kind": "burst", "actor"}`, `{"kind": "full", "actor"}` (a skill has filled), `{"kind": "hit", "actor", "target", "damage"}`, `{"kind": "prepare", "actor", "target"}`,
     `{"kind": "heal", "actor", "target", "healing"}` (what the target really got back, above 0),
     `{"kind": "death", "actor"}`, `{"kind": "swing", "actor", "target"}`,
     `{"kind": "reaction", "actor", "target", "reaction"}` (the effect, such as `"freeze"`), `{"kind": "stun", "actor"}`, `{"kind": "swap", "actor", "target"}` or

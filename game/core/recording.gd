@@ -89,6 +89,7 @@ static func save_file(path: String, data: Dictionary) -> Error:
 
 static func _actor_data(actor: SimActor) -> Dictionary:
 	var data := ActorData.write(actor.stats, actor.position, actor.prey)
+	AbilityData.write_state(actor, data)
 	var room := actor.room
 	if room.has_area():
 		data["room"] = [room.position.x, room.position.y, room.size.x, room.size.y]
