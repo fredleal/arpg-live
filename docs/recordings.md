@@ -31,7 +31,8 @@ the expected hash and the one that came out.
 `task replay:gif` draws them to `build/evidence/replays/` with the web build (`task export:web` first; once before,
 `task setup:browser`). It needs no GPU. `RECORDING=<file>` draws one, which needs its `.hash` file. A GIF lasts at
 most 10 seconds, so a longer run plays faster. `task test:web` draws them too, and the preview comment of a pull
-request shows them.
+request shows them. `BASE=<git ref>` only draws those that changed and one whole run, as CI does on a pull request into
+`night`: `task test` still replays them all there.
 
 To add one:
 
