@@ -8,6 +8,7 @@ static func strike(simulation: Simulation, attacker: SimActor, target: SimActor)
 	attacker.last_attack_tick = simulation.tick_count
 	use(simulation, attacker, target)
 	PowerUpRules.second_strike(simulation, attacker, target)
+	StrideRules.lunge(simulation, attacker, target)
 
 
 ## One use of the attack on one target, without its cooldown.

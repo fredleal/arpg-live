@@ -35,5 +35,12 @@ extends Resource
 @export var line_width: float
 ## Meters a quick one pushes whoever it hits away (`QuickRules`).
 @export var push: float
+## Percent of its speed the actor walks at while this attack is under way (ADR 0058). For an attack,
+## above 0 also lets it go on by itself while the actor walks. 0 means it stands for it.
+@export var walk_percent: int
+## Ticks after a hit of an attack during which the actor walks at `walk_percent`.
+@export var walk_ticks: int
+## Meters of the step toward its target that a hit of an attack takes.
+@export var step: float
 ## The mark a hit leaves, or that a finisher reacts with (`ElementRules`).
 @export var element: ElementState.Element

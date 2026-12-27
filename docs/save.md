@@ -12,7 +12,7 @@ The options screen keeps `volume` (0 to 100), `language` (`en`, `pt` or empty fo
 `full_screen` and `large_text` (true or false) in `options` (`GameOptions`).
 
 ```json
-{ "version": 4, "options": {}, "last_seed": 0, "dungeons_won": 0, "worn": [], "best_times": {} }
+{ "version": 5, "options": {}, "last_seed": 0, "dungeons_won": 0, "worn": [], "best_times": {}, "run_times": {} }
 ```
 
 | Key | Value |
@@ -22,9 +22,11 @@ The options screen keeps `volume` (0 to 100), `language` (`en`, `pt` or empty fo
 | `last_seed` | Seed of the dungeon to play next, a whole number |
 | `dungeons_won` | How many dungeons were won, 0 or more |
 | `worn` | The items of the hero, as in `drops` (`docs/scenarios.md`) without `weight`, at most one of each kind |
-| `best_times` | For each seed, as text, the ticks of its shortest won run, 1 or more |
+| `run_times` | For each seed, as text, the ticks of its shortest won run of all floors, 1 or more |
+| `best_times` | Times from before version 5, in the same form: kept as they are, never compared or shown |
 
 Version 1 had no `worn` and version 2 no `best_times`; their steps add them empty. Version 3 had no `bonuses` on items; its step changes nothing.
+The `best_times` of version 4 can be of one floor or of a whole run, so its step adds `run_times` empty.
 
 ```gdscript
 var save := PlayerSave.load_file()

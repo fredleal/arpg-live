@@ -1,0 +1,21 @@
+{
+	"name": "The enemy the player chose comes before a nearer one while it is in reach, and the walk goes on",
+	"seed": 1,
+	"bounds": [-10, -10, 20, 20],
+	"ticks": 31,
+	"actors": [
+		{"position": [0, 0], "speed": 0.6, "max_health": 100, "detection": 0, "side": 1, "attack": {"damage": 5, "reach": 3, "cooldown_ticks": 30, "walk_percent": 50, "walk_ticks": 30}},
+		{"position": [1, 0], "speed": 0, "max_health": 100, "detection": 0, "side": 2, "attack": {"damage": 0, "reach": 0, "cooldown_ticks": 0}},
+		{"position": [0, 2.5], "speed": 0, "max_health": 100, "detection": 0, "side": 2, "attack": {"damage": 0, "reach": 0, "cooldown_ticks": 0}}
+	],
+	"commands": [
+		{"tick": 1, "actor": 1, "move": [0, -1]},
+		{"tick": 2, "actor": 1, "attack": 3}
+	],
+	"expect": [
+		{"tick": 1, "events": [{"kind": "hit", "actor": 1, "target": 2, "damage": 5}]},
+		{"tick": 3, "actor": 1, "order": "move"},
+		{"tick": 31, "events": [{"kind": "hit", "actor": 1, "target": 3, "damage": 5}]},
+		{"tick": 31, "actor": 2, "health": 95}
+	]
+}
