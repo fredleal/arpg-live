@@ -23,7 +23,8 @@ func _process(delta: float) -> void:
 	if _fresh:
 		_fresh = false
 		return
-	RenderingServer.render_loop_enabled = _left <= 0.0
+	# While time is stopped a frame takes none, so a freeze would never end.
+	RenderingServer.render_loop_enabled = _left <= 0.0 or Engine.time_scale == 0.0
 	_left -= delta
 
 

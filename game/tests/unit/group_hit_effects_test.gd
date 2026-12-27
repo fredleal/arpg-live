@@ -6,6 +6,7 @@ const SOUNDS := "res://features/sound/fight_sounds.tscn"
 
 var _world: World
 var _effects: CombatEffects
+var _sounds: FightSounds
 var _played: Array[SoundMaker.Kind] = []
 var _hero: int
 var _enemy: int
@@ -23,7 +24,8 @@ func before_test() -> void:
 	add_child(_effects)
 	_effects.shake.choice_path = folder.path_join("none.json")
 	_effects.follow(_world)
-	var sounds: FightSounds = auto_free(load(SOUNDS).instantiate())
+	_sounds = auto_free(load(SOUNDS).instantiate())
+	var sounds := _sounds
 	sounds.choice_path = folder.path_join("sound.cfg")
 	sounds.started.connect(func(kind: SoundMaker.Kind) -> void: _played.append(kind))
 	add_child(sounds)
@@ -64,6 +66,14 @@ func test_without_motion_a_group_neither_shakes_nor_freezes() -> void:
 
 	assert_vector(_effects.shake.offset_now()).is_equal(Vector2.ZERO)
 	assert_bool(_effects.freeze.waiting()).is_false()
+
+
+func test_a_hit_on_a_group_does_not_cut_off_a_reaction_that_is_still_heard() -> void:
+	_sounds.play(SoundMaker.Kind.EXPLODE)
+
+	_swing_at_group(2)
+
+	assert_array(_played).contains_exactly([SoundMaker.Kind.EXPLODE])
 
 
 func test_many_equal_sounds_are_one_that_is_louder_up_to_full() -> void:

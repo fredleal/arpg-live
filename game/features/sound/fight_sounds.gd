@@ -152,10 +152,12 @@ func _hear(events: Array[SimEvent]) -> void:
 		play(kind, kinds[kind])
 
 
-## A hit on a group is heard instead of its hits, deeper. A reaction already took their place.
+## A hit on a group is heard instead of its hits, deeper. A reaction of this tick already took
+## their place, and one that is still heard is not cut off.
 func _hear_group(kinds: Dictionary[SoundMaker.Kind, int], events: Array[SimEvent]) -> void:
 	var group := GroupHit.data_for(events, _hero_id)
-	if group == null or not kinds.has(SoundMaker.Kind.HIT):
+	var reacting := _would_cut_a_reaction(SoundMaker.Kind.HIT)
+	if group == null or reacting or not kinds.has(SoundMaker.Kind.HIT):
 		return
 	kinds.erase(SoundMaker.Kind.HIT)
 	kinds[SoundMaker.Kind.CRUSH if group == GroupHit.CRUSH else SoundMaker.Kind.GROUP] = 0

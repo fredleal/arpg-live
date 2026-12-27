@@ -12,6 +12,7 @@ func before_test() -> void:
 
 
 func after_test() -> void:
+	Engine.time_scale = 1.0
 	RenderingServer.render_loop_enabled = true
 
 
@@ -64,6 +65,17 @@ func test_it_ends_also_while_the_game_is_paused() -> void:
 	add_child(_freeze)
 
 	assert_int(_freeze.process_mode).is_equal(Node.PROCESS_MODE_ALWAYS)
+
+
+## The film and the web replay stop the time and step the game by hand: a frame then takes none.
+func test_the_picture_never_stands_while_time_is_stopped() -> void:
+	Engine.time_scale = 0.0
+	_freeze.start(0.06)
+
+	for frame in 3:
+		_freeze._process(0.0)
+
+	assert_bool(RenderingServer.render_loop_enabled).is_true()
 
 
 ## Frames in which nothing is drawn, of `frames`.
