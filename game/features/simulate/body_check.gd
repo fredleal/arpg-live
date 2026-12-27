@@ -4,7 +4,8 @@ extends RefCounted
 
 
 ## The id of an actor that came closer to another than their bodies allow, or 0. Bodies may stay
-## too close where they could not be placed apart, but never get closer. A run goes through them.
+## too close where they could not be placed apart, but never get closer. A run and a dash go
+## through them.
 static func overlapping(
 	simulation: Simulation, positions: Dictionary[int, Vector2], charges: ChargeCheck
 ) -> int:
@@ -16,6 +17,9 @@ static func overlapping(
 			if first.stats.body_radius <= 0.0 or second.stats.body_radius <= 0.0:
 				continue
 			if charges.ran(first) or charges.ran(second):
+				continue
+			var tick := simulation.tick_count
+			if first.is_dashing(tick) or second.is_dashing(tick):
 				continue
 			var apart := first.stats.body_radius + second.stats.body_radius - BodyRules.OVERLAP
 			var now := first.position.distance_to(second.position)

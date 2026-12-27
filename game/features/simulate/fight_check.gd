@@ -115,8 +115,7 @@ func _aimed_at(hit: SimEvent) -> Vector2:
 func _broken_by_blow(hit: SimEvent, attacker: SimActor) -> String:
 	var used := _attacks.used(attacker)
 	var reach := FightAttacks.reach(attacker, used) + Simulation.ARRIVAL_TOLERANCE
-	# A trade later in the tick moves them away from where the hit was.
-	var moved: bool = _swapped.has(hit.actor) or _swapped.has(hit.target)
+	var moved: bool = _swapped.has(hit.actor) or _swapped.has(hit.target)  # By a later trade.
 	if not moved and attacker.position.distance_to(_aimed_at(hit)) > reach:
 		return "hit within reach"
 	var prepare := used.prepare_ticks
@@ -161,7 +160,7 @@ func _check_actor(each: SimActor, was_dead: bool) -> Dictionary:
 
 ## Why this actor was not allowed to move in this tick, or an empty text.
 func _broken_by_step(actor: int, was_dead: bool) -> String:
-	# Killed by an actor that acts earlier in the same tick: it must not have moved either.
+	# Killed earlier in the same tick: it must not have moved either.
 	var killed_first: bool = _killers.has(actor) and actor > _killers[actor]
 	if was_dead or killed_first:
 		return "the dead do not move"
@@ -174,7 +173,8 @@ func _is_preparing(actor: int) -> bool:
 	if not _due.has(actor):
 		return false
 	var due := _due[actor]
-	if HealCheck.gave_up(_simulation, actor, due.y):
+	var trapped := _simulation.actor(actor).snared_until > _simulation.tick_count
+	if trapped or HealCheck.gave_up(_simulation, actor, due.y):
 		return false
 	var began := due.x - due.z
 	var now := _simulation.tick_count
