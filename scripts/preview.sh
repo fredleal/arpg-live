@@ -154,7 +154,7 @@ save_screenshots() {
     save_changes "$sha" "$result"
     return
   fi
-  printf '\n**Not compared with the base:** see the `screens` job of this run.\n'
+  printf '\n**Not compared with the base:** a pull request into `night` never is; for another one, see the `screens` job of this run.\n'
   # The start scene first, then the others by name.
   # Read line by line, so a name with a space stays whole.
   while IFS= read -r file; do

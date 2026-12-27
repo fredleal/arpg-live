@@ -27,12 +27,8 @@ versions() { # <base ref> <folder of the head>
     jq '{current: .base}' "$2/build/bench/result.json" >build/base/build/bench/result.json
     for folder in build/base "$2"; do
       task --dir "$folder" import setup:web
+      (cd "$folder" && scripts/measure.sh)
     done
-    # At the same time, because what is limited here is counted, not timed. The times per tick are measured already.
-    (cd build/base && scripts/measure.sh) &
-    local base_measure=$!
-    (cd "$2" && scripts/measure.sh)
-    wait "$base_measure"
   else
     task --dir build/base measure
     task --dir "$2" measure

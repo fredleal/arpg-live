@@ -55,8 +55,7 @@ without a number leaves a gap. To draw them from a folder of saved files:
 `node tools/measure/report.mjs charts <folder> <out folder>`.
 
 On a pull request, CI measures the base and the head in one job, and adds what changed to the preview comment, a few
-minutes after the link. The times per tick are measured in turns, and then the rest of both versions at the same time,
-so the start times are longer there than on a free machine, for both. A time per
+minutes after the link. A time per
 tick changed when `task bench` would not call the difference "no measurable change" (below), and the start time when it
 is above 10%. If the base cannot
 be measured (it is older than `task measure`, for example), the comment says that there are no numbers.
