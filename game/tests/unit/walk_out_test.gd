@@ -54,3 +54,21 @@ func test_no_more_than_two_enemies_prepare_at_once() -> void:
 		most = maxi(most, preparing.size())
 
 	assert_int(most).is_equal(2)
+
+
+func test_a_frozen_stunned_or_blinded_enemy_takes_no_turn() -> void:
+	for effect: String in ["frozen_until", "shocked_until", "blind_until"]:
+		var simulation := Simulation.new(1, WalkOut.BOUNDS)
+		simulation.reactions = Trial.REACTIONS
+		simulation.close_attackers = 2
+		var hero := simulation.add_actor(Trial.HERO, Vector2.ZERO)
+		for at: Vector2 in [Vector2(1.2, 0), Vector2(-1.2, 0), Vector2(0, 1.4), Vector2(0, -1.4)]:
+			var id := simulation.add_actor(TrialFloor._enemy(WalkOut.ENEMY), at)
+			simulation.hunt(id, hero)
+		simulation.actor(2).elements.set(effect, 180)
+		simulation.actor(3).elements.set(effect, 180)
+
+		simulation.step()
+
+		assert_int(simulation.actor(4).preparing).is_equal(hero)
+		assert_int(simulation.actor(5).preparing).is_equal(hero)

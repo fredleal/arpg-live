@@ -23,6 +23,9 @@ In the companion prototype the common enemy hit at once and walked as fast as th
 
 ## Rationale
 
+A hunter with abilities (the boss) never waits, though its close attack counts against the others, so it can be a
+third one. A frozen, stunned or blinded hunter takes no turn.
+
 Who goes next follows from where the enemies stand and their cooldowns, which a player can see. One that just
 attacked is not ready, so the next nearest goes.
 

@@ -38,11 +38,7 @@ static func standing(simulation: Simulation) -> Array[SimCommand]:
 	var hero := simulation.actor(Outcome.HERO)
 	if hero.order == SimActor.Order.ATTACK:
 		return []
-	var nearest: SimActor = null
-	for each: SimActor in simulation.targets_of(hero.id):
-		var near := hero.position.distance_squared_to(each.position)
-		if nearest == null or near < hero.position.distance_squared_to(nearest.position):
-			nearest = each
+	var nearest := PowerUpRules.nearest(simulation.targets_of(hero.id), hero.position, [])
 	var found: Array[SimCommand] = []
 	if nearest != null:
 		found.append(SimCommand.attack(hero.id, nearest.id))

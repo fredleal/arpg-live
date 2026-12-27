@@ -79,6 +79,9 @@ static func _wants_turn(simulation: Simulation, each: SimActor, prey: SimActor) 
 		return false
 	if not each.stats.abilities.is_empty() or not is_close(each.attack):
 		return false
+	# One that a reaction keeps from acting would hold its turn and never use it.
+	if ElementRules.is_held(simulation, each) or ElementRules.is_blind(simulation, each):
+		return false
 	return _ready(simulation, each) and simulation.sees(each.position, prey.position)
 
 
