@@ -1,0 +1,16 @@
+{
+	"name": "A blow with a walking pace lets the hero walk slowly while it prepares",
+	"seed": 1,
+	"bounds": [-10, -10, 20, 20],
+	"ticks": 11,
+	"actors": [
+		{"position": [0, 0], "speed": 6, "max_health": 100, "detection": 0, "side": 1, "attack": {"damage": 5, "reach": 3, "cooldown_ticks": 30, "walk_percent": 50, "walk_ticks": 30}, "blow": {"damage": 1, "reach": 1, "cooldown_ticks": 60, "prepare_ticks": 10, "walk_percent": 50}}
+	],
+	"commands": [
+		{"tick": 1, "actor": 1, "move": [5, 0]},
+		{"tick": 2, "actor": 1, "blow": true}
+	],
+	"expect": [
+		{"tick": 11, "actor": 1, "position": [0.6, 0]}
+	]
+}

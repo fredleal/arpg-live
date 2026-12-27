@@ -61,7 +61,7 @@ func test_the_robot_strikes_all_around_only_with_two_in_reach() -> void:
 	var two := DungeonRobot.commands(_simulation)
 
 	assert_int(one[0].kind).is_equal(SimCommand.Kind.ORDER)
-	assert_int(two[0].kind).is_equal(SimCommand.Kind.USE)
+	assert_str(two[0].skill).is_equal("blow")
 
 
 func test_the_key_and_the_gamepad_button_strike_and_the_button_shows_the_cooldown() -> void:

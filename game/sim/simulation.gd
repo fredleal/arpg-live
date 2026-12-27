@@ -143,6 +143,8 @@ func die(dead: SimActor) -> void:
 	for each: SimActor in near.living:
 		if each.preparing == dead.id:
 			each.preparing = 0
+		if each.chosen == dead.id:
+			each.chosen = 0
 		if each.order == SimActor.Order.ATTACK and each.order_target == dead.id:
 			each.order = SimActor.Order.NONE
 	events.append(SimEvent.new(SimEvent.Kind.DEATH, dead.id))
@@ -173,25 +175,6 @@ func _act(each: SimActor) -> void:
 		return
 	if each.prey != 0 and not left:
 		HuntRules.decide(self, each)
-	if each.order == SimActor.Order.MOVE:
-		Walking.follow(self, each)
-	elif each.order == SimActor.Order.ATTACK:
-		_fight(each, _actors[each.order_target])
-	elif each.order == SimActor.Order.TAKE:
-		Loot.take(self, each)
-	elif each.order == SimActor.Order.OPEN:
-		ChestRules.open(self, each)
+	OrderRules.follow(self, each)
+	StrideRules.attack(self, each)
 	each.stay_in_room()
-
-
-func _fight(attacker: SimActor, target: SimActor) -> void:
-	if not AttackRules.can_hit(self, attacker, target):
-		Walking.step(self, attacker, target.position)
-	if not AttackRules.can_hit(self, attacker, target):
-		return
-	if not AttackRules.is_cooldown_over(attacker.last_attack_tick, tick_count, attacker.cooldown()):
-		return
-	if attacker.attack.prepare_ticks > 0:
-		PrepareRules.begin(self, attacker, target)
-		return
-	StrikeRules.strike(self, attacker, target)

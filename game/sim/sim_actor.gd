@@ -27,6 +27,7 @@ var order := Order.NONE
 var order_point: Vector2
 ## Actor id of an attack order, item id of a take order, or chest id of an open order.
 var order_target: int
+var chosen: int  # The enemy that its attack on the move takes first, or 0 (`StrideRules`).
 ## The corners still to pass on the way around walls, and the tile the way leads to (`FloorRoutes`).
 var route: Array[Vector2] = []
 var route_tile: Vector2i
@@ -60,8 +61,7 @@ var attack: AttackStats  # The one it uses now. Only a boss and a healer change 
 var prepared: AttackStats
 ## Toward the target when the preparation began.
 var aim := Vector2.RIGHT
-## Actor id of the attack being prepared, or 0 when none is.
-var preparing: int
+var preparing: int  # Actor id of the attack being prepared, or 0.
 ## The tick the prepared attack lands, or misses.
 var strike_tick: int
 ## Its aim, run or stun as a charger, or null.

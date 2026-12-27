@@ -58,6 +58,14 @@ func test_data_cannot_name_what_is_no_file_of_the_book() -> void:
 	assert_object(AbilityBook.find("flee")).is_null()
 
 
+func test_only_the_use_of_an_ability_has_an_at() -> void:
+	var check := DataCheck.new()
+
+	CommandData.read({"actor": 1, "blow": true, "at": [1.0, 0.0]}, "command", check)
+
+	assert_str(check.errors[0]).contains("only 'use' has an 'at'")
+
+
 func test_a_hunter_with_one_still_fights_as_before() -> void:
 	var simulation := Simulation.new(1, Rect2(-20, -20, 40, 40))
 	var bystander := _leaper()

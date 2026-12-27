@@ -35,6 +35,8 @@ static func read(data: Dictionary, where: String, check: DataCheck) -> SimComman
 		check.fail(where, "needs exactly one of '%s'" % "', '".join(KINDS))
 		return null
 	var kind: String = found[0]
+	if data.has("at") and kind != "use":
+		check.fail(where, "only 'use' has an 'at'")
 	if data.has("actor") == (kind == "add"):
 		check.fail(where, "every command but 'add' needs an 'actor'")
 		return null

@@ -35,6 +35,9 @@ const ATTACK_OPTIONAL: Array[String] = [
 	"burst_radius",
 	"line_width",
 	"push",
+	"walk_percent",
+	"walk_ticks",
+	"step"
 ]
 
 
@@ -87,7 +90,7 @@ static func read_attack(
 	attack.arrow_speed = check.number(data, "arrow_speed", where)
 	attack.directions = check.integer(data, "directions", where)
 	attack.healing = check.integer(data, "healing", where)
-	_read_charge(attack, data, where, check)
+	ChargeData.read_into(attack, data, where, check)
 	_read_shape(attack, data, where, name, check)
 	attack.burst_radius = check.number(data, "burst_radius", where)
 	attack.element = ReactionData.read_element(data, where, check)
@@ -108,20 +111,15 @@ static func _read_shape(
 ) -> void:
 	TurnData.read_attack_into(attack, data, where, check)
 	ArcData.read_into(attack, data, where, check)
+	StrideData.read_into(attack, data, where, name, check)
 	AbilityData.read_shape(attack, data, where, name, check)
 
 
-## Optional: without them the attack is no charge.
-static func _read_charge(
-	attack: AttackStats, data: Dictionary, where: String, check: DataCheck
-) -> void:
-	attack.charge_speed = check.number(data, "charge_speed", where)
-	attack.stun_ticks = check.integer(data, "stun_ticks", where)
-	var runs := attack.charge_speed > 0.0
-	if runs and (attack.prepare_ticks <= 0 or attack.arrow_speed > 0.0 or attack.healing > 0):
-		check.fail(where, "'charge_speed' needs 'prepare_ticks', and no 'arrow_speed' or 'healing'")
-	if not runs and attack.stun_ticks > 0:
-		check.fail(where, "'stun_ticks' needs 'charge_speed'")
+static func _check_directions(attack: AttackStats, where: String, check: DataCheck) -> void:
+	if attack.directions > 0 and ArrowRules.AROUND.size() % attack.directions != 0:
+		check.fail(where, "'directions' must be 0, 1, 2, 4 or 8")
+	if attack.directions > 1 and (attack.arrow_speed <= 0.0 or attack.prepare_ticks <= 0):
+		check.fail(where, "'directions' above 1 needs 'arrow_speed' and 'prepare_ticks'")
 
 
 ## A `prey` of 0 means that the actor hunts nobody.
@@ -194,6 +192,7 @@ static func attack_data(attack: AttackStats) -> Dictionary:
 	if attack.burst_radius > 0.0:
 		data["burst_radius"] = attack.burst_radius
 	AbilityData.write_shape(attack, data)
+	StrideData.write(attack, data)
 	if attack.element != ElementState.Element.NONE:
 		data["element"] = ReactionData.element_name(attack.element)
 	return data

@@ -41,7 +41,7 @@ func way_out(simulation: Simulation, from: Vector2, steps: PackedFloat32Array) -
 		var best := Vector2.INF
 		for way: Vector2 in ArrowRules.AROUND:
 			var point := from + way * length
-			if not _is_open(simulation, from, point) or not is_safe(point):
+			if not is_open(simulation, from, point) or not is_safe(point):
 				continue
 			if best == Vector2.INF or _distance(point) > _distance(best):
 				best = point
@@ -61,7 +61,7 @@ func _distance(point: Vector2) -> float:
 	return total
 
 
-static func _is_open(simulation: Simulation, from: Vector2, to: Vector2) -> bool:
+static func is_open(simulation: Simulation, from: Vector2, to: Vector2) -> bool:
 	if simulation.inside_bounds(to) != to:
 		return false
 	return simulation.sees(from, to)

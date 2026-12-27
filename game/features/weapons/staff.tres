@@ -5,6 +5,8 @@
 
 [sub_resource type="Resource" id="attack"]
 script = ExtResource("2_attack")
+walk_percent = 80
+walk_ticks = 42
 damage = 9
 reach = 7.0
 cooldown_ticks = 42
@@ -13,6 +15,7 @@ burst_radius = 1.2
 
 [sub_resource type="Resource" id="strong"]
 script = ExtResource("2_attack")
+walk_percent = 40
 damage = 20
 reach = 7.0
 cooldown_ticks = 300

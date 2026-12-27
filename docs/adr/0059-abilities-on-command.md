@@ -12,7 +12,8 @@ way (issue #342).
 
 `CommandAbility` is an `Ability` that an actor uses on command. It says why a command is ignored, what a use does,
 what goes on in later ticks and what it adds to the state hash. One command kind, `USE`, names it. Its `rank` fixes
-the order in which abilities go on and are hashed, so the order of the list does not change a run. `dash`, `blow`
+the order in which abilities go on and are hashed, so for the three of the hero the order of the list does not change
+a run. Other abilities share the last rank and keep the order of the list. `dash`, `blow`
 and `quick` stay as names to read and set, and as keys in scenarios and recordings. Data names any other ability
 by the name of a file in a fixed folder (`AbilityBook`), never by a path.
 

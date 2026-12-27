@@ -31,7 +31,7 @@ func use(simulation: Simulation, user: SimActor, command: SimCommand) -> void:
 func goes_on(simulation: Simulation, user: SimActor) -> bool:
 	if user.blow_strike == 0:
 		return false
-	BlowRules.finish(simulation, user)
+	BlowRules.walk_and_finish(simulation, user)
 	return true
 
 
