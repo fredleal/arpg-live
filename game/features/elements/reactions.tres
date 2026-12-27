@@ -54,4 +54,5 @@ every_ticks = 30
 script = ExtResource("2")
 mark_ticks = 180
 boss_limit_ticks = 45
+hold_break_ticks = 90
 reactions = Array[ExtResource("1")]([SubResource("freeze"), SubResource("jump"), SubResource("blind"), SubResource("stun"), SubResource("explode"), SubResource("burn")])

@@ -12,16 +12,23 @@ static func mark(simulation: Simulation, target: SimActor, element: ElementState
 	target.elements.mark_until = simulation.tick_count + simulation.reactions.mark_ticks
 
 
-## Uses up the mark of `target` for a finisher of `element`, and returns their reaction, or null.
-static func take_mark(
+## The reaction that a finisher of `element` would set off on the mark of `target`, or null.
+static func reaction_to(
 	simulation: Simulation, target: SimActor, element: ElementState.Element
 ) -> Reaction:
 	var state := target.elements
 	if simulation.reactions == null or simulation.tick_count >= state.mark_until:
 		return null
-	var found := simulation.reactions.find(state.mark, element)
+	return simulation.reactions.find(state.mark, element)
+
+
+## Uses up the mark of `target` for a finisher of `element`, and returns their reaction, or null.
+static func take_mark(
+	simulation: Simulation, target: SimActor, element: ElementState.Element
+) -> Reaction:
+	var found := reaction_to(simulation, target, element)
 	if found != null:
-		state.mark_until = 0
+		target.elements.mark_until = 0
 	return found
 
 
@@ -96,15 +103,31 @@ static func blind(simulation: Simulation, target: SimActor, reaction: Reaction) 
 		_interrupt(target)
 
 
-## The tick it ends. A boss gets no more than the limit, and 0, which is nothing, while it lasts.
+## The tick it ends. 0, which is nothing, during the break after the last one. A boss also gets
+## no more than the limit, and nothing while it lasts.
 static func _until(
 	simulation: Simulation, target: SimActor, reaction: Reaction, already: bool
 ) -> int:
+	if is_steadying(simulation, target):
+		return 0
 	if target.stats.volley == null:
 		return simulation.tick_count + reaction.ticks
 	if already:
 		return 0
 	return simulation.tick_count + mini(reaction.ticks, simulation.reactions.boss_limit_ticks)
+
+
+## Whether what held or blinded it last is still on, or ended within the break of the table.
+static func is_steadying(simulation: Simulation, target: SimActor) -> bool:
+	var pause := simulation.reactions.hold_break_ticks
+	return pause > 0 and simulation.tick_count < steady_until(simulation, target)
+
+
+## The first tick on which it can be held or blinded again, or 0 without a break.
+static func steady_until(simulation: Simulation, target: SimActor) -> int:
+	var state := target.elements
+	var last := maxi(maxi(state.frozen_until, state.shocked_until), state.blind_until)
+	return 0 if last == 0 else last + simulation.reactions.hold_break_ticks
 
 
 ## Gives up what is being prepared. A charger that runs or is stunned goes on.

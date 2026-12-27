@@ -16,7 +16,8 @@ const KINDS: Array[String] = [
 	"add",
 	"drink",
 	"blow",
-	"choose"
+	"choose",
+	"quick"
 ]
 ## The commands that are written as `true`.
 const FLAGS: Dictionary[SimCommand.Kind, String] = {
@@ -24,6 +25,7 @@ const FLAGS: Dictionary[SimCommand.Kind, String] = {
 	SimCommand.Kind.KILL: "kill",
 	SimCommand.Kind.DRINK: "drink",
 	SimCommand.Kind.BLOW: "blow",
+	SimCommand.Kind.QUICK: "quick",
 }
 
 
@@ -48,7 +50,7 @@ static func write(command: SimCommand) -> Dictionary:
 	var data := {"actor": command.actor}
 	var point := [command.point.x, command.point.y]
 	match command.kind:
-		SimCommand.Kind.HEAL, SimCommand.Kind.KILL, SimCommand.Kind.DRINK, SimCommand.Kind.BLOW:
+		_ when FLAGS.has(command.kind):
 			# Only a blow can have an aim.
 			data[FLAGS[command.kind]] = point if command.aimed else true
 		SimCommand.Kind.DASH:
@@ -105,6 +107,7 @@ static func _read_flag(
 		"kill": SimCommand.kill,
 		"drink": SimCommand.drink,
 		"blow": SimCommand.blow,
+		"quick": SimCommand.quick,
 	}
 	return plain[kind].call(actor)
 

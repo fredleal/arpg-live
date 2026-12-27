@@ -12,6 +12,8 @@ extends Resource
 @export var abilities: Array[Ability]
 ## A blow that hits every enemy around it on command (`BlowRules`). Null for those without it.
 @export var blow: AttackStats
+## The short ability on command that finishes too (`QuickRules`). Null for those without it.
+@export var quick: AttackStats
 ## A quick way out on command (`DashRules`). Null for the actors that cannot dash.
 @export var dash: DashStats
 ## Below half of its health it walks this many times as fast, and waits this much less from one

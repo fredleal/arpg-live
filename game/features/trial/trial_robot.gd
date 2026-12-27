@@ -1,7 +1,8 @@
 class_name TrialRobot
 extends RefCounted
 ## Plays the companion prototype: dodges and attacks as `CarefulRobot` does, strikes all around, or
-## casts the spell of a staff, to finish a mark or to hit several, and takes a power-up at random.
+## casts the spell of a staff, to finish a mark or to hit several, uses the quick ability the same
+## way while the strong one is not wanted, and takes a power-up at random.
 
 const HABITS: RobotHabits = preload("res://features/simulate/careful_habits.tres")
 
@@ -22,6 +23,8 @@ func commands(simulation: Simulation) -> Array[SimCommand]:
 	var strike := _strike(simulation)
 	if strike != null:
 		return [strike]
+	if _wants_quick(simulation):
+		return [SimCommand.quick(Outcome.HERO)]
 	return _player.commands(simulation)
 
 
@@ -36,6 +39,17 @@ func _strike(simulation: Simulation) -> SimCommand:
 	var reached := BlowRules.reached(simulation, hero)
 	var many := reached.size() >= DungeonRobot.BLOW_AT
 	return blow if many or reached.any(_finishes.bind(simulation, hero)) else null
+
+
+## Ready, and it would finish a mark or hit several.
+func _wants_quick(simulation: Simulation) -> bool:
+	if not CommandRules.why_ignored(simulation, SimCommand.quick(Outcome.HERO)).is_empty():
+		return false
+	var hero := simulation.actor(Outcome.HERO)
+	var way := QuickRules.aim(simulation, hero)
+	var reached := QuickRules.reached(simulation, hero, way)
+	var finishes := reached.any(QuickRules.finishes.bind(simulation, hero.stats.quick))
+	return finishes or reached.size() >= DungeonRobot.BLOW_AT
 
 
 ## On a mark it can finish, else on the best group when that has several.
@@ -53,7 +67,4 @@ func _spell(simulation: Simulation, hero: SimActor) -> SimCommand:
 
 
 static func _finishes(each: SimActor, simulation: Simulation, hero: SimActor) -> bool:
-	var state := each.elements
-	if simulation.tick_count >= state.mark_until:
-		return false
-	return simulation.reactions.find(state.mark, hero.stats.blow.element) != null
+	return QuickRules.finishes(each, simulation, hero.stats.blow)

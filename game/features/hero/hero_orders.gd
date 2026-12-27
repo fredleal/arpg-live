@@ -52,6 +52,11 @@ func blow() -> void:
 	world.send(SimCommand.blow(actor_id))
 
 
+## As a blow: what the hero was doing goes on.
+func quick() -> void:
+	world.send(SimCommand.quick(actor_id))
+
+
 ## A blow at an aim, which only a spell has.
 func cast(point: Vector2) -> void:
 	world.send(SimCommand.cast(actor_id, point.snapped(PRECISION)))

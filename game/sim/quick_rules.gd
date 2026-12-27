@@ -1,0 +1,70 @@
+class_name QuickRules
+extends RefCounted
+## The second ability of a weapon (ADR 0056): a short cone or a thrust through a line that hits at
+## once, on its own cooldown. It finishes marks as a blow does, leaves none and may push.
+
+## Meters of each step of a push, so that a wall stops it.
+const PUSH_STEP := 0.1
+
+
+## `CommandRules` has said yes, so there is an enemy to aim at.
+static func use(simulation: Simulation, striker: SimActor) -> void:
+	var used := striker.stats.quick
+	var way := aim(simulation, striker)
+	striker.quick_ready = simulation.tick_count + striker.cooldown_of(used)
+	var event := SimEvent.new(SimEvent.Kind.QUICK, striker.id)
+	event.at = way
+	simulation.events.append(event)
+	var targets := reached(simulation, striker, way)
+	BlowRules.finish_on(simulation, striker, used, targets)
+	if used.push > 0.0:
+		for target: SimActor in targets:
+			_push(simulation, striker, target, used.push)
+
+
+## The direction of length 1 to the nearest enemy whose mark it can finish, or else to the nearest
+## enemy in reach. `Vector2.ZERO` when there is none.
+static func aim(simulation: Simulation, striker: SimActor) -> Vector2:
+	var used := striker.stats.quick
+	var from := striker.position
+	var foes := BlowRules.enemies_near(simulation, striker, from, striker.reach(used))
+	var marked := foes.filter(finishes.bind(simulation, used))
+	var found := PowerUpRules.nearest(foes if marked.is_empty() else marked, from, [])
+	return Vector2.ZERO if found == null else ArrowRules.toward(from, found.position)
+
+
+## Whether a finisher of `used` sets off a reaction on the mark of `target`.
+static func finishes(target: SimActor, simulation: Simulation, used: AttackStats) -> bool:
+	return ElementRules.reaction_to(simulation, target, used.element) != null
+
+
+## The enemies it hits toward `way`, which has length 1: those in the arc, or in the line.
+static func reached(simulation: Simulation, striker: SimActor, way: Vector2) -> Array[SimActor]:
+	var used := striker.stats.quick
+	var reach := striker.reach(used)
+	var near := BlowRules.enemies_near(simulation, striker, striker.position, reach)
+	return near.filter(
+		func(each: SimActor) -> bool:
+			var offset := each.position - striker.position
+			if used.arc_degrees > 0:
+				return ArcRules.is_inside(offset, way, used.arc_degrees)
+			return offset.dot(way) >= 0.0 and absf(offset.cross(way)) <= used.line_width / 2.0
+	)
+
+
+## Straight away from the striker. A boss stays where it is, and so does one that dashes, and a
+## charger that aims or runs: its lane was checked for walls from where it stands.
+static func _push(
+	simulation: Simulation, striker: SimActor, target: SimActor, meters: float
+) -> void:
+	var aims := target.charge != null and target.charge.phase == Charge.Phase.AIM
+	var held_fast := target.stats.volley != null or aims or ChargerRules.runs(target)
+	if held_fast or target.health.is_dead() or target.is_dashing(simulation.tick_count):
+		return
+	var way := ArrowRules.toward(striker.position, target.position)
+	var at := target.position
+	for step in roundi(meters / PUSH_STEP):
+		at = Walking.slid(simulation, at, at + way * PUSH_STEP)
+	target.position = PlaceRules.place(simulation, target, at)
+	target.stay_in_room()
+	target.route.clear()

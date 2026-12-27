@@ -21,6 +21,8 @@ const DASH_NOT_READY := "dash not ready"
 const NO_BLOW := "no blow"
 const BLOW_NOT_READY := "blow not ready"
 const NO_AIM := "no aim"
+const NO_QUICK := "no quick ability"
+const QUICK_NOT_READY := "quick ability not ready"
 const UNKNOWN_CHEST := "unknown chest"
 const OPEN_CHEST := "open chest"
 const NO_POTION := "no potion"
@@ -49,6 +51,8 @@ const REASONS: Array[String] = [
 	CHOOSING,
 	NOT_OFFERED,
 	NO_AIM,
+	NO_QUICK,
+	QUICK_NOT_READY,
 ]
 
 
@@ -57,7 +61,7 @@ static func why_ignored(simulation: Simulation, command: SimCommand) -> String:
 	if command.kind == SimCommand.Kind.CHOOSE or PowerUpRules.is_waiting(simulation):
 		return PowerUpRules.why_ignored(simulation, command)
 	var played := [SimCommand.Kind.ORDER, SimCommand.Kind.DASH, SimCommand.Kind.DRINK]
-	if command.kind not in played + [SimCommand.Kind.BLOW]:
+	if command.kind not in played + [SimCommand.Kind.BLOW, SimCommand.Kind.QUICK]:
 		if not simulation.allows_developer:
 			return DEVELOPER_OFF
 		if command.kind == SimCommand.Kind.ADD_ACTOR:
@@ -86,11 +90,12 @@ static func _why_no_order(simulation: Simulation, subject: SimActor, command: Si
 ## What a reaction keeps an actor from: dashing and striking while held, striking while blind.
 static func _why_unable(simulation: Simulation, subject: SimActor, kind: SimCommand.Kind) -> String:
 	# A developer command is obeyed, whatever the actor is in.
-	if kind not in [SimCommand.Kind.DASH, SimCommand.Kind.BLOW]:
+	var strikes := kind == SimCommand.Kind.BLOW or kind == SimCommand.Kind.QUICK
+	if kind != SimCommand.Kind.DASH and not strikes:
 		return ""
 	if ElementRules.is_held(simulation, subject):
 		return HELD
-	var blinded := kind == SimCommand.Kind.BLOW and ElementRules.is_blind(simulation, subject)
+	var blinded := strikes and ElementRules.is_blind(simulation, subject)
 	return BLIND if blinded else ""
 
 
@@ -101,6 +106,8 @@ static func _why_no_skill(simulation: Simulation, subject: SimActor, command: Si
 		return _why_no_dash(simulation, subject)
 	if kind == SimCommand.Kind.DRINK:
 		return _why_no_drink(subject)
+	if kind == SimCommand.Kind.QUICK:
+		return _why_no_quick(simulation, subject)
 	return _why_no_blow(simulation, subject, command) if kind == SimCommand.Kind.BLOW else ""
 
 
@@ -130,6 +137,16 @@ static func _why_no_blow(simulation: Simulation, striker: SimActor, command: Sim
 	if not SpellRules.is_spell(striker.stats.blow):
 		return ""
 	return NO_AIM if SpellRules.aim(simulation, striker, command) == Vector2.INF else ""
+
+
+static func _why_no_quick(simulation: Simulation, striker: SimActor) -> String:
+	if striker.stats.quick == null:
+		return NO_QUICK
+	var tick := simulation.tick_count
+	var busy := striker.blow_strike != 0 or striker.is_dashing(tick)
+	if busy or tick < striker.quick_ready:
+		return QUICK_NOT_READY
+	return NO_AIM if QuickRules.aim(simulation, striker) == Vector2.ZERO else ""
 
 
 ## A guarded chest is no reason: the actor walks there and finds it shut.

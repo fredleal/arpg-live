@@ -15,8 +15,9 @@ func _init() -> void:
 	var arguments := OS.get_cmdline_user_args()
 	var runs := int(arguments[0]) if arguments.size() > 0 else 50
 	var names := ["fairy", "robot", "healer"] if arguments.size() < 3 else [arguments[2]]
-	print("| Weapon | Companion | Wins of %d | Won, median | All, median | Reactions |" % runs)
-	print("| --- | --- | --- | --- | --- | --- |")
+	var title := "| Weapon | Companion | Wins of %d | Won, median | All, median | Reactions |"
+	print(title % runs + " Per minute | Marks used |")
+	print("| --- | --- | --- | --- | --- | --- | --- | --- |")
 	for name: String in names:
 		var companion: CompanionStats = load("res://features/companion/%s.tres" % name)
 		for weapon: Weapon in Weapons.all():
@@ -31,15 +32,22 @@ func _row(names: Array, weapon: Weapon, companion: CompanionStats, runs: int) ->
 	var won: Array[int] = []
 	var all: Array[int] = []
 	var reactions := 0
+	var ticks := 0
+	var marks := MarkCount.new()
 	for seed_value in range(1, runs + 1):
 		var run := _play(weapon, companion, seed_value, LIMIT)
 		var simulation: Simulation = run["simulation"]
 		all.append(simulation.tick_count)
 		reactions += run["reactions"]
+		ticks += simulation.tick_count
+		marks.marks += run["marks"].marks
+		marks.used += run["marks"].used
 		if Outcome.of(simulation, Outcome.HERO) == Outcome.Result.WON:
 			won.append(simulation.tick_count)
 	var row := names + [won.size(), _median(won), _median(all), reactions / float(runs)]
-	print("| %s | %s | %d | %s | %s | %.0f |" % row)
+	row.append(reactions * 60.0 * Simulation.TICKS_PER_SECOND / maxi(ticks, 1))
+	row.append(100.0 * marks.used / maxi(marks.marks, 1))
+	print("| %s | %s | %d | %s | %s | %.0f | %.1f | %.0f%% |" % row)
 
 
 ## The element of the hero goes round with the seed.
@@ -49,6 +57,7 @@ func _play(weapon: Weapon, companion: CompanionStats, seed_value: int, ticks: in
 	var data := Recording.of_start(simulation)
 	var robot := TrialRobot.new(seed_value)
 	var reactions := 0
+	var marks := MarkCount.new()
 	while simulation.tick_count < ticks:
 		if Outcome.of(simulation, Outcome.HERO) != Outcome.Result.ONGOING:
 			break
@@ -57,8 +66,11 @@ func _play(weapon: Weapon, companion: CompanionStats, seed_value: int, ticks: in
 			Recording.add_command(data, simulation.tick_count + 1, command)
 		simulation.step(commands)
 		reactions += TrialRun.reactions_in(simulation.events)
+		marks.count(simulation)
 	data["ticks"] = simulation.tick_count
-	return {"simulation": simulation, "reactions": reactions, "recording": data}
+	var result := {"simulation": simulation, "reactions": reactions, "recording": data}
+	result["marks"] = marks
+	return result
 
 
 func _element(seed_value: int) -> ElementState.Element:

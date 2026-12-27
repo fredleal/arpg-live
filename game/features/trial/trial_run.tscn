@@ -19,6 +19,8 @@
 [ext_resource type="PackedScene" path="res://features/dash/dash.tscn" id="dash"]
 [ext_resource type="PackedScene" path="res://features/blow/blow.tscn" id="blow"]
 [ext_resource type="PackedScene" path="res://features/power_ups/power_up_choice.tscn" id="choice"]
+[ext_resource type="PackedScene" path="res://features/quick/quick.tscn" id="quick"]
+[ext_resource type="PackedScene" path="res://features/hints/hints.tscn" id="hints"]
 
 [ext_resource type="PackedScene" path="res://features/minimap/minimap.tscn" id="map"]
 [ext_resource type="PackedScene" path="res://features/dungeon/exit_marker.tscn" id="exit"]
@@ -50,7 +52,7 @@ script = ExtResource("companion")
 
 [node name="ExitMarker" parent="." node_paths=PackedStringArray("camera", "avoid") instance=ExtResource("exit")]
 camera = NodePath("../IsoCamera")
-avoid = [NodePath("../Minimap/Box"), NodePath("../Dash/Layer/Button"), NodePath("../Blow/Layer/Button")]
+avoid = [NodePath("../Minimap/Box"), NodePath("../Dash/Layer/Button"), NodePath("../Blow/Layer/Button"), NodePath("../Quick/Layer/Button")]
 
 [node name="HeroOrders" type="Node" parent="."]
 script = ExtResource("orders")
@@ -86,5 +88,13 @@ hero = NodePath("../Hero")
 [node name="Blow" parent="." node_paths=PackedStringArray("orders", "camera") instance=ExtResource("blow")]
 orders = NodePath("../HeroOrders")
 camera = NodePath("../IsoCamera")
+
+[node name="Quick" parent="." node_paths=PackedStringArray("orders") instance=ExtResource("quick")]
+orders = NodePath("../HeroOrders")
+
+[node name="Hints" parent="." node_paths=PackedStringArray("orders", "camera", "avoid") instance=ExtResource("hints")]
+orders = NodePath("../HeroOrders")
+camera = NodePath("../IsoCamera")
+avoid = [NodePath("../Minimap/Box"), NodePath("../Dash/Layer/Button"), NodePath("../Blow/Layer/Button"), NodePath("../Quick/Layer/Button")]
 
 [node name="PowerUpChoice" parent="." instance=ExtResource("choice")]

@@ -12,6 +12,7 @@ const NEAR := 5.0
 
 
 func _ready() -> void:
+	hints_path = ""
 	super()
 	_play("robot", ElementState.Element.WATER)
 	var world: World = _run.get_node("World")

@@ -46,20 +46,31 @@ static func enemies_near(
 	return found
 
 
-## All are hit first, and then the reactions go off, so that no one is hit after it died of one.
 ## The shield is extra damage on each of them, and is spent when there is one.
 static func _strike(simulation: Simulation, striker: SimActor) -> void:
-	var used := striker.stats.blow
+	var targets := reached(simulation, striker)
+	finish_on(simulation, striker, striker.stats.blow, targets, striker.shield)
+
+
+## Hits the targets with a finisher. All are hit first, and then the reactions go off, so that no
+## one is hit after it died of one. A dashing target is missed.
+static func finish_on(
+	simulation: Simulation,
+	striker: SimActor,
+	used: AttackStats,
+	targets: Array[SimActor],
+	shield := 0
+) -> void:
 	var reacting: Dictionary[SimActor, Reaction] = {}
-	var shield := striker.shield
-	for target: SimActor in reached(simulation, striker):
+	for target: SimActor in targets:
 		if target.is_dashing(simulation.tick_count):
 			continue
 		var reaction := ElementRules.take_mark(simulation, target, used.element)
 		if reaction != null:
 			reacting[target] = reaction
 		StrikeRules.damage(simulation, striker, target, used, shield)
-		striker.shield = 0
+		if shield > 0:
+			striker.shield = 0
 	for target: SimActor in reacting:
 		ElementRules.set_off(simulation, striker, target, reacting[target])
 	PowerUpRules.spread(simulation, striker, reacting)

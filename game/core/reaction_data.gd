@@ -23,12 +23,14 @@ static func read_into(simulation: Simulation, data: Dictionary, check: DataCheck
 
 static func read(value: Variant, check: DataCheck) -> ReactionTable:
 	var keys := ["mark_ticks", "boss_limit_ticks", "table"]
-	var data := check.object(value, "reactions", keys)
+	var data := check.object(value, "reactions", keys, ["hold_break_ticks"])
 	var table := ReactionTable.new()
 	table.mark_ticks = check.integer(data, "mark_ticks", "reactions")
 	table.boss_limit_ticks = check.integer(data, "boss_limit_ticks", "reactions")
 	check.at_least(data, "mark_ticks", 0, "reactions")
 	check.at_least(data, "boss_limit_ticks", 0, "reactions")
+	table.hold_break_ticks = check.integer(data, "hold_break_ticks", "reactions")
+	check.at_least(data, "hold_break_ticks", 0, "reactions")
 	for entry: Variant in check.list(data, "table", "reactions"):
 		var reaction := _read_reaction(entry, check)
 		if table.find(reaction.first, reaction.second) != null:
@@ -38,11 +40,14 @@ static func read(value: Variant, check: DataCheck) -> ReactionTable:
 
 
 static func write(table: ReactionTable) -> Dictionary:
-	return {
+	var data := {
 		"mark_ticks": table.mark_ticks,
 		"boss_limit_ticks": table.boss_limit_ticks,
 		"table": table.reactions.map(_write_reaction),
 	}
+	if table.hold_break_ticks > 0:
+		data["hold_break_ticks"] = table.hold_break_ticks
+	return data
 
 
 static func _element(value: Variant, where: String, check: DataCheck) -> ElementState.Element:

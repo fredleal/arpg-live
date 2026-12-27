@@ -20,7 +20,7 @@ static func text(simulation: Simulation) -> String:
 		_targets(simulation) + _charges(simulation) + _potions(simulation) + _dashes(simulation)
 	)
 	var items := _items(simulation) + _chests(simulation) + _companion(simulation)
-	var skills := _blows(simulation) + _elements(simulation) + _power_ups(simulation)
+	var skills := _blows(simulation) + ElementHash.lines(simulation) + _power_ups(simulation)
 	lines += skills + items + _arrows(simulation)
 	return lines + _waves(simulation) + RewardRules.hashed(simulation)
 
@@ -93,6 +93,8 @@ static func _dashes(simulation: Simulation) -> String:
 static func _blows(simulation: Simulation) -> String:
 	var lines := ""
 	for each: SimActor in simulation.actors():
+		if simulation.tick_count < each.quick_ready:
+			lines += "quick %d %d\n" % [each.id, each.quick_ready]
 		if each.blow_strike != 0 or simulation.tick_count < each.blow_ready:
 			lines += "blow %d %d %d\n" % [each.id, each.blow_strike, each.blow_ready]
 		if each.blow_strike != 0 and SpellRules.is_spell(each.stats.blow):
@@ -108,33 +110,6 @@ static func _power_ups(simulation: Simulation) -> String:
 		lines += "offered %d\n" % number
 	for number: int in simulation.power_ups.taken:
 		lines += "power %d\n" % number
-	return lines
-
-
-## Only for living actors and for what has not run out, so that runs without elements keep their
-## hash.
-static func _elements(simulation: Simulation) -> String:
-	var lines := ""
-	for each: SimActor in simulation.actors():
-		if not each.health.is_dead():
-			lines += _element_lines(each, simulation.tick_count)
-	return lines
-
-
-static func _element_lines(actor: SimActor, tick: int) -> String:
-	var state := actor.elements
-	var lines := ""
-	if tick < state.mark_until:
-		var element: String = ElementState.Element.find_key(state.mark)
-		lines += "mark %d %s %d\n" % [actor.id, element.to_lower(), state.mark_until]
-	var lasting := {"frozen": state.frozen_until, "shocked": state.shocked_until}
-	lasting["blind"] = state.blind_until
-	for word: String in lasting:
-		if tick < lasting[word]:
-			lines += "%s %d %d\n" % [word, actor.id, lasting[word]]
-	if state.burn != null:
-		var values := [actor.id, state.burn.damage, state.burn.every_ticks, state.burn_next]
-		lines += "burn %d %d %d %d %d %d\n" % (values + [state.burn_until, state.burn_by])
 	return lines
 
 

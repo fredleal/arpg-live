@@ -37,11 +37,13 @@ static func bounds() -> Rect2:
 	return Rect2(Vector2.ZERO, Vector2.ONE * TrialFloor.RULES.size)
 
 
-## The element is that of the blow, which is what finishes a mark.
+## The element is that of the blow and the quick ability, which are what finish a mark.
 static func _hero(element: ElementState.Element, weapon: Weapon) -> ActorStats:
 	var stats: ActorStats = HERO.duplicate()
 	stats.max_health = HERO_HEALTH
 	weapon.arm(stats)
 	stats.blow = stats.blow.duplicate()
 	stats.blow.element = element
+	stats.quick = stats.quick.duplicate()
+	stats.quick.element = element
 	return stats
