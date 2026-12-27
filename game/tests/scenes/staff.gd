@@ -13,6 +13,9 @@ func _ready() -> void:
 	# A group some meters away, so that the bolt is seen on its way.
 	for index in enemies.size():
 		enemies[index].position = from + Vector2(4.0 + 0.4 * (index % 2), -2.0 + 0.6 * index)
+	# It shot by itself while they closed in: its cooldown starts over, so that a bolt leaves now.
+	_world.simulation.actor(_hero_id).last_attack_tick = 0
+	_world.simulation.actor(_hero_id).last_attack_tick -= STAFF.attack.cooldown_ticks
 	_world.send(SimCommand.attack(_hero_id, PowerUpRules.nearest(enemies, from, []).id))
 	# The bolt leaves first: a hero who casts stands and does not shoot.
 	for tick in 8:

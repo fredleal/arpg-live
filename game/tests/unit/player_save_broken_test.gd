@@ -14,8 +14,12 @@ const OLD_SAVES: Array[String] = [
 		'{"version": 4, %s, "dungeons_won": 2, "worn": [%s], "best_times": {"6": 900}}'
 		% [PLAYED, COAT]
 	),
+	(
+		'{"version": 5, %s, "dungeons_won": 2, "best_times": {"6": 900}, "run_times": {"6": 2700}}'
+		% PLAYED
+	),
 ]
-const CASES_PER_SAVE := 500
+const CASES_PER_SAVE := 400
 ## In yardsticks, as in `broken_data_test`.
 const MAX_CASE := 40.0
 const MAX_PROBLEMS := 10

@@ -93,6 +93,9 @@ KEPT_OTHER_VERSION,The kept run is from another version and was deleted.,A parti
 HINT_WALK_TOUCH,Tap the floor to walk. Hold to keep going.,Toque no chão para andar. Segure para continuar.
 HINT_WALK_KEYS,"Walk with WASD or the arrows, or click the floor","Ande com WASD ou as setas, ou clique no chão"
 HINT_WALK_PAD,Walk with the left stick,Ande com o analógico esquerdo
+HINT_STRIDE_TOUCH,Keep walking: your hero attacks on the way,Continue andando: seu herói ataca no caminho
+HINT_STRIDE_KEYS,Keep walking: your hero attacks on the way,Continue andando: seu herói ataca no caminho
+HINT_STRIDE_PAD,Keep walking: your hero attacks on the way,Continue andando: seu herói ataca no caminho
 HINT_ATTACK_TOUCH,Tap an enemy to attack it,Toque em um inimigo para atacar
 HINT_ATTACK_KEYS,Attack: click an enemy or press Space,Ataque: clique em um inimigo ou aperte Espaço
 HINT_ATTACK_PAD,Press A to attack,Aperte A para atacar
