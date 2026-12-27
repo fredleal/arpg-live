@@ -3,8 +3,8 @@ extends "res://features/dungeon/dungeon_game.gd"
 ## `tools/web/turn.mjs` reads from the page what is on the screen.
 
 const ENEMY: ActorStats = preload("res://features/enemy/enemy.tres")
-## A file of its own.
-const SAVE := "user://turn_test.json"
+## A folder of its own, because the kept run lies beside the save (`RunKeeper`).
+const FOLDER := "user://turn_test"
 ## In meters, from the hero.
 const ENEMY_AWAY := Vector2(2.5, -1.5)
 
@@ -12,7 +12,8 @@ var _page: Array[JavaScriptObject] = []
 
 
 func _ready() -> void:
-	save_path = SAVE
+	DirAccess.make_dir_recursive_absolute(FOLDER)
+	save_path = FOLDER.path_join("save.json")
 	shows_title = false
 	super()
 	if OS.has_feature("web"):

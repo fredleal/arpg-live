@@ -34,6 +34,16 @@ func test_a_turn_holds_the_run_for_up_to_one_second() -> void:
 	assert_bool(world.paused).is_false()
 
 
+func test_the_scene_keeps_its_run_away_from_the_one_of_the_player() -> void:
+	var scene: Node = auto_free((load(SCENE) as PackedScene).instantiate())
+	add_child(scene)
+
+	var keeper: RunKeeper = scene.find_child("RunKeeper", true, false)
+
+	assert_str(keeper.path).is_equal("user://turn_test/kept_run.json")
+	assert_bool(DirAccess.dir_exists_absolute(keeper.path.get_base_dir())).is_true()
+
+
 func test_a_new_size_of_the_same_shape_holds_nothing() -> void:
 	var scene := await _open()
 	var world: World = scene.find_child("World")
