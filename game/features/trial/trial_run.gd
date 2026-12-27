@@ -54,9 +54,11 @@ func _process(_delta: float) -> void:
 			boss = each.health
 	var hero := _world.simulation.actor(Outcome.HERO)
 	_hud.show_health(hero.health, boss, "BOSS_HEALTH")
-	var companion := _world.simulation.companion.stats as CompanionStats
-	if companion.burst_reach > 0.0:
-		_hud.show_shield(hero.shield, companion.shield_limit)
+	# The developer panel can open a situation without a companion.
+	var companion := _world.simulation.companion
+	var stats := null if companion == null else companion.stats as CompanionStats
+	if stats != null and stats.burst_reach > 0.0:
+		_hud.show_shield(hero.shield, stats.shield_limit)
 	# A sign for a shut exit would only be noise until the boss is met.
 	var shut := Outcome.is_shut(_world.simulation)
 	_exit.visible = boss != null or not shut
