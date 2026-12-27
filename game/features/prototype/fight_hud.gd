@@ -6,15 +6,10 @@ extends CanvasLayer
 
 signal restart_requested
 
-## How long the message takes no press after it appears.
-const DEAF_SECONDS := 0.5
-
 ## Off when something else, over the button, says who won.
 var shows_message := true
 
-var _deaf_left := 0.0
-## True while the press on the message is one that started after the deaf time.
-var _press_counts := false
+var _deaf := DeafTime.new()
 
 @onready var _hero: Label = $HeroHealth
 @onready var _enemy: Label = $EnemyHealth
@@ -24,8 +19,7 @@ var _press_counts := false
 
 func _ready() -> void:
 	# Not `disabled`: a disabled button still remembers a press, and takes its release later.
-	_end.button_down.connect(_on_end_down)
-	_end.pressed.connect(_on_end_pressed)
+	_deaf.watch(_end, restart_requested.emit)
 
 
 func _process(delta: float) -> void:
@@ -44,8 +38,7 @@ func show_result(result: Outcome.Result) -> void:
 	var ended := result != Outcome.Result.ONGOING
 	var appears := ended and not _end.visible
 	if appears:
-		_deaf_left = DEAF_SECONDS
-		_press_counts = false
+		_deaf.restart()
 	_end.visible = ended
 	_shade.visible = ended
 	var message := tr("YOU_WON") if result == Outcome.Result.WON else tr("YOU_LOST")
@@ -56,13 +49,4 @@ func show_result(result: Outcome.Result) -> void:
 
 ## Lets this much time pass for the end message.
 func advance(seconds: float) -> void:
-	_deaf_left -= seconds
-
-
-func _on_end_down() -> void:
-	_press_counts = _deaf_left <= 0.0
-
-
-func _on_end_pressed() -> void:
-	if _press_counts:
-		restart_requested.emit()
+	_deaf.advance(seconds)

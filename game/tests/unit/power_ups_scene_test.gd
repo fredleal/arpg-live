@@ -15,6 +15,8 @@ func test_the_run_waits_for_a_choice_and_goes_on_after_it() -> void:
 	var first: Button = rows.get_child(1)
 	assert_bool(first.has_focus()).is_true()
 
+	(runner.scene().get_node("PowerUpChoice") as PowerUpChoice).advance(DeafTime.SECONDS)
+	first.button_down.emit()
 	first.pressed.emit()
 	await runner.simulate_frames(3)
 
