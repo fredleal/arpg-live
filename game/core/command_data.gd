@@ -17,15 +17,14 @@ const KINDS: Array[String] = [
 	"drink",
 	"blow",
 	"choose",
-	"quick"
+	"quick",
+	"use"
 ]
 ## The commands that are written as `true`.
 const FLAGS: Dictionary[SimCommand.Kind, String] = {
 	SimCommand.Kind.HEAL: "heal",
 	SimCommand.Kind.KILL: "kill",
 	SimCommand.Kind.DRINK: "drink",
-	SimCommand.Kind.BLOW: "blow",
-	SimCommand.Kind.QUICK: "quick",
 }
 
 
@@ -51,10 +50,9 @@ static func write(command: SimCommand) -> Dictionary:
 	var point := [command.point.x, command.point.y]
 	match command.kind:
 		_ when FLAGS.has(command.kind):
-			# Only a blow can have an aim.
-			data[FLAGS[command.kind]] = point if command.aimed else true
-		SimCommand.Kind.DASH:
-			data["dash"] = point
+			data[FLAGS[command.kind]] = true
+		SimCommand.Kind.USE:
+			_write_use(command, data)
 		SimCommand.Kind.CHOOSE:
 			data["choose"] = command.target
 		SimCommand.Kind.INVINCIBLE:
@@ -70,6 +68,26 @@ static func write(command: SimCommand) -> Dictionary:
 		SimCommand.Kind.ORDER:
 			data["move"] = point
 	return data
+
+
+## The dash, the blow and the quick ability have a key of their own, and any other is named.
+static func _write_use(command: SimCommand, data: Dictionary) -> void:
+	var point := [command.point.x, command.point.y]
+	if CommandRules.MISSING.has(command.skill):
+		data[command.skill] = point if command.aimed else true
+		return
+	data["use"] = command.skill
+	if command.aimed:
+		data["at"] = point
+
+
+static func _read_use(actor: int, data: Dictionary, where: String, check: DataCheck) -> SimCommand:
+	var skill := str(data["use"])
+	if AbilityBook.find(skill) == null:
+		check.fail(where, "no ability is named '%s'" % skill)
+	if not data.has("at"):
+		return SimCommand.use(actor, skill)
+	return SimCommand.use_at(actor, skill, check.point(data, "at", where))
 
 
 static func _read_order(
@@ -89,6 +107,8 @@ static func _read_order(
 			return make.call(actor, check.integer(data, kind, where))
 		"dash", "teleport":
 			return _read_pointed(kind, actor, data, where, check)
+		"use":
+			return _read_use(actor, data, where, check)
 		"invincible":
 			return SimCommand.invincible(actor, check.boolean(data, kind, where))
 	return _read_flag(kind, actor, data, where, check)

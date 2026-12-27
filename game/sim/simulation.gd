@@ -162,12 +162,9 @@ func _obey(command: SimCommand) -> void:
 func _act(each: SimActor) -> void:
 	if ElementRules.suffer(self, each):
 		return
-	if each.is_dashing(tick_count):
-		DashRules.step(self, each)
-		return
-	if each.blow_strike != 0:
-		BlowRules.finish(self, each)
-		return
+	for ability: CommandAbility in each.stats.commands():
+		if ability.goes_on(self, each):
+			return
 	var left := BossRules.is_left(self, each)
 	if left:
 		BossRules.go_home(each)

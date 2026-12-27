@@ -187,7 +187,7 @@ func _read_commands(commands: Array, check: DataCheck) -> void:
 
 
 func _read_command(value: Variant, where: String, check: DataCheck) -> void:
-	var data := check.object(value, where, ["tick"], ["actor"] + CommandData.KINDS)
+	var data := check.object(value, where, ["tick"], ["actor", "at"] + CommandData.KINDS)
 	var tick := check.integer(data, "tick", where)
 	if data.has("tick") and tick < 1:
 		check.fail(where, "tick %d is never reached, the first one is 1" % tick)

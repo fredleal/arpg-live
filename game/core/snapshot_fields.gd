@@ -15,7 +15,7 @@ const SAVED: Dictionary[String, String] = {
 	(
 		"id position home room stats health order order_point order_target route route_tile "
 		+ "turn prey memory seen_at invincible shield added first_tick last_attack_tick dash "
-		+ "blow_strike blow_at blow_ready quick_ready attack prepared aim preparing strike_tick "
+		+ "blow_strike blow_at blow_ready quick_ready ready_at attack prepared aim preparing strike_tick "
 		+ "charge worn modifiers elements potions potion"
 	),
 	"Arena": "area plan stage wave next_wave_tick queue warnings arrived doors",
@@ -39,8 +39,8 @@ const DERIVED: Dictionary[String, String] = {
 	"Simulation": "events ignored near _routes",
 	"SimActor": "on_moved",
 	"Health": "current maximum",
-	"ActorStats": "volley heal",
-	"CompanionStats": "volley heal",
+	"ActorStats": "volley heal blow quick dash",
+	"CompanionStats": "volley heal blow quick dash",
 }
 ## Classes of which no object is part of a simulation, or only as something that is built again.
 ## `Rng` is saved as its generator.

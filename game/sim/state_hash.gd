@@ -16,11 +16,10 @@ static func text(simulation: Simulation) -> String:
 	for each: SimActor in simulation.actors():
 		if each.memory != SimActor.Memory.NONE:
 			lines += _memory_line(each)
-	lines += (
-		_targets(simulation) + _charges(simulation) + _potions(simulation) + _dashes(simulation)
-	)
+	lines += _targets(simulation) + _charges(simulation) + _potions(simulation)
+	lines += _abilities(simulation)
 	var items := _items(simulation) + _chests(simulation) + _companion(simulation)
-	var skills := _blows(simulation) + ElementHash.lines(simulation) + _power_ups(simulation)
+	var skills := ElementHash.lines(simulation) + _power_ups(simulation)
 	lines += skills + items + _arrows(simulation)
 	return lines + _waves(simulation) + RewardRules.hashed(simulation) + _turns(simulation)
 
@@ -79,27 +78,15 @@ static func _potions(simulation: Simulation) -> String:
 	return lines
 
 
-## Only for a dash that is under way or cooling down, so that other runs keep their hash.
-static func _dashes(simulation: Simulation) -> String:
+## By the rank of the abilities, and then by actor. Each says nothing when it has nothing under way
+## or cooling down, so that other runs keep their hash.
+static func _abilities(simulation: Simulation) -> String:
 	var lines := ""
-	for each: SimActor in simulation.actors():
-		var tick := simulation.tick_count
-		if each.dash != null and (each.is_dashing(tick) or tick < each.dash.ready):
-			lines += "dash %d %d %d\n" % [each.id, each.dash.end, each.dash.ready]
-	return lines
-
-
-## As for dashes: only for a blow being prepared or cooling down, and where a spell will land.
-static func _blows(simulation: Simulation) -> String:
-	var lines := ""
-	for each: SimActor in simulation.actors():
-		if simulation.tick_count < each.quick_ready:
-			lines += "quick %d %d\n" % [each.id, each.quick_ready]
-		if each.blow_strike != 0 or simulation.tick_count < each.blow_ready:
-			lines += "blow %d %d %d\n" % [each.id, each.blow_strike, each.blow_ready]
-		if each.blow_strike != 0 and SpellRules.is_spell(each.stats.blow):
-			var at := [_millimeters(each.blow_at.x), _millimeters(each.blow_at.y)]
-			lines += "spell %d %d %d\n" % ([each.id] + at)
+	for rank in CommandAbility.RANKS:
+		for each: SimActor in simulation.actors():
+			for ability: CommandAbility in each.stats.commands():
+				if ability.rank() == rank:
+					lines += ability.hash_lines(simulation, each)
 	return lines
 
 

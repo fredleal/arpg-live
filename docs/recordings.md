@@ -97,6 +97,7 @@ arrow <id> <x> <y> <end x> <end y>
 - After those, `blow <id> <strike tick> <ready tick>` for each blow all around that is being prepared or cooling
   down, in order of actor: the tick it lands, 0 once it has, and the first on which a new one is allowed.
   Right after it, `spell <id> <x> <y>` while that blow is a spell being cast: where it lands, in millimeters.
+- After those, `ready <id> <name> <ready tick>` for each other ability on command that is cooling down (ADR 0059).
 - After those, for each living actor, in order of actor, what of this has not run out: `mark <id> <element> <tick>`,
   `frozen <id> <tick>`, `shocked <id> <tick>` (stunned by a reaction), `blind <id> <tick>`, each with the first tick
   on which it is over, and `burn <id> <damage> <every> <next tick> <last tick> <by>`. `steady <id> <tick>` during
