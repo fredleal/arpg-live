@@ -156,6 +156,8 @@ REACTION_EXPLODE,Boom,Explosão
 REACTION_BURN,Burn,Queimou
 THRUST,STAB,FURAR
 PUSH,PUSH,AFASTA
+TURN_TIP,"You can also play wide: just turn your phone. Screen not turning? Unlock its rotation: on an iPhone open Control Center and tap the lock with the arrow; on Android swipe down from the top and turn on Auto-rotate.","Você também pode jogar com o celular deitado: é só virar. A tela não vira? Destrave a rotação: no iPhone, abra a Central de Controle e toque no cadeado com a seta; no Android, deslize do topo para baixo e ative o Giro automático."
+TURN_CLOSE,Got it,Entendi
 ABOUT,About,Sobre
 VERSION,Version %s (%s),Versão %s (%s)
 REPOSITORY,Source code,Código-fonte

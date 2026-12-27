@@ -1,10 +1,11 @@
 // Checks what makes the web build an app on a phone: the manifest and icons, the loading page, its message and
-// button when the loading fails, and that the game opens without the network after a first visit. Takes a
+// button when the loading fails, that the game opens without the network after a first visit, and that the screen can be turned in a fight. Takes a
 // screenshot of the loading page in each screen shape, next to those of smoke.mjs.
 // Usage: node phone.mjs <build-dir> <screenshot-dir>
 import { mkdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { openBuild, waitForStart } from "./build.mjs";
+import { checkTurns } from "./turn.mjs";
 
 const SHAPES = [
   { folder: ".", viewport: { width: 1280, height: 720 } },
@@ -112,6 +113,7 @@ try {
   }
   for (const failurePage of FAILURES) await checkFailure(site, failurePage);
   await checkOffline(site);
+  await checkTurns(site, join(screenshotDir, "turn"));
 } catch (error) {
   failure = error.message;
 }
@@ -121,4 +123,4 @@ if (failure) {
   console.error(`Phone check failed: ${failure}`);
   process.exit(1);
 }
-console.log("The web build works as an app: manifest, icons, loading page, retry and no network.");
+console.log("The web build works as an app: manifest, icons, loading page, retry, no network and turning the screen.");

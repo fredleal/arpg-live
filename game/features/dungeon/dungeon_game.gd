@@ -34,14 +34,13 @@ func _ready() -> void:
 	_effects.follow(_world)
 	_hud.shows_message = false
 	_hud.restart_requested.connect(_on_restart_requested)
-	var published: bool = (
-		scene_file_path == ProjectSettings.get_setting("application/run/main_scene")
-	)
+	var published := _is_published()
 	_set_up_light(query)
 	_times_path = save_path if published else ""
 	_asked_class = HeroClasses.in_query(query)
 	_class = _asked_class
 	($Hints as Hints).path = _times_path
+	($TurnGuard as TurnGuard).path = _times_path
 	_progress = DungeonProgress.open(query, _times_path)
 	if published:
 		_keeper = RunKeeper.new(_world, save_path)
@@ -52,6 +51,11 @@ func _ready() -> void:
 		_set_up_menu(query)
 	else:
 		_menu.queue_free()
+
+
+## A test scene may say it is, to be the whole game.
+func _is_published() -> bool:
+	return scene_file_path == ProjectSettings.get_setting("application/run/main_scene")
 
 
 func _set_up_light(query: String) -> void:
