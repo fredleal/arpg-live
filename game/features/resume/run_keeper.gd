@@ -142,6 +142,9 @@ func _open(id: String) -> void:
 	var left := KeptRun.read(KeptStore.read(_file(id)))
 	if left.refusal.is_empty():
 		_menu.kept.erase(id)
+		# It is now the class played last.
+		_menu.last_class = id
+		PlayerSave.keep_option("class", id, _menu.options_path)
 		chosen.emit(left)
 		return
 	_menu.notice = left.refusal

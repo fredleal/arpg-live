@@ -93,6 +93,42 @@ func test_another_class_does_not_erase_a_kept_run() -> void:
 	await get_tree().process_frame
 
 
+func test_a_win_is_kept_for_the_class_that_played() -> void:
+	_write(_path, OLD + OLD_REST)
+	var game := _open()
+	_pick(game, "rogue")
+	game.start(1, DungeonDescent.FLOORS.count())
+	_play(game, 30)
+
+	_win(game)
+
+	var rogue := PlayerSave.load_file(_rogue_path())
+	assert_int(rogue.dungeons_won).is_equal(1)
+	assert_array(rogue.run_times.keys()).is_equal([1])
+	assert_int(PlayerSave.load_file(_path).dungeons_won).is_equal(2)
+	assert_dict(PlayerSave.load_file(_path).run_times).is_equal({6: 2700})
+	await get_tree().process_frame
+
+
+func test_the_run_that_was_continued_is_listed_first() -> void:
+	var game := _open()
+	_play(game, 30)
+	_menu(game).show_screen(GameMenu.Screen.TITLE)
+	_pick(game, "rogue")
+	_play(game, 30)
+	_leave(game)
+	await _close(game)
+
+	var next := _open()
+	_button(next, "Continue_warrior").pressed.emit()
+	_play(next, 30)
+	_menu(next).show_screen(GameMenu.Screen.TITLE)
+
+	assert_str(_button(next, "Continue").text).is_equal("Continue: Warrior")
+	assert_str(str(PlayerSave.load_file(_path).options.get("class"))).is_equal("warrior")
+	await get_tree().process_frame
+
+
 func test_erasing_asks_which_class_and_asks_again() -> void:
 	_write(_path, OLD + OLD_REST)
 	var game := _open()
