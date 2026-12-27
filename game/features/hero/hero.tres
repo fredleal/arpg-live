@@ -4,6 +4,9 @@
 [ext_resource type="Script" path="res://sim/attack_stats.gd" id="2_attack"]
 
 [ext_resource type="Script" path="res://sim/dash_stats.gd" id="3_dash"]
+[ext_resource type="Script" path="res://sim/ability.gd" id="4_ability"]
+[ext_resource type="Script" path="res://sim/dash_ability.gd" id="5_dashing"]
+[ext_resource type="Script" path="res://sim/blow_ability.gd" id="6_blowing"]
 
 [sub_resource type="Resource" id="dash"]
 script = ExtResource("3_dash")
@@ -24,6 +27,14 @@ reach = 2.0
 cooldown_ticks = 240
 prepare_ticks = 18
 
+[sub_resource type="Resource" id="dash_ability"]
+script = ExtResource("5_dashing")
+dash = SubResource("dash")
+
+[sub_resource type="Resource" id="blow_ability"]
+script = ExtResource("6_blowing")
+attack = SubResource("blow")
+
 [resource]
 script = ExtResource("1_stats")
 speed = 4.0
@@ -31,5 +42,4 @@ max_health = 100
 body_radius = 0.4
 picks_up = true
 attack = SubResource("attack")
-blow = SubResource("blow")
-dash = SubResource("dash")
+abilities = Array[ExtResource("4_ability")]([SubResource("dash_ability"), SubResource("blow_ability")])

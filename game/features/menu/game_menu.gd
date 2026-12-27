@@ -12,7 +12,7 @@ signal link_seed_chosen
 ## The run goes on.
 signal closed
 
-enum Screen { NONE, TITLE, PAUSE, OPTIONS, SEED, LINK }
+enum Screen { NONE, TITLE, PAUSE, OPTIONS, SEED, LINK, ABOUT }
 
 ## Where the options are kept.
 var options_path := PlayerSave.PATH
@@ -85,6 +85,9 @@ func back() -> void:
 	match screen:
 		Screen.OPTIONS:
 			show_screen(_options_from)
+		Screen.ABOUT:
+			show_screen(Screen.OPTIONS)
+			_select("About")
 		Screen.SEED:
 			show_screen(Screen.TITLE)
 		Screen.PAUSE:
@@ -130,9 +133,15 @@ func _fill() -> void:
 		Screen.OPTIONS:
 			_fill_options()
 		Screen.SEED:
-			_fill_seed()
+			var pad := SeedPad.new(_rows.add_text(""))
+			pad.chosen.connect(func(value: int) -> void: _play(seed_chosen.emit.bind(value)))
+			_rows.add_child(pad)
+			_rows.add_button("Back", "BACK", back)
 		Screen.LINK:
-			_fill_link()
+			var go_on := _play.bind(kept_run_chosen.emit)
+			_rows.add_child(LinkQuestion.new(go_on, _play.bind(link_seed_chosen.emit)))
+		Screen.ABOUT:
+			AboutPage.fill(_rows, back)
 
 
 func _fill_title() -> void:
@@ -162,19 +171,7 @@ func _fill_options() -> void:
 	var grid := OptionGrid.new(_options, options_path)
 	grid.changed.connect(_keep)
 	_rows.add_child(grid)
-	_rows.add_button("Back", "BACK", back)
-
-
-func _fill_seed() -> void:
-	var pad := SeedPad.new(_rows.add_text(""))
-	pad.chosen.connect(func(value: int) -> void: _play(seed_chosen.emit.bind(value)))
-	_rows.add_child(pad)
-	_rows.add_button("Back", "BACK", back)
-
-
-func _fill_link() -> void:
-	var go_on := _play.bind(kept_run_chosen.emit)
-	_rows.add_child(LinkQuestion.new(go_on, _play.bind(link_seed_chosen.emit)))
+	AboutPage.add_last_row(_rows, back, show_screen.bind(Screen.ABOUT))
 
 
 ## Leaves the title for a run, after `choose` has set it up.

@@ -156,3 +156,7 @@ REACTION_EXPLODE,Boom,Explosão
 REACTION_BURN,Burn,Queimou
 THRUST,STAB,FURAR
 PUSH,PUSH,AFASTA
+ABOUT,About,Sobre
+VERSION,Version %s (%s),Versão %s (%s)
+REPOSITORY,Source code,Código-fonte
+REPORT_PROBLEM,Report a problem,Relatar um problema
