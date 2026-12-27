@@ -25,7 +25,4 @@ static func wind_up_of(actor: SimActor, tick: int) -> float:
 	if actor.preparing != 0:
 		var left := actor.strike_tick - tick
 		return clampf(1.0 - float(left) / actor.attack.prepare_ticks, 0.0, 1.0)
-	var held := tick - actor.held_since
-	if actor.held_since == 0 or held < HeavyRules.TAP_TICKS:
-		return 0.0
-	return clampf(float(held) / actor.stats.heavy.hold_ticks, 0.0, 1.0)
+	return HeavyRules.shown_share(actor, tick)

@@ -42,8 +42,7 @@ func show_events(events: Array[SimEvent]) -> void:
 
 func refresh() -> void:
 	var hero := world.simulation.actor(HERO_ID)
-	var held := hero != null and hero.held_since != 0
-	held = held and world.simulation.tick_count - hero.held_since >= HeavyRules.TAP_TICKS
+	var held := hero != null and HeavyRules.shown_share(hero, world.simulation.tick_count) > 0.0
 	var flashing := _struck != null and world.clock() - _struck_at < SHOWN_TICKS
 	if _area == null:
 		if not held and not flashing:
@@ -66,8 +65,7 @@ func clear() -> void:
 
 func _show_held(hero: SimActor) -> void:
 	var way := HeavyRules.aim(world.simulation, hero, toward)
-	var ticks := world.simulation.tick_count - hero.held_since
-	var full := clampf(float(ticks) / hero.stats.heavy.hold_ticks, 0.05, 1.0)
+	var full := HeavyRules.shown_share(hero, world.simulation.tick_count)
 	_paint(_area, HOLDING)
 	_paint(_fill, READY if _mark.visible else FILLING)
 	_lay(_area, hero, way, 1.0, AREA_HEIGHT)
