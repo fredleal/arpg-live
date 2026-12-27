@@ -58,7 +58,7 @@
 | [0054](0054-rewards-of-cleared-rooms.md) | A cleared room rewards the hero | Accepted |
 | [0055](0055-ranged-weapon-and-spell.md) | A burst radius makes a bolt and a spell | Accepted |
 | [0056](0056-second-ability.md) | A weapon has a second, quick ability, and a hold leaves a break | Accepted |
-| [0057](0057-burst-of-light.md) | The healer's shield bursts as light | Accepted |
 | [0057](0057-attacks-walked-out-of.md) | Every attack of an enemy of the prototype can be walked out of | Accepted |
+| [0059](0059-burst-of-light.md) | The healer's shield bursts as light | Accepted |
 
 New ADRs copy the structure of an existing one: Status, Date, Context, Decision, Alternatives considered, Rationale.

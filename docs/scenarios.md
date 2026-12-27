@@ -294,7 +294,7 @@ written as that of an actor, and optional `position` (that of the hero without i
   of the hero that hits an enemy spends the whole shield on a burst of light (`light` event): the hero gets
   `heal_percent` of it back as health, and every enemy within `reach` of the hero that it sees takes `damage_percent`
   of it, less armor. Both are rounded down. A dashing enemy is missed. It comes after the hits and reactions of the
-  attack (ADR 0057).
+  attack (ADR 0059).
 
 ## Power-ups
 

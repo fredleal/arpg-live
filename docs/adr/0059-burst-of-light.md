@@ -1,4 +1,4 @@
-# ADR 0057: The healer's shield bursts as light
+# ADR 0059: The healer's shield bursts as light
 
 - Status: Accepted
 - Date: 2026-12-27

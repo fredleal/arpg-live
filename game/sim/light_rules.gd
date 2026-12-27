@@ -1,6 +1,6 @@
 class_name LightRules
 extends RefCounted
-## The burst of light (ADR 0057): with a companion that has one, a blow, spell or quick one of the
+## The burst of light (ADR 0059): with a companion that has one, a blow, spell or quick one of the
 ## hero that hits spends the whole shield on it.
 
 
