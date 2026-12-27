@@ -4,6 +4,7 @@ extends GdUnitTestSuite
 
 func after_test() -> void:
 	get_tree().paused = false
+	TranslationServer.set_locale("en")
 
 
 func test_each_scene_opens_its_screen() -> void:
@@ -12,6 +13,8 @@ func test_each_scene_opens_its_screen() -> void:
 		"pause": GameMenu.Screen.PAUSE,
 		"options": GameMenu.Screen.OPTIONS,
 		"seed": GameMenu.Screen.SEED,
+		"link": GameMenu.Screen.LINK,
+		"link_pt": GameMenu.Screen.LINK,
 	}
 	for name: String in screens:
 		var scene := scene_runner("res://tests/scenes/menu_%s.tscn" % name)

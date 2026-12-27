@@ -87,6 +87,9 @@ POTION_BUTTON,Potion %d,Poção %d
 POTION_HEALS,Heals %d,Cura %d
 Healing potion,Healing potion,Poção de cura
 CONTINUE_RUN,Continue the run,Continuar a partida
+RUN_LEFT,You left a run on this device.,Você deixou uma partida neste aparelho.
+LINK_ENDS_RUN,Playing the seed of the link ends the run you left.,Jogar a semente do link encerra a partida que você deixou.
+PLAY_LINK_SEED,Play the link's seed,Jogar a semente do link
 KEPT_BROKEN,The kept run is broken and was deleted.,A partida guardada está com defeito e foi apagada.
 KEPT_TOO_LONG,The kept run is too long and was deleted.,A partida guardada é longa demais e foi apagada.
 KEPT_OTHER_VERSION,The kept run is from another version and was deleted.,A partida guardada é de outra versão e foi apagada.

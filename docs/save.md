@@ -66,6 +66,9 @@ Going on builds the state again, without running any tick. A run that is broken,
 version or gives another hash is refused with a message and deleted. Dying, winning the last floor, and choosing a
 new dungeon or a seed on the title delete it.
 
+A `?seed=` link opened while a run is kept asks first (`LinkQuestion`): go on with that run, or play the
+seed of the link, which deletes it.
+
 ## Changing the format
 
 1. Add a function to the list in `PlayerSave.steps()`, with its own test. It gets the data of the version
