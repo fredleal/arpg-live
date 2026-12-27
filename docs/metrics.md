@@ -37,8 +37,9 @@ and the code in `tools/`, and `docs` is the Markdown in `docs/`.
 file by file. The time and random number that the export writes in the service worker are read as zeros. Nodes
 without an id in a scene file get a fixed one, because Godot would give them a random one.
 
-**Drawing** is read for the game (`main`) and each test scene, at 1280x720, 30 ticks after it opens, then paused. It
-uses a temporary copy of the game with a probe (`tools/measure/probe.gd`), so the published game does not have it.
+**Drawing** is read for the game (`main`) and each test scene, at 640x360, 30 ticks after it opens, then paused: the
+same shape and counts as 1280x720, but quicker to draw without a graphics card. Two scenes are open at a
+time. It uses a temporary copy of the game with a probe (`tools/measure/probe.gd`), so the published game does not have it.
 The copy has the developer panel, which some test scenes show. The game itself (`main`) is read without the panel.
 The times that the panel shows are replaced by a fixed text.
 
