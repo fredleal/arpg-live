@@ -91,17 +91,15 @@ func test_the_prototype_asks_for_the_weapon_only_with_more_than_one() -> void:
 	assert_object(game.find_child("Fairy", true, false)).is_not_null()
 
 
-## A hero with that attack in the room of the prototype, and common enemies side by side before it.
+## A hero of the prototype with that attack in an empty room, and common enemies side by side
+## before it: no companion, no waves, so that only the attack counts.
 func _fight(enemies: int, attack: AttackStats) -> Simulation:
-	var simulation := Simulation.new(1, Trial.bounds())
-	Trial.set_up(simulation, preload("res://features/companion/fairy.tres"), 0)
-	# Without the companion and the waves, only the attack counts.
-	simulation.companion = null
-	simulation.waves = WaveRun.new()
+	var simulation := Simulation.new(1, Rect2(0, 0, 18, 14))
+	simulation.add_actor(Trial._hero(ElementState.Element.NONE, Trial.SWORD), Vector2(9, 7))
 	var hero := simulation.actor(1)
 	hero.attack = attack
 	hero.stats.attack = attack
-	var kind := Trial._enemy(preload("res://features/enemy/enemy.tres"))
+	var kind := TrialFloor._enemy(preload("res://features/enemy/enemy.tres"))
 	for index in enemies:
 		var aside := (index - (enemies - 1) / 2.0) * 0.8
 		var id := simulation.add_actor(kind, hero.position + Vector2(2.0, aside))

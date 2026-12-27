@@ -20,6 +20,9 @@
 [ext_resource type="PackedScene" path="res://features/blow/blow.tscn" id="blow"]
 [ext_resource type="PackedScene" path="res://features/power_ups/power_up_choice.tscn" id="choice"]
 
+[ext_resource type="PackedScene" path="res://features/minimap/minimap.tscn" id="map"]
+[ext_resource type="PackedScene" path="res://features/dungeon/exit_marker.tscn" id="exit"]
+
 [node name="TrialRun" type="Node3D"]
 script = ExtResource("run")
 
@@ -42,6 +45,12 @@ script = ExtResource("waves")
 script = ExtResource("companion")
 
 [node name="DestinationMarker" parent="." instance=ExtResource("marker")]
+
+[node name="Minimap" parent="." instance=ExtResource("map")]
+
+[node name="ExitMarker" parent="." node_paths=PackedStringArray("camera", "avoid") instance=ExtResource("exit")]
+camera = NodePath("../IsoCamera")
+avoid = [NodePath("../Minimap/Box"), NodePath("../Dash/Layer/Button"), NodePath("../Blow/Layer/Button")]
 
 [node name="HeroOrders" type="Node" parent="."]
 script = ExtResource("orders")

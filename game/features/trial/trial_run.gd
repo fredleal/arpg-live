@@ -10,6 +10,7 @@ var _reactions := 0
 @onready var _orders: HeroOrders = $HeroOrders
 @onready var _hud: FightHud = $Hud
 @onready var _hero: Hero = $Hero
+@onready var _exit: ExitMarker = $ExitMarker
 
 
 static func reactions_in(events: Array[SimEvent]) -> int:
@@ -36,6 +37,9 @@ func begin(
 	($FightSounds as FightSounds).follow(_world, Outcome.HERO)
 	($PowerUpChoice as PowerUpChoice).follow(_world)
 	_hud.shows_message = false
+	var minimap: Minimap = $Minimap
+	minimap.exit = _exit.show_run(_world.simulation)
+	minimap.follow(_world, Outcome.HERO)
 	_world.ticked.connect(_on_tick)
 
 
@@ -44,10 +48,15 @@ func _process(_delta: float) -> void:
 		return
 	var boss: Health = null
 	for each: SimActor in _world.simulation.near.living:
-		if each.stats.volley != null:
+		# Only once it has noticed the hero: a bar from the start would say nothing.
+		if each.stats.volley != null and each.memory != SimActor.Memory.NONE:
 			boss = each.health
 	var hero := _world.simulation.actor(Outcome.HERO)
 	_hud.show_health(hero.health, boss, "BOSS_HEALTH")
+	# A sign for a shut exit would only be noise until the boss is met.
+	var shut := Outcome.is_shut(_world.simulation)
+	_exit.visible = boss != null or not shut
+	_exit.show_shut(shut)
 
 
 func _on_tick(events: Array[SimEvent]) -> void:

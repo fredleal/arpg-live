@@ -15,12 +15,10 @@ var floor_map: FloorMap
 var exit_point: Vector2  # The hero's goal (`Outcome`).
 var exit_radius: float  # 0 means there is no exit.
 var exit_guard: int  # Actor id that keeps the exit shut while it lives, or 0 (`Outcome`).
-## Whether developer commands are obeyed. Without it they are ignored.
-var allows_developer: bool
+var allows_developer: bool  # Whether developer commands are obeyed; else they are ignored.
 var winner: int  # Actor id of who has won for good, or 0 (`Outcome.settle`).
 var rng: Rng
-## What happened in the last tick.
-var events: Array[SimEvent] = []
+var events: Array[SimEvent] = []  # What happened in the last tick.
 var arrows: Array[Arrow] = []  # In the air, in the order they were shot.
 ## The commands the last tick ignored, each as `command` and `reason` (`CommandRules`).
 var ignored: Array[Dictionary] = []
@@ -36,6 +34,7 @@ var waves := WaveRun.new()
 var reactions: ReactionTable  # Without it elements do nothing (`ElementRules`).
 var companion: SimActor  # Not one of the actors (`CompanionRules`). Null without one.
 var power_ups := PowerUpState.new()  # Empty without a deck (`PowerUpRules`).
+var rewards := RoomRewards.new()  # Empty in most runs (`RewardRules`).
 
 var _actors: Dictionary[int, SimActor] = {}
 var _routes: FloorRoutes
@@ -105,6 +104,7 @@ func step(commands: Array[SimCommand] = []) -> void:
 			TargetRules.choose(self, each)
 			_act(each)
 	WaveRules.step(self)
+	RewardRules.step(self)
 	Loot.pick_up(self)
 	Outcome.settle(self)
 	PowerUpRules.after_tick(self)
