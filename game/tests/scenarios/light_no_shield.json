@@ -1,0 +1,43 @@
+{
+ "name": "Without a shield there is no light",
+ "seed": 1,
+ "bounds": [-10, -10, 20, 20],
+ "ticks": 20,
+ "actors": [
+  {
+   "position": [0, 0],
+   "speed": 6,
+   "max_health": 40,
+   "detection": 0,
+   "attack": {"damage": 0, "reach": 0, "cooldown_ticks": 0},
+   "blow": {"damage": 4, "reach": 2, "cooldown_ticks": 10}
+  },
+  {
+   "position": [1, 0],
+   "speed": 6,
+   "max_health": 100,
+   "detection": 0,
+   "attack": {"damage": 0, "reach": 0, "cooldown_ticks": 0}
+  },
+  {
+   "position": [-2.5, 0],
+   "speed": 6,
+   "max_health": 100,
+   "detection": 0,
+   "attack": {"damage": 0, "reach": 0, "cooldown_ticks": 0}
+  }
+ ],
+ "companion": {
+  "speed": 7,
+  "stay": 1.5,
+  "leash": 10,
+  "shield_limit": 0,
+  "burst": {"reach": 3, "damage_percent": 100, "heal_percent": 50},
+  "attack": {"damage": 0, "reach": 6, "cooldown_ticks": 90, "healing": 5}
+ },
+ "commands": [{"tick": 10, "actor": 1, "blow": true}],
+ "expect": [
+  {"tick": 10, "events": [{"kind": "blow", "actor": 1}, {"kind": "hit", "actor": 1, "target": 2, "damage": 4}]},
+  {"tick": 10, "actor": 3, "health": 100}
+ ]
+}

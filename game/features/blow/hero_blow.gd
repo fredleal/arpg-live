@@ -35,6 +35,7 @@ func _process(_delta: float) -> void:
 	var spell := SpellRules.is_spell(stats)
 	_button.title = "SPELL" if spell else "BLOW"
 	_area.visible = _area.visible and not spell
+	_button.charged = LightRules.is_ready(orders.world.simulation, striker)
 	_button.show_cooldown(maxi(striker.blow_ready - tick, 0), striker.cooldown_of(stats))
 	if _area.visible:
 		_area.position = Vector3(striker.position.x, 0, striker.position.y)

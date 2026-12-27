@@ -25,6 +25,7 @@ func _process(_delta: float) -> void:
 	var used := striker.stats.quick
 	_button.title = "PUSH" if used.push > 0.0 else "THRUST"
 	var left := maxi(striker.quick_ready - orders.world.simulation.tick_count, 0)
+	_button.charged = LightRules.is_ready(orders.world.simulation, striker)
 	_button.show_cooldown(left, striker.cooldown_of(used))
 
 

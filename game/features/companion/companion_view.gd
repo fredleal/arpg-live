@@ -16,6 +16,7 @@ var _world: World
 var _run: Simulation
 var _body := Node3D.new()
 var _ring: MeshInstance3D
+var _light := LightView.new()
 var _shown: CompanionStats
 ## Each line of a hit with the tick it goes away.
 var _shots: Dictionary[Node3D, int] = {}
@@ -32,11 +33,14 @@ func _ready() -> void:
 	_body.scale = Vector3.ONE * SIZE
 	add_child(_body)
 	add_child(_ring)
+	add_child(_light)
 
 
 func follow(world: World) -> void:
 	_world = world
 	_world.ticked.connect(_show_hits)
+	_light.world = world
+	_world.ticked.connect(_light.show_events)
 
 
 func _process(_delta: float) -> void:

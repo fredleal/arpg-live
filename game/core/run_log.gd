@@ -86,6 +86,7 @@ static func _event_text(event: SimEvent) -> String:
 		SimEvent.Kind.QUICK: "used the quick ability",
 		SimEvent.Kind.STUN: "ran into a wall and is stunned",
 		SimEvent.Kind.BURST: "shot what burst",
+		SimEvent.Kind.LIGHT: "burst with light",
 	}
 	if alone.has(event.kind):
 		return "actor %d %s" % [event.actor, alone[event.kind]]

@@ -25,12 +25,21 @@ static func set_up(
 	simulation.power_ups.deck = DECK.duplicate()
 	simulation.power_ups.deck.offer_ticks = PackedInt32Array()
 	simulation.power_ups.deck.after_waves = false
+	if companion.attack.healing > 0:
+		var cards := simulation.power_ups.deck.cards.filter(_serves_a_healer)
+		simulation.power_ups.deck.cards = cards
 	simulation.rewards.heal_percent = HEAL_PERCENT
 	simulation.exit_point = dungeon.exit
 	simulation.exit_radius = DungeonRun.EXIT_RADIUS
 	var hero := simulation.add_actor(_hero(element, weapon), dungeon.start)
 	CompanionRules.join(simulation, companion, dungeon.start + Vector2(-1.2, 0.6))
 	TrialFloor.fill(simulation, dungeon, hero)
+
+
+## A healer leaves no mark and attacks nobody, so the cards about that would do nothing.
+static func _serves_a_healer(card: PowerUp) -> bool:
+	var effects := [PowerUp.Effect.KINDLE, PowerUp.Effect.TRAIL, PowerUp.Effect.TWIN]
+	return card.effect not in effects
 
 
 static func bounds() -> Rect2:

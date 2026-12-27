@@ -17,3 +17,7 @@ stay = 1.5
 leash = 10.0
 attack = SubResource("attack")
 shield_limit = 20
+shield_percent = 40
+burst_reach = 6.0
+burst_damage_percent = 150
+burst_heal_percent = 50

@@ -29,13 +29,13 @@ to fight is a choice. A room that shuts and releases waves is the exception, one
 | --- | --- | --- |
 | Water fairy | Quick shots at the nearest enemy | Pick the wet enemy and finish it |
 | Lightning robot | Hits several enemies close to it | Pull a group together, then finish it |
-| Healer | Heals the hero; healing above full health becomes a shield | Stand in the middle and spend the shield in a blow |
+| Healer | Heals the hero; healing above full health becomes a shield | Build the shield and spend it, with a blow or a quick ability, as a burst of light |
 
 A companion is worth having when it changes **how one plays**, not only how much damage is done. If each hero has one
 perfect partner, there is no choice left, so every pair must have a use.
 
 The healer is the exception on purpose: it never attacks and leaves no mark. What it prepares is the shield, and the
-blow that spends it is the finish.
+burst of light that spends it is the finish.
 
 ## The hero and the weapon
 

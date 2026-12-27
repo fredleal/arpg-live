@@ -38,7 +38,8 @@ func _strike(simulation: Simulation) -> SimCommand:
 		return _spell(simulation, hero)
 	var reached := BlowRules.reached(simulation, hero)
 	var many := reached.size() >= DungeonRobot.BLOW_AT
-	return blow if many or reached.any(_finishes.bind(simulation, hero)) else null
+	var bursts := not reached.is_empty() and _is_charged(simulation, hero)
+	return blow if many or bursts or reached.any(_finishes.bind(simulation, hero)) else null
 
 
 ## Ready, and it would finish a mark or hit several.
@@ -49,7 +50,15 @@ func _wants_quick(simulation: Simulation) -> bool:
 	var way := QuickRules.aim(simulation, hero)
 	var reached := QuickRules.reached(simulation, hero, way)
 	var finishes := reached.any(QuickRules.finishes.bind(simulation, hero.stats.quick))
-	return finishes or reached.size() >= DungeonRobot.BLOW_AT
+	var bursts := not reached.is_empty() and _is_charged(simulation, hero)
+	return finishes or bursts or reached.size() >= DungeonRobot.BLOW_AT
+
+
+## Whether the burst is ready with a full shield, which is worth a strike on its own.
+static func _is_charged(simulation: Simulation, hero: SimActor) -> bool:
+	if not LightRules.is_ready(simulation, hero):
+		return false
+	return hero.shield >= (simulation.companion.stats as CompanionStats).shield_limit
 
 
 ## On a mark it can finish, else on the best group when that has several.
@@ -62,7 +71,8 @@ func _spell(simulation: Simulation, hero: SimActor) -> SimCommand:
 	var point := SpellRules.best_point(simulation, hero, used)
 	if point == Vector2.INF:
 		return null
-	var many := SpellRules.group(simulation, hero, point, used).size() >= DungeonRobot.BLOW_AT
+	var reached := SpellRules.group(simulation, hero, point, used).size()
+	var many := reached >= DungeonRobot.BLOW_AT or _is_charged(simulation, hero)
 	return SimCommand.blow(Outcome.HERO) if many else null
 
 

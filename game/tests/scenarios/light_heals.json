@@ -1,0 +1,56 @@
+{
+ "name": "A part of each heal goes to the shield also while the hero is hurt, and the light heals by the shield it spends",
+ "seed": 1,
+ "bounds": [-10, -10, 20, 20],
+ "ticks": 100,
+ "actors": [
+  {
+   "position": [0, 0],
+   "speed": 6,
+   "max_health": 40,
+   "detection": 0,
+   "attack": {"damage": 0, "reach": 0, "cooldown_ticks": 0},
+   "blow": {"damage": 4, "reach": 2, "cooldown_ticks": 10}
+  },
+  {
+   "position": [1, 0],
+   "speed": 6,
+   "max_health": 100,
+   "detection": 0,
+   "attack": {"damage": 10, "reach": 2, "cooldown_ticks": 1000}
+  },
+  {
+   "position": [-2.5, 0],
+   "speed": 6,
+   "max_health": 100,
+   "detection": 0,
+   "attack": {"damage": 0, "reach": 0, "cooldown_ticks": 0}
+  }
+ ],
+ "companion": {
+  "speed": 7,
+  "stay": 1.5,
+  "leash": 10,
+  "shield_limit": 12,
+  "burst": {"reach": 3, "damage_percent": 100, "heal_percent": 50},
+  "attack": {"damage": 0, "reach": 6, "cooldown_ticks": 90, "healing": 5},
+  "shield_percent": 40
+ },
+ "commands": [{"tick": 2, "actor": 2, "attack": 1}, {"tick": 100, "actor": 1, "blow": true}],
+ "expect": [
+  {"tick": 2, "actor": 1, "health": 35, "shield": 0},
+  {"tick": 91, "actor": 1, "health": 38, "shield": 2},
+  {
+   "tick": 100,
+   "events": [
+    {"kind": "blow", "actor": 1},
+    {"kind": "hit", "actor": 1, "target": 2, "damage": 4},
+    {"kind": "light", "actor": 1},
+    {"kind": "heal", "actor": 1, "target": 1, "healing": 1},
+    {"kind": "hit", "actor": 1, "target": 2, "damage": 2},
+    {"kind": "hit", "actor": 1, "target": 3, "damage": 2}
+   ]
+  },
+  {"tick": 100, "actor": 1, "health": 39, "shield": 0}
+ ]
+}
