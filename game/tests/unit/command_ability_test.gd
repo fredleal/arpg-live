@@ -41,6 +41,22 @@ func test_an_actor_without_it_cannot_use_it() -> void:
 	assert_str(simulation.ignored[0]["reason"]).is_equal(CommandRules.NO_SKILL)
 
 
+func test_the_hash_keeps_the_quick_and_the_blow_of_each_actor_together() -> void:
+	var stats := _leaper()
+	stats.abilities = []
+	stats.quick = AttackStats.new()
+	stats.blow = AttackStats.new()
+	var simulation := Simulation.new(1, Rect2(-20, -20, 40, 40))
+	for id: int in [1, 2]:
+		simulation.add_actor(stats, Vector2(id * 3, 0))
+		simulation.actor(id).quick_ready = 9
+		simulation.actor(id).blow_ready = 9
+
+	var text := StateHash.text(simulation)
+
+	assert_str(text).contains("quick 1 9\nblow 1 0 9\nquick 2 9\nblow 2 0 9\n")
+
+
 func test_data_names_it_in_commands_and_actors() -> void:
 	var check := DataCheck.new()
 	var written := CommandData.write(SimCommand.use_at(1, "leap", Vector2.RIGHT))

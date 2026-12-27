@@ -41,6 +41,6 @@ func hash_lines(simulation: Simulation, user: SimActor) -> String:
 	if user.blow_strike != 0 or simulation.tick_count < user.blow_ready:
 		lines += "blow %d %d %d\n" % [user.id, user.blow_strike, user.blow_ready]
 	if user.blow_strike != 0 and SpellRules.is_spell(attack):
-		var at := [roundi(user.blow_at.x * 1000.0), roundi(user.blow_at.y * 1000.0)]
+		var at := [StateHash.millimeters(user.blow_at.x), StateHash.millimeters(user.blow_at.y)]
 		lines += "spell %d %d %d\n" % ([user.id] + at)
 	return lines
