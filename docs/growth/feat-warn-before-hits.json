@@ -1,0 +1,4 @@
+{
+  "reason": "The dungeon_loss scene plays a run until the robot dies. Common enemies now warn, so the robot lasts to the third floor and dies to the boss, where it died on the first floor before. The scene draws that larger floor; nothing draws itself in a heavier way.",
+  "metrics": ["drawing.dungeon_loss.primitives"]
+}

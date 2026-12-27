@@ -6,6 +6,9 @@ const GAME := "res://features/dungeon/dungeon_game.tscn"
 const DUNGEONS := 20
 ## The dungeon that is shown each time something is measured, so that the numbers compare.
 const STILL_SEED := 0
+## The engine takes about 100 objects once, at some dungeon, and keeps them. This one does it, on
+## the third floor, so it is played before the count and no later dungeon is the first.
+const FILL_SEED := 18
 const FLOORS := 3
 const MOST_TICKS := 20000
 ## The screen is drawn once in this many ticks.
@@ -15,12 +18,12 @@ const TICKS_PER_FRAME := 10
 func test_twenty_dungeons_leave_nothing_behind(_timeout := 600000) -> void:
 	var scene := await _open_game()
 
-	# The same dungeons twice: what the engine keeps once, the first round fills.
-	var rows := await _play(scene, 2 * DUNGEONS)
+	await _play_dungeon(scene, FILL_SEED, FLOORS)
+
+	var rows := await _play(scene, DUNGEONS)
 
 	print(SessionMeter.table(rows))
-	var second := rows.slice(DUNGEONS - 1 - SessionMeter.WARM_UP)
-	assert_array(SessionMeter.grown(second)).is_empty()
+	assert_array(SessionMeter.grown(rows)).is_empty()
 
 
 func test_a_leak_made_on_purpose_is_found() -> void:
@@ -51,8 +54,7 @@ func _open_game() -> GdUnitSceneRunner:
 func _play(scene: GdUnitSceneRunner, count: int, after := Callable()) -> Array[Dictionary]:
 	var rows: Array[Dictionary] = []
 	for index in count:
-		var nth := index % DUNGEONS
-		await _play_dungeon(scene, nth + 1, nth % FLOORS + 1)
+		await _play_dungeon(scene, index + 1, index % FLOORS + 1)
 		if after.is_valid():
 			after.call()
 		scene.invoke("start", STILL_SEED)
