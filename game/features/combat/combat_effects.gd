@@ -19,6 +19,7 @@ var signs := ElementSigns.new()
 var bursts := ReactionBursts.new()
 var magic := MagicView.new()
 var heavy := HeavyView.new()
+var skills := SkillLooks.new()
 
 var _world: World
 ## Opening a situation or a new fight replaces the run of the world.
@@ -35,6 +36,7 @@ func _ready() -> void:
 	add_child(arcs)
 	add_child(magic)
 	add_child(heavy)
+	add_child(skills)
 
 
 func _process(_delta: float) -> void:
@@ -52,6 +54,8 @@ func follow(world: World) -> void:
 	bursts.follow(world)
 	magic.world = world
 	heavy.world = world
+	skills.world = world
+	_world.ticked.connect(skills.show_events)
 	_world.ticked.connect(heavy.show_events)
 	_world.ticked.connect(magic.show_events)
 	_world.ticked.connect(_show_events)
@@ -108,3 +112,4 @@ func _forget_old_run() -> void:
 		arcs.clear()
 		magic.clear()
 		heavy.clear()
+		skills.clear()

@@ -32,9 +32,10 @@ func full_wait(_user: SimActor) -> int:
 	return 0
 
 
-## Whether a blow being prepared or a dash keeps the actor from using one that strikes.
+## Whether a blow being prepared, a spin or a dash keeps the actor from using one that strikes.
 static func is_busy(simulation: Simulation, user: SimActor) -> bool:
-	return user.blow_strike != 0 or user.is_dashing(simulation.tick_count)
+	var striking := user.blow_strike != 0 or user.spin_start != 0
+	return striking or user.is_dashing(simulation.tick_count)
 
 
 ## Why a command that is otherwise fine is ignored, or an empty text when it is obeyed. Without
