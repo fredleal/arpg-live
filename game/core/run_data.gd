@@ -4,11 +4,10 @@ extends RefCounted
 
 const KEYS: Array[String] = ["seed", "bounds", "actors", "commands"]
 const RULE_KEYS: Array[String] = [
-	"chests", "reactions", "power_ups", "waves", "win", "companion", "rewards"
+	"chests", "reactions", "power_ups", "waves", "win", "companion", "rewards", "close_attackers"
 ]
 const OPTIONAL_KEYS: Array[String] = ["developer", "floor", "exit", "loot_seed"] + RULE_KEYS
-## One hour at 60 ticks per second. A longer run would freeze the game while it is replayed.
-const MAX_TICKS := 216000
+const MAX_TICKS := 216000  # One hour. A longer run would freeze the game while it is replayed.
 const MAX_FLOOR_SIDE := 256  # Tiles. A larger floor would be slow to search.
 const MAX_ACTORS := 1000  # With the added ones. More would make each tick too slow.
 
@@ -29,6 +28,7 @@ static func read(data: Dictionary, check: DataCheck) -> RunData:
 	if data.has("floor"):
 		run.simulation.floor_map = _read_floor(data, bounds, check)
 	ReactionData.read_into(run.simulation, data, check)
+	TurnData.read_into(run.simulation, data, check)
 	PowerUpData.read_into(run.simulation, data, check)
 	if data.has("exit"):
 		_read_exit(run.simulation, data["exit"], check)

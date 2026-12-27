@@ -17,3 +17,10 @@ static func read_into(
 	if other or attack.healing > 0 or attack.directions > 0:
 		var keys := "'arrow_speed', 'charge_speed', 'directions' or 'healing'"
 		check.fail(where, "'arc_degrees' needs no %s" % keys)
+
+
+static func check_directions(attack: AttackStats, where: String, check: DataCheck) -> void:
+	if attack.directions > 0 and ArrowRules.AROUND.size() % attack.directions != 0:
+		check.fail(where, "'directions' must be 0, 1, 2, 4 or 8")
+	if attack.directions > 1 and (attack.arrow_speed <= 0.0 or attack.prepare_ticks <= 0):
+		check.fail(where, "'directions' above 1 needs 'arrow_speed' and 'prepare_ticks'")
