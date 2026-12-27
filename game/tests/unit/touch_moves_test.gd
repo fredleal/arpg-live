@@ -117,11 +117,11 @@ func test_a_tap_on_a_skill_uses_it_at_once_on_the_nearest_group() -> void:
 	_touch(1, at, false)
 	_world.step()
 
-	assert_bool(_hero().ready_at.has("test_one")).is_true()
+	assert_bool(_hero().ready_at.has("chain")).is_true()
 
 
 func test_a_dragged_skill_is_aimed_that_way() -> void:
-	var at := _skill(2).get_global_rect().get_center()
+	var at := _skill(1).get_global_rect().get_center()
 
 	_touch(1, at, true)
 	_drag(1, at + Vector2(-100, 0))
