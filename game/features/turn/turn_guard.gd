@@ -8,7 +8,7 @@ const HOLD := 1.0
 ## The option of `PlayerSave` that says the player was told.
 const OPTION := "wide_tip_done"
 ## In screen units. The tip ends this far above the bottom, over the buttons of the fight.
-const ABOVE_BOTTOM := 352.0
+const ABOVE_BOTTOM := 328.0
 ## Where the tip starts on a screen too short for that: under the buttons and the health on top.
 const UNDER_TOP := 208.0
 ## How far under the middle of the screen the hero reaches.
