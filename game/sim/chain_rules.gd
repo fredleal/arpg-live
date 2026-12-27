@@ -46,7 +46,9 @@ static func stopped(simulation: Simulation, from: Vector2, to: Vector2) -> Vecto
 		var next := from.lerp(goal, float(step) / steps)
 		if not simulation.sees(from, next):
 			break
-		at = next
+		# Sight may cut a corner of a wall by less than a millimeter, where nobody may stand.
+		if simulation.floor_map == null or simulation.floor_map.is_floor(next):
+			at = next
 	return at
 
 
