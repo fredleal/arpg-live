@@ -116,7 +116,7 @@ arrow <id> <x> <y> <end x> <end y>
   the break after a freeze, stun or blindness, with the first tick on which the next one works. A run without
   elements has none.
 - A skill stun of a boss adds `steadfast <id> <tick>`, the first tick on which the next can hold it. A parry adds
-  `guard <id> <last tick> <way x> <way y> <spent>` after its `ready` line, while the guard is up (ADR 0062).
+  `guard <id> <last tick> <way x> <way y> <spent>` after its `ready` line, while the guard is up (ADR 0064).
 - After those, `offered <number>` for each power-up card offered now, in the order drawn, and `power <number>` for each
   one taken, in the order taken. A run without an offer has none.
 - A run with items has more lines after all of those: `worn <id> <kind> <name>` for each worn item, in order of actor,

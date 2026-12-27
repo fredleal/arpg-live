@@ -60,8 +60,36 @@ func _fight() -> Simulation:
 	var hero: ActorStats = load("res://features/hero/hero.tres").duplicate()
 	hero.side = 1
 	simulation.add_actor(hero, Vector2.ZERO)
+	simulation.add_actor(_foe(), Vector2(2, 0))
+	return simulation
+
+
+func _foe() -> ActorStats:
 	var foe := ActorStats.new()
 	foe.max_health = 500
 	foe.side = 2
-	simulation.add_actor(foe, Vector2(2, 0))
-	return simulation
+	foe.attack = AttackStats.new()
+	return foe
+
+
+func test_the_parry_faces_who_prepares_a_hit_before_a_nearer_enemy() -> void:
+	var simulation := _fight()
+	var attacker := simulation.actor(simulation.add_actor(_foe(), Vector2(-5, 0)))
+	attacker.preparing = 1
+	attacker.strike_tick = 100
+
+	simulation.step([SimCommand.skill_at(1, PARRY)])
+
+	assert_vector(simulation.actor(1).guard.way).is_equal(Vector2.LEFT)
+
+
+func test_the_parry_does_not_face_an_enemy_behind_a_wall() -> void:
+	var simulation := _fight()
+	simulation.floor_map = FloorMap.new(Vector2i(-3, 0), PackedStringArray(["..#..."]))
+	simulation.actor(1).position = Vector2(0.5, 0.5)
+	simulation.actor(2).position = Vector2(2.5, 0.5)
+	simulation.add_actor(_foe(), Vector2(-2.5, 0.5))
+
+	simulation.step([SimCommand.skill_at(1, PARRY)])
+
+	assert_vector(simulation.actor(1).guard.way).is_equal(Vector2.RIGHT)
