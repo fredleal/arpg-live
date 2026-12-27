@@ -14,6 +14,8 @@ var _device := HintDevice.first()
 
 
 func _ready() -> void:
+	# Without its hero it has nothing to draw, as on the title screen, which pauses the game.
+	visible = false
 	for slot in range(1, get_child_count() + 1):
 		_button(slot).pressed.connect(use.bind(slot))
 

@@ -80,3 +80,11 @@ func test_the_first_run_opens_two_and_later_ones_all_four() -> void:
 
 	assert_int(first.open_skills).is_equal(2)
 	assert_int(later.open_skills).is_equal(4)
+
+
+## The title screen pauses the game before the bar has seen its hero.
+func test_the_bar_is_hidden_until_it_has_seen_its_hero() -> void:
+	var bar: HeroSkills = auto_free(load("res://features/skill/skill_bar.tscn").instantiate())
+	add_child(bar)
+
+	assert_bool(bar.visible).is_false()
