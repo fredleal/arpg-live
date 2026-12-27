@@ -82,8 +82,10 @@ async function turn(page, touch, size, shape, picture) {
   await page.screenshot({ path: picture("before") });
   await page.setViewportSize(size);
   await page.screenshot({ path: picture("during") });
-  await until(page, `${shape}: the run does not go on`, (now) => !now.held && now.tick > before.tick);
-  const after = await until(page, `${shape}: the hero still walks`, (now) => now.order === STANDS);
+  const going = await until(page, `${shape}: the run does not go on`, (now) => !now.held && now.tick > before.tick);
+  // At once, not when it gets to where the finger was.
+  const after = await until(page, `${shape}: the run stopped`, (now) => now.tick > going.tick + 2);
+  expect(after.order === STANDS, `${shape}: the hero still walks`);
   const later = await until(page, `${shape}: the run stopped`, (now) => now.tick > after.tick + WATCHED_TICKS);
   const moved = Math.hypot(later.hero[0] - after.hero[0], later.hero[1] - after.hero[1]);
   const walked = moved > (later.tick - after.tick) * WALKING_PACE;
