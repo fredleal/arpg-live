@@ -56,7 +56,8 @@ func _drag(index: int, to: Vector2) -> void:
 	if finger.from.x < width * WALK_SIDE:
 		if _stick == -1 or _stick == index:
 			_stick = index
-			_walk(moved.normalized())
+			# A thumb back in its place stands still, as a stick does.
+			_walk(moved.normalized() if moved.length() >= DEAD else Vector2.ZERO)
 	elif moved.length() >= SWIPE and not finger.get("rolled", false):
 		if Time.get_ticks_msec() - finger.at <= SWIPE_MSEC:
 			finger.rolled = true
