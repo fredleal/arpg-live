@@ -3,14 +3,14 @@ extends RefCounted
 ## The start of a run and the player's commands, from plain data. The format: `docs/scenarios.md`.
 
 const KEYS: Array[String] = ["seed", "bounds", "actors", "commands"]
-const RULE_KEYS: Array[String] = ["chests", "reactions", "power_ups", "waves", "win", "companion"]
+const RULE_KEYS: Array[String] = [
+	"chests", "reactions", "power_ups", "waves", "win", "companion", "rewards"
+]
 const OPTIONAL_KEYS: Array[String] = ["developer", "floor", "exit", "loot_seed"] + RULE_KEYS
 ## One hour at 60 ticks per second. A longer run would freeze the game while it is replayed.
 const MAX_TICKS := 216000
-## Tiles. A larger floor would be slow to search.
-const MAX_FLOOR_SIDE := 256
-## With the added ones. More would make each tick too slow.
-const MAX_ACTORS := 1000
+const MAX_FLOOR_SIDE := 256  # Tiles. A larger floor would be slow to search.
+const MAX_ACTORS := 1000  # With the added ones. More would make each tick too slow.
 
 var simulation: Simulation
 var last_command_tick := 0  # The highest tick that has a command.
@@ -50,6 +50,7 @@ static func _read_after_actors(into: Simulation, data: Dictionary, check: DataCh
 	_check_guard(into, check)
 	CompanionData.read_into(into, data, check)
 	WaveData.read_into(into, data, check)
+	RewardData.read_into(into, data, check)
 	ChestData.read_into(into, data, check)
 
 
