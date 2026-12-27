@@ -11,7 +11,7 @@ const PHONES = [
   { name: "iphone", width: 390, height: 844 },
   { name: "android", width: 412, height: 915 },
 ];
-const DEVICE = { hasTouch: true, isMobile: true, deviceScaleFactor: 2 };
+const DEVICE = { hasTouch: true, isMobile: true, deviceScaleFactor: 1 };
 // Parts of the names of the buttons that a fight shows. The pause is there too.
 const BUTTONS = ["Menu/Pause", "Dash/Layer/Button", "PotionButton/Drink", "Hud/Shake", "FightSounds"];
 const TIMEOUT_MS = 30_000;
@@ -100,7 +100,7 @@ export async function checkTurns(site, folder) {
   mkdirSync(folder, { recursive: true });
   for (const phone of PHONES) {
     const viewport = { width: phone.width, height: phone.height };
-    const { page, context, logs, errors } = await site.loadPage(viewport, "?scene=turn", "en-US", DEVICE);
+    const { page, context, logs, errors } = await site.loadPage(viewport, "?scene=turn&light=low", "en-US", DEVICE);
     try {
       await checkPhone(page, phone, folder);
       expect(errors.length === 0, `${phone.name}: the game printed errors to the browser console`);
