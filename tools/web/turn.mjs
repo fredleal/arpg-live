@@ -16,6 +16,11 @@ const BUTTONS = ["Menu/Pause", "Dash/Layer/Button", "PotionButton/Drink", "Hud/S
 const TIMEOUT_MS = 30_000;
 // `SimActor.Order.NONE` and `MOVE`.
 const [STANDS, WALKS] = [0, 1];
+// The run is watched for this many ticks after a turn, or a few more on a slow machine.
+const WATCHED_TICKS = 30;
+// In meters per tick. A hero who walks makes 0.067 (4 meters a second), and the short steps of the sword's hits
+// (`StrideRules`), which need no order, make 0.023 at most.
+const WALKING_PACE = 0.033;
 
 function expect(condition, message) {
   if (!condition) throw new Error(message);
@@ -79,8 +84,10 @@ async function turn(page, touch, size, shape, picture) {
   await page.screenshot({ path: picture("during") });
   await until(page, `${shape}: the run does not go on`, (now) => !now.held && now.tick > before.tick);
   const after = await until(page, `${shape}: the hero still walks`, (now) => now.order === STANDS);
-  const later = await until(page, `${shape}: the run stopped`, (now) => now.tick > after.tick + 30);
-  expect(later.order === STANDS && `${later.hero}` === `${after.hero}`, `${shape}: the hero walks on`);
+  const later = await until(page, `${shape}: the run stopped`, (now) => now.tick > after.tick + WATCHED_TICKS);
+  const moved = Math.hypot(later.hero[0] - after.hero[0], later.hero[1] - after.hero[1]);
+  const walked = moved > (later.tick - after.tick) * WALKING_PACE;
+  expect(later.order === STANDS && !walked, `${shape}: the hero walks on, ${moved.toFixed(2)} m`);
   await up(touch);
   await page.screenshot({ path: picture("after") });
   await checkButtons(page, touch, shape);
