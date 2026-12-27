@@ -54,4 +54,7 @@ func _draw() -> void:
 	var font := get_theme_default_font()
 	var at := Vector2(0, middle.y + FONT_SIZE * 0.35)
 	var text := tr(title)
-	draw_string(font, at, text, HORIZONTAL_ALIGNMENT_CENTER, size.x, FONT_SIZE, color)
+	# A long word on a small button gets smaller letters, so that the ring does not cut it.
+	var wide := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
+	var font_size := mini(FONT_SIZE, floori(FONT_SIZE * (size.x - 2.0 * RING) / wide))
+	draw_string(font, at, text, HORIZONTAL_ALIGNMENT_CENTER, size.x, font_size, color)

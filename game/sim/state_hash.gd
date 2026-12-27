@@ -6,6 +6,9 @@ extends RefCounted
 
 static func text(simulation: Simulation) -> String:
 	var lines := "tick %d\n" % simulation.tick_count
+	# Only when there is one, so that runs without a class keep their hash.
+	if not simulation.hero_class.is_empty():
+		lines += "class %s\n" % simulation.hero_class
 	if simulation.exit_radius > 0:
 		var at := simulation.exit_point
 		var exit := [_millimeters(at.x), _millimeters(at.y), _millimeters(simulation.exit_radius)]

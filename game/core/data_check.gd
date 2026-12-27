@@ -79,6 +79,14 @@ func boolean(data: Dictionary, key: String, where: String) -> bool:
 
 
 ## A list of exactly `size` numbers.
+func text(data: Dictionary, key: String, where: String) -> String:
+	var value: Variant = data.get(key, "")
+	if value is String:
+		return value
+	fail(where, "'%s' must be a text" % key)
+	return ""
+
+
 func numbers(data: Dictionary, key: String, where: String, size: int) -> Array:
 	var zeros := []
 	zeros.resize(size)

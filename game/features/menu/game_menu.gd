@@ -60,12 +60,20 @@ func _unhandled_input(event: InputEvent) -> void:
 		back()
 
 
-## `?seed=` and `?scene=` go straight to the run.
+## `?seed=`, `?class=` and `?scene=` go straight to the run.
 static func skips_title(address_query: String) -> bool:
-	return ["seed", "scene"].any(
+	return ["seed", "class", "scene"].any(
 		func(key: String) -> bool:
 			return not BrowserAddress.parameter(address_query, key).is_empty()
 	)
+
+
+## A `?class=` link alone must not replace a kept run unasked, so the title offers it first.
+static func begins_on_title(address_query: String, is_kept: bool) -> bool:
+	var class_alone := ["seed", "scene"].all(
+		func(key: String) -> bool: return BrowserAddress.parameter(address_query, key).is_empty()
+	)
+	return not skips_title(address_query) or (is_kept and class_alone)
 
 
 ## Reads the kept options and applies them.
