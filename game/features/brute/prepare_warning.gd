@@ -3,13 +3,17 @@ extends Node3D
 ## Warns that an attack is coming: a disc as wide as the reach, which a second disc fills up
 ## until the hit, and an exclamation mark. It only draws.
 
+## Off where the disc is not a danger, such as under the hero's own blow.
+@export var edged := true
+
 @onready var _area: Node3D = $Area
 @onready var _fill: Node3D = $Fill
 
 
 func _ready() -> void:
-	var area := _area as MeshInstance3D
-	WarningEdge.around(area, WarningEdge.color_of(area))
+	if edged:
+		var area := _area as MeshInstance3D
+		WarningEdge.around(area, WarningEdge.color_of(area))
 
 
 func show_actor(actor: SimActor, tick: int) -> void:

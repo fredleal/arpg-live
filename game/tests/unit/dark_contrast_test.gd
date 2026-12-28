@@ -129,3 +129,11 @@ func test_magic_lights_the_floor_without_another_lamp() -> void:
 	assert_int(material.blend_mode).is_equal(BaseMaterial3D.BLEND_MODE_ADD)
 	# Faint, so that a warning under it keeps its contrast.
 	assert_float(material.albedo_color.a).is_less_equal(0.25)
+
+
+## The hero's own blow shares the discs of a warning, and must not look like a danger.
+func test_the_blow_of_the_hero_has_no_edge() -> void:
+	var blow: Node = auto_free(load("res://features/blow/blow.tscn").instantiate())
+	add_child(blow)
+
+	assert_array(_edges(blow.get_node("Area/Area"))).is_empty()
