@@ -43,7 +43,7 @@ Non-goals: live streaming, a commercial release, a custom engine on the critical
 | 0010 | Test framework = **gdUnit4** (`godot-gdunit-labs/gdUnit4`) with its official CI action. GUT has wider adoption but no Godot 4.8 support. |
 | 0011 | Web deploy = GitHub Pages with the **PWA cross-origin isolation** workaround; build and deploy are separate jobs so the host stays swappable. |
 
-## 4. Current state (Dec 27, 2026)
+## 4. Current state (Dec 28, 2026)
 
 - M0 is done except the Discord notifications, which wait for Fred at the computer. M1 is released. Its subscription
   decision is still open (ADR 0006).
@@ -54,9 +54,12 @@ Non-goals: live streaming, a commercial release, a custom engine on the critical
   floor. A run that was left goes on from the title screen (#223).
 - The prototype `?scene=companion` has a floor of rooms, two weapons, three companions and elements that react. Nothing
   of it is in the published game.
-- The base game comes first: three classes, a town and a church (`docs/base-version.md`). The warrior can be played. The
-  town, gold, events, the dark look and the music (#356 to #364) wait until Fred has played and says so.
-- **The game is too easy for now:** see the entry of Dec 27 in §6. #347 changes the rooms and the numbers.
+- The base game comes first: three classes, a town and a church (`docs/base-version.md`). All three classes can be
+  played, each with four skills of its own. An elite on each floor (#391) and a rare weapon for each class (#375) are
+  what the part to play still misses. The town, gold, events, the dark look and the music (#356 to #364) wait until
+  Fred has played and says so.
+- **The balance is not done:** the careful robot wins 71% of the dungeons as the warrior, 68% as the mage and 33% as the
+  archer, whose skills it does not use. The goal is 40% to 60%. The numbers change after Fred has played.
 - Agents take issues from a queue (`scripts/queue.sh`) and open pull requests into `night`. CI merges what passes there;
   only Fred merges `night` into `develop` (ADR 0026). At most 14 may be open until 2027-01-03, then 3 again.
 - The game is 3D with an isometric camera. Rules live in `game/sim/`, away from the engine (ADR 0015).
@@ -118,6 +121,18 @@ Follow `docs/setup.md` Phase 7. Record the Claude usage consumed by the run in t
 ## 6. Log
 
 Append dated entries here (newest first): what was done, versions installed, problems found.
+
+- 2026-12-28 — **Sixth package: `night` into `develop`, the three classes.** Pull requests #384 to #390 and #392 to #394.
+  What a player sees: the mage (#385) and the archer (#390), the real skills of the warrior (#386, #389), the controls of
+  `docs/base-version.md` on gamepad, mouse and phone (#387, #393), progress for each class (#384), and rooms that mix a
+  crowd of runts with one or two threats (#392).
+  **Balance.** 200 dungeons for each class with the careful robot: warrior 142 won, mage 135, archer 65. That robot does
+  not use the skills of the archer. The charger is behind most losses, and most are on the second floor.
+  **Lessons.** (1) Threads that run GDScript get in each other's way: 12 dungeons took 38 s one after the other and over
+  100 s in four threads. `task simulate` now starts one Godot per processor (#394); it had reached 587 s, and CI stops
+  at 600. (2) `task simulate` only plays the warrior. Playing the archer and more seeds of the warrior by hand found two
+  false alarms of the checks, both about a step and a hit in the same tick. (3) A crowd of runts drew 55% more on the
+  first floor, because each was five meshes. With two it is 14%, and the difference hardly shows.
 
 - 2026-12-27 (evening) — **Fifth package: `night` into `develop`, the first version of the base game.** 24 pull requests
   since the fourth one, frozen at `f8b2163d`. What a player sees: a title and a choice of class (#378), a warrior with a
