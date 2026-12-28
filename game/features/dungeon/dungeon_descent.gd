@@ -5,6 +5,7 @@ extends RefCounted
 
 const RULES: DungeonRules = preload("res://features/dungeon/dungeon.tres")
 const FLOORS: RunFloors = preload("res://features/dungeon/floors.tres")
+const EVENTS: RunEventDeck = preload("res://features/events/events.tres")
 
 var rules: Descent
 ## The floor that was entered last, as it is played.
@@ -18,10 +19,13 @@ var _hero_id: int
 var _rooms: Array[Rect2i] = []
 
 
-func _init(run_seed: int, chosen_class: HeroClass = null) -> void:
+## `query` is that of the address: `?event=<name>` forces an event.
+func _init(run_seed: int, chosen_class: HeroClass = null, query := "") -> void:
 	seed_value = run_seed
 	hero_class = chosen_class if chosen_class else HeroClasses.named(HeroClasses.WARRIOR)
 	rules = Descent.new(run_seed, RULES, FLOORS)
+	rules.deck = EVENTS
+	rules.forced = BrowserAddress.parameter(query, "event")
 
 
 ## Begins the floor in `world`, with the hero bringing `brought`. Returns the id of the hero.

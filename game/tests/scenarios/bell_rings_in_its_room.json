@@ -1,0 +1,19 @@
+{
+  "name": "The bell rings by itself, once, when the hero walks into its room",
+  "seed": 1,
+  "bounds": [-10, -10, 20, 20],
+  "ticks": 60,
+  "actors": [
+    {"position": [0, 0], "speed": 6, "max_health": 10, "detection": 0, "attack": {"damage": 1, "reach": 1, "cooldown_ticks": 60}}
+  ],
+  "run_events": {"waiting": [{"name": "bell", "room": [1, -2, 4, 4]}]},
+  "commands": [
+    {"tick": 1, "actor": 1, "move": [3, 0]}
+  ],
+  "expect": [
+    {"tick": 9, "events": []},
+    {"tick": 10, "events": [{"kind": "run_event", "actor": 1}]},
+    {"tick": 11, "events": []},
+    {"tick": 60, "events": []}
+  ]
+}

@@ -7,7 +7,7 @@ var save_path := PlayerSave.PATH
 ## Whether the published game begins on its title. Other tests of the game turn it off.
 var shows_title := true
 ## What the address says after the `?`. A browser gives it, and tests set it.
-var address_query := ""
+var address_query := BrowserAddress.new().query() if OS.has_feature("web") else ""
 
 var _progress: DungeonProgress
 ## The class of the run that is played.
@@ -26,7 +26,7 @@ var _keeper: RunKeeper
 
 
 func _ready() -> void:
-	var query := BrowserAddress.new().query() if OS.has_feature("web") else address_query
+	var query := address_query
 	_world.opens_any_run = true
 	_world.ticked.connect(_on_tick)
 	_orders.world = _world
@@ -67,7 +67,7 @@ func _process(_delta: float) -> void:
 func start(seed_value: int, floor_number: int = 1) -> void:
 	_progress.seed_value = seed_value
 	_menu_runs("")
-	_descent = DungeonDescent.new(seed_value, _class)
+	_descent = DungeonDescent.new(seed_value, _class, address_query)
 	_descent.rules.floor_number = floor_number
 	_show_floor(_descent.enter(_world, _progress.worn))
 	SkillLocks.lock_first_run(_own_file(_times_path), _world.simulation.actor(_hero_id))

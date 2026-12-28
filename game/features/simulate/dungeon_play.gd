@@ -59,6 +59,7 @@ static func walking(seed_value: int, hero_class: HeroClass = null) -> DungeonPla
 ## `skills` (`SkillTally`), and `failure`, which is empty when no rule broke.
 func play() -> Dictionary:
 	var descent := Descent.new(_seed, rules, floors)
+	descent.deck = DungeonDescent.EVENTS
 	var hashes := ""
 	var worn := brought
 	while true:

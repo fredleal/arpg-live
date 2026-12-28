@@ -35,6 +35,11 @@ func advance(seconds: float) -> void:
 	var news := SaveNews.take()
 	_box.visible = not news.is_empty()
 	if _box.visible:
-		# A key: the label follows the language.
-		_text.text = news
-		_left = SHOWN_FOR
+		say(news)
+
+
+## Shows the line of `key` of `texts.csv` at once. The label follows the language.
+func say(key: String) -> void:
+	_box.visible = true
+	_text.text = key
+	_left = SHOWN_FOR

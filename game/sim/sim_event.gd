@@ -30,6 +30,7 @@ enum Kind {
 	VOLLEY,
 	LEAP,
 	RAIN,
+	RUN_EVENT,
 }
 
 ## What a `SPELL` event is, in its `target`.
@@ -39,7 +40,7 @@ var kind: Kind
 ## Who hit or died, began to prepare an attack or a heal, traded places, healed, found an item, is
 ## stunned, struck all around, raised, held or let go a charged attack, has a full skill, set off
 ## a reaction, swung, shot what burst, threw a chain, spun, pulled or pushed
-## someone, parries or shook the ground.
+## someone, parries or shook the ground, or walked into the room of a run event.
 var actor: int
 ## Who was hit, swung at or healed, or is about to be, or gave up its place, or the id of the item.
 ## Not for a death, a stun or a blow.

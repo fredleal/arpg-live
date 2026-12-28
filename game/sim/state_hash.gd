@@ -25,7 +25,8 @@ static func text(simulation: Simulation) -> String:
 	var skills := ElementHash.lines(simulation) + _power_ups(simulation)
 	lines += skills + items + _arrows(simulation)
 	lines += _zones(simulation)
-	return lines + _waves(simulation) + RewardRules.hashed(simulation) + _turns(simulation)
+	var rules := RewardRules.hashed(simulation) + RunEventRules.hashed(simulation)
+	return lines + _waves(simulation) + rules + _turns(simulation)
 
 
 ## SHA-256 of `text`, as 64 lowercase hexadecimal digits.
