@@ -118,7 +118,7 @@ func _draw_text(text: String, base: float, font_size: int, color: Color) -> void
 	var at := Vector2(0, base)
 	# A long word on a small button gets smaller letters, so that the ring does not cut it.
 	var wide := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
-	var fitted := mini(font_size, floori(font_size * (size.x - 2.0 * RING) / wide))
+	var fitted := mini(font_size, floori(font_size * (size.x - 4.0 * RING) / wide))
 	# Only the small text of a key lies on the ring and needs an edge.
 	if font_size == KEY_SIZE:
 		draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_CENTER, size.x, fitted, 6, BACK)
