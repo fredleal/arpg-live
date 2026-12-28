@@ -18,7 +18,7 @@ static func around(disc: MeshInstance3D, color: Color) -> void:
 	ring.outer_radius = 1.0
 	ring.rings = 32
 	ring.ring_segments = 4
-	_add(disc, ring, _paint(color), 0.0)
+	_add(disc, ring, color, 0.0)
 
 
 ## Along both long sides of a lane whose mesh is a box. It grows with the lane.
@@ -26,9 +26,8 @@ static func along(lane: MeshInstance3D, color: Color) -> void:
 	var side := lane.mesh.get_aabb().size.x / 2.0
 	var strip := BoxMesh.new()
 	strip.size = Vector3(WIDTH, HEIGHT, 1)
-	var material := _paint(color)
 	for way: int in [-1, 1]:
-		_add(lane, strip, material, way * side)
+		_add(lane, strip, color, way * side)
 
 
 ## The sides of many lanes in one mesh: one draw, however many lanes there are. `lay` places them.
@@ -41,7 +40,7 @@ static func of_many(color: Color) -> MultiMeshInstance3D:
 	var edges := MultiMeshInstance3D.new()
 	edges.name = "Edge"
 	edges.multimesh = many
-	edges.material_override = _paint(color)
+	edges.material_override = FlatPart.paint(_bright(color))
 	return edges
 
 
@@ -62,17 +61,12 @@ static func color_of(warning: MeshInstance3D) -> Color:
 	return (warning.mesh.surface_get_material(0) as StandardMaterial3D).albedo_color
 
 
-static func _add(parent: Node3D, mesh: Mesh, material: Material, aside: float) -> void:
-	var edge := MeshInstance3D.new()
+static func _add(parent: Node3D, mesh: Mesh, color: Color, aside: float) -> void:
+	var edge := FlatPart.of(mesh, _bright(color))
 	edge.name = "Edge"
-	edge.mesh = mesh
-	edge.material_override = material
 	edge.position.x = aside
 	parent.add_child(edge, true)
 
 
-static func _paint(color: Color) -> StandardMaterial3D:
-	var material := StandardMaterial3D.new()
-	material.albedo_color = Color(color.lightened(TOWARD_WHITE), 1.0)
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	return material
+static func _bright(color: Color) -> Color:
+	return Color(color.lightened(TOWARD_WHITE), 1.0)

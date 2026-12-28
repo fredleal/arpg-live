@@ -46,13 +46,15 @@ func test_every_warning_has_an_edge_that_stands_out_from_the_floor() -> void:
 
 
 func test_the_lanes_of_arrows_have_edges_that_stand_out() -> void:
-	var body: Node = auto_free(load("res://features/archer/archer.tscn").instantiate())
-	add_child(body)
-	var warning: VolleyWarning = body.find_child("VolleyWarning")
+	# The boss fills its lanes with another color than the archer.
+	for scene: String in ["archer/archer", "boss/boss"]:
+		var body: Node = auto_free(load("res://features/%s.tscn" % scene).instantiate())
+		add_child(body)
+		var warning: VolleyWarning = body.find_child("VolleyWarning")
 
-	var edges := _edges(warning)
-	assert_array(edges).has_size(1)
-	_check_in_every_look(_albedo(edges[0]), "arrow lane")
+		var edges := _edges(warning)
+		assert_array(edges).override_failure_message(scene).has_size(1)
+		_check_in_every_look(_albedo(edges[0]), scene)
 
 
 func test_items_doors_and_arrows_stand_out_from_the_floor() -> void:
