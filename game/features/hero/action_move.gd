@@ -88,8 +88,17 @@ func strike(input: StringName) -> void:
 		return
 	if heavy and heavy.press(input, chosen):
 		return
-	var target := chosen()
-	if target:
+	attack(chosen())
+
+
+## Attacks `target`, which the player did not point at, or null. A hero that walks a held direction
+## and attacks on the way does not turn back to run to it.
+func attack(target: SimActor) -> void:
+	if target == null:
+		return
+	var walker := orders.hero()
+	var walks := StrideRules.strides(walker) and heading() != Vector2.ZERO
+	if not walks or StrideRules.only_chooses(orders.world.simulation, walker, target):
 		orders.attack(target.id)
 
 
@@ -104,23 +113,8 @@ func chosen() -> SimActor:
 			simulation, orders.hero(), way, CHOICE.close, HeroOrders.AIM_RADIUS
 		)
 		if at != Vector2.INF:
-			return pick(targets, at, Vector2.ZERO)
-	return pick(targets, from, hero.looks())
-
-
-## The closest target in the half of the floor that `facing` points to, else the closest one.
-static func pick(targets: Array[SimActor], from: Vector2, facing: Vector2) -> SimActor:
-	var closest: SimActor = null
-	var closest_ahead: SimActor = null
-	for each: SimActor in targets:
-		var distance := from.distance_squared_to(each.position)
-		if closest == null or distance < from.distance_squared_to(closest.position):
-			closest = each
-		if (each.position - from).dot(facing) <= 0.0:
-			continue
-		if closest_ahead == null or distance < from.distance_squared_to(closest_ahead.position):
-			closest_ahead = each
-	return closest_ahead if closest_ahead else closest
+			return AttackChoice.pick(targets, at, Vector2.ZERO)
+	return AttackChoice.pick(targets, from, hero.looks())
 
 
 func _pushed() -> Vector2:
