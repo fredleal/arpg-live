@@ -59,13 +59,18 @@ func release(input: StringName = &"") -> void:
 	if not _choose.is_valid() or (input != &"" and input != _input):
 		return
 	var target: SimActor = _choose.call()
+	var pointed := _input == &"pointer"
 	_choose = Callable()
 	if orders.is_over():
 		return
 	_left_over = PowerUpRules.is_waiting(orders.world.simulation)
 	orders.let_go(_way(target))
-	if target != null and not target.health.is_dead():
+	if target == null or target.health.is_dead():
+		return
+	if pointed:
 		orders.attack(target.id)
+	else:
+		action.attack(target)
 
 
 ## Toward the group near where the player points: the right stick, the walk or the enemy of the

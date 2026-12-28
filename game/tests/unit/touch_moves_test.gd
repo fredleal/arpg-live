@@ -121,6 +121,26 @@ func test_the_large_button_held_charges_while_the_other_thumb_walks() -> void:
 	assert_int(_hero().held_since).is_equal(0)
 
 
+## It hits by itself on the way, so the hero must not run to an enemy that is out of reach.
+func test_a_tap_on_the_large_button_leaves_the_walk_of_the_other_thumb() -> void:
+	var at: Vector2 = _scene.get_node("Attack/Button").get_global_rect().get_center()
+	for enemy: SimActor in _world.simulation.targets_of(1):
+		enemy.position = _hero().position + Vector2(3.5, 0)
+	var thumb := _at(0.2, 0.6)
+	_touch(0, thumb, true)
+	_drag(0, thumb + Vector2(-80, 0))
+	_action.advance()
+	_world.step()
+
+	_touch(1, at, true)
+	_world.step()
+	_touch(1, at, false)
+	_action.advance()
+	_world.step()
+
+	assert_int(_hero().order).is_equal(SimActor.Order.MOVE)
+
+
 func test_a_tap_on_a_skill_uses_it_at_once_on_the_nearest_group() -> void:
 	var at := _skill(1).get_global_rect().get_center()
 
