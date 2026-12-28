@@ -23,6 +23,7 @@ func _ready() -> void:
 	# Without its hero it has nothing to draw, as on the title screen, which pauses the game.
 	visible = false
 	for slot in range(1, get_child_count() + 1):
+		_button(slot).pressed.connect(_on_pressed.bind(slot))
 		_button(slot).let_go.connect(_on_let_go.bind(slot))
 
 
@@ -69,10 +70,25 @@ func _way(event: InputEvent) -> Vector2:
 	return orders.hero().position.direction_to(FloorPoint.under(action.camera, mouse))
 
 
+## A skill that takes no aim has nothing to wait for.
+func _on_pressed(slot: int) -> void:
+	if not _takes_aim(slot):
+		use(slot)
+
+
 ## A button that was dragged aims that way, and a tap goes to the nearest group.
 func _on_let_go(drag: Vector2, slot: int) -> void:
+	if not _takes_aim(slot):
+		return
 	var aimed := action != null and drag.length() >= DRAG
 	use(slot, action.on_floor(drag.normalized()) if aimed else Vector2.ZERO)
+
+
+func _takes_aim(slot: int) -> bool:
+	var hero := _usable_actor()
+	if hero == null or slot > hero.stats.skills.size():
+		return false
+	return hero.stats.skills[slot - 1].aim_reach(hero) > 0.0
 
 
 func _show(button: SkillButton, hero: SimActor, slot: int) -> void:
