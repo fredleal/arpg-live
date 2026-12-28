@@ -66,3 +66,26 @@ func test_the_button_takes_nothing_out_of_reach() -> void:
 	_run(1)
 
 	assert_int(_hero().order).is_not_equal(SimActor.Order.TAKE)
+
+
+## A bow reaches an enemy that is too far for a sword, so the button shoots at it.
+func test_the_button_attacks_whoever_the_weapon_reaches() -> void:
+	for each: Array in [["weapons/sword", 1], ["classes/weapons/bow", 0]]:
+		await before_test()
+		_hero().position = _sword().position
+		_hero().attack = (load("res://features/%s.tres" % each[0]) as Weapon).attack
+		_add_enemy(6.0)
+
+		DeviceInput.pad(JOY_BUTTON_X, true)
+		_run(1)
+
+		assert_int(_titles().count("Rusty sword")).is_equal(each[1])
+		DeviceInput.pad(JOY_BUTTON_X, false)
+		_scene.free()
+
+
+## So many meters from the hero, toward the middle of the room.
+func _add_enemy(meters: float) -> void:
+	var way := _hero().position.direction_to(_world.simulation.bounds.get_center())
+	var at := _hero().position + (Vector2.RIGHT if way == Vector2.ZERO else way) * meters
+	_world.simulation.add_actor(load("res://features/enemy/enemy.tres"), at)
