@@ -28,11 +28,7 @@ func _init() -> void:
 func _play(id: String, runs: int, brought: Array[Item]) -> Vector2i:
 	var found := Vector2i.ZERO
 	for seed_value in range(1, runs + 1):
-		var hero_class := HeroClasses.named(id)
-		# The simple robot of the archer is the one that knows its skills.
-		var play := DungeonPlay.careful(seed_value, hero_class)
-		if id == "archer":
-			play = DungeonPlay.new(seed_value, hero_class)
+		var play := DungeonPlay.careful(seed_value, HeroClasses.named(id))
 		play.brought = brought
 		var result := play.play()
 		found.x += int(result["outcome"] == Outcome.Result.WON)

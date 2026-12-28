@@ -53,6 +53,10 @@ through, takes better items and drinks a potion when badly hurt, like the first 
 player, but it knows the moment of a hit that it parries better than a person would. Its habits, the reaction time among them, are in `careful_habits.tres`. Its report is saved as
 `build/simulate/careful-dungeons.json`. `task simulate` plays it on 25 runs, `CAREFUL=<dungeons>` on others. The rules of the game are not checked in its runs: the simple robot does that.
 
+It plays each class with its skills: the warrior as the simple robot does (`WarriorSkills` and the group rules of
+`DungeonRobot`), the archer (`CarefulArcher`) and the mage (`MageRobot`) walking around the enemies and using a skill
+when it reaches three. `HERO_CLASS=archer task simulate` plays another class than the warrior.
+
 ### The walking robot
 
 The careful robot without its other tricks and without skills (`game/features/simulate/walking_robot.gd`): it only walks out of warnings
