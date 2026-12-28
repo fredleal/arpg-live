@@ -26,3 +26,21 @@ func test_each_news_is_shown_for_a_while_and_then_goes_away() -> void:
 	notice.advance(SaveNotice.SHOWN_FOR)
 
 	assert_bool(box.visible).is_false()
+
+
+func test_a_line_said_over_a_save_warning_waits_for_it_to_end() -> void:
+	var notice: SaveNotice = auto_free(load(SCENE).instantiate())
+	add_child(notice)
+	notice.set_process(false)
+	SaveNews.forget()
+	SaveNews.add(SaveNews.NOT_KEPT)
+	notice.advance(0.1)
+	var text: Label = notice.get_node("Box/Panel/Text")
+
+	notice.say("EVENT_BELL")
+
+	assert_str(text.text).is_equal(SaveNews.NOT_KEPT)
+	notice.advance(SaveNotice.SHOWN_FOR)
+	assert_str(text.text).is_equal("EVENT_BELL")
+	notice.advance(SaveNotice.SHOWN_FOR)
+	assert_bool((notice.get_node("Box") as Control).visible).is_false()
