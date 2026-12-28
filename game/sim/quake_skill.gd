@@ -28,7 +28,7 @@ func why_ignored(simulation: Simulation, user: SimActor, command: SimCommand) ->
 
 ## The weak ones are thrown before the hit, so that they also fall where they land.
 func use(simulation: Simulation, user: SimActor, _command: SimCommand) -> void:
-	user.filled = 0
+	spend(simulation, user)
 	simulation.events.append(SimEvent.new(SimEvent.Kind.QUAKE, user.id))
 	var reach := user.reach(attack)
 	var targets := BlowRules.enemies_near(simulation, user, user.position, reach)

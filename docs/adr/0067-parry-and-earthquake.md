@@ -13,7 +13,8 @@ the attacker, which may be in the middle of its hit.
 which then stops and does not burst. The answer (the stun and the wait given back) comes in `GuardRules.settle`, after
 all actors have acted. The stun of a skill uses `shocked_until`, so it holds also in a run without elements, and a boss
 keeps `stun_free_at`. Burns and reactions are not hits and pass the guard.
-Without an aim the guard faces the next hit on its way (`IncomingRules`: preparations, runs and arrows).
+The player does not aim the parry: it finds the next hit by itself. Without an aim in the command, the guard faces
+the next hit on its way (`IncomingRules`: preparations, runs and arrows).
 
 ## Alternatives considered
 
