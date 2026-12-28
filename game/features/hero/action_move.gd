@@ -14,7 +14,7 @@ const TURN := PI / 36
 const MIN_CHANGE := 0.05
 ## In screen units. Any length gives the same direction: the camera is orthographic.
 const PROBE := 100.0
-## In meters. Without an enemy this close, the attack button opens or takes instead.
+## In meters. Without an enemy this close or in reach, the attack button opens or takes instead.
 const NEAR := 4.0
 const CHOICE: AttackChoice = preload("res://features/hero/attack_choice.tres")
 
@@ -179,8 +179,10 @@ func _stop() -> void:
 
 func _is_enemy_near() -> bool:
 	var from := orders.hero().position
+	var used := orders.hero().attack
+	var near := NEAR if used == null else maxf(NEAR, orders.hero().reach(used))
 	return orders.targets().filter(_can_choose).any(
-		func(each: SimActor) -> bool: return from.distance_to(each.position) <= NEAR
+		func(each: SimActor) -> bool: return from.distance_to(each.position) <= near
 	)
 
 
