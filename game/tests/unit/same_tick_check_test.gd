@@ -60,6 +60,40 @@ func test_one_that_dies_and_is_then_moved_is_caught() -> void:
 	assert_dict(_check.after_tick()).is_equal({"actor": 2, "rule": "the dead do not move"})
 
 
+## A vortex moves whoever is in it, also one that stands to prepare its attack.
+func test_a_vortex_may_pull_a_preparing_attacker() -> void:
+	_prepare_in_a_vortex()
+
+	_simulation.step()
+
+	assert_float(_simulation.actor(2).position.x).is_less(AT_RIGHT.x)
+	assert_dict(_check.after_tick()).is_empty()
+
+
+func test_a_preparing_attacker_that_moves_more_than_the_vortex_pulls_is_caught() -> void:
+	_prepare_in_a_vortex()
+
+	_simulation.step()
+	_simulation.actor(2).position += Vector2.RIGHT
+
+	var expected := {"actor": 2, "rule": "a preparing attacker does not move"}
+	assert_dict(_check.after_tick()).is_equal(expected)
+
+
+## The enemy begins to prepare in the tick in which the hero leaves a vortex beside it.
+func _prepare_in_a_vortex() -> void:
+	_simulation.actor(2).stats = Fight.ENEMY_STATS.duplicate(true)
+	_simulation.actor(2).stats.attack.prepare_ticks = 30
+	_check = FightCheck.new(_simulation)
+	_simulation.step()
+	_simulation.actor(2).position = AT_RIGHT
+	_simulation.actor(2).prey = 0
+	var zone := ZoneRules.add(_simulation, Zone.Kind.VORTEX, 1, AT_RIGHT + Vector2.LEFT, 10)
+	zone.pulls[2] = 0.1
+	_simulation.events = [SimEvent.new(SimEvent.Kind.PREPARE, 2, 1)]
+	assert_dict(_check.after_tick()).is_empty()
+
+
 func _charged_hit() -> Array[SimEvent]:
 	var hit := SimEvent.new(SimEvent.Kind.HIT, 1, 2)
 	hit.used = _simulation.actor(1).stats.heavy
