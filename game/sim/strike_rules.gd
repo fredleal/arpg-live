@@ -34,10 +34,20 @@ static func land(simulation: Simulation, attacker: SimActor, target: SimActor) -
 static func damage(
 	simulation: Simulation, attacker: SimActor, target: SimActor, used: AttackStats, extra := 0
 ) -> void:
+	if not GuardRules.blocks(simulation, target, attacker.position):
+		deal(simulation, attacker, target, used, extra)
+
+
+## As `damage`, for a hit that no parry can stop any more.
+static func deal(
+	simulation: Simulation, attacker: SimActor, target: SimActor, used: AttackStats, extra := 0
+) -> void:
 	if used != attacker.stats.blow and used != attacker.stats.quick:
 		var element := PowerUpRules.element_of(simulation, attacker, used.element)
 		ElementRules.mark(simulation, target, element)
+	var from := simulation.events.size()
 	hurt(simulation, attacker.id, target, attacker.damage(used) + extra)
+	simulation.events[from].used = used
 	SkillRules.refund(simulation, attacker, used)
 
 

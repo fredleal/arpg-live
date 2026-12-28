@@ -1,0 +1,143 @@
+{
+  "seed": 7,
+  "bounds": [
+    -10.0,
+    -10.0,
+    20.0,
+    20.0
+  ],
+  "actors": [
+    {
+      "position": [
+        -2.0,
+        0.0
+      ],
+      "speed": 4.2,
+      "max_health": 75,
+      "detection": 0.0,
+      "attack": {
+        "damage": 8,
+        "reach": 7.0,
+        "cooldown_ticks": 24,
+        "arrow_speed": 18.0,
+        "walk_percent": 70,
+        "walk_ticks": 10
+      },
+      "body_radius": 0.4,
+      "picks_up": true,
+      "dash": {
+        "distance": 3.0,
+        "ticks": 12,
+        "cooldown_ticks": 90
+      },
+      "heavy": {
+        "damage": 24,
+        "reach": 10.0,
+        "cooldown_ticks": 30,
+        "arrow_speed": 30.0,
+        "pierce": -1,
+        "pierce_health": 0,
+        "line_width": 0.8,
+        "hold_ticks": 36,
+        "walk_percent": 60
+      },
+      "skills": [
+        "snare",
+        "fan",
+        "vault",
+        "rain"
+      ],
+      "hit_refund_ticks": 18,
+      "filled": 25
+    },
+    {
+      "position": [
+        0.0,
+        0.0
+      ],
+      "speed": 1.2,
+      "max_health": 40,
+      "detection": 30.0,
+      "attack": {
+        "damage": 12,
+        "reach": 1.5,
+        "cooldown_ticks": 60,
+        "prepare_ticks": 30,
+        "recover_ticks": 30
+      },
+      "body_radius": 0.4,
+      "hunts": 1
+    },
+    {
+      "position": [
+        1.5,
+        0.0
+      ],
+      "speed": 1.2,
+      "max_health": 40,
+      "detection": 30.0,
+      "attack": {
+        "damage": 12,
+        "reach": 1.5,
+        "cooldown_ticks": 60,
+        "prepare_ticks": 30,
+        "recover_ticks": 30
+      },
+      "body_radius": 0.4,
+      "hunts": 1
+    },
+    {
+      "position": [
+        3.0,
+        0.0
+      ],
+      "speed": 1.2,
+      "max_health": 40,
+      "detection": 30.0,
+      "attack": {
+        "damage": 12,
+        "reach": 1.5,
+        "cooldown_ticks": 60,
+        "prepare_ticks": 30,
+        "recover_ticks": 30
+      },
+      "body_radius": 0.4,
+      "hunts": 1
+    },
+    {
+      "position": [
+        4.5,
+        0.0
+      ],
+      "speed": 1.2,
+      "max_health": 40,
+      "detection": 30.0,
+      "attack": {
+        "damage": 12,
+        "reach": 1.5,
+        "cooldown_ticks": 60,
+        "prepare_ticks": 30,
+        "recover_ticks": 30
+      },
+      "body_radius": 0.4,
+      "hunts": 1
+    }
+  ],
+  "commands": [
+    {
+      "tick": 10,
+      "actor": 1,
+      "heavy": true
+    },
+    {
+      "tick": 60,
+      "actor": 1,
+      "heavy": [
+        1.0,
+        0.0
+      ]
+    }
+  ],
+  "class": "archer",
+  "ticks": 120
+}

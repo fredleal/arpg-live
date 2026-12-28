@@ -9,10 +9,10 @@
 [ext_resource type="Script" path="res://sim/blow_ability.gd" id="6_blowing"]
 
 [ext_resource type="Script" path="res://sim/command_ability.gd" id="11_command"]
-[ext_resource type="Resource" path="res://features/abilities/test_one.tres" id="7_test_one"]
-[ext_resource type="Resource" path="res://features/abilities/test_two.tres" id="8_test_two"]
-[ext_resource type="Resource" path="res://features/abilities/test_three.tres" id="9_test_three"]
-[ext_resource type="Resource" path="res://features/abilities/test_four.tres" id="10_test_four"]
+[ext_resource type="Resource" path="res://features/abilities/chain.tres" id="7_chain"]
+[ext_resource type="Resource" path="res://features/abilities/spin.tres" id="8_spin"]
+[ext_resource type="Resource" path="res://features/abilities/parry.tres" id="9_parry"]
+[ext_resource type="Resource" path="res://features/abilities/earthquake.tres" id="10_quake"]
 
 [sub_resource type="Resource" id="dash"]
 script = ExtResource("3_dash")
@@ -49,6 +49,6 @@ body_radius = 0.4
 picks_up = true
 attack = SubResource("attack")
 abilities = Array[ExtResource("4_ability")]([SubResource("dash_ability"), SubResource("blow_ability")])
-skills = Array[ExtResource("11_command")]([ExtResource("7_test_one"), ExtResource("8_test_two"), ExtResource("9_test_three"), ExtResource("10_test_four")])
+skills = Array[ExtResource("11_command")]([ExtResource("7_chain"), ExtResource("8_spin"), ExtResource("9_parry"), ExtResource("10_quake")])
 hit_refund_ticks = 18
 skills_at_first = 2

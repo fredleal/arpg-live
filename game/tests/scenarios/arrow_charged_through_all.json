@@ -1,0 +1,129 @@
+{
+	"name": "A charged arrow goes through every enemy in its line, strong ones too",
+	"seed": 1,
+	"bounds": [
+		-20,
+		-20,
+		40,
+		40
+	],
+	"ticks": 70,
+	"actors": [
+		{
+			"position": [
+				0,
+				0
+			],
+			"speed": 4,
+			"max_health": 75,
+			"detection": 0,
+			"attack": {
+				"damage": 0,
+				"reach": 0,
+				"cooldown_ticks": 0
+			},
+			"heavy": {
+				"damage": 24,
+				"reach": 10,
+				"cooldown_ticks": 30,
+				"arrow_speed": 30,
+				"pierce": -1,
+				"line_width": 0.8,
+				"hold_ticks": 36
+			}
+		},
+		{
+			"position": [
+				3,
+				0
+			],
+			"speed": 0,
+			"max_health": 100,
+			"detection": 0,
+			"attack": {
+				"damage": 0,
+				"reach": 0,
+				"cooldown_ticks": 0
+			}
+		},
+		{
+			"position": [
+				5,
+				0
+			],
+			"speed": 0,
+			"max_health": 200,
+			"detection": 0,
+			"attack": {
+				"damage": 0,
+				"reach": 0,
+				"cooldown_ticks": 0
+			}
+		},
+		{
+			"position": [
+				7,
+				0
+			],
+			"speed": 0,
+			"max_health": 100,
+			"detection": 0,
+			"attack": {
+				"damage": 0,
+				"reach": 0,
+				"cooldown_ticks": 0
+			}
+		},
+		{
+			"position": [
+				3,
+				3
+			],
+			"speed": 0,
+			"max_health": 100,
+			"detection": 0,
+			"attack": {
+				"damage": 0,
+				"reach": 0,
+				"cooldown_ticks": 0
+			}
+		}
+	],
+	"commands": [
+		{
+			"tick": 1,
+			"actor": 1,
+			"heavy": true
+		},
+		{
+			"tick": 38,
+			"actor": 1,
+			"heavy": [
+				1,
+				0
+			]
+		}
+	],
+	"expect": [
+		{
+			"tick": 70,
+			"actor": 2,
+			"health": 76
+		},
+		{
+			"tick": 70,
+			"actor": 3,
+			"health": 176
+		},
+		{
+			"tick": 70,
+			"actor": 4,
+			"health": 76
+		},
+		{
+			"tick": 70,
+			"actor": 5,
+			"health": 100
+		}
+	]
+}

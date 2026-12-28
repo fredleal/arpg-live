@@ -25,6 +25,7 @@ var arrows: Array[Arrow] = []  # In the air, in the order they were shot.
 var ignored: Array[Dictionary] = []
 ## What lies on the floor, in the order it got there.
 var floor_items: Array[FloorItem] = []
+var zones: Array[Zone] = []  # What skills left on the floor, in the order they did.
 ## Who has not died yet, and who of them is near a point.
 var near := NearBodies.new()
 ## How many items have got to the floor: the id of the last one (`Loot.lay`).
@@ -99,11 +100,13 @@ func step(commands: Array[SimCommand] = []) -> void:
 	for command: SimCommand in commands:
 		_obey(command)
 	ArrowRules.fly(self)
+	ZoneRules.act(self)
 	CompanionRules.act(self)
 	for each: SimActor in near.living:
 		if not each.health.is_dead() and each.first_tick <= tick_count:
 			TargetRules.choose(self, each)
 			_act(each)
+	GuardRules.settle(self)
 	WaveRules.step(self)
 	RewardRules.step(self)
 	Loot.pick_up(self)
@@ -147,7 +150,9 @@ func die(dead: SimActor) -> void:
 			each.chosen = 0
 		if each.order == SimActor.Order.ATTACK and each.order_target == dead.id:
 			each.order = SimActor.Order.NONE
-	events.append(SimEvent.new(SimEvent.Kind.DEATH, dead.id))
+	var death := SimEvent.new(SimEvent.Kind.DEATH, dead.id)
+	death.at = dead.position
+	events.append(death)
 	SkillRules.count_defeat(self, dead)
 	Loot.drop(self, dead)
 
@@ -165,6 +170,8 @@ func _obey(command: SimCommand) -> void:
 func _act(each: SimActor) -> void:
 	if ElementRules.suffer(self, each):
 		each.held_since = 0
+		return
+	if tick_count < each.snared_until:
 		return
 	for ability: CommandAbility in each.stats.commands():
 		if ability.goes_on(self, each):

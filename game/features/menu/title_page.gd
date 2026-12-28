@@ -6,7 +6,7 @@ class_name TitlePage
 static func fill(menu: GameMenu, rows: MenuRows) -> void:
 	_add_name(rows)
 	_add_notice(rows, menu.notice)
-	_add_left_run(menu, rows)
+	_add_left_runs(menu, rows)
 	rows.add_button("Play", "PLAY", menu.show_screen.bind(GameMenu.Screen.CHOICE))
 	rows.add_button("Options", "OPTIONS", menu.open_options)
 	rows.add_button("About", "ABOUT", menu.open_about)
@@ -27,12 +27,24 @@ static func _add_notice(rows: MenuRows, notice: String) -> void:
 	said.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 
-## A kept run of an earlier visit, or else the run that was left for the title.
-static func _add_left_run(menu: GameMenu, rows: MenuRows) -> void:
-	var id := menu.kept_class if menu.offers_kept_run else menu.running_class
-	if not menu.offers_kept_run and id.is_empty():
-		return
-	var words := TranslationServer.translate("CONTINUE_RUN" if menu.offers_kept_run else "CONTINUE")
-	if not id.is_empty():
-		words = "%s: %s" % [words, HeroClasses.named(id).shown_name()]
-	rows.add_button("Continue", words, menu.go_on)
+## A button for each class that has a run to go on with: the run behind the menu first, else the one
+## of the class played last.
+static func _add_left_runs(menu: GameMenu, rows: MenuRows) -> void:
+	for each: HeroClass in _with_a_run(menu):
+		var id := each.id()
+		var key := "CONTINUE" if id == menu.running_class else "CONTINUE_RUN"
+		var words := "%s: %s" % [TranslationServer.translate(key), each.shown_name()]
+		var first := rows.get_node_or_null("Continue") == null
+		rows.add_button("Continue" if first else "Continue_%s" % id, words, menu.go_on.bind(id))
+
+
+static func _with_a_run(menu: GameMenu) -> Array[HeroClass]:
+	var found: Array[HeroClass] = []
+	for each: HeroClass in menu.classes:
+		if each.id() == menu.running_class or menu.kept.has(each.id()):
+			found.insert(0 if each.id() == menu.last_class else found.size(), each)
+	for each: HeroClass in found.duplicate():
+		if each.id() == menu.running_class:
+			found.erase(each)
+			found.push_front(each)
+	return found

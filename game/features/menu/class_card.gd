@@ -9,6 +9,10 @@ const LONGEST_REACH := 8.0
 const HARDEST := 3.0
 const WIDE := Vector2(360, 420)
 const UPRIGHT := Vector2(640, 232)
+## A bar takes what its name leaves. This much is left with three cards side by side in a square.
+const LEAST_BAR := 40.0
+## A card narrower than this has long texts: in a square window only words fit on it.
+const NARROW := 240.0
 const PADDING := 16
 const BACK_OF_CARD := Color(0.07, 0.07, 0.1, 0.92)
 
@@ -35,10 +39,11 @@ func _init(hero_class: HeroClass) -> void:
 
 
 ## Picture over the words on a wide screen, and beside them on an upright one. Side by side, the
-## cards can be narrower than `WIDE`.
+## cards can be narrower than `WIDE`, and without a picture.
 func arrange(upright: bool, wide: float = WIDE.x) -> void:
 	_parts.vertical = not upright
 	_base = UPRIGHT if upright else Vector2(wide, WIDE.y)
+	_picture.visible = _base.x >= NARROW
 	_picture.custom_minimum_size = ClassPicture.SIZE if upright else ClassPicture.SHORT
 	_fit()
 
@@ -93,7 +98,7 @@ static func _add_bar(grid: GridContainer, text: String, full: float) -> void:
 	bar.show_percentage = false
 	bar.size_flags_horizontal = SIZE_EXPAND_FILL
 	bar.size_flags_vertical = SIZE_SHRINK_CENTER
-	bar.custom_minimum_size = Vector2(120, 14)
+	bar.custom_minimum_size = Vector2(LEAST_BAR, 14)
 	grid.add_child(bar)
 
 

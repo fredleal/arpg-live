@@ -59,22 +59,37 @@ func release(input: StringName = &"") -> void:
 	if not _choose.is_valid() or (input != &"" and input != _input):
 		return
 	var target: SimActor = _choose.call()
+	var pointed := _input == &"pointer"
 	_choose = Callable()
 	if orders.is_over():
 		return
 	_left_over = PowerUpRules.is_waiting(orders.world.simulation)
 	orders.let_go(_way(target))
-	if target != null and not target.health.is_dead():
+	if target == null or target.health.is_dead():
+		return
+	if pointed:
 		orders.attack(target.id)
+	else:
+		action.attack(target)
 
 
+## Toward the group near where the player points: the right stick, the walk or the enemy of the
+## press. Without any, or while the walk leads away from everyone, toward the nearest group.
 func _way(target: SimActor) -> Vector2:
-	var pushed := action.heading()
-	if not pushed.is_zero_approx():
-		return pushed
-	if target == null:
-		return hero.looks()
-	return orders.hero().position.direction_to(target.position)
+	var pointed := action.aim()
+	if pointed == Vector2.ZERO:
+		pointed = action.heading()
+	var holder := orders.hero()
+	if pointed == Vector2.ZERO and target != null:
+		pointed = holder.position.direction_to(target.position)
+	if holder.stats.heavy != null:
+		var simulation := orders.world.simulation
+		var found := AimRules.line(simulation, holder, pointed, HeroOrders.AIM_RADIUS)
+		if found == Vector2.ZERO and action.aim() == Vector2.ZERO:
+			found = AimRules.line(simulation, holder, Vector2.ZERO, HeroOrders.AIM_RADIUS)
+		if found != Vector2.ZERO:
+			return found
+	return pointed if pointed != Vector2.ZERO else hero.looks()
 
 
 ## A weapon whose press is gone, in a run that was left or let go while a power-up was chosen, is

@@ -31,9 +31,7 @@ const OUTCOMES: Array[String] = ["ongoing", "won", "lost"]
 ## What the events with an amount call it.
 const AMOUNTS: Dictionary[String, String] = {"hit": "damage", "heal": "healing"}
 ## The events that name only who.
-const ALONE: Array[String] = [
-	"death", "stun", "blow", "burst", "quick", "heavy", "heavy_raise", "heavy_ready", "full"
-]
+const ALONE: Array[String] = SimEventNames.ALONE
 ## The hero of an `outcome`.
 const HERO := 1
 
@@ -147,8 +145,8 @@ static func _read_event(value: Variant, where: String, check: DataCheck) -> Dict
 	if kind == "reaction":
 		return _read_reaction(value, where, check)
 	var amount: String = AMOUNTS.get(kind, "")
-	# A preparation, a swap and a find name a target and no amount.
-	var has_target := amount != "" or kind in ["prepare", "swap", "find", "swing"]
+	# A preparation, a swap, a find, a swing and a yank name a target and no amount.
+	var has_target := amount != "" or kind in ["prepare", "swap", "find", "swing", "yank"]
 	var required := ["kind", "actor"]
 	if has_target:
 		required += ["target"]

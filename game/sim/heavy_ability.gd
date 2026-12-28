@@ -21,7 +21,7 @@ func why_ignored(simulation: Simulation, user: SimActor, command: SimCommand) ->
 	if ElementRules.is_blind(simulation, user):
 		return CommandRules.BLIND
 	var tick := simulation.tick_count
-	var busy := user.held_since != 0 or user.blow_strike != 0 or user.is_dashing(tick)
+	var busy := user.held_since != 0 or is_busy(simulation, user)
 	return CommandRules.HEAVY_NOT_READY if busy or tick < user.heavy_ready else ""
 
 

@@ -27,14 +27,38 @@ func kills_to_fill() -> int:
 	return 0
 
 
+## In meters. How far it looks for a group to aim at, or 0 for one that takes no aim.
+func aim_reach(_user: SimActor) -> float:
+	return 0.0
+
+
+## Whether only the direction of an aim counts, and no group is looked for.
+func goes_a_way() -> bool:
+	return false
+
+
 ## Ticks from one use to the next, for the bar. 0 for one that fills instead.
 func full_wait(_user: SimActor) -> int:
 	return 0
 
 
-## Whether a blow being prepared or a dash keeps the actor from using one that strikes.
+## Whether a blow being prepared, a spin or a dash keeps the actor from using one that strikes.
 static func is_busy(simulation: Simulation, user: SimActor) -> bool:
-	return user.blow_strike != 0 or user.is_dashing(simulation.tick_count)
+	var striking := user.blow_strike != 0 or user.spin_start != 0
+	return striking or user.is_dashing(simulation.tick_count)
+
+
+## Whether it may not strike now: it is busy, or has not filled with the defeats it needs.
+func lacks_charge(simulation: Simulation, user: SimActor) -> bool:
+	return is_busy(simulation, user) or user.filled < kills_to_fill()
+
+
+## What a use costs: its charge, or without one the wait of its cooldown.
+func spend(simulation: Simulation, user: SimActor) -> void:
+	if kills_to_fill() > 0:
+		user.filled = 0
+	else:
+		user.ready_at[command_name()] = simulation.tick_count + full_wait(user)
 
 
 ## Why a command that is otherwise fine is ignored, or an empty text when it is obeyed. Without

@@ -9,6 +9,7 @@ const WIDEST := 1000.0
 const MARGIN := 24.0
 ## Half of a button of the menu, less the space between two.
 const HALF := 238.0
+const THIRD := 228.0
 
 ## Tests take the address instead of a browser.
 var open := func(address: String) -> void: OS.shell_open(address)
@@ -35,16 +36,18 @@ static func fill(rows: MenuRows, back: Callable) -> void:
 	rows.add_button("Back", "BACK", back)
 
 
-## The last row of the options, the way back and the way here. One row, so that the options stay as
-## high as a short screen allows.
-static func add_last_row(rows: MenuRows, back: Callable, about: Callable) -> void:
+## The last row of the options: the way back, the way here and, with `erase`, the way to erase the
+## progress. One row, so that the options stay as high as a short screen allows.
+static func add_last_row(rows: MenuRows, back: Callable, about: Callable, erase: Callable) -> void:
 	var row := HBoxContainer.new()
 	row.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	rows.add_child(row)
-	for button: Button in [
-		MenuRows.add_to(row, "Back", "BACK", back), MenuRows.add_to(row, "About", "ABOUT", about)
-	]:
-		button.custom_minimum_size.x = HALF
+	var buttons: Array[Button] = [MenuRows.add_to(row, "Back", "BACK", back)]
+	if erase.is_valid():
+		buttons.append(MenuRows.add_to(row, "EraseProgress", "ERASE_PROGRESS", erase))
+	buttons.append(MenuRows.add_to(row, "About", "ABOUT", about))
+	for button: Button in buttons:
+		button.custom_minimum_size.x = HALF if buttons.size() == 2 else THIRD
 
 
 func _ready() -> void:

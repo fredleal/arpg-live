@@ -103,7 +103,9 @@ func test_an_enemy_added_by_a_developer_command_has_a_bar() -> void:
 
 
 func test_every_kind_of_enemy_has_a_bar() -> void:
-	for kind: String in ["enemy/enemy", "brute/brute", "archer/archer", "healer/healer"]:
+	for kind: String in [
+		"enemy/enemy", "brute/brute", "archer/archer", "healer/healer", "runt/runt"
+	]:
 		var stats: ActorStats = load("res://features/%s.tres" % kind)
 		var id := _world.simulation.add_actor(stats, Vector2.ZERO)
 		_world.simulation.actor(id).health.apply_damage(1)

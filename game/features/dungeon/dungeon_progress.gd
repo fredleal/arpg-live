@@ -24,14 +24,12 @@ static func open(query: String, path: String) -> DungeonProgress:
 	return progress
 
 
-## As the run that was left had it: the hero began wearing `items`, and a chosen seed keeps
+## As the run that was left had it: the hero began wearing the same, and a chosen seed keeps
 ## nothing.
-static func resume(
-	run_seed: int, chosen: bool, items: Array[Item], path: String
-) -> DungeonProgress:
-	var progress := open("?seed=%d" % run_seed if chosen else "", path)
-	progress.seed_value = run_seed
-	progress.worn = items
+static func resume(left: KeptRun, path: String) -> DungeonProgress:
+	var progress := open("?seed=%d" % left.seed_value if left.chosen else "", path)
+	progress.seed_value = left.seed_value
+	progress.worn = left.worn
 	return progress
 
 

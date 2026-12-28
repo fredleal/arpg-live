@@ -131,10 +131,10 @@ func _focused() -> String:
 
 
 func test_a_seed_or_a_scene_in_the_address_skips_the_title() -> void:
-	assert_bool(GameMenu.skips_title("?seed=3")).is_true()
-	assert_bool(GameMenu.skips_title("?lang=pt&scene=dungeon_game")).is_true()
-	assert_bool(GameMenu.skips_title("?lang=pt")).is_false()
-	assert_bool(GameMenu.skips_title("")).is_false()
+	assert_bool(LinkQuestion.skips_title("?seed=3")).is_true()
+	assert_bool(LinkQuestion.skips_title("?lang=pt&scene=dungeon_game")).is_true()
+	assert_bool(LinkQuestion.skips_title("?lang=pt")).is_false()
+	assert_bool(LinkQuestion.skips_title("")).is_false()
 
 
 func test_enter_after_a_typed_seed_starts_that_dungeon() -> void:

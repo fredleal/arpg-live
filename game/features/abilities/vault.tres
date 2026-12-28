@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ShotSkill" format=3]
+
+[ext_resource type="Script" path="res://sim/shot_skill.gd" id="skill"]
+[ext_resource type="Script" path="res://sim/attack_stats.gd" id="attack"]
+[ext_resource type="Script" path="res://sim/dash_stats.gd" id="dash"]
+
+[sub_resource type="Resource" id="attack"]
+script = ExtResource("attack")
+damage = 10
+reach = 8.0
+cooldown_ticks = 480
+arrow_speed = 18.0
+
+[sub_resource type="Resource" id="leap"]
+script = ExtResource("dash")
+distance = 5.0
+ticks = 20
+
+[resource]
+script = ExtResource("skill")
+title = "vault"
+attack = SubResource("attack")
+turns = Array[Vector2]([Vector2(1, 0), Vector2(0.965926, 0.258819), Vector2(0.965926, -0.258819)])
+leap = SubResource("leap")

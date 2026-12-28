@@ -14,9 +14,8 @@ static func begin(simulation: Simulation, striker: SimActor, command: SimCommand
 
 ## As `finish`, with the walk of a blow that has a walking pace.
 static func walk_and_finish(simulation: Simulation, striker: SimActor) -> void:
-	if striker.stats.blow.walk_percent > 0 and striker.order == SimActor.Order.MOVE:
-		Walking.follow(simulation, striker)
-		striker.stay_in_room()
+	if striker.stats.blow.walk_percent > 0:
+		Walking.keep_on(simulation, striker)
 	finish(simulation, striker)
 
 

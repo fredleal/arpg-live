@@ -7,11 +7,9 @@ var _simulation: Simulation
 var _positions: Dictionary[int, Vector2] = {}
 ## Actors whose death was reported.
 var _dead: Dictionary[int, bool] = {}
-## Who killed whom in this tick.
-var _killers: Dictionary[int, int] = {}
+## Where each of those who died in this tick fell.
+var _fell: Dictionary[int, Vector2] = {}
 var _last_hits: Dictionary[int, int] = {}
-## Actors that traded places in this tick.
-var _swapped: Dictionary[int, bool] = {}
 ## For each actor that prepared an attack or a heal: the tick it is due, at whom, and after how
 ## many ticks.
 var _due: Dictionary[int, Vector3i] = {}
@@ -51,25 +49,22 @@ func _remember() -> void:
 
 
 func _check_events() -> Dictionary:
-	_killers = {}
-	_swapped = {}
+	_fell = {}
 	_attacks.count_landed()
-	var killer := 0
 	for event: SimEvent in _simulation.events:
 		if event.kind == SimEvent.Kind.DEATH:
 			if _dead.has(event.actor):
 				return _broken(event.actor, "death reported once")
 			_dead[event.actor] = true
-			_killers[event.actor] = killer
+			_fell[event.actor] = event.at
 			continue
 		if event.kind == SimEvent.Kind.PREPARE:
 			var wait := _attacks.used(_simulation.actor(event.actor)).prepare_ticks
 			_due[event.actor] = Vector3i(_simulation.tick_count + wait, event.target, wait)
 			continue
-		if event.kind == SimEvent.Kind.SWAP:
-			_trade(event.actor, event.target)
+		if event.kind in [SimEvent.Kind.SWAP, SimEvent.Kind.YANK]:
+			_move(event)
 			continue
-		killer = event.actor if event.kind == SimEvent.Kind.HIT else killer
 		var rule := _broken_by_act(event)
 		if not rule.is_empty():
 			return _broken(event.actor, rule)
@@ -116,7 +111,7 @@ func _broken_by_blow(hit: SimEvent, attacker: SimActor) -> String:
 	var used := _attacks.used(attacker)
 	var reach := FightAttacks.reach(attacker, used) + Simulation.ARRIVAL_TOLERANCE
 	# A trade later in the tick moves them away from where the hit was.
-	var moved: bool = _swapped.has(hit.actor) or _swapped.has(hit.target)
+	var moved: bool = FightAttacks.traded(_simulation, [hit.actor, hit.target])
 	if not moved and attacker.position.distance_to(_aimed_at(hit)) > reach:
 		return "hit within reach"
 	var prepare := used.prepare_ticks
@@ -132,13 +127,20 @@ func _broken_by_blow(hit: SimEvent, attacker: SimActor) -> String:
 	return ""
 
 
+## A trade, or a pull or push, after which its target has given up what it was preparing.
+func _move(event: SimEvent) -> void:
+	if event.kind == SimEvent.Kind.SWAP:
+		_trade(event.actor, event.target)
+		return
+	_due.erase(event.target)
+	_positions[event.target] = event.at
+
+
 ## From here on, each one counts as having started where the other was.
 func _trade(first: int, second: int) -> void:
 	var from := _positions[first]
 	_positions[first] = _positions[second]
 	_positions[second] = from
-	_swapped[first] = true
-	_swapped[second] = true
 
 
 func _check_actor(each: SimActor, was_dead: bool) -> Dictionary:
@@ -149,7 +151,7 @@ func _check_actor(each: SimActor, was_dead: bool) -> Dictionary:
 	var low := at.x >= room.position.x and at.y >= room.position.y
 	if not (at.is_finite() and low and at.x <= room.end.x and at.y <= room.end.y):
 		return _broken(each.id, "position in room")
-	if not _is_off_walls(at):
+	if not BodyCheck.is_off_walls(_simulation.floor_map, at):
 		return _broken(each.id, "nobody inside a wall")
 	var rule := "" if at == _positions[each.id] else _broken_by_step(each.id, was_dead)
 	if not rule.is_empty():
@@ -161,9 +163,9 @@ func _check_actor(each: SimActor, was_dead: bool) -> Dictionary:
 
 ## Why this actor was not allowed to move in this tick, or an empty text.
 func _broken_by_step(actor: int, was_dead: bool) -> String:
-	# Killed by an actor that acts earlier in the same tick: it must not have moved either.
-	var killed_first: bool = _killers.has(actor) and actor > _killers[actor]
-	if was_dead or killed_first:
+	var at := _simulation.actor(actor).position
+	# It may walk or be pulled and then die in the same tick, but nothing moves it after that.
+	if was_dead or _fell.get(actor, at) != at:
 		return "the dead do not move"
 	return "a preparing attacker does not move" if _is_preparing(actor) else ""
 
@@ -174,26 +176,12 @@ func _is_preparing(actor: int) -> bool:
 	if not _due.has(actor):
 		return false
 	var due := _due[actor]
-	if HealCheck.gave_up(_simulation, actor, due.y):
+	var trapped := _simulation.actor(actor).snared_until > _simulation.tick_count
+	if trapped or HealCheck.gave_up(_simulation, actor, due.y):
 		return false
 	var began := due.x - due.z
 	var now := _simulation.tick_count
 	return now > began and now <= due.x and not _dead.has(due.y)
-
-
-## Looks at the tiles around the point itself, without the rules of `FloorMap`.
-func _is_off_walls(at: Vector2) -> bool:
-	var map := _simulation.floor_map
-	if map == null:
-		return true
-	var local := at - Vector2(map.origin)
-	var near := Simulation.ARRIVAL_TOLERANCE
-	for y: int in [floori(local.y - near), floori(local.y + near)]:
-		for x: int in [floori(local.x - near), floori(local.x + near)]:
-			var inside := y >= 0 and y < map.rows.size() and x >= 0 and x < map.rows[y].length()
-			if inside and map.rows[y][x] == FloorMap.FLOOR:
-				return true
-	return false
 
 
 func _broken(actor: int, rule: String) -> Dictionary:

@@ -64,6 +64,14 @@ func test_a_hit_beyond_reach_is_caught() -> void:
 	assert_dict(_check.after_tick()).is_equal({"actor": 1, "rule": "hit within reach"})
 
 
+func test_a_hit_that_a_trade_follows_in_the_same_tick_passes() -> void:
+	_simulation.step()
+	# It hit from beside the target, and then another walker traded places with it.
+	_simulation.events = [_hit(1, 2), SimEvent.new(SimEvent.Kind.SWAP, 1, 2)]
+
+	assert_dict(_check.after_tick()).is_empty()
+
+
 func test_a_hit_before_the_cooldown_is_over_is_caught() -> void:
 	_simulation.actor(2).position = Vector2(1, 0)
 	_check = FightCheck.new(_simulation)

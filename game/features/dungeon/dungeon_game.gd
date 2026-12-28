@@ -39,7 +39,7 @@ func _ready() -> void:
 	_class = HeroClasses.in_query(query)
 	($Hints as Hints).path = _times_path
 	($TurnGuard as TurnGuard).path = _times_path
-	_progress = DungeonProgress.open(query, _times_path)
+	_progress = DungeonProgress.open(query, _own_file(_times_path))
 	if published:
 		_keeper = RunKeeper.new(_world, save_path)
 		add_child(_keeper)
@@ -56,12 +56,6 @@ func _is_published() -> bool:
 	return scene_file_path == ProjectSettings.get_setting("application/run/main_scene")
 
 
-func _set_up_light(query: String) -> void:
-	_light.hero = _hero
-	_light.set_shadows(LightSetting.has_shadows(query))
-	_torches.hero = _hero
-
-
 func _process(_delta: float) -> void:
 	if _world.simulation != _shown:
 		_show_run()
@@ -76,7 +70,7 @@ func start(seed_value: int, floor_number: int = 1) -> void:
 	_descent = DungeonDescent.new(seed_value, _class)
 	_descent.rules.floor_number = floor_number
 	_show_floor(_descent.enter(_world, _progress.worn))
-	SkillLocks.lock_first_run(_times_path, _world.simulation.actor(_hero_id))
+	SkillLocks.lock_first_run(_own_file(_times_path), _world.simulation.actor(_hero_id))
 	if _keeper:
 		_keeper.begin(_descent, _progress.is_chosen(), _progress.worn)
 
@@ -111,18 +105,19 @@ func _set_up_menu(query: String) -> void:
 	_menu.closed.connect(_action.release)
 	_menu.closed.connect(($Heavy as HeroHeavy).release)
 	_keeper.chosen.connect(_on_kept_run)
+	_menu.link_class = _class.id()
 	_keeper.offer(_menu)
-	var first := LinkQuestion.first_screen(query, _menu.offers_kept_run)
+	var first := LinkQuestion.first_screen(query, _menu.kept.has(_class.id()))
 	if shows_title and first != GameMenu.Screen.NONE:
 		_menu.show_screen(first)
 
 
 func _on_kept_run(kept: KeptRun) -> void:
-	_progress = DungeonProgress.resume(kept.seed_value, kept.chosen, kept.worn, save_path)
+	_class = HeroClasses.named(kept.simulation.hero_class)
+	_progress = DungeonProgress.resume(kept, _own_file(save_path))
 	_descent = DungeonDescent.new(kept.seed_value)
 	_show_floor(_keeper.go_on(_descent, kept))
 	($Heavy as HeroHeavy).drop_left_over()
-	_class = _descent.hero_class
 	_menu_runs(_class.id())
 	_minimap.remember(kept.places)
 
@@ -132,8 +127,13 @@ func _on_class_chosen(id: String) -> void:
 
 
 func _on_play(query: String) -> void:
-	_progress = DungeonProgress.open(query, save_path)
+	_progress = DungeonProgress.open(query, _own_file(save_path))
 	start(_progress.seed_value)
+
+
+## The file of the class that plays, in place of the warrior's file `base`.
+func _own_file(base: String) -> String:
+	return ClassSave.path(base, _class.id())
 
 
 ## What the title offers to go on with. The test scenes made of the game have no menu.
@@ -143,14 +143,14 @@ func _menu_runs(id: String) -> void:
 
 
 func _on_new_dungeon() -> void:
-	_progress = DungeonProgress.open("", save_path)
+	_progress = DungeonProgress.open("", _own_file(save_path))
 	_progress.skip()
 	start(_progress.seed_value)
 
 
 ## As `?seed=` does: the kept progress is neither read nor written.
 func _on_seed_chosen(seed_value: int) -> void:
-	_progress = DungeonProgress.open("?seed=%d" % seed_value, save_path)
+	_progress = DungeonProgress.open("?seed=%d" % seed_value, _own_file(save_path))
 	start(_progress.seed_value)
 
 
@@ -177,11 +177,11 @@ func _on_tick(_events: Array[SimEvent]) -> void:
 
 func _end_own_run(result: Outcome.Result) -> void:
 	_own = null
-	SkillLocks.end_run(_times_path)
+	SkillLocks.end_run(_own_file(_times_path))
 	if result == Outcome.Result.WON:
 		_progress.win(_world.simulation.actor(_hero_id))
 		var seed_value := _world.simulation.seed_value
-		_new_best = PlayerSave.keep_time(_times_path, seed_value, _tally.ticks)
+		_new_best = PlayerSave.keep_time(_own_file(_times_path), seed_value, _tally.ticks)
 
 
 func _show_state() -> void:
@@ -197,4 +197,4 @@ func _show_state() -> void:
 		# The next floor is coming: this is no end.
 		result = Outcome.Result.ONGOING
 	_hud.show_result(result)
-	_summary.follow(result, _tally, _world.simulation.seed_value, _times_path, _new_best)
+	_summary.follow(result, _tally, _world.simulation.seed_value, _own_file(_times_path), _new_best)
