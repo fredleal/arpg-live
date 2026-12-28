@@ -69,3 +69,42 @@ func _fight(name: String, robot: Callable, seed_value: int) -> AreaTrial:
 
 func _nothing(_simulation: Simulation) -> Array[SimCommand]:
 	return []
+
+
+func test_a_rain_with_nobody_to_fall_on_keeps_its_charge() -> void:
+	var trial := AreaTrial.new(HeroClasses.named("archer"), _nothing, 1)
+	var hero := trial.simulation.actor(1)
+	hero.filled = 25
+
+	trial.simulation.step([SimCommand.skill_at(1, 4)])
+
+	assert_int(hero.filled).is_equal(25)
+	(
+		assert_array(
+			trial.simulation.ignored.map(func(each: Dictionary) -> String: return each.reason)
+		)
+		. contains_exactly([CommandRules.NO_AIM])
+	)
+
+
+func test_the_marks_of_a_run_are_gone_in_the_next() -> void:
+	var world: World = auto_free(World.new())
+	world.start(Rect2(0, 0, 20, 20), 1)
+	world.simulation.add_actor(HeroClasses.named("archer").armed_stats(), Vector2(10, 10))
+	var marks: ArcherMarks = auto_free(ArcherMarks.new())
+	add_child(world)
+	add_child(marks)
+	marks.world = world
+	world.send(SimCommand.skill_at(1, 1))
+	world.step()
+	marks.show_events(world.simulation.events)
+
+	marks.clear()
+	world.start(Rect2(0, 0, 20, 20), 1)
+	marks.refresh()
+
+	var shown := marks.get_children().filter(
+		func(each: MeshInstance3D) -> bool:
+			return each.visible and not each.is_queued_for_deletion()
+	)
+	assert_array(shown).is_empty()

@@ -3,24 +3,15 @@ extends RefCounted
 ## Where a skill goes: its aim, or without one the best group or the nearest enemy (ADR 0063).
 
 
-## The place of the skill: the aim of the command, no farther than `far` and in sight, or else the
-## enemy within `far` with the most enemies within `radius` of it. Without one, where the user is.
+## The place of the skill: the aim of the command, no farther than `far`, or else the enemy
+## within `far` with the most enemies within `radius` of it. `Vector2.INF` when there is no such
+## enemy, or a wall hides the aim.
 static func place(
 	simulation: Simulation, user: SimActor, command: SimCommand, far: float, radius: float
 ) -> Vector2:
-	var from := user.position
 	if command.aimed:
-		var aimed := simulation.inside_bounds(from + (command.point - from).limit_length(far))
-		return aimed if simulation.sees(from, aimed) else from
-	var best := from
-	var most := 0
-	for each: SimActor in BlowRules.enemies_near(simulation, user, from, far):
-		var count := BlowRules.enemies_near(simulation, user, each.position, radius).size()
-		var closer := from.distance_to(each.position) < from.distance_to(best)
-		if count > most or (count == most and closer):
-			best = each.position
-			most = count
-	return best
+		return SpellRules.aimed_point(simulation, user, command.point, far)
+	return SpellRules.most_crowded(simulation, user, far, radius)
 
 
 ## The direction of length 1 of the skill: toward its aim, or else toward the nearest enemy

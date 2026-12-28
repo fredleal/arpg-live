@@ -73,6 +73,8 @@ static func _skill(simulation: Simulation, hero: SimActor, slot: int) -> SimComm
 	if skill is SnareSkill or skill is RainSkill:
 		var radius: float = skill.get("radius")
 		var at := SkillAim.place(simulation, hero, plain, reach, radius)
+		if at == Vector2.INF:
+			return null
 		var count := BlowRules.enemies_near(simulation, hero, at, radius).size()
 		return plain if count >= GROUP else null
 	var shot := skill as ShotSkill

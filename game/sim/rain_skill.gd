@@ -10,10 +10,22 @@ extends TitledSkill
 @export var every_ticks: int
 
 
+## Without a place to fall on it is ignored, so that its charge is not wasted.
+func why_ignored(simulation: Simulation, user: SimActor, command: SimCommand) -> String:
+	var reason := super(simulation, user, command)
+	if reason.is_empty() and _place(simulation, user, command) == Vector2.INF:
+		return CommandRules.NO_AIM
+	return reason
+
+
+func _place(simulation: Simulation, user: SimActor, command: SimCommand) -> Vector2:
+	return SkillAim.place(simulation, user, command, user.reach(attack), radius)
+
+
 func use(simulation: Simulation, user: SimActor, command: SimCommand) -> void:
 	super(simulation, user, command)
 	var rain := Rain.new()
-	rain.at = SkillAim.place(simulation, user, command, user.reach(attack), radius)
+	rain.at = _place(simulation, user, command)
 	rain.since = simulation.tick_count
 	rain.until = simulation.tick_count + lasting_ticks
 	rain.skill = self

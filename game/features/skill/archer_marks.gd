@@ -60,9 +60,11 @@ func refresh() -> void:
 
 
 func clear() -> void:
-	for kind: SimEvent.Kind in _rings:
-		_lasts[kind] = 0
-		_rings[kind].visible = false
+	# The next run starts its clock again, so that an old mark would come back: they go for good.
+	NodePool.free_all(_rings.values())
+	_rings.clear()
+	_since.clear()
+	_lasts.clear()
 
 
 func _skill(hero: SimActor, title: String) -> CommandAbility:

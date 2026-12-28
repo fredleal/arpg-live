@@ -13,20 +13,33 @@ static func is_spell(used: AttackStats) -> bool:
 static func aim(simulation: Simulation, striker: SimActor, command: SimCommand) -> Vector2:
 	if not command.aimed:
 		return best_point(simulation, striker, striker.stats.blow)
-	var reach := striker.reach(striker.stats.blow)
-	var way := (command.point - striker.position).limit_length(reach)
-	var point := simulation.inside_bounds(striker.position + way)
-	return point if simulation.sees(striker.position, point) else Vector2.INF
+	return aimed_point(simulation, striker, command.point, striker.reach(striker.stats.blow))
+
+
+## `point`, no farther than `far` from the striker. `Vector2.INF` when a wall hides it.
+static func aimed_point(
+	simulation: Simulation, striker: SimActor, point: Vector2, far: float
+) -> Vector2:
+	var way := (point - striker.position).limit_length(far)
+	var at := simulation.inside_bounds(striker.position + way)
+	return at if simulation.sees(striker.position, at) else Vector2.INF
 
 
 ## The place of the enemy within reach of `used` that has the most enemies within its burst
 ## radius. Of equal ones the nearest. `Vector2.INF` when no enemy is in reach.
 static func best_point(simulation: Simulation, striker: SimActor, used: AttackStats) -> Vector2:
+	return most_crowded(simulation, striker, striker.reach(used), used.burst_radius)
+
+
+## The same for any reach and radius.
+static func most_crowded(
+	simulation: Simulation, striker: SimActor, far: float, radius: float
+) -> Vector2:
 	var best := Vector2.INF
 	var most := 0
 	var from := striker.position
-	for each: SimActor in BlowRules.enemies_near(simulation, striker, from, striker.reach(used)):
-		var count := group(simulation, striker, each.position, used).size()
+	for each: SimActor in BlowRules.enemies_near(simulation, striker, from, far):
+		var count := BlowRules.enemies_near(simulation, striker, each.position, radius).size()
 		var closer := from.distance_to(each.position) < from.distance_to(best)
 		if count > most or (count == most and closer):
 			best = each.position

@@ -115,7 +115,8 @@ func _cast_attack(kind: SimEvent.Kind) -> AttackStats:
 		return _hero.stats.heavy
 	for skill: CommandAbility in _hero.stats.skills:
 		var titled := skill as TitledSkill
-		if titled != null and _kind_of(titled) == kind:
+		# The stand-ins of the warrior are not casts that are counted.
+		if titled != null and not titled is NovaSkill and _kind_of(titled) == kind:
 			return titled.attack
 	return null
 

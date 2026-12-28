@@ -15,6 +15,8 @@ const PULL_STEP := 0.1
 func use(simulation: Simulation, user: SimActor, command: SimCommand) -> void:
 	super(simulation, user, command)
 	var at := SkillAim.place(simulation, user, command, user.reach(attack), radius)
+	if at == Vector2.INF:
+		at = user.position
 	var event := SimEvent.new(SimEvent.Kind.SNARE, user.id)
 	event.at = at
 	simulation.events.append(event)
