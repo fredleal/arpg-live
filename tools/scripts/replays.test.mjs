@@ -21,7 +21,8 @@ function repository(context, change) {
   change(box);
   commit();
   return async (...args) => {
-    const { stdout } = await box.run("replays.sh", args);
+    const { status, stdout, stderr } = await box.run("replays.sh", args);
+    assert.equal(status, 0, stderr);
     return stdout.trim().split("\n").map((path) => path.replace(`${folder}/`, ""));
   };
 }
@@ -47,4 +48,21 @@ test("a new recording and one with a new hash are drawn", async (context) => {
 test("a recording that was removed is not drawn", async (context) => {
   const drawn = repository(context, (box) => box.git(".", "rm", "--quiet", `${folder}/boss.json`, `${folder}/boss.hash`));
   assert.deepEqual(await drawn("HEAD^1"), ["dungeon_win.json"]);
+});
+
+test("the parts share out all recordings, and none is drawn twice", async (context) => {
+  const drawn = repository(context, () => {});
+  assert.deepEqual(await drawn("", "1/2"), ["boss.json", "walk.json"]);
+  assert.deepEqual(await drawn("", "2/2"), ["dungeon_win.json"]);
+});
+
+test("a part can be empty, when fewer recordings changed than there are parts", async (context) => {
+  const drawn = repository(context, () => {});
+  assert.deepEqual(await drawn("HEAD^1", "1/2"), ["dungeon_win.json"]);
+  assert.deepEqual(await drawn("HEAD^1", "2/2"), [""]);
+});
+
+test("a part that does not exist is refused", async (context) => {
+  const drawn = repository(context, () => {});
+  for (const part of ["0/2", "3/2", "half"]) await assert.rejects(drawn("", part), /There is no part/);
 });

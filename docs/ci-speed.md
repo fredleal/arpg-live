@@ -32,10 +32,12 @@ so the pictures come after about 8 to 10 minutes. The link does not wait for the
 
 ## What was changed and why
 
-1. **The browser test runs on three machines** (`web scenes-1`, `web scenes-2`, `web app`). Without a graphics card, one
-   browser already uses all cores, so more browsers on one machine hardly help: with 1, 2, 3 and 4 of them the scenes
-   took 205, 180, 165 and 145 seconds ([experiment][e]). A new scene adds about 7 seconds of work, shared by two
-   machines. When they get slow, change `1/2, 2/2` to thirds in `godot-build-web.yml`.
+1. **The browser test runs on four machines** (`web scenes-1`, `web scenes-2`, `web app`, `web replays`). Without a
+   graphics card, one browser already uses all cores, so more browsers on one machine hardly help: with 1, 2, 3 and 4 of
+   them the scenes took 205, 180, 165 and 145 seconds ([experiment][e]). A new scene adds about 7 seconds of work, shared
+   by two machines. When they get slow, change `1/2, 2/2` to thirds in `godot-build-web.yml`.
+   Since Dec 28, 2026 the recordings are shared out in the same way: all 50 took 13 minutes on one machine and more than
+   22 on a slower one, which stopped a deploy at the limit of 25 minutes.
 2. **The review starts after `godot-quality`.** It reads code and never used the build. If the build is already red, there is
    still no review.
 3. **The link to play comes first.** `preview-details` adds the pictures and the numbers to the same comment later.
