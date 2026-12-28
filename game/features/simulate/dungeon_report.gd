@@ -42,6 +42,13 @@ static func play(
 	return results
 
 
+## The runs of one of several parts of nearly the same size: x is the first of them, from 0, and y
+## how many. The results of all parts, one after the other, are those of the whole.
+static func share(runs: int, part: int, parts: int) -> Vector2i:
+	var from := runs * part / parts
+	return Vector2i(from, runs * (part + 1) / parts - from)
+
+
 ## Sums up what `play` returned, in the order of the seeds, up to the first broken rule.
 static func of(first_seed: int, results: Array[Dictionary]) -> Dictionary:
 	var total := DungeonReport.new()

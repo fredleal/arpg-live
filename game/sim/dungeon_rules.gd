@@ -31,6 +31,9 @@ extends Resource
 ## Takes the last place of each group of at least `healer_group`, or null for none in any room.
 @export var healer: ActorStats
 @export var healer_group: int
+## Mixes a crowd, threats and rests over the rooms. Null for groups of `enemies_min` to
+## `enemies_max` of one kind each.
+@export var mix: RoomMix
 ## Alone in the room of the exit, which then fills its cell, and keeps the exit shut while it lives.
 ## Null for no boss.
 @export var boss: ActorStats
@@ -60,6 +63,16 @@ func kind_at(room: int, place: int, count: int) -> ActorStats:
 	return healer if heals else kind_of(room)
 
 
+## The kind of the enemy at `place` of a room of `dungeon`, which was made from these numbers.
+func kind_in(dungeon: Dungeon, room: int, place: int) -> ActorStats:
+	var count := dungeon.enemies[room].size()
+	if mix == null:
+		return kind_at(room, place, count)
+	var threats: int = dungeon.threats.get(room, 0)
+	var threat := place - (count - threats)
+	return mix.crowd if threat < 0 else _threat(room, threat, threats)
+
+
 ## The area that the room of the exit gets: the whole cell of `room` but its walls with a boss, or
 ## the room as it is without one.
 func exit_area(room: Rect2i) -> Rect2i:
@@ -71,7 +84,12 @@ func exit_area(room: Rect2i) -> Rect2i:
 
 ## How far any enemy of a room may notice the hero.
 func sight_in(room: int) -> float:
-	return maxf(kind_of(room).detection, healer.detection if healer else 0.0)
+	if mix == null:
+		return maxf(kind_of(room).detection, healer.detection if healer else 0.0)
+	var farthest := 0.0
+	for kind: ActorStats in _mixed_kinds():
+		farthest = maxf(farthest, kind.detection)
+	return farthest
 
 
 ## What is wrong with the numbers, or "" when a dungeon can be made of them.
@@ -85,9 +103,9 @@ func problem() -> String:
 		return "room_side_min and room_side_max must be in order, at most a cell without its walls"
 	if corridor_width < 1 or corridor_width > room_side_min / 2:
 		return "corridor_width must be from 1 to half of room_side_min"
-	if enemies_min < 1 or enemies_min > enemies_max or enemy == null:
-		return "enemies_min and enemies_max must be at least 1 and in order, of a given enemy"
-	var other := _chest_problem()
+	var other := _count_problem()
+	if other.is_empty():
+		other = _chest_problem()
 	if other.is_empty():
 		other = _shape_problem()
 	return other if not other.is_empty() else _hiding_problem()
@@ -96,6 +114,33 @@ func problem() -> String:
 ## In the order of `RoomShapes.Shape`.
 func shape_weights() -> PackedInt32Array:
 	return [plain_weight, pillars_weight, cut_corners_weight, inner_wall_weight, l_shape_weight]
+
+
+func _count_problem() -> String:
+	if mix != null:
+		var lacks := mix.threats_max > 0 and more_enemies.is_empty()
+		return "a mix with threats needs more_enemies" if lacks else mix.problem()
+	if enemies_min < 1 or enemies_min > enemies_max or enemy == null:
+		return "enemies_min and enemies_max must be at least 1 and in order, of a given enemy"
+	return ""
+
+
+## The threats of a room take the other kinds in turn. A healer only joins two or more, so that it
+## is never alone, and two of the same room are never both healers.
+func _threat(room: int, threat: int, threats: int) -> ActorStats:
+	var kinds: Array[ActorStats] = more_enemies.duplicate()
+	if healer != null and threats > 1:
+		kinds.append(healer)
+	return kinds[(room - 1 + threat) % kinds.size()]
+
+
+## Every kind that a mixed room can hold.
+func _mixed_kinds() -> Array[ActorStats]:
+	var kinds: Array[ActorStats] = more_enemies.duplicate()
+	kinds.append(mix.crowd)
+	if healer != null:
+		kinds.append(healer)
+	return kinds
 
 
 func _chest_problem() -> String:
@@ -121,13 +166,18 @@ func _shape_problem() -> String:
 func _hiding_problem() -> String:
 	if healer != null and healer_group < 2:
 		return "healer_group must be at least 2, so that no healer is alone"
-	if enemies_max >= room_side_min:
+	# A mixed room is fuller, but still takes less than half of the smallest room.
+	@warning_ignore("integer_division")
+	var most := room_side_min * room_side_min / 2
+	if mix == null and enemies_max >= room_side_min:
 		return "enemies_max must be under room_side_min"
+	if mix != null and mix.most() > most:
+		return "a room of the mix must hold at most %d enemies" % most
 	# The nearest the farthest side of a room can be: past half a room, 2 tiles of wall and a room.
 	@warning_ignore("integer_division")
 	var hidden := room_side_min + (room_side_min + 1) / 2 + 1
-	var kinds := more_enemies + ([enemy] as Array[ActorStats])
-	if healer != null:
+	var kinds := _mixed_kinds() if mix else more_enemies + ([enemy] as Array[ActorStats])
+	if mix == null and healer != null:
 		kinds.append(healer)
 	if kinds.any(func(kind: ActorStats) -> bool: return kind.detection >= hidden):
 		return "the detection of the enemy must be under %d with this room_side_min" % hidden

@@ -85,3 +85,11 @@ static func _bonus(actor: SimActor, stat: Item.Stat) -> float:
 	for item: Item in actor.worn.values():
 		total += item.bonuses.get(stat, 0)
 	return total
+
+
+## Whether one of the actors `ids` trades places in this tick, also after what is being judged.
+static func traded(simulation: Simulation, ids: Array[int]) -> bool:
+	return simulation.events.any(
+		func(event: SimEvent) -> bool:
+			return event.kind == SimEvent.Kind.SWAP and (event.actor in ids or event.target in ids)
+	)

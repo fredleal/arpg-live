@@ -33,6 +33,9 @@ static func _look(stats: ActorStats) -> String:
 	if stats.heal:
 		return "healer/healer"
 	var attack := stats.attack
+	# Only the weak ones of a crowd are this narrow.
+	if stats.body_radius > 0.0 and stats.body_radius < 0.35:
+		return "runt/runt"
 	if attack and attack.charge_speed > 0.0:
 		return "charger/charger"
 	if attack and attack.arrow_speed > 0.0:

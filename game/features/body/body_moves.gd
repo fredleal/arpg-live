@@ -7,6 +7,8 @@ enum Limb { ARM_LEFT, ARM_RIGHT, LEG_LEFT, LEG_RIGHT }
 ## The part of an attack in which the weapon comes down. The rest of it goes back to rest.
 const STRIKE_SHARE := 0.3
 
+## Against the shapes of its scene.
+@export var size := 1.0
 @export_group("Walk")
 ## Meters walked from one step to the next.
 @export var stride_meters: float
@@ -27,6 +29,8 @@ const STRIKE_SHARE := 0.3
 @export var die_ticks: int
 ## Meters it is raised when flat, so that it does not sink into the floor.
 @export var lie_meters: float
+## How far back it flies as it falls, fast at first.
+@export var fling_meters: float
 @export_group("Limbs")
 ## How far a leg swings out in a step. The arms swing half as far.
 @export var step_degrees: float
@@ -45,7 +49,7 @@ func pose(moment: BodyMoment) -> Transform3D:
 	var blow := _left(moment.hit_age, hit_ticks)
 	var fall := _fallen(moment)
 	var origin := moment.toward * (lunge * lunge_meters - moment.wind_up * windup_meters)
-	origin += moment.away * blow * knock_meters
+	origin += moment.away * (blow * knock_meters + fall * (2.0 - fall) * fling_meters)
 	origin.y += fall * lie_meters
 	var lean := _lean(moment.toward, (lunge - moment.wind_up) * deg_to_rad(lunge_degrees))
 	var turn := _lean(moment.away, fall * PI / 2) * lean * Basis(Vector3.UP, moment.facing)
@@ -53,8 +57,8 @@ func pose(moment: BodyMoment) -> Transform3D:
 	origin.y += absf(step) * bob_meters
 	turn = turn * Basis(Vector3.BACK, step * deg_to_rad(sway_degrees))
 	var flat := blow * squash
-	var size := Vector3(1 + flat, 1 - flat, 1 + flat)
-	return Transform3D(turn * Basis.from_scale(size), origin)
+	var shape := Vector3(1 + flat, 1 - flat, 1 + flat) * size
+	return Transform3D(turn * Basis.from_scale(shape), origin)
 
 
 ## How a limb is turned around the point where it joins the body, whose front is -Z.

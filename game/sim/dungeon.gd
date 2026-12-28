@@ -14,6 +14,8 @@ var steps_from_start: PackedInt32Array
 var steps_from_exit: PackedInt32Array
 ## One group per room, in the order of `rooms`: where each of its enemies stands.
 var enemies: Array[PackedVector2Array] = []
+## How many of the last of a group are threats, by the room, on a mixed floor (`RoomMix`).
+var threats: Dictionary[int, int] = {}
 ## Where the chest of a room stands, by the room's place in `rooms`. Most rooms have none.
 var chests: Dictionary[int, Vector2] = {}
 

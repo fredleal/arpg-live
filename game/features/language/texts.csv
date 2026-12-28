@@ -24,6 +24,7 @@ FOE_BRUTE,Brute,Brutamontes
 FOE_CHARGER,Charger,Investida
 FOE_BOSS,Boss,Chefe
 FOE_HEALER,Healer,Curandeiro
+FOE_RUNT,Runt,Miúdo
 FOE_UNKNOWN,Enemy,Inimigo
 SOUND_ON,Sound on,Som ligado
 SOUND_OFF,Sound off,Som desligado

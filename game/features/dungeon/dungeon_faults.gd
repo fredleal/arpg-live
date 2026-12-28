@@ -40,17 +40,30 @@ static func _check_ways(dungeon: Dungeon, faults: Array[String]) -> PackedInt32A
 
 
 static func _check_enemies(rules: DungeonRules, dungeon: Dungeon, faults: Array[String]) -> void:
+	_check_counts(rules, dungeon, faults)
 	for index in dungeon.enemies.size():
-		var count := dungeon.enemies[index].size()
 		# The boss keeps to its room, so it notices nobody from there (`BossRules`).
 		var boss := rules.boss != null and index == dungeon.exit_room
-		if not boss and index > 0 and (count < rules.enemies_min or count > rules.enemies_max):
-			faults.append("a room has the wrong number of enemies")
 		for position: Vector2 in dungeon.enemies[index]:
 			if not boss and AttackRules.is_in_reach(position, dungeon.start, rules.sight_in(index)):
 				faults.append("an enemy sees the start")
 			if not dungeon.floor_map().is_floor(position):
 				faults.append("an enemy stands in a wall")
+
+
+## Each room but those of the start and of the boss holds as many as its numbers allow.
+static func _check_counts(rules: DungeonRules, dungeon: Dungeon, faults: Array[String]) -> void:
+	var roles: Dictionary[int, RoomPlan.Role] = {}
+	if rules.mix != null:
+		roles = RoomPlan.roles(rules, dungeon)
+	for index in range(1, dungeon.enemies.size()):
+		var count := dungeon.enemies[index].size()
+		var right := count >= rules.enemies_min and count <= rules.enemies_max
+		if roles.has(index):
+			var threats: int = dungeon.threats.get(index, 0)
+			right = rules.mix.allows(roles[index], count - threats, threats)
+		if not right and (rules.boss == null or index != dungeon.exit_room):
+			faults.append("a room has the wrong number of enemies")
 
 
 ## The room of the exit fills its cell and holds the boss, not on the exit, and no other enemy.

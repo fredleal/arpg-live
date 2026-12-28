@@ -43,20 +43,13 @@ func test_the_healer_warns_and_misses_a_hero_who_walks_to_the_side() -> void:
 	assert_int(_lost_walking(simulation, Vector2(8, 0))).is_equal(0)
 
 
-func test_two_close_attacks_at_once_are_prepared_in_a_dungeon() -> void:
+func test_three_close_attacks_at_once_are_prepared_in_a_dungeon() -> void:
 	var dungeon := DungeonGenerator.generate(RULES, 1)
 	var simulation := Simulation.new(1, DungeonRun.bounds_of(dungeon))
 
 	DungeonRun.fill(simulation, dungeon, RULES)
 
-	assert_int(simulation.close_attackers).is_equal(2)
-
-
-func test_the_first_floor_has_enemies_alone_or_in_pairs() -> void:
-	var rules := DungeonDescent.FLOORS.floors[0].applied_to(RULES)
-	for seed_value in range(1, 21):
-		for group in DungeonGenerator.generate(rules, seed_value).enemies:
-			assert_int(group.size()).is_less_equal(2)
+	assert_int(simulation.close_attackers).is_equal(3)
 
 
 func test_the_walking_robot_leaves_the_area_of_a_warning_without_a_dash() -> void:

@@ -64,7 +64,7 @@ static func fill(
 		var guards := PackedInt32Array()
 		var group := dungeon.enemies[room]
 		for place in group.size():
-			var kind := rules.kind_at(room, place, group.size())
+			var kind := rules.kind_in(dungeon, room, place)
 			guards.append(simulation.add_actor(kind, group[place]))
 			simulation.hunt(guards[-1], hero_id)
 		if dungeon.chests.has(room):
