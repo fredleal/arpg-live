@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## Swapping an item: a tap or click on it, and the key and gamepad button for one in reach.
+## Swapping an item: a tap or click on it, and the gamepad button for one in reach.
 
 const SCENE := "res://tests/scenes/loot.tscn"
 const HERO_ID := 1
@@ -17,7 +17,6 @@ func before_test() -> void:
 
 
 func after_test() -> void:
-	DeviceInput.key(KEY_E, false)
 	DeviceInput.pad(JOY_BUTTON_X, false)
 
 
@@ -55,20 +54,15 @@ func test_a_tap_on_an_item_far_away_walks_there_and_swaps() -> void:
 	assert_array(_titles()).contains(["Rusty sword"])
 
 
-func test_the_key_and_the_button_swap_an_item_in_reach() -> void:
+func test_the_attack_button_of_the_gamepad_swaps_an_item_with_no_enemy_near() -> void:
 	_hero().position = _sword().position
-	DeviceInput.key(KEY_E, true)
+	DeviceInput.pad(JOY_BUTTON_X, true)
 	_run(1)
 	assert_array(_titles()).contains(["Rusty sword"])
 
+
+func test_the_button_takes_nothing_out_of_reach() -> void:
 	DeviceInput.pad(JOY_BUTTON_X, true)
 	_run(1)
-	assert_array(_titles()).contains(["Sharp blade"])
 
-
-func test_the_key_does_nothing_for_an_item_out_of_reach() -> void:
-	var given: int = _scene.get_node("HeroOrders").given
-
-	DeviceInput.key(KEY_E, true)
-
-	assert_int(_scene.get_node("HeroOrders").given).is_equal(given)
+	assert_int(_hero().order).is_not_equal(SimActor.Order.TAKE)

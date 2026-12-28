@@ -8,11 +8,17 @@ extends Node
 @export var action: ActionMove
 @export var hero: Hero
 
+var _device := HintDevice.first()
+
 @onready var _button: SkillButton = $Layer/Button
 
 
 func _ready() -> void:
 	_button.pressed.connect(dash)
+
+
+func _input(event: InputEvent) -> void:
+	_device = HintDevice.of(event, _device)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -25,6 +31,7 @@ func _process(_delta: float) -> void:
 	_button.visible = dasher != null
 	if dasher == null:
 		return
+	_button.key = ControlKeys.of(_device, "KEY_SPACE", "A")
 	var tick := orders.world.simulation.tick_count
 	var left := 0 if dasher.dash == null else maxi(dasher.dash.ready - tick, 0)
 	_button.show_cooldown(left, dasher.stats.dash.cooldown_ticks)
@@ -34,6 +41,12 @@ func _process(_delta: float) -> void:
 func dash(to_pointer: bool = false) -> void:
 	if _usable_actor() != null:
 		orders.dash(_way(to_pointer))
+
+
+## A dash toward `way` of the floor, such as that of a swipe.
+func dash_toward(way: Vector2) -> void:
+	if _usable_actor() != null:
+		orders.dash(way)
 
 
 ## The hero, or null when it cannot dash: no run yet, a run that is over, or no dash at all.

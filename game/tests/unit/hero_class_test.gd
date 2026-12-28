@@ -103,11 +103,12 @@ func test_the_published_game_plays_the_warrior_with_its_sword() -> void:
 	var arm: MeshInstance3D = game.get_node("Hero/Pose/ArmRight")
 	var hero: Hero = game.get_node("Hero")
 	await get_tree().process_frame
+	await get_tree().process_frame
 
 	assert_str(simulation.hero_class).is_equal("warrior")
 	assert_object(simulation.actor(1).stats.quick).is_same(SWORD.quick)
 	assert_object(arm.mesh).is_same(hero.sword_arm)
-	assert_bool((game.get_node("Quick/Layer/Button") as Control).visible).is_true()
+	assert_bool(game.has_node("Attack/Button")).is_true()
 
 
 func test_a_class_link_does_not_replace_a_kept_run_unasked() -> void:

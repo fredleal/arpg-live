@@ -18,6 +18,10 @@ func kills_to_fill() -> int:
 	return kills
 
 
+func aim_reach(user: SimActor) -> float:
+	return user.reach(attack)
+
+
 func full_wait(user: SimActor) -> int:
 	return user.cooldown_of(attack)
 

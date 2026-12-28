@@ -54,6 +54,10 @@ Padded coat,Padded coat,Casaco acolchoado
 Swift charm,Swift charm,Amuleto veloz
 DASH,DASH,ESQUIVA
 BLOW,BLOW,GOLPE
+ATTACK,ATTACK,ATACAR
+KEY_SPACE,Space,Espaço
+KEY_CLICK,Click,Clique
+KEY_RIGHT_CLICK,Right,Direito
 STAT_ATTACK_SPEED,attack speed,de velocidade de ataque
 STAT_REACH,reach,de alcance
 STAT_ARMOR,armor,de armadura
@@ -98,21 +102,21 @@ PLAY_LINK_SEED,Play the link's seed,Jogar a semente do link
 KEPT_BROKEN,The kept run is broken and was deleted.,A partida guardada está com defeito e foi apagada.
 KEPT_TOO_LONG,The kept run is too long and was deleted.,A partida guardada é longa demais e foi apagada.
 KEPT_OTHER_VERSION,The kept run is from another version and was deleted.,A partida guardada é de outra versão e foi apagada.
-HINT_WALK_TOUCH,Tap the floor to walk. Hold to keep going.,Toque no chão para andar. Segure para continuar.
+HINT_WALK_TOUCH,"Drag your left thumb to walk","Arraste o polegar esquerdo para andar"
 HINT_WALK_KEYS,"Walk with WASD or the arrows, or click the floor","Ande com WASD ou as setas, ou clique no chão"
 HINT_WALK_PAD,Walk with the left stick,Ande com o analógico esquerdo
 HINT_STRIDE_TOUCH,Keep walking: your hero attacks on the way,Continue andando: seu herói ataca no caminho
 HINT_STRIDE_KEYS,Keep walking: your hero attacks on the way,Continue andando: seu herói ataca no caminho
 HINT_STRIDE_PAD,Keep walking: your hero attacks on the way,Continue andando: seu herói ataca no caminho
-HINT_ATTACK_TOUCH,Tap an enemy to attack it,Toque em um inimigo para atacar
-HINT_ATTACK_KEYS,Attack: click an enemy or press Space,Ataque: clique em um inimigo ou aperte Espaço
-HINT_ATTACK_PAD,Press A to attack,Aperte A para atacar
-HINT_DASH_TOUCH,Tap DASH to get out of the way,Toque em ESQUIVA para sair do caminho
-HINT_DASH_KEYS,Press Shift to dash out of the way,Aperte Shift para esquivar
-HINT_DASH_PAD,Press RB to dash out of the way,Aperte RB para esquivar
-HINT_DRINK_TOUCH,Hurt? Tap the Potion button to drink,Ferido? Toque no botão Poção para beber
-HINT_DRINK_KEYS,Hurt? Press Q to drink a potion,Ferido? Aperte Q para beber uma poção
-HINT_DRINK_PAD,Hurt? Press Y to drink a potion,Ferido? Aperte Y para beber uma poção
+HINT_ATTACK_TOUCH,"Your hero attacks what is near. Hold ATTACK for a strong hit.","Seu herói ataca o que está perto. Segure ATACAR para um golpe forte."
+HINT_ATTACK_KEYS,"Attack: click an enemy. Hold to charge.","Ataque: clique em um inimigo. Segure para carregar."
+HINT_ATTACK_PAD,"Press X to attack. Hold to charge.","Aperte X para atacar. Segure para carregar."
+HINT_DASH_TOUCH,"Swipe with your right thumb to roll out of the way","Deslize o polegar direito para rolar e sair do caminho"
+HINT_DASH_KEYS,"Press Space to roll out of the way","Aperte Espaço para rolar e sair do caminho"
+HINT_DASH_PAD,"Press A to roll out of the way","Aperte A para rolar e sair do caminho"
+HINT_DRINK_TOUCH,"Hurt? Tap the flask beside your health","Ferido? Toque no frasco ao lado da vida"
+HINT_DRINK_KEYS,"Hurt? Press F to drink a potion","Ferido? Aperte F para beber uma poção"
+HINT_DRINK_PAD,"Hurt? Press LB to drink a potion","Ferido? Aperte LB para beber uma poção"
 HINT_QUICK_TOUCH,Tap STAB or PUSH for a quick extra hit,Toque em FURAR ou AFASTA para um golpe rápido a mais
 HINT_QUICK_KEYS,Press F for a quick extra hit,Aperte F para um golpe rápido a mais
 HINT_QUICK_PAD,Press RT for a quick extra hit,Aperte RT para um golpe rápido a mais

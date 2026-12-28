@@ -5,19 +5,25 @@ extends CanvasLayer
 
 const ICONS := "res://features/abilities/icons/"
 ## What the bar shows for each slot, by the device in use.
-const KEYS: Array[String] = ["1", "2", "3", "4"]
-const PAD: Array[String] = ["B", "LT", "L3", "R3"]
+const KEYS: Array[String] = ["KEY_RIGHT_CLICK", "Q", "E", "R"]
+const PAD: Array[String] = ["Y", "B", "RB", "RT"]
+## In screen units. A finger that moved less has only tapped.
+const DRAG := 32.0
 
 @export var orders: HeroOrders
+## For the aim. Without it a skill goes to the nearest group.
+@export var action: ActionMove
 
 var _device := HintDevice.first()
+## The slots whose key or button is down: a trigger sends many events for one press.
+var _down := {}
 
 
 func _ready() -> void:
 	# Without its hero it has nothing to draw, as on the title screen, which pauses the game.
 	visible = false
 	for slot in range(1, get_child_count() + 1):
-		_button(slot).pressed.connect(use.bind(slot))
+		_button(slot).let_go.connect(_on_let_go.bind(slot))
 
 
 func _input(event: InputEvent) -> void:
@@ -26,10 +32,14 @@ func _input(event: InputEvent) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	for slot in range(1, get_child_count() + 1):
-		if event.is_action_pressed("skill_%d" % slot):
-			use(slot)
+		var name := "skill_%d" % slot
+		if not event.is_action(name):
+			continue
+		if event.is_action_pressed(name) and not _down.get(slot, false):
+			use(slot, _way(event))
 			# B is also the way back of a test scene.
 			get_viewport().set_input_as_handled()
+		_down[slot] = event.is_action_pressed(name)
 
 
 func _process(_delta: float) -> void:
@@ -42,9 +52,27 @@ func _process(_delta: float) -> void:
 
 
 ## Asks for the skill of `slot`. The rules ignore it when it is locked or not ready.
-func use(slot: int) -> void:
+func use(slot: int, way := Vector2.ZERO) -> void:
 	if _usable_actor() != null:
-		orders.skill(slot)
+		orders.skill(slot, way)
+
+
+## Where the player points: the right stick, or with a key or the right button the mouse.
+func _way(event: InputEvent) -> Vector2:
+	if action == null or _usable_actor() == null:
+		return Vector2.ZERO
+	var stick := action.aim()
+	var pointer := event is InputEventKey or event is InputEventMouseButton
+	if stick != Vector2.ZERO or not pointer:
+		return stick
+	var mouse := action.camera.get_viewport().get_mouse_position()
+	return orders.hero().position.direction_to(FloorPoint.under(action.camera, mouse))
+
+
+## A button that was dragged aims that way, and a tap goes to the nearest group.
+func _on_let_go(drag: Vector2, slot: int) -> void:
+	var aimed := action != null and drag.length() >= DRAG
+	use(slot, action.on_floor(drag.normalized()) if aimed else Vector2.ZERO)
 
 
 func _show(button: SkillButton, hero: SimActor, slot: int) -> void:
@@ -67,12 +95,7 @@ func _show(button: SkillButton, hero: SimActor, slot: int) -> void:
 
 
 func _key(slot: int) -> String:
-	match _device:
-		HintDevice.Kind.KEYS:
-			return KEYS[slot - 1]
-		HintDevice.Kind.PAD:
-			return PAD[slot - 1]
-	return ""
+	return ControlKeys.of(_device, KEYS[slot - 1], PAD[slot - 1])
 
 
 ## Null for a skill without a picture: the button then shows its slot.

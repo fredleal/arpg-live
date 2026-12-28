@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## Which enemies the attack key chooses: those the hero sees, on the screen or close.
+## Which enemies the attack button chooses: those the hero sees, on the screen or close.
 
 const SCENE := "res://features/prototype/prototype.tscn"
 
@@ -16,7 +16,7 @@ func before_test() -> void:
 
 
 func after_test() -> void:
-	DeviceInput.key(KEY_SPACE, false)
+	DeviceInput.pad(JOY_BUTTON_X, false)
 
 
 func test_attack_takes_the_closest_enemy_in_front() -> void:
@@ -25,8 +25,8 @@ func test_attack_takes_the_closest_enemy_in_front() -> void:
 	var far_ahead := _actor_at(Vector2(0, -1), 4.0)
 	var near_ahead := _actor_at(Vector2(0, -1), 3.0)
 
-	DeviceInput.pad(JOY_BUTTON_A, true)
-	DeviceInput.pad(JOY_BUTTON_A, false)
+	DeviceInput.pad(JOY_BUTTON_X, true)
+	DeviceInput.pad(JOY_BUTTON_X, false)
 	_run(1)
 
 	assert_int(_hero().order_target).is_equal(near_ahead)
@@ -39,7 +39,7 @@ func test_attack_takes_the_closest_enemy_when_none_is_in_front() -> void:
 	_world.simulation.actor(2).health.apply_damage(999)
 	_actor_at(Vector2(0, 1), 3.0)
 
-	DeviceInput.key(KEY_SPACE, true)
+	DeviceInput.pad(JOY_BUTTON_X, true)
 	_run(1)
 
 	assert_int(_hero().order).is_equal(SimActor.Order.ATTACK)
@@ -57,7 +57,7 @@ func test_attack_looks_for_the_enemy_where_the_hero_looks_now() -> void:
 	_actor_at(Vector2(0, -1), 1.0)
 	var seen_ahead := _actor_at(Vector2(0, 1), 3.0)
 
-	DeviceInput.key(KEY_SPACE, true)
+	DeviceInput.pad(JOY_BUTTON_X, true)
 	_run(1)
 
 	assert_int(_hero().order_target).is_equal(seen_ahead)
@@ -133,7 +133,7 @@ func _view(meters: Vector2) -> void:
 
 
 func _attack() -> void:
-	DeviceInput.key(KEY_SPACE, true)
+	DeviceInput.pad(JOY_BUTTON_X, true)
 
 
 func _enemy() -> SimActor:
