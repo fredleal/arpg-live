@@ -1,40 +1,14 @@
 class_name AreaSkill
-extends CommandAbility
+extends TitledSkill
 ## A skill that is aimed at a place or a way, and waits on its cooldown, or with `kills` fills with
-## defeated enemies (ADR 0065). Without an aim it goes to the best group.
+## defeated enemies (ADR 0065). Without an aim it goes to the best group. The `reach` of its attack
+## is how far it is aimed, and its `burst_radius` how wide it is around the place.
 
-## Its name in commands and in data.
-@export var title: String
-## Its `reach` is how far it is aimed, and its `burst_radius` how wide it is around the place.
-@export var attack: AttackStats
-@export var kills: int
 ## The most that it moves or slows a boss, in percent.
 @export var boss_percent: int
 
 
-func command_name() -> String:
-	return title
-
-
-func strikes() -> bool:
-	return true
-
-
-func kills_to_fill() -> int:
-	return kills
-
-
-func aim_reach(user: SimActor) -> float:
-	return user.reach(attack)
-
-
-func full_wait(user: SimActor) -> int:
-	return 0 if kills > 0 else user.cooldown_of(attack)
-
-
 func why_ignored(simulation: Simulation, user: SimActor, command: SimCommand) -> String:
-	if lacks_charge(simulation, user):
-		return CommandRules.SKILL_NOT_READY
 	var waits := super(simulation, user, command)
 	if not waits.is_empty():
 		return waits
@@ -43,7 +17,7 @@ func why_ignored(simulation: Simulation, user: SimActor, command: SimCommand) ->
 
 func use(simulation: Simulation, user: SimActor, command: SimCommand) -> void:
 	var at := place(simulation, user, command)
-	spend(simulation, user)
+	super(simulation, user, command)
 	cast(simulation, user, at)
 
 

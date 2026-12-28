@@ -6,11 +6,11 @@
 [sub_resource type="Resource" id="attack"]
 script = ExtResource("attack")
 reach = 7.0
+burst_radius = 3.0
 cooldown_ticks = 180
 
 [resource]
 script = ExtResource("skill")
 title = "snare"
 attack = SubResource("attack")
-radius = 3.0
 hold_ticks = 90

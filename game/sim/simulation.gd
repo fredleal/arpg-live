@@ -101,7 +101,6 @@ func step(commands: Array[SimCommand] = []) -> void:
 		_obey(command)
 	ArrowRules.fly(self)
 	ZoneRules.act(self)
-	RainRules.fall(self)
 	CompanionRules.act(self)
 	for each: SimActor in near.living:
 		if not each.health.is_dead() and each.first_tick <= tick_count:
@@ -143,7 +142,6 @@ func routes() -> FloorRoutes:
 func die(dead: SimActor) -> void:
 	dead.halt()
 	dead.dash = null
-	dead.rain = null
 	near.remove(dead)
 	for each: SimActor in near.living:
 		if each.preparing == dead.id:

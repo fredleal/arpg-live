@@ -7,12 +7,12 @@
 script = ExtResource("attack")
 damage = 8
 reach = 8.0
+burst_radius = 2.5
 
 [resource]
 script = ExtResource("skill")
 title = "rain"
 attack = SubResource("attack")
 kills = 25
-radius = 2.5
 lasting_ticks = 180
 every_ticks = 30

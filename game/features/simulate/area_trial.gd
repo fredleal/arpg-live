@@ -114,17 +114,18 @@ func _cast_attack(kind: SimEvent.Kind) -> AttackStats:
 	if kind == SimEvent.Kind.HEAVY:
 		return _hero.stats.heavy
 	for skill: CommandAbility in _hero.stats.skills:
-		var titled := skill as TitledSkill
-		# The stand-ins of the warrior are not casts that are counted.
-		if titled != null and not titled is NovaSkill and _kind_of(titled) == kind:
-			return titled.attack
+		if _casts(skill, kind):
+			return (skill as TitledSkill).attack
 	return null
 
 
-static func _kind_of(skill: TitledSkill) -> SimEvent.Kind:
+## Whether an event of this kind is a cast of `skill`. Only the skills of the archer are counted.
+static func _casts(skill: CommandAbility, kind: SimEvent.Kind) -> bool:
 	if skill is SnareSkill:
-		return SimEvent.Kind.SNARE
+		return kind == SimEvent.Kind.SNARE
 	if skill is RainSkill:
-		return SimEvent.Kind.RAIN
+		return kind == SimEvent.Kind.RAIN
 	var shot := skill as ShotSkill
-	return SimEvent.Kind.VOLLEY if shot.leap == null else SimEvent.Kind.LEAP
+	if shot == null:
+		return false
+	return kind == (SimEvent.Kind.VOLLEY if shot.leap == null else SimEvent.Kind.LEAP)

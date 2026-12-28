@@ -87,7 +87,7 @@ static func read_quick(value: Variant, where: String, check: DataCheck) -> Attac
 	return quick
 
 
-## A line that hits when it is let go, at once or as far as an arrow has come, or a bolt that bursts.
+## A line that hits at once when it is let go, or as an arrow flies it, or a bolt that bursts.
 static func read_heavy(value: Variant, where: String, check: DataCheck) -> AttackStats:
 	var heavy := ActorData.read_attack(value, where, "heavy", check)
 	if heavy.arc_degrees > 0 or heavy.directions > 0 or heavy.prepare_ticks > 0:

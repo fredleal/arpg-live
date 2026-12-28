@@ -1,7 +1,7 @@
 class_name MageView
 extends Node3D
-## Draws what the skills of the mage leave: what is on the floor while it acts, and a short flash
-## where a skill struck. It only draws.
+## Draws what skills leave on the floor while it acts, also the place of the archer's rain, and a
+## short flash where a skill of the mage struck. It only draws.
 
 ## Ticks that a flash stays in view.
 const SHOWN_TICKS := 15
@@ -13,6 +13,7 @@ const ZONE_COLORS: Array[Color] = [
 	Color(0.6, 0.9, 1.0, 0.4),
 	Color(0.55, 0.3, 0.9, 0.4),
 	Color(1.0, 0.8, 0.2, 0.3),
+	Color(0.95, 0.55, 0.25, 0.35),
 ]
 const WAVE_COLOR := Color(0.7, 0.95, 1.0, 0.6)
 const BLINK_COLOR := Color(0.75, 0.6, 1.0, 0.7)

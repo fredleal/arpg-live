@@ -1,8 +1,9 @@
 {
-  "reason": "The archer is a second card in the choice of class, with its own 3D picture, and its skills add four sounds, so the sound scene has four more buttons. Only these two test scenes and screens draw more, by a fixed amount that does not grow with the enemies.",
+  "reason": "The archer is one more card in the choice of class, with its own 3D picture, and the sound scene has a button for each sound of its skills, beside those of the other classes. Only these two test scenes and screens draw more, by a fixed amount that does not grow with the enemies.",
   "metrics": [
     "drawing.menu_classes.draw_calls",
     "drawing.menu_classes.primitives",
-    "drawing.sound.draw_calls"
+    "drawing.sound.draw_calls",
+    "drawing.sound.primitives"
   ]
 }

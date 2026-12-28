@@ -1,7 +1,8 @@
 class_name ArcherMarks
 extends Node3D
 ## Shows the skills of the archer on the floor: the closing ring of a snare for as long as it
-## holds, the dust of a leap, the flash of a fan, and the arrows of a rain falling on its area. It
+## holds, the dust of a leap, the flash of a fan, and the arrows of a rain falling on its area,
+## which `MageView` draws. It
 ## goes by the clock of the world, so a replay shows the same. It only draws.
 
 ## The hero is the first actor of every run.
@@ -12,7 +13,6 @@ const HEIGHT := 0.07
 const SNARE := Color(0.55, 0.85, 0.35, 0.75)
 const DUST := Color(0.85, 0.75, 0.55, 0.7)
 const TWANG := Color(1.0, 0.95, 0.7, 0.7)
-const RAIN := Color(0.95, 0.55, 0.25, 0.35)
 ## Arrows drawn over a rain, how high they come from, and the ticks each takes to the floor.
 const DROPS := 24
 const FALL_HEIGHT := 5.0
@@ -24,7 +24,6 @@ var world: World
 var _rings: Dictionary[SimEvent.Kind, MeshInstance3D] = {}
 var _since: Dictionary[SimEvent.Kind, int] = {}
 var _lasts: Dictionary[SimEvent.Kind, int] = {}
-var _area: MeshInstance3D
 var _arrows: Array[MeshInstance3D] = []
 
 
@@ -41,7 +40,9 @@ func show_events(events: Array[SimEvent]) -> void:
 		if event.kind == SimEvent.Kind.SNARE:
 			var trap := _skill(hero, "snare") as SnareSkill
 			var held := FLASH_TICKS if trap == null else trap.hold_ticks
-			_start(event.kind, event.at, 3.0 if trap == null else trap.radius, SNARE, held)
+			_start(
+				event.kind, event.at, 3.0 if trap == null else trap.attack.burst_radius, SNARE, held
+			)
 		elif event.kind == SimEvent.Kind.LEAP:
 			_start(event.kind, hero.position, 1.0, DUST, FLASH_TICKS)
 		elif event.kind == SimEvent.Kind.VOLLEY:
@@ -85,37 +86,23 @@ func _start(kind: SimEvent.Kind, at: Vector2, radius: float, color: Color, ticks
 
 
 func _show_rain() -> void:
-	var hero := world.simulation.actor(HERO_ID)
-	var rain: Rain = null if hero == null else hero.rain
-	if rain == null and _area == null:
-		return
-	if _area == null:
-		_make_rain()
-	_area.visible = rain != null
+	var rains := world.simulation.zones.filter(
+		func(each: Zone) -> bool: return each.kind == Zone.Kind.RAIN
+	)
+	if not rains.is_empty() and _arrows.is_empty():
+		var shaft := BoxMesh.new()
+		shaft.size = Vector3(0.05, 0.7, 0.05)
+		for index in DROPS:
+			_arrows.append(_made(shaft, TWANG))
 	for index in _arrows.size():
-		_arrows[index].visible = rain != null
-		if rain != null:
-			_place_drop(index, rain)
-	if rain != null:
-		_area.position = Vector3(rain.at.x, HEIGHT, rain.at.y)
-		_area.scale = Vector3(rain.skill.radius, 1.0, rain.skill.radius)
-
-
-func _make_rain() -> void:
-	var disc := CylinderMesh.new()
-	disc.top_radius = 1.0
-	disc.bottom_radius = 1.0
-	disc.height = 0.02
-	_area = _made(disc, RAIN)
-	var shaft := BoxMesh.new()
-	shaft.size = Vector3(0.05, 0.7, 0.05)
-	for index in DROPS:
-		_arrows.append(_made(shaft, TWANG))
+		_arrows[index].visible = not rains.is_empty()
+		if not rains.is_empty():
+			_place_drop(index, rains[-1])
 
 
 ## Spread over the area by the golden angle, each at its own moment of the fall.
-func _place_drop(index: int, rain: Rain) -> void:
-	var out := sqrt((index + 0.5) / DROPS) * rain.skill.radius
+func _place_drop(index: int, rain: Zone) -> void:
+	var out := sqrt((index + 0.5) / DROPS) * rain.radius
 	var at := rain.at + Vector2.from_angle(index * 2.39996) * out
 	var age := (world.clock() + index * 7) % FALL_TICKS
 	var height := FALL_HEIGHT * (1.0 - float(age) / FALL_TICKS)

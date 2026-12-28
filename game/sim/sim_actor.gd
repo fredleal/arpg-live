@@ -49,7 +49,6 @@ var blow_at: Vector2  # Where the spell being cast lands (`SpellRules`).
 var blow_ready: int  # The first tick on which the next blow is allowed.
 var quick_ready: int  # The first tick on which the next quick one is allowed (`QuickRules`).
 var snared_until: int  # The first tick on which it moves again after a trap (`SnareSkill`).
-var rain: Rain  # The arrows it has falling on a place, or null.
 var held_since: int  # The tick it raised its weapon (`HeavyRules`), or 0.
 var heavy_ready: int  # The first tick on which it may raise it again.
 var slowed_until: int  # The first tick on which it is no longer slow (`ZoneRules`).

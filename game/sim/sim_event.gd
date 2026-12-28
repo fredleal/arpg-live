@@ -50,8 +50,8 @@ var damage: int
 var used: AttackStats
 ## Only for a heal: the health that the target got back.
 var healing: int
-## Of a burst, spell, snare, rain or chain: where it was, or ended. Of a yank: where its target came to. Of a
-## wave, volley, leap, quick or charged one: its direction, of length 1.
+## Of a burst, spell, snare, rain or chain: where it was, or ended. Of a yank: where its target came
+## to. Of a wave, volley, leap, quick or charged one: its direction, of length 1.
 var at: Vector2
 ## Only for a burst or a meteor that fell: how far around it hurt, in meters.
 var radius: float

@@ -17,14 +17,13 @@ const SAVED: Dictionary[String, String] = {
 		"id position home room stats health order order_point order_target chosen route route_tile "
 		+ "turn prey memory seen_at invincible shield added first_tick last_attack_tick dash "
 		+ "blow_strike blow_at blow_ready quick_ready held_since heavy_ready spin_start ready_at "
-		+ "snared_until rain "
+		+ "snared_until "
 		+ "open_skills filled slowed_until slow_percent "
 		+ "refunded_tick attack prepared aim preparing strike_tick charge worn modifiers "
 		+ "elements potions potion guard"
 	),
 	"Arena": "area plan stage wave next_wave_tick queue warnings arrived doors",
 	"Arrow": "shooter attack position end struck",
-	"Rain": "at since until skill",
 	"Charge": "phase end walled struck stun_until",
 	"Chest": "id position guards drops opened",
 	"Dash": "stats way end ready trail",

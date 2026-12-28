@@ -106,9 +106,6 @@ static func _bar(simulation: Simulation) -> String:
 			lines += "open %d %d\n" % [each.id, each.open_skills]
 		if simulation.tick_count < each.snared_until:
 			lines += "snared %d %d\n" % [each.id, each.snared_until]
-		if each.rain != null:
-			var at := [millimeters(each.rain.at.x), millimeters(each.rain.at.y), each.rain.until]
-			lines += "rain %d %d %d %d\n" % ([each.id] + at)
 	return lines
 
 

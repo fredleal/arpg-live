@@ -1,34 +1,19 @@
 class_name QuakeSkill
-extends CommandAbility
+extends TitledSkill
 ## The earthquake: a hit on every enemy around that fills with defeated enemies. Weak ones are
-## thrown away, the others are stunned.
+## thrown away, the others are stunned. The `push_health` of its attack tells who is weak.
 
-## Its name in commands and in data.
-@export var title: String
-## Its `push_health` tells who is weak.
-@export var attack: AttackStats
-## Defeated enemies that fill it.
-@export var kills: int
 @export var stun: SkillStun
 
 
-func command_name() -> String:
-	return title
-
-
-func kills_to_fill() -> int:
-	return kills
-
-
-func why_ignored(simulation: Simulation, user: SimActor, command: SimCommand) -> String:
-	if lacks_charge(simulation, user):
-		return CommandRules.SKILL_NOT_READY
-	return super(simulation, user, command)
+## It is always around the user.
+func aim_reach(_user: SimActor) -> float:
+	return 0.0
 
 
 ## The weak ones are thrown before the hit, so that they also fall where they land.
-func use(simulation: Simulation, user: SimActor, _command: SimCommand) -> void:
-	spend(simulation, user)
+func use(simulation: Simulation, user: SimActor, command: SimCommand) -> void:
+	super(simulation, user, command)
 	simulation.events.append(SimEvent.new(SimEvent.Kind.QUAKE, user.id))
 	var reach := user.reach(attack)
 	var targets := BlowRules.enemies_near(simulation, user, user.position, reach)

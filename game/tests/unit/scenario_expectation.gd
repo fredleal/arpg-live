@@ -158,10 +158,8 @@ static func _read_event(value: Variant, where: String, check: DataCheck) -> Dict
 		event["target"] = check.integer(data, "target", where)
 	if amount != "":
 		event[amount] = check.integer(data, amount, where)
-	elif not has_target and event["kind"] not in ALONE.split(" "):
-		check.fail(
-			where, "'kind' must be one of %s or one with a target" % ", ".join(ALONE.split(" "))
-		)
+	elif not has_target and event["kind"] not in ALONE:
+		check.fail(where, "'kind' must be one of %s or one with a target" % ", ".join(ALONE))
 	return event
 
 
@@ -178,7 +176,7 @@ func _event_differences(simulation: Simulation) -> PackedStringArray:
 	var happened: Array[Dictionary] = []
 	for event: SimEvent in simulation.events:
 		var kind := str(SimEvent.Kind.find_key(event.kind)).to_lower()
-		if kind in ALONE.split(" "):
+		if kind in ALONE:
 			happened.append({"kind": kind, "actor": event.actor})
 			continue
 		var told := {"kind": kind, "actor": event.actor, "target": event.target}

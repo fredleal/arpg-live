@@ -87,6 +87,35 @@ func test_a_rain_with_nobody_to_fall_on_keeps_its_charge() -> void:
 	)
 
 
+func test_a_trap_with_nobody_to_catch_keeps_its_wait() -> void:
+	var trial := AreaTrial.new(HeroClasses.named("archer"), _nothing, 1)
+
+	trial.simulation.step([SimCommand.skill_at(1, 1)])
+
+	assert_bool(trial.simulation.actor(1).ready_at.has("snare")).is_false()
+	assert_str(trial.simulation.ignored[0].reason).is_equal(CommandRules.NO_AIM)
+
+
+func test_a_parry_stops_an_arrow_that_goes_through_all() -> void:
+	var trial := AreaTrial.new(HeroClasses.named("archer"), _nothing, 1)
+	var simulation := trial.simulation
+	var hero := simulation.actor(1)
+	var guard := HeroClasses.named("warrior").armed_stats()
+	guard.side = 2
+	hero.stats.side = 1
+	for meters: float in [3.0, 5.0]:
+		simulation.add_actor(guard, hero.position + Vector2(meters, 0))
+	simulation.step([SimCommand.skill_at(2, 3, hero.position)])
+
+	var all: Array[Vector2] = [Vector2.RIGHT]
+	ArrowRules.shoot(simulation, hero, hero.stats.heavy, all)
+	for tick in 30:
+		simulation.step()
+
+	for id: int in [2, 3]:
+		assert_int(simulation.actor(id).health.current).is_equal(guard.max_health)
+
+
 func test_the_marks_of_a_run_are_gone_in_the_next() -> void:
 	var world: World = auto_free(World.new())
 	world.start(Rect2(0, 0, 20, 20), 1)
@@ -108,19 +137,6 @@ func test_the_marks_of_a_run_are_gone_in_the_next() -> void:
 			return each.visible and not each.is_queued_for_deletion()
 	)
 	assert_array(shown).is_empty()
-
-
-func test_a_rain_ends_with_whoever_called_it() -> void:
-	var trial := AreaTrial.new(HeroClasses.named("archer"), _nothing, 1)
-	var hero := trial.simulation.actor(1)
-	trial.simulation.add_actor(AreaTrial.ENEMY, hero.position + Vector2(5, 0))
-	hero.filled = 25
-	trial.simulation.step([SimCommand.skill_at(1, 4)])
-
-	hero.health.apply_damage(hero.health.current)
-	trial.simulation.die(hero)
-
-	assert_object(hero.rain).is_null()
 
 
 func test_a_leap_with_no_enemy_goes_the_way_the_archer_walks() -> void:

@@ -69,19 +69,16 @@ static func _skill(simulation: Simulation, hero: SimActor, slot: int) -> SimComm
 	# It only knows its own kinds of skill.
 	if not (skill is SnareSkill or skill is RainSkill or skill is ShotSkill):
 		return null
-	var reach := hero.reach(skill.attack)
-	if skill is SnareSkill or skill is RainSkill:
-		var radius: float = skill.get("radius")
-		var at := SkillAim.place(simulation, hero, plain, reach, radius)
-		if at == Vector2.INF:
-			return null
-		var count := BlowRules.enemies_near(simulation, hero, at, radius).size()
-		return plain if count >= GROUP else null
+	var area := skill as AreaSkill
+	if area != null:
+		var at := area.place(simulation, hero, plain)
+		var group := SpellRules.group(simulation, hero, at, area.attack)
+		return plain if group.size() >= GROUP else null
 	var shot := skill as ShotSkill
 	if shot.leap != null:
 		var close := BlowRules.enemies_near(simulation, hero, hero.position, DANGER)
 		return plain if not close.is_empty() else null
-	var best := _cone(simulation, hero, reach)
+	var best := _cone(simulation, hero, hero.reach(skill.attack))
 	return SimCommand.skill_at(HERO, slot, hero.position + best) if best != Vector2.ZERO else null
 
 
