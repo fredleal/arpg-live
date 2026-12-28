@@ -7,8 +7,8 @@ var _simulation: Simulation
 var _positions: Dictionary[int, Vector2] = {}
 ## Actors whose death was reported.
 var _dead: Dictionary[int, bool] = {}
-## Who killed whom in this tick.
-var _killers: Dictionary[int, int] = {}
+## Where each of those who died in this tick fell.
+var _fell: Dictionary[int, Vector2] = {}
 var _last_hits: Dictionary[int, int] = {}
 ## For each actor that prepared an attack or a heal: the tick it is due, at whom, and after how
 ## many ticks.
@@ -49,15 +49,14 @@ func _remember() -> void:
 
 
 func _check_events() -> Dictionary:
-	_killers = {}
+	_fell = {}
 	_attacks.count_landed()
-	var killer := 0
 	for event: SimEvent in _simulation.events:
 		if event.kind == SimEvent.Kind.DEATH:
 			if _dead.has(event.actor):
 				return _broken(event.actor, "death reported once")
 			_dead[event.actor] = true
-			_killers[event.actor] = killer
+			_fell[event.actor] = event.at
 			continue
 		if event.kind == SimEvent.Kind.PREPARE:
 			var wait := _attacks.used(_simulation.actor(event.actor)).prepare_ticks
@@ -66,7 +65,6 @@ func _check_events() -> Dictionary:
 		if event.kind in [SimEvent.Kind.SWAP, SimEvent.Kind.YANK]:
 			_move(event)
 			continue
-		killer = event.actor if event.kind == SimEvent.Kind.HIT else killer
 		var rule := _broken_by_act(event)
 		if not rule.is_empty():
 			return _broken(event.actor, rule)
@@ -165,9 +163,9 @@ func _check_actor(each: SimActor, was_dead: bool) -> Dictionary:
 
 ## Why this actor was not allowed to move in this tick, or an empty text.
 func _broken_by_step(actor: int, was_dead: bool) -> String:
-	# Killed earlier in the same tick: it must not have moved either.
-	var killed_first: bool = _killers.has(actor) and actor > _killers[actor]
-	if was_dead or killed_first:
+	var at := _simulation.actor(actor).position
+	# It may walk or be pulled and then die in the same tick, but nothing moves it after that.
+	if was_dead or _fell.get(actor, at) != at:
 		return "the dead do not move"
 	return "a preparing attacker does not move" if _is_preparing(actor) else ""
 
