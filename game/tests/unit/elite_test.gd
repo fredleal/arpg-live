@@ -124,3 +124,16 @@ func test_the_body_of_an_elite_is_larger_and_has_its_name() -> void:
 
 	assert_float(body.get_node("Pose").scale.y).is_equal_approx(elite.mark.size, 0.05)
 	assert_str((body.get_node("EliteName") as Label3D).text).is_equal("FOE_GRAVEMAW")
+
+
+## The stars say that it can be struck now, so its larger body must not hide them.
+func test_the_stars_of_a_stunned_elite_are_as_high_as_it_is_large() -> void:
+	var mark: EliteMark = FLOORS.rules(RULES, 2).elite.mark
+	var body: Enemy = auto_free(load("res://features/charger/charger.tscn").instantiate())
+	var stars: Node3D = body.get_node("StunMark")
+	var expected := stars.position.y * mark.size
+
+	EliteDress.on(body, mark)
+
+	assert_float(stars.position.y).is_equal_approx(expected, 0.001)
+	assert_float(stars.scale.x).is_equal_approx(mark.size, 0.001)
