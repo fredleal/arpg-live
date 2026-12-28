@@ -28,10 +28,10 @@ results() {
 }
 
 # Nothing is merged before all four passed; `metrics` holds the speed gate (docs/metrics.md). The review does not wait for the build, so this does, for at most
-# 10 minutes. A check that is not listed yet has not started; one that was skipped or cancelled did not pass.
+# 20 minutes: `metrics` takes about 18, and the review of a small change only a few. A check that is not listed yet has not started; one that was skipped or cancelled did not pass.
 check_results() {
   local found name runs waiting
-  for _ in {1..60}; do
+  for _ in {1..120}; do
     found=$(results "$HEAD_SHA") || found=""
     waiting=""
     for name in godot-build godot-quality review metrics; do
