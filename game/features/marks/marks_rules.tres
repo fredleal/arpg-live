@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="MarkBurst" format=3]
+
+[ext_resource type="Script" path="res://sim/mark_burst.gd" id="1_marks"]
+
+[resource]
+script = ExtResource("1_marks")
+max_marks = 3
+damage_per_mark = 12
+pass_radius = 2.0
+pass_damage = 30
+life_health = 6
+life_reach = 1.2
