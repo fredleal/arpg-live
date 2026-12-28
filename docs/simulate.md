@@ -29,7 +29,10 @@ the lost runs by the floor the robot died on, and `lengths` are of the whole run
 The room of the last exit holds a boss. The run also checks that nobody wins while the exit is shut and that nobody leaves
 its room.
 
-A robot also plays generated dungeons from the start to the exit, at the same time as the fights. It gives only the
+A robot also plays generated dungeons from the start to the exit, at the same time as the fights.
+`scripts/simulate-dungeons.sh` shares the dungeons among one Godot per processor and then adds them up: the report does
+not depend on how many there were. Threads of one Godot get in each other's way and were several times slower.
+Each one prints to `build/simulate/dungeons-<robot>-<part>.log`. The robot gives only the
 orders of a player: it attacks the nearest enemy that it sees within 8 m, and otherwise walks to the exit
 (`game/features/simulate/dungeon_robot.gd`). Each run is checked after every tick and replayed from its recording.
 
