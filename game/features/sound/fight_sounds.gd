@@ -63,6 +63,15 @@ func follow(world: World, hero_id: int) -> void:
 		_world.ticked.connect(_hear)
 
 
+func music() -> FightMusic:
+	return _music
+
+
+## Whether the player wants sound.
+func is_on() -> bool:
+	return _on
+
+
 func voice(kind: SoundMaker.Kind) -> AudioStreamPlayer:
 	return _voices[kind]
 

@@ -37,6 +37,7 @@
 [ext_resource type="PackedScene" path="res://features/save_notice/save_notice.tscn" id="33_notice"]
 
 [ext_resource type="PackedScene" path="res://features/turn/turn_guard.tscn" id="34_turn"]
+[ext_resource type="Script" path="res://features/sound/title_music.gd" id="title_music"]
 
 [node name="DungeonGame" type="Node3D"]
 script = ExtResource("1_test")
@@ -209,3 +210,8 @@ pointer = NodePath("../PointerMove")
 [node name="SaveNotice" parent="." instance=ExtResource("33_notice")]
 
 [editable path="PotionButton"]
+
+[node name="TitleMusic" type="Node" parent="." node_paths=PackedStringArray("menu", "sounds")]
+script = ExtResource("title_music")
+menu = NodePath("../Menu")
+sounds = NodePath("../FightSounds")
