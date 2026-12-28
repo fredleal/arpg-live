@@ -1,29 +1,11 @@
 class_name QuakeSkill
-extends CommandAbility
+extends FillingSkill
 ## The earthquake: a hit on every enemy around that fills with defeated enemies. Weak ones are
 ## thrown away, the others are stunned.
 
-## Its name in commands and in data.
-@export var title: String
 ## Its `push_health` tells who is weak.
 @export var attack: AttackStats
-## Defeated enemies that fill it.
-@export var kills: int
 @export var stun: SkillStun
-
-
-func command_name() -> String:
-	return title
-
-
-func kills_to_fill() -> int:
-	return kills
-
-
-func why_ignored(simulation: Simulation, user: SimActor, command: SimCommand) -> String:
-	if is_busy(simulation, user) or user.filled < kills:
-		return CommandRules.SKILL_NOT_READY
-	return super(simulation, user, command)
 
 
 ## The weak ones are thrown before the hit, so that they also fall where they land.

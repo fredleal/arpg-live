@@ -1,21 +1,9 @@
 class_name NovaSkill
-extends CommandAbility
+extends FillingSkill
 ## A skill that hits every enemy around its user at once (ADR 0061): a stand-in until the classes
-## bring their own. With `kills` it has no clock and fills with defeated enemies instead.
+## bring their own.
 
-## Its name in commands and in data.
-@export var title: String
 @export var attack: AttackStats
-## Defeated enemies that fill it. 0 has a cooldown instead.
-@export var kills: int
-
-
-func command_name() -> String:
-	return title
-
-
-func kills_to_fill() -> int:
-	return kills
 
 
 func aim_reach(user: SimActor) -> float:
@@ -24,12 +12,6 @@ func aim_reach(user: SimActor) -> float:
 
 func full_wait(user: SimActor) -> int:
 	return user.cooldown_of(attack)
-
-
-func why_ignored(simulation: Simulation, user: SimActor, command: SimCommand) -> String:
-	if is_busy(simulation, user) or user.filled < kills:
-		return CommandRules.SKILL_NOT_READY
-	return super(simulation, user, command)
 
 
 func use(simulation: Simulation, user: SimActor, _command: SimCommand) -> void:
