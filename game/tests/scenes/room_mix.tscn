@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://tests/scenes/dungeon_walk.tscn" id="1_walk"]
+[ext_resource type="Script" path="res://tests/scenes/room_mix.gd" id="2_mix"]
+
+[node name="RoomMix" instance=ExtResource("1_walk")]
+script = ExtResource("2_mix")

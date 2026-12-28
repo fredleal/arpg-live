@@ -23,7 +23,7 @@ func test_each_floor_is_harder_than_the_one_before() -> void:
 		var here := FLOORS.floors[floor_number - 1]
 		assert_int(here.health_percent).is_greater(before.health_percent)
 		assert_int(here.damage_percent).is_greater(before.damage_percent)
-		assert_int(here.enemies_max).is_greater_equal(before.enemies_max)
+		assert_int(here.mix.most()).is_greater_equal(before.mix.most())
 
 
 func test_health_and_damage_are_scaled_on_a_copy_that_keeps_its_kind() -> void:

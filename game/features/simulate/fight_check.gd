@@ -10,8 +10,6 @@ var _dead: Dictionary[int, bool] = {}
 ## Who killed whom in this tick.
 var _killers: Dictionary[int, int] = {}
 var _last_hits: Dictionary[int, int] = {}
-## Actors that traded places in this tick.
-var _swapped: Dictionary[int, bool] = {}
 ## For each actor that prepared an attack or a heal: the tick it is due, at whom, and after how
 ## many ticks.
 var _due: Dictionary[int, Vector3i] = {}
@@ -52,7 +50,6 @@ func _remember() -> void:
 
 func _check_events() -> Dictionary:
 	_killers = {}
-	_swapped = {}
 	_attacks.count_landed()
 	var killer := 0
 	for event: SimEvent in _simulation.events:
@@ -115,7 +112,8 @@ func _aimed_at(hit: SimEvent) -> Vector2:
 func _broken_by_blow(hit: SimEvent, attacker: SimActor) -> String:
 	var used := _attacks.used(attacker)
 	var reach := FightAttacks.reach(attacker, used) + Simulation.ARRIVAL_TOLERANCE
-	var moved: bool = _swapped.has(hit.actor) or _swapped.has(hit.target)  # By a later trade.
+	# A trade later in the tick moves them away from where the hit was.
+	var moved: bool = FightAttacks.traded(_simulation, [hit.actor, hit.target])
 	if not moved and attacker.position.distance_to(_aimed_at(hit)) > reach:
 		return "hit within reach"
 	var prepare := used.prepare_ticks
@@ -145,8 +143,6 @@ func _trade(first: int, second: int) -> void:
 	var from := _positions[first]
 	_positions[first] = _positions[second]
 	_positions[second] = from
-	_swapped[first] = true
-	_swapped[second] = true
 
 
 func _check_actor(each: SimActor, was_dead: bool) -> Dictionary:
