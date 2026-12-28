@@ -61,7 +61,7 @@ static func is_ending(simulation: Simulation, actor: SimActor) -> bool:
 
 func _draw() -> void:
 	var simulation := world.simulation if world else null
-	if simulation == null or simulation.reactions == null:
+	if simulation == null:
 		return
 	if get_viewport().get_camera_3d() == null:
 		return

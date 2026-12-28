@@ -24,6 +24,7 @@ static func text(simulation: Simulation) -> String:
 	var items := _items(simulation) + _chests(simulation) + _companion(simulation)
 	var skills := ElementHash.lines(simulation) + _power_ups(simulation)
 	lines += skills + items + _arrows(simulation)
+	lines += _zones(simulation)
 	return lines + _waves(simulation) + RewardRules.hashed(simulation) + _turns(simulation)
 
 
@@ -152,6 +153,18 @@ static func _chests(simulation: Simulation) -> String:
 	for chest: Chest in simulation.chests:
 		var values := [chest.id, millimeters(chest.position.x), millimeters(chest.position.y)]
 		lines += "chest %d %d %d %d\n" % (values + [int(chest.opened)])
+	return lines
+
+
+## Nothing in a run without zones or slows, for the same reason as `_items`.
+static func _zones(simulation: Simulation) -> String:
+	var lines := ""
+	for zone: Zone in simulation.zones:
+		var values := [zone.kind, zone.owner, millimeters(zone.at.x), millimeters(zone.at.y)]
+		lines += "zone %d %d %d %d %d\n" % (values + [zone.until])
+	for each: SimActor in simulation.actors():
+		if simulation.tick_count < each.slowed_until:
+			lines += "slowed %d %d %d\n" % [each.id, each.slowed_until, each.slow_percent]
 	return lines
 
 

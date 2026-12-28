@@ -1,0 +1,9 @@
+{
+  "reason": "The mage is a second card in the choice of class, with its own 3D picture, and the sound scene has a button for each sound of the mage beside those of the warrior's skills. Only these two test scenes and screens draw more, by a fixed amount that does not grow with the enemies.",
+  "metrics": [
+    "drawing.menu_classes.draw_calls",
+    "drawing.menu_classes.primitives",
+    "drawing.sound.draw_calls",
+    "drawing.sound.primitives"
+  ]
+}

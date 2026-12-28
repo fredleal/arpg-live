@@ -157,14 +157,25 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
     takes off their cooldowns, once a tick. A skill without a clock fills with defeated enemies, and says so with a
     `full` event. `open_skills` and `filled` (optional, only at the start of a run) are how many slots are open and
     how many enemies it has filled with.
+    `chain` and `spin` are the skills of the warrior (ADR 0064), with their numbers in `res://features/abilities/`:
+    - `chain` flies to its aim, else to the middle of the best group in reach, and stops before a wall: a `chain`
+      event. Everybody within 4 m of that end who is seen from it is pulled to 1.5 m in front of the user, each with
+      a `yank` event, and gives up what it was preparing. With more than 40 `max_health` it comes half the way; a
+      boss, a dashing enemy and a charger that aims or runs do not move.
+    - `spin` hits everybody within 3 m three times, 24 ticks apart, each time with a `spin` event. Its user may walk
+      and starts no other strike; a dash ends it. The last hit throws those with at most 40 `max_health` back 1.5 m,
+      each with a `yank` event.
   - `abilities` (optional): the names of the other abilities it can use on command (ADR 0059), each the name of a file
     in `res://features/abilities/` or `res://tests/abilities/`. No path comes from data.
   - `heavy` (optional): the charged attack, written as `attack`, with `hold_ticks` and `line_width` above 0 and
-    without `burst_radius`, `arc_degrees`, `directions` and `prepare_ticks`. It is what a `heavy`
+    without `arc_degrees`, `directions` and `prepare_ticks`. It is what a `heavy`
     command does (ADR 0060). `push` and `push_health` are optional.
     - With `arrow_speed` it is an arrow that flies the line instead of hitting at once, and `line_width` only aims it.
       `pierce` (optional, in any attack with an arrow) is how many weak enemies an arrow goes through, `-1` all of
       them, and `pierce_health` is the `max_health` up to which one is weak (ADR 0066).
+    - With `arrow_speed` and `burst_radius`, both, it is a bolt that flies `reach` and bursts, and needs no
+      `line_width`. With `burn_ticks` the ground where it burst then burns that long: every `burn_every_ticks`
+      each enemy on it loses `burn_damage` (ADR 0065).
     - `"heavy": true` raises the weapon. Held for 12 ticks, more than a tap, there is a `heavy_raise` event. While it is held the actor attacks nothing,
       only goes on with a `move`, at `walk_percent`, and `hold_ticks` after it was raised there is a `heavy_ready`.
     - `"heavy": [x, y]` lets go toward that direction, `[0, 0]` toward the nearest enemy in `reach`, else `[1, 0]`.
@@ -407,7 +418,7 @@ and while an offer is open. One room is rewarded a tick. A dead hero gets nothin
   - `offer`: the cards offered now, as their numbers in the order drawn; `[]` means none;
   - `floor`: all the items on the floor, as `{"item": <name>, "position": [x, y]}`, in the order they got there;
   - `events`: everything that happened in that tick, in order; `[]` means nothing. An event is
-    `{"kind": "blow", "actor"}`, `{"kind": "quick", "actor"}`, `{"kind": "heavy_raise", "actor"}`, `{"kind": "heavy_ready", "actor"}`, `{"kind": "heavy", "actor"}`, `{"kind": "burst", "actor"}`, `{"kind": "full", "actor"}` (a skill has filled), `{"kind": "snare", "actor"}`, `{"kind": "volley", "actor"}`, `{"kind": "leap", "actor"}`, `{"kind": "rain", "actor"}` (the skills of the archer), `{"kind": "hit", "actor", "target", "damage"}`, `{"kind": "prepare", "actor", "target"}`,
+    `{"kind": "blow", "actor"}`, `{"kind": "quick", "actor"}`, `{"kind": "heavy_raise", "actor"}`, `{"kind": "heavy_ready", "actor"}`, `{"kind": "heavy", "actor"}`, `{"kind": "burst", "actor"}`, `{"kind": "spell", "actor"}` (a skill of the mage, or the ground it left, acted), `{"kind": "full", "actor"}` (a skill has filled), `{"kind": "guard", "actor"}`, `{"kind": "parry", "actor"}` (a hit was stopped), `{"kind": "quake", "actor"}`, `{"kind": "snare", "actor"}`, `{"kind": "volley", "actor"}`, `{"kind": "leap", "actor"}`, `{"kind": "rain", "actor"}` (the skills of the archer), `{"kind": "hit", "actor", "target", "damage"}`, `{"kind": "prepare", "actor", "target"}`,
     `{"kind": "heal", "actor", "target", "healing"}` (what the target really got back, above 0),
     `{"kind": "death", "actor"}`, `{"kind": "swing", "actor", "target"}`,
     `{"kind": "reaction", "actor", "target", "reaction"}` (the effect, such as `"freeze"`), `{"kind": "stun", "actor"}`, `{"kind": "swap", "actor", "target"}` or

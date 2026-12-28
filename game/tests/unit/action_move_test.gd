@@ -22,7 +22,7 @@ func before_test() -> void:
 func after_test() -> void:
 	for keycode: Key in [KEY_W, KEY_A, KEY_S, KEY_D, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT]:
 		DeviceInput.key(keycode, false)
-	DeviceInput.key(KEY_SPACE, false)
+	DeviceInput.pad(JOY_BUTTON_X, false)
 	DeviceInput.stick(Vector2.ZERO)
 	for button: JoyButton in [
 		JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT
@@ -126,7 +126,7 @@ func test_a_held_key_slides_along_a_wall_to_its_corner() -> void:
 func test_a_held_key_does_not_cancel_an_attack_or_a_click() -> void:
 	DeviceInput.key(KEY_S, true)
 	_run(5)
-	DeviceInput.key(KEY_SPACE, true)
+	DeviceInput.pad(JOY_BUTTON_X, true)
 	_run(5)
 	assert_int(_hero().order).is_equal(SimActor.Order.ATTACK)
 
@@ -156,7 +156,7 @@ func test_a_fight_played_with_keys_and_a_stick_replays_to_the_same_hash() -> voi
 	DeviceInput.key(KEY_W, true)
 	_run(10)
 	DeviceInput.key(KEY_W, false)
-	DeviceInput.key(KEY_SPACE, true)
+	DeviceInput.pad(JOY_BUTTON_X, true)
 	_run(300)
 
 	var check := DataCheck.new()

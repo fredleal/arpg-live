@@ -28,6 +28,7 @@ var _player: CarefulRobot
 var _careful := false
 var _walks := false
 var _tally := RunTally.new(DungeonRobot.HERO)
+var _skills := SkillTally.new(DungeonRobot.HERO)
 ## The kinds the hero fought.
 var _met := {}
 
@@ -52,8 +53,8 @@ static func walking(seed_value: int, hero_class: HeroClass = null) -> DungeonPla
 
 
 ## Returns `ticks`, the final state `hash`, the `outcome`, the `floor` that was played last, the
-## `killer` of a lost run, the `health_left`, the kinds `met` and `killed`, and `failure`, which is
-## empty when no rule broke.
+## `killer` of a lost run, the `health_left`, the kinds `met` and `killed`, the counts of the
+## `skills` (`SkillTally`), and `failure`, which is empty when no rule broke.
 func play() -> Dictionary:
 	var descent := Descent.new(_seed, rules, floors)
 	var hashes := ""
@@ -83,6 +84,7 @@ func _result(
 		"health_left": hero.health.current,
 		"met": _met.keys(),
 		"killed": _tally.defeated,
+		"skills": _skills.counts,
 		"failure": failure,
 	}
 
@@ -91,6 +93,8 @@ func _result(
 func _play_floor(simulation: Simulation, floor_number: int) -> Dictionary:
 	if _careful:
 		_player = WalkingRobot.new(HABITS) if _walks else CarefulRobot.new(HABITS)
+		if not _walks and _class != null and _class.id() == "mage":
+			_player = MageRobot.new(HABITS)
 		_robot = _player.commands
 	elif ArcherRobot.plays(simulation.actor(DungeonRobot.HERO)):
 		_robot = ArcherRobot.commands
@@ -126,6 +130,7 @@ func _run(simulation: Simulation) -> Dictionary:
 			Recording.add_command(recording, simulation.tick_count + 1, command)
 		simulation.step(commands)
 		_tally.add_tick(simulation)
+		_skills.add_tick(simulation.events)
 		_note_met(simulation)
 		if after_step.is_valid():
 			after_step.call(simulation)

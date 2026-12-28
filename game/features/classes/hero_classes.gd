@@ -25,7 +25,9 @@ static func playable() -> Array[HeroClass]:
 	for file: String in files:
 		if file.get_extension() == "tres":
 			found.append(load(folder + file))
-	found.sort_custom(func(a: HeroClass, b: HeroClass) -> bool: return a.difficulty < b.difficulty)
+	found.sort_custom(
+		func(one: HeroClass, other: HeroClass) -> bool: return one.difficulty < other.difficulty
+	)
 	return only_playable(found)
 
 

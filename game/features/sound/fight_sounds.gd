@@ -5,37 +5,15 @@ extends Node
 ## A sound began. Nothing begins while the sound is off.
 signal started(kind: SoundMaker.Kind)
 
-## By `Reaction.Effect`.
-const KIND_OF_REACTION: Array[SoundMaker.Kind] = [
-	SoundMaker.Kind.FREEZE,
-	SoundMaker.Kind.JUMP,
-	SoundMaker.Kind.STEAM,
-	SoundMaker.Kind.STUNNED,
-	SoundMaker.Kind.EXPLODE,
-	SoundMaker.Kind.BURN,
-]
-
+const KIND_OF := SoundMaker.OF_EVENT
 ## These use the player of the heal, so that they never add up with it nor cut off a warning.
-const ON_THE_HEAL_VOICE: Array = [
-	SoundMaker.Kind.HEAVY_RAISE,
-	SoundMaker.Kind.HEAVY_READY,
-	SoundMaker.Kind.SNARE,
-	SoundMaker.Kind.VOLLEY,
-	SoundMaker.Kind.LEAP,
-	SoundMaker.Kind.RAIN,
-]
-
-## The reactions and the hit on a group are heard instead of the hits.
-const ON_THE_HIT_VOICE: Array[SoundMaker.Kind] = [
-	SoundMaker.Kind.FREEZE,
-	SoundMaker.Kind.JUMP,
-	SoundMaker.Kind.STEAM,
-	SoundMaker.Kind.STUNNED,
-	SoundMaker.Kind.EXPLODE,
-	SoundMaker.Kind.BURN,
-	SoundMaker.Kind.GROUP,
-	SoundMaker.Kind.CRUSH,
-]
+const ON_THE_HEAL_VOICE := SoundMaker.OF_THE_HERO
+## The hit on a group, the reactions and two skills use the voice of the hit, and are heard instead
+## of the hits.
+const ON_THE_HIT_VOICE: Array = (
+	SoundMaker.OF_REACTION
+	+ [SoundMaker.Kind.GROUP, SoundMaker.Kind.CRUSH, SoundMaker.Kind.PARRY, SoundMaker.Kind.QUAKE]
+)
 ## Many equal sounds of one tick are one: one of them this many decibels under full, and each more
 ## this many louder, up to full.
 const ALONE_DB := -3.0
@@ -110,7 +88,7 @@ static func loudness(count: int) -> float:
 func _make_voices() -> void:
 	for kind: SoundMaker.Kind in SoundMaker.Kind.values():
 		_streams[kind] = SoundMaker.make(kind)
-		if kind in ON_THE_HIT_VOICE or kind in ON_THE_HEAL_VOICE:
+		if kind in ON_THE_HIT_VOICE + ON_THE_HEAL_VOICE:
 			var on_hit := kind in ON_THE_HIT_VOICE
 			_voices[kind] = _voices[SoundMaker.Kind.HIT if on_hit else SoundMaker.Kind.HEAL]
 			continue
@@ -131,14 +109,18 @@ static func kinds_of(events: Array[SimEvent]) -> Dictionary[SoundMaker.Kind, int
 	var kinds: Dictionary[SoundMaker.Kind, int] = {}
 	var reaction: Reaction = null
 	for event: SimEvent in events:
-		if SoundEvents.KIND_OF.has(event.kind):
-			var heard := SoundEvents.KIND_OF[event.kind]
-			kinds[heard] = kinds.get(heard, 0) + 1
+		if KIND_OF.has(event.kind):
+			kinds[KIND_OF[event.kind]] = kinds.get(KIND_OF[event.kind], 0) + 1
+		elif event.kind == SimEvent.Kind.SPELL:
+			kinds[SoundMaker.SPELLS[event.target]] = 0
 		elif event.kind == SimEvent.Kind.REACTION and reaction == null:
 			reaction = event.reaction
+	# An earthquake is heard instead of its hits.
+	if kinds.has(SoundMaker.Kind.QUAKE):
+		kinds.erase(SoundMaker.Kind.HIT)
 	if reaction != null:
 		kinds.erase(SoundMaker.Kind.HIT)
-		kinds[KIND_OF_REACTION[reaction.effect]] = 0
+		kinds[SoundMaker.OF_REACTION[reaction.effect]] = 0
 	return kinds
 
 

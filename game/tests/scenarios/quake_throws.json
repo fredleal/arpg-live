@@ -1,0 +1,127 @@
+{
+ "name": "The earthquake hits all within 6 m and throws the weak away",
+ "seed": 1,
+ "bounds": [
+  -10,
+  -10,
+  20,
+  20
+ ],
+ "ticks": 2,
+ "actors": [
+  {
+   "position": [
+    0,
+    0
+   ],
+   "speed": 0,
+   "max_health": 100,
+   "detection": 0,
+   "side": 1,
+   "attack": {
+    "damage": 1,
+    "reach": 1.5,
+    "cooldown_ticks": 600
+   },
+   "skills": [
+    "test_one",
+    "test_two",
+    "parry",
+    "earthquake"
+   ],
+   "filled": 25
+  },
+  {
+   "position": [
+    2,
+    0
+   ],
+   "speed": 0,
+   "max_health": 40,
+   "detection": 0,
+   "side": 2,
+   "attack": {
+    "damage": 0,
+    "reach": 0,
+    "cooldown_ticks": 0
+   }
+  },
+  {
+   "position": [
+    -3,
+    0
+   ],
+   "speed": 0,
+   "max_health": 100,
+   "detection": 0,
+   "side": 2,
+   "attack": {
+    "damage": 0,
+    "reach": 0,
+    "cooldown_ticks": 0
+   }
+  },
+  {
+   "position": [
+    0,
+    7
+   ],
+   "speed": 0,
+   "max_health": 100,
+   "detection": 0,
+   "side": 2,
+   "attack": {
+    "damage": 0,
+    "reach": 0,
+    "cooldown_ticks": 0
+   }
+  }
+ ],
+ "commands": [
+  {
+   "tick": 1,
+   "actor": 1,
+   "skill": 4
+  }
+ ],
+ "expect": [
+  {
+   "tick": 1,
+   "events": [
+    {
+     "kind": "quake",
+     "actor": 1
+    },
+    {
+     "kind": "hit",
+     "actor": 1,
+     "target": 2,
+     "damage": 60
+    },
+    {
+     "kind": "death",
+     "actor": 2
+    },
+    {
+     "kind": "hit",
+     "actor": 1,
+     "target": 3,
+     "damage": 60
+    }
+   ]
+  },
+  {
+   "tick": 2,
+   "actor": 2,
+   "position": [
+    6,
+    0
+   ]
+  },
+  {
+   "tick": 2,
+   "actor": 4,
+   "health": 100
+  }
+ ]
+}

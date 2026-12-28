@@ -89,14 +89,17 @@ static func _advance(simulation: Simulation, arrow: Arrow) -> bool:
 
 
 ## Hits whoever this step touches, the nearest first, until one of them stops the arrow. True
-## when one did.
+## when one did. A parried one is stopped there: it hurts nobody and does not burst.
 static func _stops_at_someone(simulation: Simulation, arrow: Arrow, next: Vector2) -> bool:
 	var struck := _first_in_way(simulation, arrow, next)
+	var back := arrow.position.direction_to(arrow.end)
 	while struck != null:
+		if GuardRules.blocks(simulation, struck, struck.position - back):
+			return true
 		if arrow.attack.burst_radius > 0.0:
 			SpellRules.burst(simulation, arrow, struck.position)
 			return true
-		StrikeRules.damage(simulation, simulation.actor(arrow.shooter), struck, arrow.attack)
+		StrikeRules.deal(simulation, simulation.actor(arrow.shooter), struck, arrow.attack)
 		if not _goes_through(arrow, struck):
 			return true
 		arrow.struck.append(struck.id)

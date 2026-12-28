@@ -1,0 +1,97 @@
+{
+ "name": "The vortex does not move a charger that aims: its lane was checked from where it stands",
+ "seed": 1,
+ "bounds": [
+  -12,
+  -12,
+  24,
+  24
+ ],
+ "ticks": 40,
+ "actors": [
+  {
+   "position": [
+    0,
+    0
+   ],
+   "speed": 4,
+   "max_health": 65,
+   "detection": 0,
+   "side": 1,
+   "attack": {
+    "damage": 0,
+    "reach": 0,
+    "cooldown_ticks": 0
+   },
+   "skills": [
+    "vortex",
+    "ice_wave",
+    "blink",
+    "meteor"
+   ]
+  },
+  {
+   "position": [
+    6,
+    0
+   ],
+   "speed": 0,
+   "max_health": 200,
+   "detection": 20,
+   "side": 2,
+   "attack": {
+    "damage": 10,
+    "reach": 8,
+    "cooldown_ticks": 600,
+    "prepare_ticks": 60,
+    "charge_speed": 10,
+    "stun_ticks": 30
+   },
+   "hunts": 1
+  },
+  {
+   "position": [
+    6,
+    3
+   ],
+   "speed": 0,
+   "max_health": 200,
+   "detection": 0,
+   "side": 2,
+   "attack": {
+    "damage": 0,
+    "reach": 0,
+    "cooldown_ticks": 0
+   }
+  }
+ ],
+ "commands": [
+  {
+   "tick": 2,
+   "actor": 1,
+   "skill": 1,
+   "at": [
+    6,
+    2
+   ]
+  }
+ ],
+ "expect": [
+  {
+   "tick": 40,
+   "actor": 2,
+   "position": [
+    6,
+    0
+   ]
+  },
+  {
+   "tick": 40,
+   "actor": 3,
+   "position": [
+    6,
+    2.3667
+   ]
+  }
+ ]
+}

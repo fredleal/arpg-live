@@ -44,21 +44,17 @@ move_down={
 "deadzone": 0.25,
 "events": [Object(InputEventKey,"device":-1,"keycode":4194322), Object(InputEventKey,"device":-1,"physical_keycode":83), Object(InputEventJoypadButton,"device":-1,"button_index":12), Object(InputEventJoypadMotion,"device":-1,"axis":1,"axis_value":1.0)]
 }
-take={
-"deadzone": 0.5,
-"events": [Object(InputEventKey,"device":-1,"keycode":69), Object(InputEventJoypadButton,"device":-1,"button_index":2)]
-}
 drink={
 "deadzone": 0.5,
-"events": [Object(InputEventKey,"device":-1,"keycode":72), Object(InputEventKey,"device":-1,"keycode":81), Object(InputEventJoypadButton,"device":-1,"button_index":3)]
+"events": [Object(InputEventKey,"device":-1,"keycode":70), Object(InputEventJoypadButton,"device":-1,"button_index":9)]
 }
 attack={
 "deadzone": 0.5,
-"events": [Object(InputEventKey,"device":-1,"keycode":32), Object(InputEventJoypadButton,"device":-1,"button_index":0)]
+"events": [Object(InputEventJoypadButton,"device":-1,"button_index":2)]
 }
 dash={
 "deadzone": 0.5,
-"events": [Object(InputEventKey,"device":-1,"keycode":4194325), Object(InputEventJoypadButton,"device":-1,"button_index":10)]
+"events": [Object(InputEventKey,"device":-1,"keycode":32), Object(InputEventJoypadButton,"device":-1,"button_index":0)]
 }
 aim_left={
 "deadzone": 0.3,
@@ -82,19 +78,19 @@ blow={
 }
 skill_1={
 "deadzone": 0.5,
-"events": [Object(InputEventKey,"device":-1,"keycode":49), Object(InputEventJoypadButton,"device":-1,"button_index":1)]
+"events": [Object(InputEventMouseButton,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"button_mask":0,"position":Vector2(0, 0),"global_position":Vector2(0, 0),"factor":1.0,"button_index":2,"canceled":false,"pressed":false,"double_click":false,"script":null), Object(InputEventJoypadButton,"device":-1,"button_index":3)]
 }
 skill_2={
 "deadzone": 0.5,
-"events": [Object(InputEventKey,"device":-1,"keycode":50), Object(InputEventJoypadMotion,"device":-1,"axis":4,"axis_value":1.0)]
+"events": [Object(InputEventKey,"device":-1,"keycode":81), Object(InputEventJoypadButton,"device":-1,"button_index":1)]
 }
 skill_3={
 "deadzone": 0.5,
-"events": [Object(InputEventKey,"device":-1,"keycode":51), Object(InputEventJoypadButton,"device":-1,"button_index":7)]
+"events": [Object(InputEventKey,"device":-1,"keycode":69), Object(InputEventJoypadButton,"device":-1,"button_index":10)]
 }
 skill_4={
 "deadzone": 0.5,
-"events": [Object(InputEventKey,"device":-1,"keycode":52), Object(InputEventJoypadButton,"device":-1,"button_index":8)]
+"events": [Object(InputEventKey,"device":-1,"keycode":82), Object(InputEventJoypadMotion,"device":-1,"axis":5,"axis_value":1.0)]
 }
 quick={
 "deadzone": 0.5,

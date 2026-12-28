@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="IceWaveSkill" format=3]
+
+[ext_resource type="Script" path="res://sim/ice_wave_skill.gd" id="1_skill"]
+[ext_resource type="Script" path="res://sim/attack_stats.gd" id="2_attack"]
+
+[sub_resource type="Resource" id="attack"]
+script = ExtResource("2_attack")
+damage = 14
+reach = 6.0
+cooldown_ticks = 360
+arc_degrees = 90
+burst_radius = 2.5
+
+[resource]
+script = ExtResource("1_skill")
+title = "ice_wave"
+attack = SubResource("attack")
+boss_percent = 20
+slow_percent = 50
+slow_ticks = 120

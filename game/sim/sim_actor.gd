@@ -20,16 +20,14 @@ var room: Rect2
 var stats: ActorStats
 var health: Health
 var order := Order.NONE
-## Destination of a move order.
-var order_point: Vector2
+var order_point: Vector2  # Destination of a move order.
 ## Actor id of an attack order, item id of a take order, or chest id of an open order.
 var order_target: int
 var chosen: int  # The enemy that its attack on the move takes first, or 0 (`StrideRules`).
 ## The corners still to pass on the way around walls, and the tile the way leads to (`FloorRoutes`).
 var route: Array[Vector2] = []
 var route_tile: Vector2i
-## Which side it goes around a body on (`BodyRules`): 1 or -1, twice that after turning back, and 0
-## while it walks straight.
+## The side it goes around a body on (`BodyRules`): 1 or -1, 2 after turning back, 0 when straight.
 var turn: int
 ## Actor id this one attacks on its own while it can detect it. 0 means it only obeys commands.
 var prey: int
@@ -38,12 +36,11 @@ var memory := Memory.NONE
 var seen_at: Vector2
 ## Takes hits without losing health. Only a developer command turns it on.
 var invincible := false
-## Takes damage before the health does. Healing above full health builds it (`HealerRules`).
-var shield: int
+var shield: int  # Takes damage before the health does (`HealerRules`).
+var guard: Guard  # Its last parry, or null before the first one.
 ## A developer command added it: no scene set it up, so no scene draws it.
 var added := false
-## The first tick on which it acts. Above 0 only for one that arrived during the run
-## (`ArrivalRules`).
+## The first tick it acts on: above 0 only for one that arrived during the run (`ArrivalRules`).
 var first_tick: int
 var last_attack_tick: int
 var dash: Dash  # Its last dash, or null before the first one.
@@ -55,6 +52,9 @@ var snared_until: int  # The first tick on which it moves again after a trap (`S
 var rain: Rain  # The arrows it has falling on a place, or null.
 var held_since: int  # The tick it raised its weapon (`HeavyRules`), or 0.
 var heavy_ready: int  # The first tick on which it may raise it again.
+var slowed_until: int  # The first tick on which it is no longer slow (`ZoneRules`).
+var slow_percent: int  # Percent of its speed that the slow takes.
+var spin_start: int  # The tick its spin began (`SpinSkill`), or 0.
 var ready_at: Dictionary[String, int] = {}  # Ticks by name (`CommandAbility`).
 var open_skills := 4  # The slots above this one are locked.
 var filled: int  # Defeats that the skill without a clock has (`SkillRules`).
@@ -103,6 +103,7 @@ func halt() -> void:
 	preparing = 0
 	blow_strike = 0
 	held_since = 0
+	spin_start = 0
 	charge = null
 	route.clear()
 	turn = 0

@@ -39,3 +39,14 @@ static func is_inside(offset: Vector2, aim: Vector2, degrees: int) -> bool:
 	var edge := offset.length() * COSINES[degrees]
 	# Vector2 is less precise than float, so one at the edge can measure slightly beyond.
 	return along >= edge or is_equal_approx(along, edge)
+
+
+## The enemies of `striker` within `reach` and `degrees` across toward `way`, that no wall hides.
+static func cone(
+	simulation: Simulation, striker: SimActor, way: Vector2, reach: float, degrees: int
+) -> Array[SimActor]:
+	var near := BlowRules.enemies_near(simulation, striker, striker.position, reach)
+	return near.filter(
+		func(each: SimActor) -> bool:
+			return is_inside(each.position - striker.position, way, degrees)
+	)

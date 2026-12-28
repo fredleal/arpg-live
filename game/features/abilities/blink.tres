@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="BlinkSkill" format=3]
+
+[ext_resource type="Script" path="res://sim/blink_skill.gd" id="1_skill"]
+[ext_resource type="Script" path="res://sim/attack_stats.gd" id="2_attack"]
+
+[sub_resource type="Resource" id="attack"]
+script = ExtResource("2_attack")
+reach = 6.0
+cooldown_ticks = 480
+burst_radius = 1.8
+
+[resource]
+script = ExtResource("1_skill")
+title = "blink"
+attack = SubResource("attack")
+boss_percent = 20
+distance = 6.0
+ice_ticks = 180
+slow_percent = 50
+slow_ticks = 60

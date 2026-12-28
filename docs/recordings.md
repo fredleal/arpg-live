@@ -107,7 +107,7 @@ arrow <id> <x> <y> <end x> <end y>
 - With the `quick` and `blow` lines of each actor, after them, `heavy <id> <raised tick> <ready tick>` for each
   charged attack that is held or cooling down.
 - With the `quick` and `blow` lines of each actor, after them, `ready <id> <name> <ready tick>` for each other ability
-  on command that is cooling down (ADR 0059).
+  on command that is cooling down (ADR 0059). Right after it, `spin <id> <start tick>` for a spin under way (ADR 0064).
 - After those, for each actor in order, `filled <id> <count>` for one whose skill without a clock has any defeats, and
   `open <id> <slots>` for one with locked skills (ADR 0061).
 - After those, for each living actor, in order of actor, what of this has not run out: `mark <id> <element> <tick>`,
@@ -115,6 +115,8 @@ arrow <id> <x> <y> <end x> <end y>
   on which it is over, and `burn <id> <damage> <every> <next tick> <last tick> <by>`. `steady <id> <tick>` during
   the break after a freeze, stun or blindness, with the first tick on which the next one works. A run without
   elements has none.
+- A skill stun of a boss adds `steadfast <id> <tick>`, the first tick on which the next can hold it. A parry adds
+  `guard <id> <last tick> <way x> <way y> <spent>` after its `ready` line, while the guard is up (ADR 0067).
 - After those, `offered <number>` for each power-up card offered now, in the order drawn, and `power <number>` for each
   one taken, in the order taken. A run without an offer has none.
 - A run with items has more lines after all of those: `worn <id> <kind> <name>` for each worn item, in order of actor,
@@ -128,6 +130,9 @@ arrow <id> <x> <y> <end x> <end y>
   attack or heal, and one `shield <id> <amount>` line for each actor with a shield, in order of actor.
 - Then one line for each arrow in the air, in the order they were shot: the id of its archer, where it is and where
   its range ends, in millimeters.
+- After the arrow lines, one line `zone <kind> <owner> <x> <y> <last tick>` for each zone on the floor, in the order
+  they were left (0 burning, 1 ice, 2 vortex, 3 meteor), and then `slowed <id> <first free tick> <percent>` for each
+  slowed actor. A run without them has no such lines.
 - A run with rooms with waves ends, after the arrow lines, with a line `waves <stage> <wave> <next tick> <queued>`
   for each room, in order (stage 0 waiting, 1 shut, 2 cleared), each followed by one `warning <x> <y> <tick>` line per
   warning on its floor, in millimeters and the tick of the arrival. A run without such rooms has no such lines.

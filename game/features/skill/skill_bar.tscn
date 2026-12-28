@@ -7,25 +7,25 @@
 script = ExtResource("1_skills")
 
 [node name="Skill1" parent="." instance=ExtResource("2_button")]
-offset_left = -332.0
-offset_top = -372.0
-offset_right = -232.0
-offset_bottom = -272.0
+offset_left = -334.0
+offset_top = -116.0
+offset_right = -238.0
+offset_bottom = -20.0
 
 [node name="Skill2" parent="." instance=ExtResource("2_button")]
-offset_left = -332.0
-offset_top = -484.0
-offset_right = -232.0
-offset_bottom = -384.0
+offset_left = -326.0
+offset_top = -226.0
+offset_right = -230.0
+offset_bottom = -130.0
 
 [node name="Skill3" parent="." instance=ExtResource("2_button")]
-offset_left = -444.0
-offset_top = -392.0
-offset_right = -344.0
-offset_bottom = -292.0
+offset_left = -218.0
+offset_top = -280.0
+offset_right = -122.0
+offset_bottom = -184.0
 
 [node name="Skill4" parent="." instance=ExtResource("2_button")]
-offset_left = -444.0
-offset_top = -504.0
-offset_right = -344.0
-offset_bottom = -404.0
+offset_left = -112.0
+offset_top = -280.0
+offset_right = -16.0
+offset_bottom = -184.0

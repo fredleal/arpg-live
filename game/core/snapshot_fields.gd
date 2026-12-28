@@ -9,17 +9,18 @@ const SAVED: Dictionary[String, String] = {
 	(
 		"tick_count seed_value hero_class bounds floor_map exit_point "
 		+ "exit_radius exit_guard close_attackers allows_developer winner rng arrows floor_items "
-		+ "items_laid chests waves reactions "
+		+ "items_laid chests waves reactions zones "
 		+ "companion power_ups rewards _actors"
 	),
 	"SimActor":
 	(
 		"id position home room stats health order order_point order_target chosen route route_tile "
 		+ "turn prey memory seen_at invincible shield added first_tick last_attack_tick dash "
-		+ "blow_strike blow_at blow_ready quick_ready snared_until rain held_since heavy_ready "
-		+ "ready_at open_skills "
-		+ "filled refunded_tick attack prepared aim preparing strike_tick charge worn modifiers "
-		+ "elements potions potion"
+		+ "blow_strike blow_at blow_ready quick_ready held_since heavy_ready spin_start ready_at "
+		+ "snared_until rain "
+		+ "open_skills filled slowed_until slow_percent "
+		+ "refunded_tick attack prepared aim preparing strike_tick charge worn modifiers "
+		+ "elements potions potion guard"
 	),
 	"Arena": "area plan stage wave next_wave_tick queue warnings arrived doors",
 	"Arrow": "shooter attack position end struck",
@@ -28,8 +29,12 @@ const SAVED: Dictionary[String, String] = {
 	"Chest": "id position guards drops opened",
 	"Dash": "stats way end ready trail",
 	"ElementState":
-	"mark mark_until frozen_until shocked_until blind_until burn burn_by burn_next " + "burn_until",
+	(
+		"mark mark_until frozen_until shocked_until blind_until stun_free_at burn burn_by "
+		+ "burn_next burn_until"
+	),
 	"FloorItem": "id item position left_behind",
+	"Guard": "skill way end spent struck",
 	"FloorMap": "origin rows base",
 	"Health": "_current _maximum _owed",
 	"Modifier": "stat amount kind",
@@ -37,6 +42,8 @@ const SAVED: Dictionary[String, String] = {
 	"PowerUpState": "deck offered taken",
 	"RoomRewards": "rooms heal_percent given",
 	"WaveRun": "arenas wins",
+	"Zone":
+	"kind owner at attack radius from until every slow_percent slow_ticks boss_percent " + "pulls",
 }
 ## Variables that follow from the saved ones, or last for one tick.
 const DERIVED: Dictionary[String, String] = {

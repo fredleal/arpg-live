@@ -87,14 +87,16 @@ static func read_quick(value: Variant, where: String, check: DataCheck) -> Attac
 	return quick
 
 
-## A line that hits when it is let go: at once, or as far as an arrow has come.
+## A line that hits when it is let go, at once or as far as an arrow has come, or a bolt that bursts.
 static func read_heavy(value: Variant, where: String, check: DataCheck) -> AttackStats:
 	var heavy := ActorData.read_attack(value, where, "heavy", check)
-	var flies := heavy.burst_radius > 0.0 or heavy.arc_degrees > 0
-	if flies or heavy.directions > 0 or heavy.prepare_ticks > 0:
-		check.fail(where, "'heavy' is a line: no burst, arc or 'directions'")
-	if heavy.hold_ticks <= 0 or heavy.line_width <= 0.0:
-		check.fail(where, "'heavy' needs 'hold_ticks' and 'line_width'")
+	if heavy.arc_degrees > 0 or heavy.directions > 0 or heavy.prepare_ticks > 0:
+		check.fail(where, "'heavy' has no arc, 'directions' or 'prepare_ticks'")
+	var bolt := heavy.burst_radius > 0.0
+	if bolt and heavy.arrow_speed <= 0.0:
+		check.fail(where, "a 'heavy' that bursts needs 'arrow_speed'")
+	if heavy.hold_ticks <= 0 or (heavy.line_width <= 0.0 and not bolt):
+		check.fail(where, "'heavy' needs 'hold_ticks', and 'line_width' unless it is a bolt")
 	return heavy
 
 
@@ -106,6 +108,7 @@ static func read_shape(
 	attack.burst_radius = check.number(data, "burst_radius", where)
 	attack.pierce = check.integer(data, "pierce", where)
 	attack.pierce_health = check.integer(data, "pierce_health", where)
+	BurnData.read_into(attack, data, where, check)
 	attack.line_width = check.number(data, "line_width", where)
 	attack.push = check.number(data, "push", where)
 	attack.push_health = check.integer(data, "push_health", where)
@@ -121,6 +124,7 @@ static func write_shape(attack: AttackStats, data: Dictionary) -> void:
 	if attack.pierce != 0:
 		data["pierce"] = attack.pierce
 		data["pierce_health"] = attack.pierce_health
+	BurnData.write(attack, data)
 	if attack.line_width > 0.0:
 		data["line_width"] = attack.line_width
 	if attack.push > 0.0:

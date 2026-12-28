@@ -13,6 +13,11 @@ static func busy(actor: SimActor) -> bool:
 	return actor.charge != null and actor.charge.phase != Charge.Phase.AIM
 
 
+## Whether it aims or runs: its lane was checked from where it stands, so nothing moves it.
+static func keeps_its_lane(actor: SimActor) -> bool:
+	return runs(actor) or (actor.charge != null and actor.charge.phase == Charge.Phase.AIM)
+
+
 static func runs(actor: SimActor) -> bool:
 	return actor.charge != null and actor.charge.phase == Charge.Phase.RUN
 

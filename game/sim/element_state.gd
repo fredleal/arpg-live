@@ -11,6 +11,8 @@ var frozen_until: int
 ## Stunned by a reaction. The stun of a charger is in `Charge`.
 var shocked_until: int
 var blind_until: int
+## The first tick on which a stun of a skill can take hold of a boss again (`StunRules`).
+var stun_free_at: int
 ## The reaction that burns it, or null. Only with the next three.
 var burn: Reaction
 var burn_by: int
