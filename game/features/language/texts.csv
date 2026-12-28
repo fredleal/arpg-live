@@ -4,6 +4,8 @@ ENEMY_HEALTH,Enemy %d / %d,Inimigo %d / %d
 YOU_WON,You won!,Você venceu!
 YOU_LOST,You lost!,Você perdeu!
 TAP_TO_PLAY_AGAIN,Tap to play again,Toque para jogar de novo
+TAP_FOR_A_NEW_CHURCH,Tap for a new church,Toque para uma nova igreja
+SAME_CHURCH,The same church again,A mesma igreja de novo
 EXIT,EXIT,SAÍDA
 EXIT_SHUT,SHUT,FECHADA
 FOE_GNAWER,Old Gnawer,Velho Roedor

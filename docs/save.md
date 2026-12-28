@@ -2,7 +2,8 @@
 
 `PlayerSave` (`game/core/player_save.gd`) keeps what the player did and chose, in `user://player.json`.
 In a browser, `user://` is kept in IndexedDB, so it survives a reload. The published game writes the progress when a
-dungeon is won. A loss, "Leave to the town", and leaving an unfinished run by Play, "New dungeon" or "Choose a seed"
+dungeon is won or lost: either way `last_seed` moves on to the next dungeon, and "The same church again", after a
+loss, moves it back. A loss, "Leave to the town", and leaving an unfinished run by Play, "New dungeon" or "Choose a seed"
 keep what the hero wears, for the town (`town_game.gd`). A run that is only closed or reloaded does not write it.
 `?seed=<number>` neither reads nor writes that progress, and the test scenes do not either (`DungeonProgress`).
 The option of the shake is read and written everywhere. Best times are kept by the published game, also with
@@ -22,7 +23,7 @@ are locked on the floors above theirs (`SkillLocks`).
 | --- | --- |
 | `version` | Required, 1 or more |
 | `options` | One entry per option: true or false, a number or a text |
-| `last_seed` | Seed of the dungeon to play next, a whole number |
+| `last_seed` | Seed of the dungeon to play next, a whole number. While it is 0 and nothing was won, the class begins in the dungeon of its `first_seed` (`features/classes/`) |
 | `dungeons_won` | How many dungeons were won, 0 or more |
 | `worn` | The items of the hero, as in `drops` (`docs/scenarios.md`) without `weight`, at most one of each kind |
 | `run_times` | For each seed, as text, the ticks of its shortest won run of all floors, 1 or more |

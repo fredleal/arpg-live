@@ -44,20 +44,20 @@ func _end_own_run(result: Outcome.Result) -> void:
 
 func _on_play(query: String) -> void:
 	_give_up()
-	_progress = DungeonProgress.open(query, _own_file(save_path))
+	_progress = _open_progress(query)
 	_go_to_town()
 
 
 func _on_new_dungeon() -> void:
 	_give_up()
-	_progress = DungeonProgress.open("", _own_file(save_path))
+	_progress = _open_progress("")
 	_progress.skip()
 	_go_to_town()
 
 
 func _on_seed_chosen(seed_value: int) -> void:
 	_give_up()
-	_progress = DungeonProgress.open("?seed=%d" % seed_value, _own_file(save_path))
+	_progress = _open_progress("?seed=%d" % seed_value)
 	_go_to_town()
 
 

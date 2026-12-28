@@ -20,10 +20,8 @@ static func seed_in(query: String) -> int:
 	return text.to_int()
 
 
-## A win leads to the dungeon of the next seed, and a loss to the same one.
-static func seed_after(seed_value: int, result: Outcome.Result) -> int:
-	if result != Outcome.Result.WON:
-		return seed_value
+## The seed of the dungeon that follows, after a win or a loss.
+static func seed_after(seed_value: int) -> int:
 	return seed_value + 1 if seed_value < MAX_SEED else -MAX_SEED
 
 
