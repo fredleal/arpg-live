@@ -48,6 +48,16 @@ func skip() -> void:
 	save.save_file(_path)
 
 
+## `hero` left the run of `seed_value` unwon: it keeps what it wears, for the same dungeon.
+func keep_worn(hero: SimActor) -> void:
+	worn = hero.worn_items()
+	if _path.is_empty():
+		return
+	var save := PlayerSave.load_file(_path)
+	save.worn = worn
+	save.save_file(_path)
+
+
 ## `hero` won the run of `seed_value`: the next one comes, with what it wears now.
 func win(hero: SimActor) -> void:
 	seed_value = DungeonRun.seed_after(seed_value, Outcome.Result.WON)

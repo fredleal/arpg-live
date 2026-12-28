@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="RunEvent" format=3]
+
+[ext_resource type="Script" path="res://sim/run_event.gd" id="1_event"]
+
+[resource]
+script = ExtResource("1_event")
+id = "bell"
+floors = Array[int]([1, 2])
+more_enemies_percent = 33
+more_loot_percent = 50
+notice_key = "EVENT_BELL"

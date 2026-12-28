@@ -2,6 +2,8 @@ class_name FightMusic
 extends Node
 ## The music under a fight: layers that loop together and fade in and out. It only listens.
 
+signal hidden_changed(hidden: bool)
+
 ## Ticks without a hit or a prepared attack until a fight is over.
 const FIGHT_TICKS := 180
 ## The hero's health is low at this part of the maximum, or less.
@@ -20,6 +22,8 @@ var _on := true
 ## A browser plays nothing before the first press.
 var _pressed := false
 var _hidden := false
+## The player is in another place, which has its own music.
+var _away := false
 var _voices: Dictionary[MusicMaker.Layer, AudioStreamPlayer] = {}
 var _levels: Dictionary[MusicMaker.Layer, float] = {}
 var _fades: Dictionary[MusicMaker.Layer, Tween] = {}
@@ -77,6 +81,17 @@ func set_on(on: bool) -> void:
 func set_hidden(hidden: bool) -> void:
 	_hidden = hidden
 	update(0.0)
+	hidden_changed.emit(hidden)
+
+
+## Fades all layers out while the player is elsewhere, also under a menu that pauses the tree.
+func set_away(away: bool) -> void:
+	if away == _away:
+		return
+	_away = away
+	# A paused tree was silent already: the fight must not be heard again to fade it out.
+	update(0.0 if away and get_tree().paused else PlaceMusic.CHANGE_SECONDS)
+	process_mode = Node.PROCESS_MODE_ALWAYS if away else Node.PROCESS_MODE_INHERIT
 
 
 func voice(layer: MusicMaker.Layer) -> AudioStreamPlayer:
@@ -92,6 +107,8 @@ func level(layer: MusicMaker.Layer) -> float:
 func update(seconds: float = FADE_SECONDS) -> void:
 	var paused := _world != null and _world.paused
 	var full := LOWERED if paused or _hidden else 1.0
+	if _away:
+		full = 0.0
 	_fade(MusicMaker.Layer.CALM, full, seconds)
 	_fade(MusicMaker.Layer.FIGHT, full if _fighting else 0.0, seconds)
 	_fade(MusicMaker.Layer.LOW, full if _low else 0.0, seconds)

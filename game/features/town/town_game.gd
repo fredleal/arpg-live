@@ -1,0 +1,97 @@
+extends "res://features/dungeon/dungeon_game.gd"
+## The published game with its town: the choice of class leads to the square, the door of the
+## church starts the run, and after a win, a loss or leaving the hero is back in the square.
+
+@onready var _town: Town = $Town
+
+
+func _ready() -> void:
+	_town.entered.connect(_on_entered)
+	super()
+
+
+func _set_up_menu(query: String) -> void:
+	super(query)
+	_menu.town_chosen.connect(_on_leave)
+
+
+func _show_run() -> void:
+	super()
+	if _town.is_open():
+		_town.dress()
+		# Nothing is won by arriving here, so no victory is heard.
+		_sounds.goes_on = true
+	else:
+		_town.close()
+
+
+func _show_state() -> void:
+	if not _town.is_open():
+		super()
+
+
+func _on_tick(events: Array[SimEvent]) -> void:
+	# Nothing is won or counted in the square.
+	if not _town.is_open():
+		super(events)
+
+
+func _end_own_run(result: Outcome.Result) -> void:
+	if result == Outcome.Result.LOST:
+		_progress.keep_worn(_world.simulation.actor(_hero_id))
+	super(result)
+
+
+func _on_play(query: String) -> void:
+	_give_up()
+	_progress = DungeonProgress.open(query, _own_file(save_path))
+	_go_to_town()
+
+
+func _on_new_dungeon() -> void:
+	_give_up()
+	_progress = DungeonProgress.open("", _own_file(save_path))
+	_progress.skip()
+	_go_to_town()
+
+
+func _on_seed_chosen(seed_value: int) -> void:
+	_give_up()
+	_progress = DungeonProgress.open("?seed=%d" % seed_value, _own_file(save_path))
+	_go_to_town()
+
+
+func _on_restart_requested() -> void:
+	# The test scenes made of the game have no town to go back to.
+	if _is_published():
+		_go_to_town()
+	else:
+		super()
+
+
+## The player leaves the church: the run is over, and its kept copy with it.
+func _on_leave() -> void:
+	_give_up()
+	_keeper.drop(_class.id())
+	_go_to_town()
+
+
+func _on_entered() -> void:
+	start(_progress.seed_value)
+
+
+## A run that is left unfinished still gives its hero what it wears now.
+func _give_up() -> void:
+	if _world.simulation == _own and not _menu.running_class.is_empty():
+		_progress.keep_worn(_world.simulation.actor(_hero_id))
+
+
+func _go_to_town() -> void:
+	_menu_runs("")
+	_own = null
+	_hero_id = _town.open(_world, _class, _progress.worn)
+	_orders.actor_id = _hero_id
+	_world.paused = false
+	_hero.basis = Basis.IDENTITY
+	_hud.show_result(Outcome.Result.ONGOING)
+	_show_run()

@@ -1,8 +1,9 @@
 # The player's save
 
 `PlayerSave` (`game/core/player_save.gd`) keeps what the player did and chose, in `user://player.json`.
-In a browser, `user://` is kept in IndexedDB, so it survives a reload. The published game writes it when a
-dungeon is won, so that a loss or a reload starts the next dungeon again with what the hero had when it began.
+In a browser, `user://` is kept in IndexedDB, so it survives a reload. The published game writes the progress when a
+dungeon is won. A loss, "Leave to the town", and leaving an unfinished run by Play, "New dungeon" or "Choose a seed"
+keep what the hero wears, for the town (`town_game.gd`). A run that is only closed or reloaded does not write it.
 `?seed=<number>` neither reads nor writes that progress, and the test scenes do not either (`DungeonProgress`).
 The option of the shake is read and written everywhere. Best times are kept by the published game, also with
 `?seed=`.
