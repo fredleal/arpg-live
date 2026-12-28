@@ -1,0 +1,96 @@
+{
+ "name": "The spin gives the charge up and hits all three times",
+ "seed": 1,
+ "bounds": [
+  -10,
+  -10,
+  20,
+  20
+ ],
+ "ticks": 80,
+ "actors": [
+  {
+   "position": [
+    0,
+    0
+   ],
+   "speed": 6,
+   "max_health": 100,
+   "detection": 0,
+   "side": 1,
+   "attack": {
+    "damage": 0,
+    "reach": 0,
+    "cooldown_ticks": 0
+   },
+   "heavy": {
+    "damage": 42,
+    "reach": 6,
+    "cooldown_ticks": 30,
+    "hold_ticks": 36,
+    "walk_percent": 60,
+    "line_width": 1.5,
+    "push": 1.5,
+    "push_health": 60
+   },
+   "skills": [
+    "chain",
+    "spin"
+   ],
+   "body_radius": 0.4
+  },
+  {
+   "position": [
+    2,
+    0
+   ],
+   "speed": 0,
+   "max_health": 100,
+   "detection": 0,
+   "side": 2,
+   "attack": {
+    "damage": 0,
+    "reach": 0,
+    "cooldown_ticks": 0
+   },
+   "body_radius": 0.4
+  }
+ ],
+ "commands": [
+  {
+   "tick": 1,
+   "actor": 1,
+   "heavy": true
+  },
+  {
+   "tick": 10,
+   "actor": 1,
+   "skill": 2
+  },
+  {
+   "tick": 80,
+   "actor": 1,
+   "heavy": [
+    1,
+    0
+   ]
+  }
+ ],
+ "expect": [
+  {
+   "tick": 10,
+   "actor": 2,
+   "health": 89
+  },
+  {
+   "tick": 58,
+   "actor": 2,
+   "health": 67
+  },
+  {
+   "tick": 80,
+   "actor": 2,
+   "health": 67
+  }
+ ]
+}
