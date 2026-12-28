@@ -6,7 +6,7 @@
 
 [sub_resource type="Resource" id="attack"]
 script = ExtResource("2_attack")
-damage = 35
+damage = 19
 reach = 2.2
 cooldown_ticks = 60
 prepare_ticks = 48

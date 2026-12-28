@@ -30,3 +30,10 @@ hash. The tick changes only for attacks with a burst radius, so other recordings
 ## Rationale
 
 One number that means "around where it lands" covers both attacks, and reuses the arrow and the blow.
+
+## Amendment: an aim behind a wall (2026-12-28)
+
+An aim behind a wall is cut back to the wall, as one beyond reach is cut back to the reach. Before, the command was
+ignored. A stick or a thumb gives a direction, and the game aims as far as the reach allows. Close to a wall that is
+nearly always behind it, so the spell, the ice, the trap and the meteor did nothing. A skill still does nothing, and
+costs nothing, while no enemy that the user sees is near enough.

@@ -9,20 +9,22 @@ static func is_spell(used: AttackStats) -> bool:
 
 
 ## Where the spell of this command goes: its aim, or the best group. `Vector2.INF` when there is
-## no enemy to choose, or a wall hides the aim.
+## no enemy to choose.
 static func aim(simulation: Simulation, striker: SimActor, command: SimCommand) -> Vector2:
 	if not command.aimed:
 		return best_point(simulation, striker, striker.stats.blow)
 	return aimed_point(simulation, striker, command.point, striker.reach(striker.stats.blow))
 
 
-## `point` as far as `reach` allows and on the floor, or `Vector2.INF` when a wall hides it.
+## `point` as far as `reach` allows and on the floor, or the place before a wall that hides it.
 static func aimed_point(
 	simulation: Simulation, striker: SimActor, point: Vector2, reach: float
 ) -> Vector2:
 	var way := (point - striker.position).limit_length(reach)
 	var at := simulation.inside_bounds(striker.position + way)
-	return at if simulation.sees(striker.position, at) else Vector2.INF
+	if simulation.sees(striker.position, at):
+		return at
+	return ChainRules.stopped(simulation, striker.position, at)
 
 
 ## The place of the enemy within reach of `used` that has the most enemies within its burst
