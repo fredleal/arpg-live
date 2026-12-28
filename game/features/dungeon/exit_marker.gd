@@ -71,6 +71,8 @@ func _clear_of(corner: Vector2) -> Vector2:
 ## The first control of `avoid` that a sign at `corner` would cover, or no area.
 func _covered_by(corner: Vector2) -> Rect2:
 	for each: Control in avoid:
+		if not each.is_visible_in_tree():
+			continue
 		var taken := each.get_global_rect()
 		if taken.intersects(Rect2(corner, _sign.size)):
 			return taken

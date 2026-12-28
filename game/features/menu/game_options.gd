@@ -3,12 +3,16 @@ extends RefCounted
 ## The options of the player, kept in `PlayerSave`: sound volume, language, text size and full
 ## screen.
 
+const SCREENS: Array[String] = ["", "computer", "touch"]
+
 ## In percent.
 var volume := 100
 ## One of `Language.CHOICES`, or "" for the one of the browser or the system.
 var language := ""
 var full_screen := false
 var large_text := false
+## One of `SCREENS`: "" lets the last input choose the layout.
+var screen := ""
 ## The address that `apply` last got.
 var address_query := ""
 
@@ -23,6 +27,8 @@ static func load_from(path: String) -> GameOptions:
 		options.language = str(kept["language"])
 	options.full_screen = kept.get("full_screen") is bool and kept["full_screen"]
 	options.large_text = kept.get("large_text") is bool and kept["large_text"]
+	if str(kept.get("screen")) in SCREENS:
+		options.screen = str(kept["screen"])
 	return options
 
 
@@ -30,6 +36,7 @@ func keep(path: String) -> void:
 	var save := PlayerSave.load_file(path)
 	var chosen := {"volume": volume, "language": language, "full_screen": full_screen}
 	chosen["large_text"] = large_text
+	chosen["screen"] = screen
 	save.options.merge(chosen, true)
 	var error := save.save_file(path)
 	if error != OK:
@@ -41,6 +48,7 @@ func apply(query: String) -> void:
 	address_query = query
 	AudioServer.set_bus_volume_db(0, linear_to_db(volume / 100.0))
 	TextSize.apply(Engine.get_main_loop() as SceneTree, large_text)
+	ScreenLayout.choice = screen
 	if not language.is_empty() and BrowserAddress.parameter(query, "lang").is_empty():
 		TranslationServer.set_locale(language)
 

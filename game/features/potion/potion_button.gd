@@ -7,6 +7,12 @@ const FADED := Color(1, 1, 1, 0.45)
 
 @export var orders: HeroOrders
 
+## A slot of the bar: a flask with the count, and the key under it.
+var slot := false:
+	set(on):
+		if on != slot:
+			slot = on
+			_style_slot()
 var _device := HintDevice.first()
 
 @onready var _button: Button = $Drink
@@ -15,6 +21,7 @@ var _device := HintDevice.first()
 func _ready() -> void:
 	# `pressed` of a Godot button only knows the first finger.
 	_button.gui_input.connect(_on_input)
+	_button.draw.connect(_draw_slot)
 
 
 func _input(event: InputEvent) -> void:
@@ -31,7 +38,37 @@ func refresh() -> void:
 	var key := ControlKeys.of(_device, "F", "LB")
 	var text := tr("POTION_BUTTON") % left
 	_button.text = text if key.is_empty() else "%s\n%s" % [text, key]
+	if slot:
+		_button.text = "\n%d" % left
 	_button.modulate = FADED if left == 0 else Color.WHITE
+
+
+func _style_slot() -> void:
+	if not slot:
+		_button.remove_theme_stylebox_override("normal")
+		_button.add_theme_font_size_override("font_size", 24)
+		return
+	var box := StyleBoxFlat.new()
+	box.bg_color = SlotFace.GROUND
+	box.border_color = SlotFace.GOLD
+	box.set_border_width_all(1)
+	for state: String in ["normal", "hover", "pressed"]:
+		_button.add_theme_stylebox_override(state, box)
+	_button.add_theme_font_size_override("font_size", 14)
+	_button.add_theme_constant_override("line_spacing", -4)
+
+
+## The flask and the letter of the key, which the text of a button cannot place.
+func _draw_slot() -> void:
+	if not slot:
+		return
+	var middle := Vector2(_button.size.x / 2, 17)
+	_button.draw_circle(middle, 8, HeroHealth.BLOOD)
+	_button.draw_rect(Rect2(middle - Vector2(3, 14), Vector2(6, 7)), HeroHealth.BONE)
+	var key := ControlKeys.of(_device, "F", "LB")
+	var font := _button.get_theme_default_font()
+	var under := Vector2(0, _button.size.y + 15)
+	_button.draw_string(font, under, key, HORIZONTAL_ALIGNMENT_CENTER, _button.size.x, 13)
 
 
 ## Null before a run begins, and in an opened run that does not have this actor.
