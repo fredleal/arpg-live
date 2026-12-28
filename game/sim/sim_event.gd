@@ -19,21 +19,25 @@ enum Kind {
 	HEAVY_READY,
 	HEAVY,
 	FULL,
+	CHAIN,
+	SPIN,
+	YANK,
 }
 
 var kind: Kind
 ## Who hit or died, began to prepare an attack or a heal, traded places, healed, found an item, is
 ## stunned, struck all around, raised, held or let go a charged attack, has a full skill, set off
-## a reaction, swung or shot what burst.
+## a reaction, swung, shot what burst, threw a chain, spun, or pulled or pushed someone.
 var actor: int
 ## Who was hit, swung at or healed, or is about to be, or gave up its place, or the id of the item.
 ## Not for a death, a stun or a blow.
 var target: int
-## Only for a hit.
+## Only for a hit, and for a spin: which of its hits it is, from 1.
 var damage: int
 ## Only for a heal: the health that the target got back.
 var healing: int
-## Only for a burst: where it was. For a quick or a charged one: its direction, of length 1.
+## Only for a burst or a chain: where it was, or ended. For a yank: where its target came to. For a
+## quick or a charged one: its direction, of length 1.
 var at: Vector2
 ## Only for a reaction: what it is.
 var reaction: Reaction

@@ -10,6 +10,7 @@ var _killed_by := {}
 var _stopped_seeds: Array[int] = []
 var _health_left_won: Array[int] = []
 var _by_kind := {}
+var _skills := SkillTally.new(DungeonRobot.HERO)
 
 
 ## Run `n` uses the seed `first_seed + n`. The dungeons are played at the same time, each on its
@@ -69,6 +70,7 @@ static func _play_careful(
 func add(seed_value: int, result: Dictionary) -> void:
 	_lengths.append(result["ticks"])
 	_add_kinds(result)
+	_skills.add(result.get("skills", {}))
 	if result["outcome"] == Outcome.Result.WON:
 		_won_lengths.append(result["ticks"])
 		_health_left_won.append(result.get("health_left", 0))
@@ -99,6 +101,7 @@ func summary() -> Dictionary:
 		"longest_won_ticks": _won_lengths.max() if not _won_lengths.is_empty() else 0,
 		"average_health_left_won": _average(_health_left_won),
 		"by_kind": _by_kind.duplicate(true),
+		"skills": _skills.summary(),
 	}
 
 

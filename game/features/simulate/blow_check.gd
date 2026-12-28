@@ -10,11 +10,15 @@ var _ticks: Dictionary[int, int] = {}
 var _hit: Dictionary[int, Dictionary] = {}
 ## For each actor: the attack of that strike.
 var _used: Dictionary[int, AttackStats] = {}
+## For each actor: its swings since its last spin, each of which may bring the spin back sooner.
+var _swings: Dictionary[int, int] = {}
 
 
 ## Whether the event is a blow, or a hit of one that landed in this tick.
 func takes(simulation: Simulation, event: SimEvent) -> bool:
-	if event.kind in [SimEvent.Kind.BLOW, SimEvent.Kind.HEAVY]:
+	if event.kind == SimEvent.Kind.SWING:
+		_swings[event.actor] = _swings.get(event.actor, 0) + 1
+	if event.kind in [SimEvent.Kind.BLOW, SimEvent.Kind.HEAVY, SimEvent.Kind.SPIN]:
 		return true
 	return event.kind == SimEvent.Kind.HIT and _ticks.get(event.actor) == simulation.tick_count
 
@@ -26,6 +30,8 @@ func broken_by(simulation: Simulation, event: SimEvent, before: Dictionary[int, 
 		return _broken_by_start(simulation, striker, striker.stats.blow, "blow after cooldown")
 	if event.kind == SimEvent.Kind.HEAVY:
 		return _broken_by_start(simulation, striker, striker.stats.heavy, "charged after cooldown")
+	if event.kind == SimEvent.Kind.SPIN:
+		return _broken_by_spin(simulation, striker, event.damage)
 	if _hit[striker.id].has(event.target):
 		return "a blow hits each once"
 	_hit[striker.id][event.target] = true
@@ -39,15 +45,28 @@ func broken_by(simulation: Simulation, event: SimEvent, before: Dictionary[int, 
 
 
 func _broken_by_start(
-	simulation: Simulation, striker: SimActor, used: AttackStats, rule: String
+	simulation: Simulation, striker: SimActor, used: AttackStats, rule: String, sooner := 0
 ) -> String:
 	var before_it := used.prepare_ticks + used.hold_ticks
-	var wait := maxi(FightAttacks.cooldown(striker, used), 1) + before_it
+	var wait := maxi(FightAttacks.cooldown(striker, used) - sooner, 1) + before_it
 	var now := simulation.tick_count
 	if now - _last.get([striker.id, used], -wait) < wait:
 		return rule
 	_last[[striker.id, used]] = now
 	_ticks[striker.id] = now
+	_used[striker.id] = used
+	_hit[striker.id] = {}
+	return ""
+
+
+## Only its first hit waits for the cooldown: the others follow it.
+func _broken_by_spin(simulation: Simulation, striker: SimActor, number: int) -> String:
+	var used := (striker.stats.command("spin") as SpinSkill).attack
+	if number == 1:
+		var sooner: int = _swings.get(striker.id, 0) * striker.stats.hit_refund_ticks
+		_swings[striker.id] = 0
+		return _broken_by_start(simulation, striker, used, "spin after cooldown", sooner)
+	_ticks[striker.id] = simulation.tick_count
 	_used[striker.id] = used
 	_hit[striker.id] = {}
 	return ""

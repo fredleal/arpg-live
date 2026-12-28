@@ -54,7 +54,27 @@ static func _at_a_group(simulation: Simulation, hero: SimActor) -> Array[SimComm
 		return [SimCommand.blow(HERO)]
 	if _breaks_a_line(simulation, hero):
 		return [SimCommand.heavy(HERO)]
+	var skill := _skill(simulation, hero)
+	if skill != null:
+		return [skill]
 	return []
+
+
+## The spin when it is ready and would hit a group, or else the chain to bring one for it.
+static func _skill(simulation: Simulation, hero: SimActor) -> SimCommand:
+	var spin := SimCommand.use(HERO, "spin")
+	if CommandRules.why_ignored(simulation, spin).is_empty():
+		var used := (hero.stats.command("spin") as SpinSkill).attack
+		var near := BlowRules.enemies_near(simulation, hero, hero.position, hero.reach(used))
+		if near.size() >= BLOW_AT:
+			return spin
+	var chain := SimCommand.use(HERO, "chain")
+	if CommandRules.why_ignored(simulation, chain).is_empty():
+		var used := (hero.stats.command("chain") as ChainSkill).attack
+		var at := ChainRules.end(simulation, hero, used, chain)
+		if SpellRules.group(simulation, hero, at, used).size() >= BLOW_AT:
+			return chain
+	return null
 
 
 ## Lets the charged attack go once it is ready, toward the nearest enemy.

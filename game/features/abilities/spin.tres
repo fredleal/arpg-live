@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SpinSkill" format=3]
+
+[ext_resource type="Script" path="res://sim/spin_skill.gd" id="1_spin"]
+[ext_resource type="Script" path="res://sim/attack_stats.gd" id="2_attack"]
+
+[sub_resource type="Resource" id="attack"]
+script = ExtResource("2_attack")
+damage = 11
+reach = 3.0
+cooldown_ticks = 360
+push = 1.5
+push_health = 40
+
+[resource]
+script = ExtResource("1_spin")
+attack = SubResource("attack")
+hits = 3
+every_ticks = 24

@@ -66,8 +66,8 @@ func _check_events() -> Dictionary:
 			var wait := _attacks.used(_simulation.actor(event.actor)).prepare_ticks
 			_due[event.actor] = Vector3i(_simulation.tick_count + wait, event.target, wait)
 			continue
-		if event.kind == SimEvent.Kind.SWAP:
-			_trade(event.actor, event.target)
+		if event.kind in [SimEvent.Kind.SWAP, SimEvent.Kind.YANK]:
+			_move(event)
 			continue
 		killer = event.actor if event.kind == SimEvent.Kind.HIT else killer
 		var rule := _broken_by_act(event)
@@ -132,6 +132,15 @@ func _broken_by_blow(hit: SimEvent, attacker: SimActor) -> String:
 	return ""
 
 
+## A trade, or a pull or push, after which its target has given up what it was preparing.
+func _move(event: SimEvent) -> void:
+	if event.kind == SimEvent.Kind.SWAP:
+		_trade(event.actor, event.target)
+		return
+	_due.erase(event.target)
+	_positions[event.target] = event.at
+
+
 ## From here on, each one counts as having started where the other was.
 func _trade(first: int, second: int) -> void:
 	var from := _positions[first]
@@ -149,7 +158,7 @@ func _check_actor(each: SimActor, was_dead: bool) -> Dictionary:
 	var low := at.x >= room.position.x and at.y >= room.position.y
 	if not (at.is_finite() and low and at.x <= room.end.x and at.y <= room.end.y):
 		return _broken(each.id, "position in room")
-	if not _is_off_walls(at):
+	if not BodyCheck.is_off_walls(_simulation.floor_map, at):
 		return _broken(each.id, "nobody inside a wall")
 	var rule := "" if at == _positions[each.id] else _broken_by_step(each.id, was_dead)
 	if not rule.is_empty():
@@ -179,21 +188,6 @@ func _is_preparing(actor: int) -> bool:
 	var began := due.x - due.z
 	var now := _simulation.tick_count
 	return now > began and now <= due.x and not _dead.has(due.y)
-
-
-## Looks at the tiles around the point itself, without the rules of `FloorMap`.
-func _is_off_walls(at: Vector2) -> bool:
-	var map := _simulation.floor_map
-	if map == null:
-		return true
-	var local := at - Vector2(map.origin)
-	var near := Simulation.ARRIVAL_TOLERANCE
-	for y: int in [floori(local.y - near), floori(local.y + near)]:
-		for x: int in [floori(local.x - near), floori(local.x + near)]:
-			var inside := y >= 0 and y < map.rows.size() and x >= 0 and x < map.rows[y].length()
-			if inside and map.rows[y][x] == FloorMap.FLOOR:
-				return true
-	return false
 
 
 func _broken(actor: int, rule: String) -> Dictionary:

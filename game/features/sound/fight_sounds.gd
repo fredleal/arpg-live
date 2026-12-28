@@ -5,16 +5,9 @@ extends Node
 ## A sound began. Nothing begins while the sound is off.
 signal started(kind: SoundMaker.Kind)
 
-const KIND_OF: Dictionary[SimEvent.Kind, SoundMaker.Kind] = {
-	SimEvent.Kind.HIT: SoundMaker.Kind.HIT,
-	SimEvent.Kind.PREPARE: SoundMaker.Kind.PREPARE,
-	SimEvent.Kind.DEATH: SoundMaker.Kind.DEATH,
-	SimEvent.Kind.HEAL: SoundMaker.Kind.HEAL,
-	SimEvent.Kind.HEAVY_RAISE: SoundMaker.Kind.HEAVY_RAISE,
-	SimEvent.Kind.HEAVY_READY: SoundMaker.Kind.HEAVY_READY,
-}
+const KIND_OF := SoundMaker.OF_EVENT
 ## These use the player of the heal, so that they never add up with it nor cut off a warning.
-const ON_THE_HEAL_VOICE: Array = [SoundMaker.Kind.HEAVY_RAISE, SoundMaker.Kind.HEAVY_READY]
+const ON_THE_HEAL_VOICE := SoundMaker.OF_THE_HERO
 ## By `Reaction.Effect`.
 const KIND_OF_REACTION: Array[SoundMaker.Kind] = [
 	SoundMaker.Kind.FREEZE,

@@ -36,7 +36,9 @@ orders of a player: it attacks the nearest enemy that it sees within 8 m, and ot
 The report is saved as `build/simulate/dungeons.json`: the dungeons won and lost, what killed the hero (the kind that
 struck last), the lengths in ticks of all runs and of the won ones, the average health left in the won ones, and for
 each kind of enemy the dungeons in which the hero fought it, how many of those were won and how many of that kind it
-killed. A run that is still going after 3 minutes of
+killed. `skills` has, for the chain and the spin of the warrior, how often the robot used it, how many enemies all uses reached
+(pulled by the chain, hit by the spin) and `enemies_per_use`. When neither the blow nor the charged attack is ready, the simple robot spins with two around it, and else
+throws the chain at two or more. A run that is still going after 3 minutes of
 game time is stopped and its seed is listed in `stopped_seeds`. That does not fail the task, a broken rule does: the
 recording is then saved as `build/simulate/failure-dungeon-seed-<seed>.json`, to be used as below.
 
