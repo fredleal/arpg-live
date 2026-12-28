@@ -31,9 +31,9 @@ the fight come next. A base, expeditions and more items still wait.
 On Dec 27, 2026, after playing the prototype, Fred chose to release the game without the companion first: warrior,
 archer and mage, a town and a church (`docs/base-version.md`, #341 to #364). One version to play each day; the release
 on `main` is expected between Jan 2 and Jan 6, 2027. The first version, with the warrior, went into `develop` on Dec
-27. The second, on Dec 28, has the three classes and rooms with crowds. An elite on each floor (#391) and a rare
-weapon for each class (#375) are what the part to play still misses. The town waits until Fred has played. The
-warlock, who brings the companion, is the first novelty after it.
+27. The second, on Dec 28, has the three classes and rooms with crowds. The third adds harder floors, an elite on each
+of them (#391) and a rare weapon for each class (#375), which completes the part to play. The town waits until Fred has
+played. The warlock, who brings the companion, is the first novelty after it.
 
 ## Out of scope for the MVP
 
