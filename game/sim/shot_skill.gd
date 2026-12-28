@@ -19,7 +19,15 @@ func use(simulation: Simulation, user: SimActor, command: SimCommand) -> void:
 	user.last_attack_tick = simulation.tick_count
 	ArrowRules.shoot(simulation, user, attack, ways(way))
 	if leap != null:
-		DashRules.begin(simulation, user, -way, leap)
+		DashRules.begin(simulation, user, _jump(simulation, user, command, way), leap)
+
+
+## Away from where it shoots. With no aim and no enemy it goes on the way it walks.
+func _jump(simulation: Simulation, user: SimActor, command: SimCommand, way: Vector2) -> Vector2:
+	var far := user.reach(attack)
+	var nobody := BlowRules.enemies_near(simulation, user, user.position, far).is_empty()
+	var walks := user.order == SimActor.Order.MOVE
+	return way if nobody and walks and not command.aimed else -way
 
 
 ## The directions of its arrows around `aim`.

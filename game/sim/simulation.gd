@@ -140,6 +140,7 @@ func routes() -> FloorRoutes:
 func die(dead: SimActor) -> void:
 	dead.halt()
 	dead.dash = null
+	dead.rain = null
 	near.remove(dead)
 	for each: SimActor in near.living:
 		if each.preparing == dead.id:

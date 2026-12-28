@@ -108,3 +108,45 @@ func test_the_marks_of_a_run_are_gone_in_the_next() -> void:
 			return each.visible and not each.is_queued_for_deletion()
 	)
 	assert_array(shown).is_empty()
+
+
+func test_a_rain_ends_with_whoever_called_it() -> void:
+	var trial := AreaTrial.new(HeroClasses.named("archer"), _nothing, 1)
+	var hero := trial.simulation.actor(1)
+	trial.simulation.add_actor(AreaTrial.ENEMY, hero.position + Vector2(5, 0))
+	hero.filled = 25
+	trial.simulation.step([SimCommand.skill_at(1, 4)])
+
+	hero.health.apply_damage(hero.health.current)
+	trial.simulation.die(hero)
+
+	assert_object(hero.rain).is_null()
+
+
+func test_a_leap_with_no_enemy_goes_the_way_the_archer_walks() -> void:
+	var trial := AreaTrial.new(HeroClasses.named("archer"), _nothing, 1)
+	var hero := trial.simulation.actor(1)
+	var from := hero.position
+	trial.simulation.step([SimCommand.move(1, from + Vector2(0, 8))])
+
+	trial.simulation.step([SimCommand.skill_at(1, 3)])
+	for tick in 30:
+		trial.simulation.step()
+
+	assert_float(hero.position.y).is_greater(from.y + 4.0)
+
+
+func test_the_checks_see_a_dash_that_ends_on_a_body() -> void:
+	var trial := AreaTrial.new(HeroClasses.named("archer"), _nothing, 1)
+	var simulation := trial.simulation
+	var hero := simulation.actor(1)
+	var other := simulation.actor(simulation.add_actor(AreaTrial.ENEMY, Vector2(2, 2)))
+	var positions: Dictionary[int, Vector2] = {1: hero.position, other.id: other.position}
+	hero.dash = Dash.new()
+	hero.position = other.position
+	var charges := ChargeCheck.new(simulation)
+
+	hero.dash.end = simulation.tick_count + 1
+	assert_int(BodyCheck.overlapping(simulation, positions, charges)).is_equal(0)
+	hero.dash.end = simulation.tick_count
+	assert_int(BodyCheck.overlapping(simulation, positions, charges)).is_equal(1)

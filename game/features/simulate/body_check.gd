@@ -19,7 +19,8 @@ static func overlapping(
 			if charges.ran(first) or charges.ran(second):
 				continue
 			var tick := simulation.tick_count
-			if first.is_dashing(tick) or second.is_dashing(tick):
+			# The tick it lands is checked: a dash does not end on a body.
+			if first.is_dashing(tick + 1) or second.is_dashing(tick + 1):
 				continue
 			var apart := first.stats.body_radius + second.stats.body_radius - BodyRules.OVERLAP
 			var now := first.position.distance_to(second.position)

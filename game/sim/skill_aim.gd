@@ -15,11 +15,14 @@ static func place(
 
 
 ## The direction of length 1 of the skill: toward its aim, or else toward the nearest enemy
-## within `far`, or else to the right.
+## within `far`, or else the way the user walks, or else to the right.
 static func way(simulation: Simulation, user: SimActor, command: SimCommand, far: float) -> Vector2:
 	var from := user.position
 	if command.aimed:
 		return ArrowRules.toward(from, command.point)
 	var foes := BlowRules.enemies_near(simulation, user, from, far)
 	var nearest := PowerUpRules.nearest(foes, from, [])
-	return Vector2.RIGHT if nearest == null else ArrowRules.toward(from, nearest.position)
+	if nearest != null:
+		return ArrowRules.toward(from, nearest.position)
+	var walks := user.order == SimActor.Order.MOVE
+	return ArrowRules.toward(from, user.order_point) if walks else Vector2.RIGHT

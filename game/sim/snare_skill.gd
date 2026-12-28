@@ -3,9 +3,6 @@ extends TitledSkill
 ## A trap thrown on the ground: it springs at once, pulls every enemy around it to its centre and
 ## holds them there (ADR 0066). A boss is neither pulled nor held.
 
-## Meters of each step of the pull, so that a wall stops it.
-const PULL_STEP := 0.1
-
 ## Meters around its centre that it pulls from.
 @export var radius: float
 ## Ticks whoever it pulled stands still.
@@ -34,12 +31,9 @@ func caught(simulation: Simulation, user: SimActor, at: Vector2) -> Array[SimAct
 
 
 static func _pull(simulation: Simulation, target: SimActor, to: Vector2) -> void:
-	var at := target.position
-	for step in ceili(at.distance_to(to) / PULL_STEP):
-		at = Walking.slid(simulation, at, at.move_toward(to, PULL_STEP))
-	# It does not stand on another body.
-	target.position = PlaceRules.place(simulation, target, at)
-	target.stay_in_room()
+	var whole := to - target.position
+	var count := ceili(whole.length() / QuickRules.PUSH_STEP)
+	QuickRules.force(simulation, target, whole / maxi(count, 1), count)
 
 
 ## What it had under way is given up.
@@ -48,4 +42,3 @@ func _hold(simulation: Simulation, target: SimActor) -> void:
 	target.preparing = 0
 	target.blow_strike = 0
 	target.charge = null
-	target.route.clear()

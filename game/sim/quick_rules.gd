@@ -67,9 +67,14 @@ static func push_away(
 	if held_fast or target.health.is_dead() or target.is_dashing(simulation.tick_count):
 		return
 	var way := ArrowRules.toward(striker.position, target.position)
+	force(simulation, target, way * PUSH_STEP, roundi(meters / PUSH_STEP))
+
+
+## A move that is not its own, `count` times `step`: walls stop it, and it does not end on a body.
+static func force(simulation: Simulation, target: SimActor, step: Vector2, count: int) -> void:
 	var at := target.position
-	for step in roundi(meters / PUSH_STEP):
-		at = Walking.slid(simulation, at, at + way * PUSH_STEP)
+	for part in count:
+		at = Walking.slid(simulation, at, at + step)
 	target.position = PlaceRules.place(simulation, target, at)
 	target.stay_in_room()
 	target.route.clear()
