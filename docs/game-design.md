@@ -5,10 +5,46 @@ Where a point is from a later day, it says so.
 The others are proposals. Rules that already exist are in `docs/scenarios.md`; the reasons behind the code are in
 `docs/adr/`.
 
-The first release does not have the companion: three classes come first, as `docs/base-version.md` says. What follows is
-the direction after it, and the prototype in `?scene=companion` keeps it alive.
+The first release does not have the companion: three classes come first, as `docs/base-version.md` says. "The debt" is
+the direction of that release. What follows it is for later, and the prototype in `?scene=companion` keeps it alive.
 
-## In one sentence
+## The debt
+
+**Decided** by Fred on Dec 28, 2026, after six reviews of the prototype. It is the direction of the first release, and
+wins where something below says otherwise. In one sentence: a dark ARPG with items that stay and fluid combat, in which
+the basic attack prepares by itself and the player chooses the moment of the combo.
+
+The hero sold their soul. Each power they accept raises the **debt**, one number that is always on the screen. As it
+rises, enemies get stronger, rewards get better, the music gains layers, the body of the hero changes and the dice of
+death get worse. One number ties difficulty, loot, music, looks and story together.
+
+1. **Three marks and a burst.** The automatic attack leaves up to three marks, and a skill bursts them. The burst passes
+   on to those close by. Each class does it in its own way.
+2. **Attacking heals.** A burst leaves life on the floor. Health does not come back in full on the next floor.
+3. **Down or home.** After each floor the player takes what was found home, or goes down with more debt.
+4. **A church without a bottom.** After the boss it goes on.
+5. **One pact for each floor:** one of three, for this run only, always with a price.
+6. **Real hordes:** groups of 8 to 15 weak enemies that go in one good burst.
+7. **A boss on the beat,** with a second half that changes the music.
+8. **An item is one sentence,** such as "your spin pulls enemies in", and not a list of percentages.
+9. **Every return to the town has a new line,** after a win and after a loss. The story moves on in chapters that count
+   losses too, and a chapter opens something.
+
+What is automatic follows a beat of 120 per minute, and so do the warnings of enemies. The player is never asked to hit
+on the beat, and an input never waits for it. Walking alone must lose, and gathering and bursting must win: robots
+measure both.
+
+| Until | Work | Goes on if |
+| --- | --- | --- |
+| Jan 4, 2027 | Combat: points 1, 2, 6 and 7, and the repairs of the reviews (#419 to #430) | Fred wants to play again |
+| Jan 11 | Debt, pacts, down or home, shapes of floors | 3 of 5 testers start another run without being asked |
+| Jan 23 | Art, animation and story, then version 1.0 | |
+
+**After 1.0**, one at a time: the necromancer, who keeps the companion; two paths for each class, one that deepens its
+style and one with another weapon; and a town for each class, whose region suits it by how its enemies behave and not by
+a bonus on damage.
+
+## The companion in one sentence
 
 An isometric ARPG in which **the companion prepares and you finish**: it fights without a pause and leaves enemies wet,
 charged or burning, and your abilities turn that into a reaction.
