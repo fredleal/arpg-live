@@ -1,0 +1,147 @@
+{
+ "name": "Chain and then spin defeat six weak enemies",
+ "seed": 1,
+ "bounds": [
+  -12,
+  -12,
+  24,
+  24
+ ],
+ "ticks": 51,
+ "actors": [
+  {
+   "attack": {
+    "damage": 0,
+    "reach": 0,
+    "cooldown_ticks": 0
+   },
+   "position": [
+    0,
+    0
+   ],
+   "speed": 4,
+   "max_health": 100,
+   "detection": 0,
+   "side": 1,
+   "body_radius": 0.4,
+   "skills": [
+    "chain",
+    "spin"
+   ]
+  },
+  {
+   "attack": {
+    "damage": 0,
+    "reach": 0,
+    "cooldown_ticks": 0
+   },
+   "position": [
+    5,
+    0
+   ],
+   "speed": 0,
+   "max_health": 30,
+   "detection": 0,
+   "side": 2,
+   "body_radius": 0.4
+  },
+  {
+   "attack": {
+    "damage": 0,
+    "reach": 0,
+    "cooldown_ticks": 0
+   },
+   "position": [
+    6,
+    0
+   ],
+   "speed": 0,
+   "max_health": 30,
+   "detection": 0,
+   "side": 2,
+   "body_radius": 0.4
+  },
+  {
+   "attack": {
+    "damage": 0,
+    "reach": 0,
+    "cooldown_ticks": 0
+   },
+   "position": [
+    7,
+    0
+   ],
+   "speed": 0,
+   "max_health": 30,
+   "detection": 0,
+   "side": 2,
+   "body_radius": 0.4
+  },
+  {
+   "attack": {
+    "damage": 0,
+    "reach": 0,
+    "cooldown_ticks": 0
+   },
+   "position": [
+    6,
+    1
+   ],
+   "speed": 0,
+   "max_health": 30,
+   "detection": 0,
+   "side": 2,
+   "body_radius": 0.4
+  },
+  {
+   "attack": {
+    "damage": 0,
+    "reach": 0,
+    "cooldown_ticks": 0
+   },
+   "position": [
+    6,
+    -1
+   ],
+   "speed": 0,
+   "max_health": 30,
+   "detection": 0,
+   "side": 2,
+   "body_radius": 0.4
+  },
+  {
+   "attack": {
+    "damage": 0,
+    "reach": 0,
+    "cooldown_ticks": 0
+   },
+   "position": [
+    7,
+    1
+   ],
+   "speed": 0,
+   "max_health": 30,
+   "detection": 0,
+   "side": 2,
+   "body_radius": 0.4
+  }
+ ],
+ "commands": [
+  {
+   "tick": 1,
+   "actor": 1,
+   "skill": 1
+  },
+  {
+   "tick": 2,
+   "actor": 1,
+   "skill": 2
+  }
+ ],
+ "expect": [
+  {
+   "tick": 51,
+   "living": 1
+  }
+ ]
+}

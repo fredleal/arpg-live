@@ -13,7 +13,11 @@ const PHONES = [
 ];
 // Parts of the names of the buttons that a fight shows. The pause is there too.
 const BUTTONS = ["Menu/Pause", "Dash/Layer/Button", "PotionButton/Drink", "Hud/Shake", "FightSounds"];
+// The ways to drag the thumb, right and down, and how many pixels.
+const WAYS = [[0, 1], [0, -1], [1, 0], [-1, 0]];
+const DRAGGED = 60;
 const TIMEOUT_MS = 30_000;
+const WALK_MS = 5_000;
 // `SimActor.Order.NONE` and `MOVE`.
 const [STANDS, WALKS] = [0, 1];
 // The run is watched for this many ticks after a turn, or a few more on a slow machine.
@@ -28,8 +32,8 @@ function expect(condition, message) {
 
 const read = (page) => callScene(page, "turnState", [], "turnStateAnswer", TIMEOUT_MS);
 
-async function until(page, what, holds) {
-  const deadline = performance.now() + TIMEOUT_MS;
+async function until(page, what, holds, timeout = TIMEOUT_MS) {
+  const deadline = performance.now() + timeout;
   let state;
   while (!holds((state = await read(page)))) {
     expect(performance.now() < deadline, `${what}: ${JSON.stringify(state)}`);
@@ -50,6 +54,7 @@ async function middle(page, state, name) {
 
 // A finger on the page. `touch` is the session that made the page a touchscreen.
 const down = (touch, [x, y]) => touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+const drag = (touch, [x, y]) => touch.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y }] });
 const up = (touch) => touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
 
 async function tap(page, touch, state, name) {
@@ -75,10 +80,27 @@ async function checkButtons(page, touch, shape) {
   await until(page, `${shape}: a tap on resume does nothing`, (now) => !now.paused);
 }
 
-// Turns the screen while a finger holds the floor.
+// Drags a thumb and leaves it down, and gives the state in which the hero walks. A hero beside a wall does not walk
+// into it, so another way is tried then.
+async function dragThumb(page, touch, shape) {
+  const [x, y] = [page.viewportSize().width * 0.2, page.viewportSize().height * 0.6];
+  let failure;
+  for (const [right, low] of WAYS) {
+    await down(touch, [x, y]);
+    await drag(touch, [x + right * DRAGGED, y + low * DRAGGED]);
+    try {
+      return await until(page, `${shape}: a dragged thumb does not walk the hero`, (now) => now.order === WALKS, WALK_MS);
+    } catch (error) {
+      failure = error;
+      await up(touch);
+    }
+  }
+  throw failure;
+}
+
+// Turns the screen while a thumb walks the hero.
 async function turn(page, touch, size, shape, picture) {
-  await down(touch, [page.viewportSize().width * 0.2, page.viewportSize().height * 0.6]);
-  const before = await until(page, `${shape}: a held finger does not walk the hero`, (now) => now.order === WALKS);
+  const before = await dragThumb(page, touch, shape);
   await page.screenshot({ path: picture("before") });
   await page.setViewportSize(size);
   await page.screenshot({ path: picture("during") });

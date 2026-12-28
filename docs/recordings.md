@@ -107,7 +107,7 @@ arrow <id> <x> <y> <end x> <end y>
 - With the `quick` and `blow` lines of each actor, after them, `heavy <id> <raised tick> <ready tick>` for each
   charged attack that is held or cooling down.
 - With the `quick` and `blow` lines of each actor, after them, `ready <id> <name> <ready tick>` for each other ability
-  on command that is cooling down (ADR 0059).
+  on command that is cooling down (ADR 0059). Right after it, `spin <id> <start tick>` for a spin under way (ADR 0064).
 - After those, for each actor in order, `filled <id> <count>` for one whose skill without a clock has any defeats, and
   `open <id> <slots>` for one with locked skills (ADR 0061).
 - After those, for each living actor, in order of actor, what of this has not run out: `mark <id> <element> <tick>`,
@@ -116,7 +116,7 @@ arrow <id> <x> <y> <end x> <end y>
   the break after a freeze, stun or blindness, with the first tick on which the next one works. A run without
   elements has none.
 - A skill stun of a boss adds `steadfast <id> <tick>`, the first tick on which the next can hold it. A parry adds
-  `guard <id> <last tick> <way x> <way y> <spent>` after its `ready` line, while the guard is up (ADR 0064).
+  `guard <id> <last tick> <way x> <way y> <spent>` after its `ready` line, while the guard is up (ADR 0067).
 - After those, `offered <number>` for each power-up card offered now, in the order drawn, and `power <number>` for each
   one taken, in the order taken. A run without an offer has none.
 - A run with items has more lines after all of those: `worn <id> <kind> <name>` for each worn item, in order of actor,

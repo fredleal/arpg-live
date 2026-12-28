@@ -63,7 +63,9 @@
 | [0058](0058-attack-on-the-move.md) | The hero attacks while it walks | Accepted |
 | [0060](0060-charged-attack.md) | Holding the basic attack makes a charged one | Accepted |
 | [0061](0061-skill-bar.md) | Four skills on a bar | Accepted |
-| [0064](0064-parry-and-earthquake.md) | A parry and the stun of a skill | Accepted |
 | [0062](0062-class-weapons.md) | A worn weapon can carry its own basic attack | Accepted |
+| [0063](0063-controls-on-three-devices.md) | Controls on three devices | Accepted |
+| [0064](0064-chain-and-spin.md) | The chain and the spin of the warrior | Accepted |
+| [0067](0067-parry-and-earthquake.md) | A parry and the stun of a skill | Accepted |
 
 New ADRs copy the structure of an existing one: Status, Date, Context, Decision, Alternatives considered, Rationale.

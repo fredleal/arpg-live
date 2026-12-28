@@ -157,6 +157,14 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
     takes off their cooldowns, once a tick. A skill without a clock fills with defeated enemies, and says so with a
     `full` event. `open_skills` and `filled` (optional, only at the start of a run) are how many slots are open and
     how many enemies it has filled with.
+    `chain` and `spin` are the skills of the warrior (ADR 0064), with their numbers in `res://features/abilities/`:
+    - `chain` flies to its aim, else to the middle of the best group in reach, and stops before a wall: a `chain`
+      event. Everybody within 4 m of that end who is seen from it is pulled to 1.5 m in front of the user, each with
+      a `yank` event, and gives up what it was preparing. With more than 40 `max_health` it comes half the way; a
+      boss, a dashing enemy and a charger that aims or runs do not move.
+    - `spin` hits everybody within 3 m three times, 24 ticks apart, each time with a `spin` event. Its user may walk
+      and starts no other strike; a dash ends it. The last hit throws those with at most 40 `max_health` back 1.5 m,
+      each with a `yank` event.
   - `abilities` (optional): the names of the other abilities it can use on command (ADR 0059), each the name of a file
     in `res://features/abilities/` or `res://tests/abilities/`. No path comes from data.
   - `heavy` (optional): the charged attack, written as `attack`, with `hold_ticks` and `line_width` above 0 and

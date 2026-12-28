@@ -8,6 +8,8 @@
 script = ExtResource("2_attack")
 damage = 60
 reach = 6.0
+push = 4.0
+push_health = 40
 
 [sub_resource type="Resource" id="stun"]
 script = ExtResource("3_stun")
@@ -20,6 +22,4 @@ script = ExtResource("1_quake")
 title = "earthquake"
 attack = SubResource("attack")
 kills = 25
-weak_health = 40
-throw_meters = 4.0
 stun = SubResource("stun")

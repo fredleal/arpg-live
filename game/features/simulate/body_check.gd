@@ -23,3 +23,17 @@ static func overlapping(
 			if now < minf(apart, before) - Simulation.ARRIVAL_TOLERANCE:
 				return first.id
 	return 0
+
+
+## Looks at the tiles around the point itself, without the rules of `FloorMap`.
+static func is_off_walls(map: FloorMap, at: Vector2) -> bool:
+	if map == null:
+		return true
+	var local := at - Vector2(map.origin)
+	var near := Simulation.ARRIVAL_TOLERANCE
+	for y: int in [floori(local.y - near), floori(local.y + near)]:
+		for x: int in [floori(local.x - near), floori(local.x + near)]:
+			var inside := y >= 0 and y < map.rows.size() and x >= 0 and x < map.rows[y].length()
+			if inside and map.rows[y][x] == FloorMap.FLOOR:
+				return true
+	return false

@@ -5,13 +5,10 @@ extends CommandAbility
 
 ## Its name in commands and in data.
 @export var title: String
+## Its `push_health` tells who is weak.
 @export var attack: AttackStats
 ## Defeated enemies that fill it.
 @export var kills: int
-## An enemy with at most this much full health is weak.
-@export var weak_health: int
-## Meters a weak one is thrown.
-@export var throw_meters: float
 @export var stun: SkillStun
 
 
@@ -36,10 +33,9 @@ func use(simulation: Simulation, user: SimActor, _command: SimCommand) -> void:
 	var reach := user.reach(attack)
 	var targets := BlowRules.enemies_near(simulation, user, user.position, reach)
 	for each: SimActor in targets:
-		if each.stats.max_health <= weak_health:
-			QuickRules.push_away(simulation, user, each, throw_meters)
+		QuickRules.push_weak(simulation, user, each, attack)
 	BlowRules.finish_on(simulation, user, attack, targets)
 	for each: SimActor in targets:
 		var dashes := each.is_dashing(simulation.tick_count)
-		if not (dashes or each.health.is_dead()) and each.stats.max_health > weak_health:
+		if not (dashes or each.health.is_dead()) and each.stats.max_health > attack.push_health:
 			StunRules.stun(simulation, each, stun)

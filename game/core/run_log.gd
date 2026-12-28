@@ -3,15 +3,24 @@ extends RefCounted
 ## What led to this moment of a run: its last events, and the last errors and warnings, each line
 ## with its tick. It lives in memory only, and is not part of the state of the simulation.
 
-const MAX_EVENTS := 50
-const MAX_ERRORS := 20
-## A longer message is cut.
-const MAX_MESSAGE := 200
-const _SKILL_TEXTS: Dictionary[SimEvent.Kind, String] = {
+## What is said of an event that names only who.
+const ALONE: Dictionary[SimEvent.Kind, String] = {
+	SimEvent.Kind.DEATH: "died",
+	SimEvent.Kind.BLOW: "struck all around",
+	SimEvent.Kind.QUICK: "used the quick ability",
+	SimEvent.Kind.FULL: "filled a skill",
+	SimEvent.Kind.STUN: "ran into a wall and is stunned",
+	SimEvent.Kind.BURST: "shot what burst",
+	SimEvent.Kind.CHAIN: "threw a chain",
+	SimEvent.Kind.SPIN: "spun",
 	SimEvent.Kind.GUARD: "raised its guard",
 	SimEvent.Kind.PARRY: "parried a hit",
 	SimEvent.Kind.QUAKE: "shook the ground",
 }
+const MAX_EVENTS := 50
+const MAX_ERRORS := 20
+## A longer message is cut.
+const MAX_MESSAGE := 200
 
 ## The tick an error that arrives now belongs to.
 var tick := 0
@@ -85,17 +94,8 @@ func _add_event(of_tick: int, text: String) -> void:
 
 
 static func _event_text(event: SimEvent) -> String:
-	var alone: Dictionary[SimEvent.Kind, String] = {
-		SimEvent.Kind.DEATH: "died",
-		SimEvent.Kind.BLOW: "struck all around",
-		SimEvent.Kind.QUICK: "used the quick ability",
-		SimEvent.Kind.FULL: "filled a skill",
-		SimEvent.Kind.STUN: "ran into a wall and is stunned",
-		SimEvent.Kind.BURST: "shot what burst",
-	}
-	alone.merge(_SKILL_TEXTS)
-	if alone.has(event.kind):
-		return "actor %d %s" % [event.actor, alone[event.kind]]
+	if ALONE.has(event.kind):
+		return "actor %d %s" % [event.actor, ALONE[event.kind]]
 	if event.kind == SimEvent.Kind.REACTION:
 		var what := event.reaction.effect_name()
 		return "actor %d set off %s on actor %d" % [event.actor, what, event.target]
@@ -104,6 +104,7 @@ static func _event_text(event: SimEvent) -> String:
 		SimEvent.Kind.SWAP: "actor %d traded places with actor %d",
 		SimEvent.Kind.FIND: "actor %d found item %d",
 		SimEvent.Kind.SWING: "actor %d swung at actor %d",
+		SimEvent.Kind.YANK: "actor %d pulled or pushed actor %d",
 	}
 	if pair.has(event.kind):
 		return pair[event.kind] % [event.actor, event.target]

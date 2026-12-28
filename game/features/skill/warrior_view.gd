@@ -93,7 +93,7 @@ func _quake(hero: SimActor, events: Array[SimEvent]) -> void:
 		var target := world.simulation.actor(event.target)
 		if event.kind != SimEvent.Kind.HIT or event.actor != hero.id:
 			continue
-		if target.stats.max_health <= skill.weak_health:
+		if target.stats.max_health <= skill.attack.push_health:
 			var away := hero.position.direction_to(target.position)
 			_throw(target.position, target.position + away * 2.0, 0.5, THROWN_HEIGHT)
 

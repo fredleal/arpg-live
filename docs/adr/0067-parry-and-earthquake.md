@@ -1,4 +1,4 @@
-# 0064. A parry and the stun of a skill
+# 0067. A parry and the stun of a skill
 
 Date: 2026-12-27. Status: accepted.
 
