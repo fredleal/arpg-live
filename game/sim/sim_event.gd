@@ -47,7 +47,7 @@ var healing: int
 ## Of a burst, spell or chain: where it was, or ended. Of a yank: where its target came to. Of a
 ## wave, quick or charged one: its direction, of length 1.
 var at: Vector2
-## Only for a burst: how far around it hurt, in meters.
+## Only for a burst or a meteor that fell: how far around it hurt, in meters.
 var radius: float
 ## Only for a reaction: what it is.
 var reaction: Reaction

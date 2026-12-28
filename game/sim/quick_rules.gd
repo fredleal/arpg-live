@@ -42,13 +42,12 @@ static func finishes(target: SimActor, simulation: Simulation, used: AttackStats
 static func reached(simulation: Simulation, striker: SimActor, way: Vector2) -> Array[SimActor]:
 	var used := striker.stats.quick
 	var reach := striker.reach(used)
+	if used.arc_degrees > 0:
+		return ArcRules.cone(simulation, striker, way, reach, used.arc_degrees)
 	var near := BlowRules.enemies_near(simulation, striker, striker.position, reach)
 	return near.filter(
 		func(each: SimActor) -> bool:
-			var offset := each.position - striker.position
-			if used.arc_degrees > 0:
-				return ArcRules.is_inside(offset, way, used.arc_degrees)
-			return in_line(offset, way, used.line_width)
+			return in_line(each.position - striker.position, way, used.line_width)
 	)
 
 

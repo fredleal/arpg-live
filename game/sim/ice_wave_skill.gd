@@ -19,8 +19,4 @@ func cast(simulation: Simulation, user: SimActor, at: Vector2) -> void:
 
 ## The enemies in the cone toward `way`, which has length 1.
 func reached(simulation: Simulation, user: SimActor, way: Vector2) -> Array[SimActor]:
-	var near := BlowRules.enemies_near(simulation, user, user.position, user.reach(attack))
-	return near.filter(
-		func(each: SimActor) -> bool:
-			return ArcRules.is_inside(each.position - user.position, way, attack.arc_degrees)
-	)
+	return ArcRules.cone(simulation, user, way, user.reach(attack), attack.arc_degrees)

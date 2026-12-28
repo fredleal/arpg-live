@@ -77,7 +77,9 @@ static func _inside(simulation: Simulation, owner: SimActor, zone: Zone) -> Arra
 static func _hit(
 	simulation: Simulation, owner: SimActor, zone: Zone, spell: SimEvent.Spell
 ) -> void:
-	simulation.events.append(SimEvent.spell(owner.id, spell, zone.at))
+	var event := SimEvent.spell(owner.id, spell, zone.at)
+	event.radius = zone.radius
+	simulation.events.append(event)
 	var burns := zone.kind == Zone.Kind.BURN
 	for each: SimActor in _inside(simulation, owner, zone):
 		if each.is_dashing(simulation.tick_count):

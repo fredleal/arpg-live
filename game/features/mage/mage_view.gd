@@ -41,7 +41,7 @@ func show_events(events: Array[SimEvent]) -> void:
 		elif event.target == SimEvent.Spell.BLINK:
 			_flash(_disc(0.8, BLINK_COLOR), at)
 		elif event.target == SimEvent.Spell.IMPACT:
-			_flash(_disc(5.0, IMPACT_COLOR), at)
+			_flash(_disc(event.radius, IMPACT_COLOR), at)
 
 
 func refresh() -> void:
