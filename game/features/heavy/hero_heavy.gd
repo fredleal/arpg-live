@@ -74,7 +74,7 @@ func release(input: StringName = &"") -> void:
 
 
 ## Toward the group near where the player points: the right stick, the walk or the enemy of the
-## press. Without any, toward the nearest group.
+## press. Without any, or while the walk leads away from everyone, toward the nearest group.
 func _way(target: SimActor) -> Vector2:
 	var pointed := action.aim()
 	if pointed == Vector2.ZERO:
@@ -85,6 +85,8 @@ func _way(target: SimActor) -> Vector2:
 	if holder.stats.heavy != null:
 		var simulation := orders.world.simulation
 		var found := AimRules.line(simulation, holder, pointed, HeroOrders.AIM_RADIUS)
+		if found == Vector2.ZERO and action.aim() == Vector2.ZERO:
+			found = AimRules.line(simulation, holder, Vector2.ZERO, HeroOrders.AIM_RADIUS)
 		if found != Vector2.ZERO:
 			return found
 	return pointed if pointed != Vector2.ZERO else hero.looks()
