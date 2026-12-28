@@ -1,7 +1,7 @@
 class_name ShotSkill
 extends TitledSkill
 ## Arrows shot at once, spread around the aim; with a `leap` the archer jumps away from them, and
-## nothing hits it in the air (ADR 0063).
+## nothing hits it in the air (ADR 0066).
 
 ## The turn of each arrow from the aim, as the cosine and the sine of its angle.
 @export var turns: Array[Vector2]

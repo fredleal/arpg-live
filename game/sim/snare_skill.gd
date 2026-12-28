@@ -1,7 +1,7 @@
 class_name SnareSkill
 extends TitledSkill
 ## A trap thrown on the ground: it springs at once, pulls every enemy around it to its centre and
-## holds them there (ADR 0063). A boss is neither pulled nor held.
+## holds them there (ADR 0066). A boss is neither pulled nor held.
 
 ## Meters of each step of the pull, so that a wall stops it.
 const PULL_STEP := 0.1

@@ -164,7 +164,7 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
     command does (ADR 0060). `push` and `push_health` are optional.
     - With `arrow_speed` it is an arrow that flies the line instead of hitting at once, and `line_width` only aims it.
       `pierce` (optional, in any attack with an arrow) is how many weak enemies an arrow goes through, `-1` all of
-      them, and `pierce_health` is the `max_health` up to which one is weak (ADR 0063).
+      them, and `pierce_health` is the `max_health` up to which one is weak (ADR 0066).
     - `"heavy": true` raises the weapon. Held for 12 ticks, more than a tap, there is a `heavy_raise` event. While it is held the actor attacks nothing,
       only goes on with a `move`, at `walk_percent`, and `hold_ticks` after it was raised there is a `heavy_ready`.
     - `"heavy": [x, y]` lets go toward that direction, `[0, 0]` toward the nearest enemy in `reach`, else `[1, 0]`.

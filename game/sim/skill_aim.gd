@@ -1,6 +1,6 @@
 class_name SkillAim
 extends RefCounted
-## Where a skill goes: its aim, or without one the best group or the nearest enemy (ADR 0063).
+## Where a skill goes: its aim, or without one the best group or the nearest enemy (ADR 0066).
 
 
 ## The place of the skill: the aim of the command, no farther than `far`, or else the enemy

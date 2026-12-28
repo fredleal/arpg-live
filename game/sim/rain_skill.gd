@@ -1,7 +1,7 @@
 class_name RainSkill
 extends TitledSkill
 ## Arrows that fall on a place for a while and hurt, again and again, every enemy there
-## (ADR 0063). The attack has the damage of each fall.
+## (ADR 0066). The attack has the damage of each fall.
 
 ## Meters around its centre that the arrows fall on.
 @export var radius: float

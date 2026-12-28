@@ -1,4 +1,4 @@
-# 0063. The archer's arrows and skills
+# 0066. The archer's arrows and skills
 
 Date: 2026-12-27. Status: accepted.
 
