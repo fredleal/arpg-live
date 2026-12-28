@@ -42,13 +42,12 @@ static func finishes(target: SimActor, simulation: Simulation, used: AttackStats
 static func reached(simulation: Simulation, striker: SimActor, way: Vector2) -> Array[SimActor]:
 	var used := striker.stats.quick
 	var reach := striker.reach(used)
+	if used.arc_degrees > 0:
+		return ArcRules.cone(simulation, striker, way, reach, used.arc_degrees)
 	var near := BlowRules.enemies_near(simulation, striker, striker.position, reach)
 	return near.filter(
 		func(each: SimActor) -> bool:
-			var offset := each.position - striker.position
-			if used.arc_degrees > 0:
-				return ArcRules.is_inside(offset, way, used.arc_degrees)
-			return in_line(offset, way, used.line_width)
+			return in_line(each.position - striker.position, way, used.line_width)
 	)
 
 
@@ -60,8 +59,7 @@ static func in_line(offset: Vector2, way: Vector2, width: float) -> bool:
 ## A boss stays where it is, and so does one that dashes, and a charger that aims or runs: its lane
 ## was checked for walls from where it stands.
 static func is_held_fast(simulation: Simulation, target: SimActor) -> bool:
-	var aims := target.charge != null and target.charge.phase == Charge.Phase.AIM
-	var held := target.stats.volley != null or aims or ChargerRules.runs(target)
+	var held := target.stats.volley != null or ChargerRules.keeps_its_lane(target)
 	return held or target.is_dashing(simulation.tick_count)
 
 

@@ -1,0 +1,77 @@
+{
+ "name": "A blink onto a body next to a wall ends short of it, never on the other side",
+ "seed": 1,
+ "bounds": [
+  0,
+  0,
+  10,
+  3
+ ],
+ "ticks": 2,
+ "floor": [
+  "....#.....",
+  "....#.....",
+  "....#....."
+ ],
+ "actors": [
+  {
+   "position": [
+    1.5,
+    1.5
+   ],
+   "speed": 4,
+   "max_health": 65,
+   "detection": 0,
+   "side": 1,
+   "attack": {
+    "damage": 0,
+    "reach": 0,
+    "cooldown_ticks": 0
+   },
+   "skills": [
+    "vortex",
+    "ice_wave",
+    "blink",
+    "meteor"
+   ],
+   "body_radius": 0.4
+  },
+  {
+   "position": [
+    3.6,
+    1.5
+   ],
+   "speed": 0,
+   "max_health": 200,
+   "detection": 0,
+   "side": 2,
+   "attack": {
+    "damage": 0,
+    "reach": 0,
+    "cooldown_ticks": 0
+   },
+   "body_radius": 0.4
+  }
+ ],
+ "commands": [
+  {
+   "tick": 1,
+   "actor": 1,
+   "skill": 3,
+   "at": [
+    9,
+    1.5
+   ]
+  }
+ ],
+ "expect": [
+  {
+   "tick": 2,
+   "actor": 1,
+   "position": [
+    2.8,
+    1.5
+   ]
+  }
+ ]
+}

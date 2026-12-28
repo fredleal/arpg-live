@@ -14,5 +14,9 @@ const ALONE: Array[String] = [
 	"heavy_ready",
 	"full",
 	"chain",
-	"spin"
+	"spin",
+	"guard",
+	"parry",
+	"quake",
+	"spell"
 ]

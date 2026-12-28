@@ -17,7 +17,7 @@ static func named(name: String) -> HeroClass:
 	return load(folder + WARRIOR + ".tres")
 
 
-## The classes that the player can choose, in the order of their file names.
+## The classes that the player can choose, the easiest first.
 static func playable() -> Array[HeroClass]:
 	var files := ResourceLoader.list_directory(folder)
 	files.sort()
@@ -25,6 +25,9 @@ static func playable() -> Array[HeroClass]:
 	for file: String in files:
 		if file.get_extension() == "tres":
 			found.append(load(folder + file))
+	found.sort_custom(
+		func(one: HeroClass, other: HeroClass) -> bool: return one.difficulty < other.difficulty
+	)
 	return only_playable(found)
 
 

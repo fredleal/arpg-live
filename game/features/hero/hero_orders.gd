@@ -167,7 +167,9 @@ func _skill_aim(slot: int, way: Vector2) -> Vector2:
 	if slot > skills.size() or skills[slot - 1].aim_reach(hero()) <= 0.0:
 		return Vector2.INF
 	var reach := skills[slot - 1].aim_reach(hero())
-	var found := AimRules.point(world.simulation, hero(), way, reach, AIM_RADIUS)
+	var found := Vector2.INF
+	if not skills[slot - 1].goes_a_way():
+		found = AimRules.point(world.simulation, hero(), way, reach, AIM_RADIUS)
 	if found == Vector2.INF and way != Vector2.ZERO:
 		found = hero().position + way.normalized() * reach
 	return found if found == Vector2.INF else found.snapped(PRECISION)

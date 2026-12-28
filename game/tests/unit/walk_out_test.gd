@@ -11,6 +11,7 @@ const ARCHER: ActorStats = preload("res://features/trial/trial_archer.tres")
 func test_walking_out_of_attacks_loses_at_most_a_third_of_standing() -> void:
 	for size: int in [5, 10]:
 		var robot := CarefulRobot.new(TrialRobot.HABITS)
+		robot.uses_skills = false
 		var walking := _lost(size, robot.commands)
 		var standing := _lost(size, WalkOut.standing)
 		print("group of %d: walking lost %d, standing lost %d" % [size, walking, standing])

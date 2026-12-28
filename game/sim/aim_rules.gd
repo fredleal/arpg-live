@@ -32,11 +32,14 @@ static func middle(
 
 ## The direction of the charged attack toward that group, or zero. Its line is narrow: when the
 ## one through the middle hits fewer than the one at an enemy of the group, it takes the latter.
+## A bolt bursts on whom it touches, so it always goes at an enemy of the group.
 static func line(simulation: Simulation, holder: SimActor, way: Vector2, radius: float) -> Vector2:
 	var reach := holder.reach(holder.stats.heavy)
 	var best := _best(simulation, holder, way, reach, radius)
 	if best == Vector2.INF:
 		return Vector2.ZERO
+	if SpellRules.is_spell(holder.stats.heavy):
+		return holder.position.direction_to(best)
 	var through := holder.position.direction_to(middle(simulation, holder, best, radius))
 	var at_one := holder.position.direction_to(best)
 	var fewer := (

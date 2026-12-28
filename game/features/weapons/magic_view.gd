@@ -29,7 +29,7 @@ func show_events(events: Array[SimEvent]) -> void:
 	for event: SimEvent in events:
 		var actor := world.simulation.actor(event.actor)
 		if event.kind == SimEvent.Kind.BURST:
-			_burst(event.at, actor.attack.burst_radius, BOLT_COLOR)
+			_burst(event.at, event.radius, BOLT_COLOR)
 		elif event.kind == SimEvent.Kind.BLOW and SpellRules.is_spell(actor.stats.blow):
 			var used := actor.stats.blow
 			_burst(actor.blow_at, used.burst_radius, _color(used))

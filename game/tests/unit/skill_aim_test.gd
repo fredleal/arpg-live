@@ -3,6 +3,8 @@ extends GdUnitTestSuite
 
 const SCENE := preload("res://tests/scenes/gather.tscn")
 const CHAIN := 1
+## Of the mage.
+const BLINK := 3
 ## In meters.
 const NEAR := 1.0
 
@@ -32,6 +34,20 @@ func test_toward_an_empty_floor_it_goes_where_the_player_points() -> void:
 	_orders.skill(CHAIN, away)
 
 	assert_vector(from.direction_to(_aim())).is_equal_approx(away, Vector2.ONE * 0.01)
+
+
+## Away from the enemies, and not at them as a skill that hits.
+func test_a_blink_goes_the_way_of_the_player_and_by_itself_without_one() -> void:
+	var hero := _orders.hero()
+	hero.stats = HeroClasses.named("mage").armed_stats()
+	var away := _middle().direction_to(hero.position)
+
+	_orders.skill(BLINK, away)
+	assert_vector(hero.position.direction_to(_aim())).is_equal_approx(away, Vector2.ONE * 0.01)
+
+	_world._commands.clear()
+	_orders.skill(BLINK)
+	assert_bool(_world._commands[0].aimed).is_false()
 
 
 func _aim() -> Vector2:
