@@ -31,6 +31,7 @@
 [ext_resource type="PackedScene" path="res://features/skill/skill_bar.tscn" id="34_skills"]
 [ext_resource type="PackedScene" path="res://features/controls/attack_button.tscn" id="36_attack"]
 [ext_resource type="Script" path="res://features/controls/touch_moves.gd" id="37_touch"]
+[ext_resource type="Script" path="res://features/sound/title_music.gd" id="title_music"]
 
 [ext_resource type="PackedScene" path="res://features/hints/hints.tscn" id="32_hints"]
 
@@ -219,3 +220,9 @@ fight_only = [NodePath("../Minimap"), NodePath("../PotionButton"), NodePath("../
 [node name="SaveNotice" parent="." instance=ExtResource("33_notice")]
 
 [editable path="PotionButton"]
+
+[node name="TitleMusic" type="Node" parent="." node_paths=PackedStringArray("menu", "town", "sounds")]
+script = ExtResource("title_music")
+menu = NodePath("../Menu")
+town = NodePath("../Town")
+sounds = NodePath("../FightSounds")
