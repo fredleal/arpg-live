@@ -166,15 +166,8 @@ func _on_screen(way: Vector2) -> Vector2:
 
 
 func _touch(index: int, at: Vector2, pressed: bool) -> void:
-	var event := InputEventScreenTouch.new()
-	event.index = index
-	event.position = at
-	event.pressed = pressed
-	_scene.get_viewport().push_input(event, true)
+	ScreenFingers.touch(_scene, index, at, pressed)
 
 
 func _drag(index: int, to: Vector2) -> void:
-	var event := InputEventScreenDrag.new()
-	event.index = index
-	event.position = to
-	_scene.get_viewport().push_input(event, true)
+	ScreenFingers.drag(_scene, index, to)
