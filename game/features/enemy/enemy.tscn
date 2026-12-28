@@ -167,17 +167,6 @@ radial_segments = 40
 rings = 0
 cap_bottom = false
 
-[sub_resource type="StandardMaterial3D" id="rim"]
-shading_mode = 0
-albedo_color = Color(0.07, 0.03, 0, 1)
-
-[sub_resource type="TorusMesh" id="rim_mesh"]
-material = SubResource("rim")
-inner_radius = 0.9
-outer_radius = 1.0
-rings = 32
-ring_segments = 4
-
 [node name="Enemy" type="Node3D"]
 script = ExtResource("1_enemy")
 
@@ -211,9 +200,6 @@ script = ExtResource("12_warning")
 [node name="Area" type="MeshInstance3D" parent="PrepareWarning"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
 mesh = SubResource("area_mesh")
-
-[node name="Rim" type="MeshInstance3D" parent="PrepareWarning/Area"]
-mesh = SubResource("rim_mesh")
 
 [node name="Fill" type="MeshInstance3D" parent="PrepareWarning"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0)

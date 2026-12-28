@@ -7,6 +7,11 @@ extends Node3D
 @onready var _fill: Node3D = $Fill
 
 
+func _ready() -> void:
+	var area := _area as MeshInstance3D
+	WarningEdge.around(area, WarningEdge.color_of(area))
+
+
 func show_actor(actor: SimActor, tick: int) -> void:
 	var attack := actor.attack
 	# Arrows all around have their own warning (`VolleyWarning`).

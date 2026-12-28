@@ -4,13 +4,13 @@
 
 [resource]
 script = ExtResource("1_look")
-floor_color = Color(0.17, 0.25, 0.18, 1)
-wall_color = Color(0.27, 0.41, 0.28, 1)
-background = Color(0.03, 0.07, 0.05, 1)
+floor_color = Color(0.2, 0.215, 0.205, 1)
+wall_color = Color(0.33, 0.36, 0.34, 1)
+background = Color(0.035, 0.045, 0.04, 1)
 sun_color = Color(0.88, 1, 0.85, 1)
 ambient_color = Color(0.75, 0.95, 0.85, 1)
-stone_color = Color(0.42, 0.55, 0.4, 1)
-cloth_color = Color(0.5, 0.45, 0.2, 1)
+stone_color = Color(0.42, 0.45, 0.42, 1)
+cloth_color = Color(0.31, 0.29, 0.24, 1)
 bone_color = Color(0.58, 0.6, 0.48, 1)
 columns = 15
 banners = 8

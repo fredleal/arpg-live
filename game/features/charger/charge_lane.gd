@@ -12,6 +12,11 @@ const FILL_HEIGHT := 0.08
 @onready var _charger: Enemy = get_parent()
 
 
+func _ready() -> void:
+	var area := _area as MeshInstance3D
+	WarningEdge.along(area, WarningEdge.color_of(area))
+
+
 func show_actor(actor: SimActor, tick: int) -> void:
 	visible = actor.preparing != 0 and actor.attack.charge_speed > 0.0
 	if not visible:

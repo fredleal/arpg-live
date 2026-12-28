@@ -84,6 +84,8 @@ FULL_SCREEN_OFF,Full screen: off,Tela cheia: desligada
 BACK,Back,Voltar
 TEXT_NORMAL,Text size: normal,Tamanho do texto: normal
 TEXT_LARGE,Text size: large,Tamanho do texto: grande
+BRIGHTNESS_NORMAL,Brightness: normal,Brilho: normal
+BRIGHTNESS_HIGH,Brightness: high,Brilho: alto
 START,Start,Começar
 PAUSE_SIGN,II,II
 Keen blade,Keen blade,Lâmina afiada

@@ -62,8 +62,18 @@ func _is_open(from: Vector2, to: Vector2) -> bool:
 
 func _grow(count: int) -> void:
 	while _areas.size() < count:
-		_areas.append(_lane(area_material))
+		_areas.append(add_lane())
 		_fills.append(_lane(fill_material))
+
+
+## The lane under the one that fills up, with its edges: in the color of the filling, because
+## the lane itself is dark.
+func add_lane() -> MeshInstance3D:
+	var lane := _lane(area_material)
+	# A test may draw lanes without materials.
+	if fill_material:
+		WarningEdge.along(lane, (fill_material as StandardMaterial3D).albedo_color)
+	return lane
 
 
 func _lane(material: Material) -> MeshInstance3D:

@@ -16,9 +16,12 @@ const PLACE: PackedScene = preload("res://features/light/place_light.tscn")
 var hero: Node3D
 
 @onready var _hero_light: OmniLight3D = $HeroLight
+@onready var _world: WorldEnvironment = $Environment
 
 
 func _process(_delta: float) -> void:
+	# Also while the options are open, so that the player sees what they choose.
+	_world.environment.ambient_light_energy = Brightness.ambient()
 	if hero:
 		_hero_light.position = hero.position + Vector3.UP * HEIGHT
 
