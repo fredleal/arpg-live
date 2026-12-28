@@ -6,7 +6,7 @@ set -euo pipefail
 game=$1 seed=$2 dungeons=$3 out=$4 robot=$5
 parts=$(nproc 2>/dev/null || sysctl -n hw.ncpu)
 
-[[ $dungeons =~ ^[1-9][0-9]*$ ]] || { echo "DUNGEONS must be a whole number above 0" >&2; exit 1; }
+[[ $dungeons =~ ^[1-9][0-9]*$ ]] || { echo "The dungeons of the $robot robot must be a whole number above 0, not '$dungeons'" >&2; exit 1; }
 ((parts <= dungeons)) || parts=$dungeons
 
 play() {
