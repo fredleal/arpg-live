@@ -21,3 +21,12 @@ No two runs should tell the same story: each run draws 2 or 3 of six events (`do
 
 - A hero who takes another way can miss an event.
 - With fewer events than the draw asks for, a run gets all of them: until there are more, every run has the bell.
+
+## Alternatives considered
+
+- Drawing the events from the run's own stream of `Rng`: the dungeons and drops of every seed would change.
+- Extra enemies by raising the numbers the dungeon is generated from: the floor below would have another layout.
+
+## Rationale
+
+State in the simulation and data in `.tres` files keep replays and kept runs exact, and the next five events small.
