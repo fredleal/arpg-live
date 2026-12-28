@@ -32,6 +32,8 @@ extends Resource
 @export var picks_up: bool
 ## What it drops when it dies, or null for nothing.
 @export var drops: DropTable
+## Only for an elite: how it looks and what it is called.
+@export var mark: EliteMark
 
 ## The attack of its `VolleyAbility`, or null without one.
 var volley: AttackStats:

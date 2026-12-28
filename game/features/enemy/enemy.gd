@@ -23,6 +23,7 @@ static func add_to(parent: Node, of_world: World, id: int) -> Enemy:
 	body.world = of_world
 	body.actor_id = id
 	parent.add_child(body)
+	EliteDress.on(body, stats.mark)
 	body.refresh()
 	return body
 

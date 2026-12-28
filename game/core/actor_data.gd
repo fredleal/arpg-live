@@ -24,6 +24,7 @@ const OPTIONAL_KEYS: Array[String] = [
 	"hit_refund_ticks",
 	"side",
 	"seeks",
+	"mark",
 ]
 const ATTACK_OPTIONAL: Array[String] = (
 	[
@@ -76,14 +77,8 @@ static func read_stats(data: Dictionary, where: String, check: DataCheck) -> Act
 	stats.picks_up = check.boolean(data, "picks_up", where)
 	if data.has("drops"):
 		stats.drops = LootData.read_drops(data["drops"], where + " drops", check)
+	MarkData.read_into(stats, data, where, check)
 	return stats
-
-
-## What the actor wears and carries at the start, and the locks and charge of its skills.
-static func read_start(actor: SimActor, data: Dictionary, where: String, check: DataCheck) -> void:
-	for item: Item in LootData.read_brought(data, where, check):
-		Loot.give(actor, item)
-	AbilityData.read_state(actor, data, where, check)
 
 
 static func read_attack(
@@ -158,6 +153,7 @@ static func _write_extras(stats: ActorStats, data: Dictionary) -> void:
 		data["picks_up"] = true
 	if stats.drops != null:
 		data["drops"] = LootData.write_drops(stats.drops)
+	MarkData.write_into(stats, data)
 	if stats.dash != null:
 		data["dash"] = DashData.write(stats.dash)
 	if stats.blow != null:

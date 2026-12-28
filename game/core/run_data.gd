@@ -166,7 +166,7 @@ func _read_actors(actors: Array, check: DataCheck) -> void:
 ## What an actor has at the start besides its stats and place.
 func _read_extras(id: int, data: Dictionary, check: DataCheck, hunts: Dictionary[int, int]) -> void:
 	var where := "actor %d" % id
-	ActorData.read_start(simulation.actor(id), data, where, check)
+	LootData.read_start(simulation.actor(id), data, where, check)
 	if data.has("room"):
 		_read_room(id, data, where, check)
 	if data.has("hunts"):

@@ -19,6 +19,8 @@ const TURN := PI / 12
 @export var moves: BodyMoves
 
 var flash := BodyFlash.new()
+## How many times as large as its shapes the body is drawn.
+var size := 1.0
 var _world: World
 var _actor_id: int
 ## Another actor under the same id means another run.
@@ -47,7 +49,7 @@ func show_actor(world: World, actor_id: int) -> void:
 	_actor_id = actor_id
 	_keep_actor()
 	var moment := _moment()
-	transform = moves.pose(moment)
+	transform = moves.pose(moment).scaled_local(Vector3.ONE * size)
 	flash.show_on(self, moment.hit_age)
 	_move_limbs(moment)
 

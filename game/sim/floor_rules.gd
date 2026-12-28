@@ -8,6 +8,9 @@ extends Resource
 @export var more_enemies: Array[ActorStats] = []
 @export var healer: ActorStats
 @export var boss: ActorStats
+## One of them stands on the floor, in place of a threat, or null for none. It takes the health and
+## the damage of the floor, not those of the threats.
+@export var elite: ActorStats
 ## Mixes the rooms in place of the two numbers below (`DungeonRules.mix`), or null.
 @export var mix: RoomMix
 ## Per room, except the one the hero starts in.
@@ -26,6 +29,7 @@ func applied_to(base: DungeonRules) -> DungeonRules:
 	rules.more_enemies = others
 	rules.healer = _of_threat(healer)
 	rules.boss = _of_floor(boss)
+	rules.elite = _of_floor(elite)
 	rules.enemies_min = enemies_min
 	rules.enemies_max = enemies_max
 	rules.mix = _mix_of_floor()

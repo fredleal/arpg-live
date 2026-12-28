@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="ActorStats" format=3]
+
+[ext_resource type="Script" path="res://sim/actor_stats.gd" id="1_actor"]
+[ext_resource type="Script" path="res://sim/attack_stats.gd" id="2_attack"]
+[ext_resource type="Script" path="res://sim/elite_mark.gd" id="3_mark"]
+[ext_resource type="Resource" path="res://features/elite/elite_drops.tres" id="4_drops"]
+
+[sub_resource type="Resource" id="attack"]
+script = ExtResource("2_attack")
+damage = 22
+reach = 7.0
+cooldown_ticks = 60
+prepare_ticks = 54
+charge_speed = 11.0
+stun_ticks = 90
+
+[sub_resource type="Resource" id="mark"]
+script = ExtResource("3_mark")
+title = "FOE_REDHORN"
+size = 1.4
+tint = Color(1.0, 0.1, 0.45, 1)
+
+[resource]
+script = ExtResource("1_actor")
+speed = 2.7
+max_health = 360
+detection = 8.0
+body_radius = 0.65
+attack = SubResource("attack")
+drops = ExtResource("4_drops")
+mark = SubResource("mark")

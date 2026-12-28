@@ -29,6 +29,7 @@ func applied_to(rules: DungeonRules) -> DungeonRules:
 	copy.more_enemies = others
 	copy.healer = _kind(rules.healer, made)
 	copy.boss = _kind(rules.boss, made)
+	copy.elite = _kind(rules.elite, made)
 	if rules.mix != null:
 		copy.mix = rules.mix.duplicate()
 		copy.mix.crowd = _kind(rules.mix.crowd, made)
