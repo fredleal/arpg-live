@@ -37,7 +37,7 @@ the run never reaches, an empty `expect`, or a folder without scenarios is a fai
 
 To see the moment, paste the same text in "Open situation", in the scene that `situation.scene` names.
 
-## Run: `seed`, `bounds`, `floor`, `exit`, `actors`, `chests`, `commands`, `developer`, `loot_seed`, `reactions`, `power_ups`, `waves`, `win`, `companion`, `rewards`, `close_attackers`, `class`
+## Run: `seed`, `bounds`, `floor`, `exit`, `actors`, `chests`, `commands`, `developer`, `loot_seed`, `reactions`, `power_ups`, `waves`, `win`, `companion`, `rewards`, `close_attackers`, `class`, `run_events`
 
 A recording is this part plus `ticks` (`docs/recordings.md`).
 
@@ -367,6 +367,13 @@ its last wave. For each cleared room the hero gets `heal_percent` of its most he
 is offered a power-up of the deck. Both wait while a room is shut, while an enemy sees the hero or searches for it,
 and while an offer is open. One room is rewarded a tick. A dead hero gets nothing.
 
+## Events of a run
+
+`run_events` (optional): `{"waiting": [{"name": "bell", "room": [x, y, width, height]}], "more_loot": 50}`. Each event
+in `waiting` is one of `game/features/events/` and happens when the hero, actor 1, is in its room, once, with a
+`run_event` event. `more_loot` (optional) is how often, in percent, an enemy that dies draws from its drops a second time.
+In the game the seed draws the events of a run (`events.tres`), and the floor below one gets what it says.
+
 ## Items
 
 - An actor with `drops` that dies draws from the run's random source once, unless all the weights are 0. The chance of
@@ -422,7 +429,7 @@ and while an offer is open. One room is rewarded a tick. A dead hero gets nothin
   - `offer`: the cards offered now, as their numbers in the order drawn; `[]` means none;
   - `floor`: all the items on the floor, as `{"item": <name>, "position": [x, y]}`, in the order they got there;
   - `events`: everything that happened in that tick, in order; `[]` means nothing. An event is
-    `{"kind": "blow", "actor"}`, `{"kind": "quick", "actor"}`, `{"kind": "heavy_raise", "actor"}`, `{"kind": "heavy_ready", "actor"}`, `{"kind": "heavy", "actor"}`, `{"kind": "burst", "actor"}`, `{"kind": "spell", "actor"}` (a skill of the mage, or the ground it left, acted), `{"kind": "full", "actor"}` (a skill has filled), `{"kind": "guard", "actor"}`, `{"kind": "parry", "actor"}` (a hit was stopped), `{"kind": "quake", "actor"}`, `{"kind": "snare", "actor"}`, `{"kind": "volley", "actor"}`, `{"kind": "leap", "actor"}`, `{"kind": "rain", "actor"}` (the skills of the archer), `{"kind": "hit", "actor", "target", "damage"}`, `{"kind": "prepare", "actor", "target"}`,
+    `{"kind": "blow", "actor"}`, `{"kind": "run_event", "actor"}` (the hero walked into the room of an event), `{"kind": "quick", "actor"}`, `{"kind": "heavy_raise", "actor"}`, `{"kind": "heavy_ready", "actor"}`, `{"kind": "heavy", "actor"}`, `{"kind": "burst", "actor"}`, `{"kind": "spell", "actor"}` (a skill of the mage, or the ground it left, acted), `{"kind": "full", "actor"}` (a skill has filled), `{"kind": "guard", "actor"}`, `{"kind": "parry", "actor"}` (a hit was stopped), `{"kind": "quake", "actor"}`, `{"kind": "snare", "actor"}`, `{"kind": "volley", "actor"}`, `{"kind": "leap", "actor"}`, `{"kind": "rain", "actor"}` (the skills of the archer), `{"kind": "hit", "actor", "target", "damage"}`, `{"kind": "prepare", "actor", "target"}`,
     `{"kind": "heal", "actor", "target", "healing"}` (what the target really got back, above 0),
     `{"kind": "death", "actor"}`, `{"kind": "swing", "actor", "target"}`,
     `{"kind": "reaction", "actor", "target", "reaction"}` (the effect, such as `"freeze"`), `{"kind": "stun", "actor"}`, `{"kind": "swap", "actor", "target"}` or

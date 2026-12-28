@@ -7,7 +7,7 @@ and plays a recording back, stopping after its last tick.
 ## Format
 
 One JSON object with the run part of a scenario (`seed`, `bounds`, `actors`, `commands`: see `docs/scenarios.md`)
-and `ticks`: how many ticks the run lasted, at 60 per second. All five keys are required, `floor`, `exit`, `chests`, `developer`, `loot_seed`, `waves`, `win`, `rewards`, `class` and `close_attackers` are optional, and no
+and `ticks`: how many ticks the run lasted, at 60 per second. All five keys are required, `floor`, `exit`, `chests`, `developer`, `loot_seed`, `waves`, `win`, `rewards`, `class`, `close_attackers` and `run_events` are optional, and no
 command may come after the last tick. `ticks` is from 0 to **216000** (one hour), in scenarios too; a longer run is
 refused. The replay refuses a text over 32 million characters, and a copied situation one over 4 million. The limits of the other numbers are in `docs/scenarios.md`. `game/tests/recordings/hero_walk.json` is an example.
 
@@ -138,6 +138,9 @@ arrow <id> <x> <y> <end x> <end y>
   for each room, in order (stage 0 waiting, 1 shut, 2 cleared), each followed by one `warning <x> <y> <tick>` line per
   warning on its floor, in millimeters and the tick of the arrival. A run without such rooms has no such lines.
 - A run with `rewards` ends with a line `rewarded <rooms>`: how many cleared rooms the hero was rewarded for.
+- A run with events then has, after the `rewarded` line, one line `waits <name> <x> <y> <width> <height>` for each
+  event that has not happened, its room in millimeters, then `rang <name>` for each that happened on this floor, and
+  `more loot <percent>` when the floor above left that. A run without events has no such lines.
 - All numbers are decimal integers, fields are separated by one space, and every line, the last one too, ends with `\n`.
 
 For example, the committed walk ends as `tick 120\nactor 1 3000 2000 100\n`.

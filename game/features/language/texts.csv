@@ -201,6 +201,7 @@ Drowned staff,Drowned staff,Cajado do afogado
 CHANGES_JAILER_CHAIN,the chain also stuns for 1 s,a corrente também atordoa por 1 s
 CHANGES_STARLING_FAN,the fan has 11 arrows,o leque tem 11 flechas
 CHANGES_DROWNED_VORTEX,the vortex bursts at its end,o vórtice explode no fim
+EVENT_BELL,"The bell rings: more foes and more spoils below.","O sino toca: mais inimigos e mais espólios no andar de baixo."
 CHURCH,CHURCH,IGREJA
 TALK,TALK,FALAR
 TO_TOWN,Leave to the town,Voltar à cidade

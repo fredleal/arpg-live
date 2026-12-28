@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="RunEventDeck" format=3]
+
+[ext_resource type="Script" path="res://sim/run_event_deck.gd" id="1_deck"]
+[ext_resource type="Script" path="res://sim/run_event.gd" id="2_event"]
+[ext_resource type="Resource" path="res://features/events/bell.tres" id="bell"]
+
+[resource]
+script = ExtResource("1_deck")
+events = Array[ExtResource("2_event")]([ExtResource("bell")])
+draw_min = 2
+draw_max = 3

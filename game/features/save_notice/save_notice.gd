@@ -9,6 +9,9 @@ const BETWEEN_LOOKS := 1.0
 
 var _left := 0.0
 var _until_look := 0.0
+## Whether a news of the save is on the screen, and the line that waits for it to end.
+var _tells_news := false
+var _after := ""
 
 @onready var _box: Control = $Box
 @onready var _text: Label = $Box/Panel/Text
@@ -32,9 +35,26 @@ func advance(seconds: float) -> void:
 	_left -= seconds
 	if _left > 0.0:
 		return
-	var news := SaveNews.take()
+	var said := _after
+	_after = ""
+	var news := said if not said.is_empty() else SaveNews.take()
+	_tells_news = said.is_empty() and not news.is_empty()
 	_box.visible = not news.is_empty()
 	if _box.visible:
-		# A key: the label follows the language.
-		_text.text = news
-		_left = SHOWN_FOR
+		_show(news)
+
+
+## Shows the line of `key` of `texts.csv` at once, or after a news of the save that is on the
+## screen: that one is told only once, so it is not cut short.
+func say(key: String) -> void:
+	if _tells_news:
+		_after = key
+	else:
+		_show(key)
+
+
+## The label follows the language.
+func _show(key: String) -> void:
+	_box.visible = true
+	_text.text = key
+	_left = SHOWN_FOR

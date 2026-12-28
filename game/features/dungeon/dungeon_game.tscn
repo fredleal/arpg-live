@@ -38,10 +38,16 @@
 [ext_resource type="PackedScene" path="res://features/save_notice/save_notice.tscn" id="33_notice"]
 
 [ext_resource type="PackedScene" path="res://features/turn/turn_guard.tscn" id="34_turn"]
+[ext_resource type="Script" path="res://features/events/run_event_notice.gd" id="40_event"]
 [ext_resource type="Script" path="res://features/town/town.gd" id="38_town"]
 
 [node name="DungeonGame" type="Node3D"]
 script = ExtResource("1_test")
+
+[node name="RunEventNotice" type="Node" parent="." node_paths=PackedStringArray("world", "notice")]
+script = ExtResource("40_event")
+world = NodePath("../World")
+notice = NodePath("../SaveNotice")
 
 [node name="World" type="Node" parent="."]
 script = ExtResource("2_world")
