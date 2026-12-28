@@ -13,6 +13,8 @@ signal link_seed_chosen
 signal class_chosen(id: String)
 ## The player wants to play on: the next dungeon of the save, or the one of the address.
 signal play_chosen
+## The player leaves the run for the town.
+signal town_chosen
 ## The run goes on.
 signal closed
 ## The progress of this class is gone.

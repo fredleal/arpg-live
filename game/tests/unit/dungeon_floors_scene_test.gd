@@ -44,6 +44,8 @@ func test_saved_potions_are_there_on_the_next_floor_but_not_in_a_new_run() -> vo
 	world.step()
 	(scene.scene().get_node("Hud") as FightHud).restart_requested.emit()
 	await scene.simulate_frames(2)
+	(scene.scene().get_node("Town") as Town).entered.emit()
+	await scene.simulate_frames(2)
 
 	assert_int(world.simulation.actor(1).potions).is_equal(0)
 	assert_str(button.text).starts_with(tr("POTION_BUTTON") % 0)
@@ -97,6 +99,8 @@ func test_dying_on_a_lower_floor_ends_the_run() -> void:
 	world.step()
 	await scene.simulate_frames(2)
 	(scene.scene().get_node("Hud") as FightHud).restart_requested.emit()
+	await scene.simulate_frames(2)
+	(scene.scene().get_node("Town") as Town).entered.emit()
 	await scene.simulate_frames(2)
 
 	assert_str(_floor_text(scene)).is_equal(tr("FLOOR") % [1, 3])

@@ -70,6 +70,7 @@ func test_new_dungeon_keeps_the_next_seed() -> void:
 	await _press([KEY_ENTER])
 	_button("NewDungeon").grab_focus()
 	await _press([KEY_ENTER, KEY_ENTER])
+	(_menu.get_parent().get_node("Town") as Town).entered.emit()
 
 	assert_int(_world.simulation.seed_value).is_equal(first + 1)
 	assert_int(PlayerSave.load_file(_path).last_seed).is_equal(first + 1)
@@ -84,6 +85,7 @@ func test_a_typed_seed_starts_that_dungeon_and_is_not_kept() -> void:
 	await _press([KEY_ENTER])
 	assert_int(_menu.screen).is_equal(GameMenu.Screen.CHOICE)
 	await _press([KEY_ENTER])
+	(_menu.get_parent().get_node("Town") as Town).entered.emit()
 
 	assert_int(_world.simulation.seed_value).is_equal(42)
 	assert_int(_menu.screen).is_equal(GameMenu.Screen.NONE)
@@ -143,6 +145,8 @@ func test_enter_after_a_typed_seed_starts_that_dungeon() -> void:
 	await _press([KEY_4, KEY_KP_2, KEY_ENTER, KEY_ENTER])
 
 	assert_int(_menu.screen).is_equal(GameMenu.Screen.NONE)
+	(_menu.get_parent().get_node("Town") as Town).entered.emit()
+
 	assert_int(_world.simulation.seed_value).is_equal(42)
 
 
