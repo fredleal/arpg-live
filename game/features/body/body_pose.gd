@@ -140,7 +140,8 @@ func _turn(step: Vector2) -> void:
 	var look := _toward if struck or (attacks and not _walking) or _fights_on_the_move() else step
 	# The end of a dash can step back from a body: it still looks the way it dashed.
 	if _actor.is_dashing(_world.simulation.tick_count):
-		look = _actor.dash.way
+		# A leap has numbers of its own: it faces where it shot.
+		look = _actor.dash.way if _actor.dash.stats == null else _actor.aim
 	if not look.is_zero_approx():
 		_look = _angle(look)
 	_facing = rotate_toward(_facing, _look, PI if struck else TURN)
