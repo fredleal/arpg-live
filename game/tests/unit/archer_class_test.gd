@@ -150,3 +150,35 @@ func test_the_checks_see_a_dash_that_ends_on_a_body() -> void:
 	assert_int(BodyCheck.overlapping(simulation, positions, charges)).is_equal(0)
 	hero.dash.end = simulation.tick_count
 	assert_int(BodyCheck.overlapping(simulation, positions, charges)).is_equal(1)
+
+
+func test_the_run_log_names_each_skill() -> void:
+	var history := RunLog.new()
+	var kinds := [SimEvent.Kind.SNARE, SimEvent.Kind.VOLLEY, SimEvent.Kind.LEAP]
+	var events: Array[SimEvent] = []
+	for kind: SimEvent.Kind in kinds + [SimEvent.Kind.RAIN]:
+		events.append(SimEvent.new(kind, 1))
+
+	history.add_tick(1, events, [])
+
+	assert_str("\n".join(history.events())).not_contains("hit actor")
+
+
+func test_the_body_faces_where_a_leap_shoots() -> void:
+	var world: World = auto_free(World.new())
+	add_child(world)
+	world.start(Rect2(0, 0, 20, 20), 1)
+	world.paused = true
+	var archer := HeroClasses.named("archer").armed_stats()
+	world.simulation.add_actor(archer, Vector2(10, 10))
+	world.simulation.add_actor(AreaTrial.ENEMY, Vector2(13, 10))
+	var drawn: Hero = auto_free(load("res://features/hero/hero.tscn").instantiate())
+	add_child(drawn)
+	drawn.follow(world, 1)
+
+	world.send(SimCommand.skill_at(1, 3))
+	world.step()
+	drawn.refresh()
+
+	assert_float(world.simulation.actor(1).dash.way.x).is_less(0.0)
+	assert_vector(drawn.looks()).is_equal_approx(Vector2.RIGHT, Vector2.ONE * 0.01)

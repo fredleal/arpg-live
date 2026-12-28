@@ -17,6 +17,7 @@ func use(simulation: Simulation, user: SimActor, command: SimCommand) -> void:
 	event.at = way
 	simulation.events.append(event)
 	user.last_attack_tick = simulation.tick_count
+	user.aim = way
 	ArrowRules.shoot(simulation, user, attack, ways(way))
 	if leap != null:
 		DashRules.begin(simulation, user, _jump(simulation, user, command, way), leap)
