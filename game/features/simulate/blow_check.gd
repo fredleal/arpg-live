@@ -24,7 +24,10 @@ func takes(simulation: Simulation, event: SimEvent) -> bool:
 		in [SimEvent.Kind.BLOW, SimEvent.Kind.HEAVY, SimEvent.Kind.SPIN, SimEvent.Kind.QUAKE]
 	):
 		return true
-	return event.kind == SimEvent.Kind.HIT and _ticks.get(event.actor) == simulation.tick_count
+	if event.kind != SimEvent.Kind.HIT or _ticks.get(event.actor) != simulation.tick_count:
+		return false
+	# The basic attack goes on during a spin or an earthquake, and may land in the same tick.
+	return event.used == null or event.used == _used[event.actor]
 
 
 static func _is_basic_arrow(simulation: Simulation, event: SimEvent) -> bool:
