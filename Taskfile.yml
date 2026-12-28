@@ -344,11 +344,11 @@ tasks:
       - node tools/web/smoke.mjs build/web {{.GAME}}/tests/scenes build/evidence {{.PART}}
 
   test:web:app:
-    desc: The second half of test:web, the app on a phone and the replays, BASE=<git ref> for the replays that changed
+    desc: The second half of test:web, the app on a phone and the replays, BASE=<git ref> for the replays that changed, PART=1/2 for half of the replays
     cmds:
       - node tools/web/phone.mjs build/web build/evidence
       - task: replay:gif
-        vars: { BASE: '{{.BASE}}' }
+        vars: { BASE: '{{.BASE}}', PART: '{{.PART}}' }
 
   test:browsers:
     desc: Open the game, the start scene and one fight of the web build in Firefox and WebKit (export:web first, once before setup:browsers)
@@ -357,11 +357,11 @@ tasks:
       - xvfb-run --auto-servernum node tools/web/smoke.mjs build/web {{.GAME}}/tests/scenes build/browsers firefox,webkit
 
   replay:gif:
-    desc: Draw recordings to GIFs in build/evidence/replays with the web build (export:web first), RECORDING=<file> for one, BASE=<git ref> for those that changed
+    desc: Draw recordings to GIFs in build/evidence/replays with the web build (export:web first), RECORDING=<file> for one, BASE=<git ref> for those that changed, PART=1/2 for half of them
     deps: [setup:web]
     cmds:
       # Apart, so that a script that fails is not taken for an empty list.
-      - files="{{.RECORDING}}"; [ -n "$files" ] || files=$(scripts/replays.sh {{.BASE}}) || exit 1; node tools/web/replay-gif.mjs build/web build/evidence/replays $files
+      - files="{{.RECORDING}}"; [ -n "$files" ] || files=$(scripts/replays.sh "{{.BASE}}" "{{.PART}}") || exit 1; node tools/web/replay-gif.mjs build/web build/evidence/replays $files
 
   film:
     desc: Make the films of the game again, into docs/media (docs/film.md; needs ffmpeg, once before task setup:browser)
