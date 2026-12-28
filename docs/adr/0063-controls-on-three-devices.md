@@ -20,6 +20,9 @@ game; their rules and the companion prototype stay.
 - A press buffer in the simulation: it would change the state hash and every recording, and robots do not press early.
 - A second walking code path for touch: two ways to keep in step.
 - Keeping the buttons of the blow and the stab: the decided mapping gives their keys to the skills and the potion.
+- `dash.tscn` with its button moved inside `dungeon_game.tscn`, instead of the copy `dungeon_dash.tscn`: the web export
+  writes `anchors_preset` for such a node again in every scene that holds the dungeon, and the button goes back to the
+  corner, over ATTACK.
 
 ## Rationale
 
