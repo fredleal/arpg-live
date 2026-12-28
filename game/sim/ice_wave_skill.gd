@@ -7,6 +7,11 @@ extends AreaSkill
 @export var slow_ticks: int
 
 
+## Where it is aimed: only the direction counts, also right against a wall.
+func place(simulation: Simulation, user: SimActor, command: SimCommand) -> Vector2:
+	return command.point if command.aimed else super(simulation, user, command)
+
+
 func cast(simulation: Simulation, user: SimActor, at: Vector2) -> void:
 	var way := ArrowRules.toward(user.position, at)
 	var event := SimEvent.spell(user.id, SimEvent.Spell.WAVE, way)
