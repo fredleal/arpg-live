@@ -10,20 +10,30 @@ var _ticks: Dictionary[int, int] = {}
 var _hit: Dictionary[int, Dictionary] = {}
 ## For each actor: the attack of that strike.
 var _used: Dictionary[int, AttackStats] = {}
-## For each actor: its swings since its last spin, each of which may bring the spin back sooner.
+## For each actor: its swings, or its arrows that hit, since its last spin, each of which may bring
+## the spin back sooner.
 var _swings: Dictionary[int, int] = {}
 
 
 ## Whether the event is a blow, or a hit of one that landed in this tick.
 func takes(simulation: Simulation, event: SimEvent) -> bool:
-	if event.kind == SimEvent.Kind.SWING:
+	if event.kind == SimEvent.Kind.SWING or _is_basic_arrow(simulation, event):
 		_swings[event.actor] = _swings.get(event.actor, 0) + 1
 	if (
 		event.kind
 		in [SimEvent.Kind.BLOW, SimEvent.Kind.HEAVY, SimEvent.Kind.SPIN, SimEvent.Kind.QUAKE]
 	):
 		return true
-	return event.kind == SimEvent.Kind.HIT and _ticks.get(event.actor) == simulation.tick_count
+	if event.kind != SimEvent.Kind.HIT or _ticks.get(event.actor) != simulation.tick_count:
+		return false
+	# The basic attack goes on during a spin or an earthquake, and may land in the same tick.
+	return event.used == null or event.used == _used[event.actor]
+
+
+static func _is_basic_arrow(simulation: Simulation, event: SimEvent) -> bool:
+	if event.kind != SimEvent.Kind.HIT or event.used == null or event.used.arrow_speed <= 0.0:
+		return false
+	return event.used == simulation.actor(event.actor).attack
 
 
 ## The broken rule, or an empty text. `before` has where everyone was after the tick before.
