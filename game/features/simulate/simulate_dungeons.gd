@@ -43,10 +43,8 @@ func _do(job: PackedStringArray) -> bool:
 	if job[0] == "sum":
 		return _sum(job[1].to_int())
 	var part := job[1].to_int()
-	var parts := job[2].to_int()
-	# Whole parts of nearly the same size, in the order of the seeds.
-	var from := _runs * part / parts
-	return _save_part(part, _play(_first_seed + from, _runs * (part + 1) / parts - from))
+	var share := DungeonReport.share(_runs, part, job[2].to_int())
+	return _save_part(part, _play(_first_seed + share.x, share.y))
 
 
 func _play(first_seed: int, runs: int) -> Array[Dictionary]:

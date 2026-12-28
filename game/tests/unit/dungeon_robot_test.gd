@@ -118,3 +118,23 @@ func test_the_same_seeds_give_the_same_dungeon_report() -> void:
 	assert_dict(DungeonReport.run(1, 2)).is_equal(report)
 	assert_int(report["dungeons"]).is_equal(2)
 	assert_dict(report["failure"]).is_empty()
+
+
+func test_parts_report_the_same_as_the_whole() -> void:
+	var results: Array[Dictionary] = []
+	for part in 2:
+		var share := DungeonReport.share(3, part, 2)
+		results.append_array(DungeonReport.play(1 + share.x, share.y))
+
+	assert_dict(DungeonReport.of(1, results)).is_equal(DungeonReport.run(1, 3))
+
+
+func test_every_run_is_in_one_part_whatever_their_number() -> void:
+	for parts in range(1, 17):
+		var next := 0
+		for part in parts:
+			var share := DungeonReport.share(75, part, parts)
+			assert_int(share.x).is_equal(next)
+			assert_int(share.y).is_between(75 / parts, 75 / parts + 1)
+			next += share.y
+		assert_int(next).is_equal(75)
