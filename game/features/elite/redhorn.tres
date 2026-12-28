@@ -7,7 +7,7 @@
 
 [sub_resource type="Resource" id="attack"]
 script = ExtResource("2_attack")
-damage = 18
+damage = 20
 reach = 7.0
 cooldown_ticks = 60
 prepare_ticks = 54
@@ -23,7 +23,7 @@ tint = Color(1.0, 0.1, 0.45, 1)
 [resource]
 script = ExtResource("1_actor")
 speed = 2.7
-max_health = 280
+max_health = 320
 detection = 8.0
 body_radius = 0.65
 attack = SubResource("attack")

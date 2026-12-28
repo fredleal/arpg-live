@@ -53,6 +53,24 @@ func test_an_elite_has_more_health_than_every_other_kind_but_the_boss() -> void:
 		assert_float(rules.elite.mark.size).is_greater(1.0)
 
 
+## Compared on its floor, where the ordinary ones of its kind are stronger than in their files.
+func test_an_elite_strikes_harder_or_wider_than_its_kind() -> void:
+	var kinds: Array[String] = ["enemy", "charger", "brute"]
+	for floor_number in range(1, FLOORS.count() + 1):
+		var rules := FLOORS.rules(RULES, floor_number)
+		var own := rules.elite.attack
+		var plain := _of_kind(rules, kinds[floor_number - 1]).attack
+		assert_int(own.damage).is_greater_equal(plain.damage)
+		assert_bool(own.damage > plain.damage or own.reach > plain.reach).is_true()
+
+
+func _of_kind(rules: DungeonRules, kind: String) -> ActorStats:
+	for each: ActorStats in [rules.enemy] + rules.more_enemies:
+		if RunTally.kind_of(SimActor.new(2, each, Vector2.ZERO)) == kind:
+			return each
+	return null
+
+
 func test_an_elite_always_drops_a_magic_or_rare_item() -> void:
 	var table := ClassLoot.of("warrior").applied_to(FLOORS.rules(RULES, 1)).elite.drops
 	var rng := Rng.new(1)

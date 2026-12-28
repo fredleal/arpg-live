@@ -35,8 +35,8 @@ crowd_max = 10
 threats_min = 1
 threats_max = 2
 rest_max = 3
-threat_health_percent = 420
-threat_damage_percent = 110
+threat_health_percent = 380
+threat_damage_percent = 95
 
 [sub_resource type="Resource" id="mix_3"]
 script = ExtResource("4_mix")
