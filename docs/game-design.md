@@ -83,6 +83,56 @@ fire possible in the prototype. Bosses feel a reaction for a shorter time, so no
 2. **Outside the run:** items that are kept, with few prefixes and suffixes, short enough to read on a phone. Rare
    items change a rule, such as "your dash spreads the element of the companion".
 
+## The world
+
+Fred's direction of Dec 28, 2026, for **after the first release**: the map is the root of a tree turned upside down. The
+hero starts on the surface, goes down and to the sides, and one way leads back up to a second city. From there the next
+branch goes deeper, down to hell. The first release has only the town and the church (`docs/base-version.md`).
+
+```text
+Town by the river
+ `- Church and crypts
+     |- side branches, optional
+     `- a way up -> City of the desert, a sea that dried up
+                     `- Mangrove under the ground, roots and water
+                         `- Sunken city
+                             `- Hell
+```
+
+| Place | Idea | Part in the story |
+| --- | --- | --- |
+| Town and church | Night, stone, few lights | The town belongs to the lesser demon |
+| City of the desert | Ships stranded in the sand | The world outside belongs to the dominant demon: here the hero is the monster |
+| Mangrove | Roots, black water, mud that slows | The water that is missing above |
+| Sunken city | Forgotten machines of an advanced people | They made the pact first, so that nobody would die. Nobody did: they are still there |
+| Hell | Under the first town | The hero has walked in a circle, and chooses a side at the root of their own home |
+
+- The root is the pact. It shows in the walls, more with each place.
+- Each region is a run of its own of about three floors and a boss, short enough for a phone. Reaching a city lets the
+  next run start there.
+- The people of the sunken city are ours. No real gods, and nothing taken from the lost cities of other games. A
+  church, a desert, a jungle and hell in that order is a known path of the genre, so the dried sea and the circle back
+  home have to carry the difference.
+- Each region needs a look, enemies, a boss and music of its own, so they come one at a time.
+
+**Open:** what the side branches give, whether the hero can go back to an earlier city, and how the demon who rules the
+place of a death changes the dice.
+
+## Four versions of an enemy
+
+**Decided** by Fred on Dec 28, 2026: one model makes four enemies (#415). The more armor, the stronger, and
+in the story the armor is what the demon paid: whoever wears more has sold more.
+
+| Version | Looks | In the fight |
+| --- | --- | --- |
+| Normal | No armor | As today |
+| Magic | One piece | One power |
+| Rare | More pieces and a glow | Two powers and an escort |
+| Legendary | Full armor and a name | An attack of its own and a better item |
+
+A version changes how one fights it, and not only how long it takes. The silhouette tells it apart, because on a phone
+a color alone gets lost. Its color is on the armor, the eyes and the glow, never red or orange, which warn of danger.
+
 ## What comes first
 
 A prototype in a test scene (`?scene=companion`, #265) with three companions, the six reactions, one floor and power-ups.
