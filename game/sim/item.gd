@@ -51,7 +51,8 @@ static func basic_attack(actor: SimActor) -> AttackStats:
 static func skill_of(actor: SimActor, own: CommandAbility) -> CommandAbility:
 	var weapon: Item = actor.worn.get(Kind.WEAPON)
 	var other := weapon.skill if weapon != null else null
-	return other if other != null and other.command_name() == own.command_name() else own
+	var same := other != null and own != null and other.command_name() == own.command_name()
+	return other if same else own
 
 
 ## The own number and the bonus together: meters for speed and reach, percent for attack speed.

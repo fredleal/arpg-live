@@ -5,6 +5,8 @@ const CLASSES: Dictionary[String, String] = {
 	"warrior": "jailer_cleaver", "archer": "starling_bow", "mage": "drowned_staff"
 }
 const SEEDS := 50
+## What a rare skill adds or changes. The attack is compared number by number.
+const CHANGED: Array[String] = ["attack", "stun", "turns", "burst"]
 const RARITY: RarityRules = preload("res://features/loot/rarity.tres")
 
 var _words := ItemText.new()
@@ -75,6 +77,19 @@ func test_the_comparison_says_what_the_weapon_changes_and_what_is_lost() -> void
 	assert_int(ItemText.verdict(plain, rare)).is_not_equal(ItemText.Verdict.BETTER)
 
 
+func test_a_rare_skill_keeps_every_number_of_its_own_one_but_what_it_changes() -> void:
+	for id: String in CLASSES:
+		var variant := _rare(id).skill
+		var own := AbilityBook.find(variant.command_name())
+
+		for property: String in _numbers(own):
+			if property not in CHANGED:
+				assert_that(variant.get(property)).is_equal(own.get(property))
+		var attack: AttackStats = variant.get("attack")
+		for property: String in _numbers(own.get("attack")):
+			assert_that(attack.get(property)).is_equal(own.get("attack").get(property))
+
+
 func test_the_words_are_in_both_languages() -> void:
 	for id: String in CLASSES:
 		var rare := _rare(id)
@@ -93,6 +108,16 @@ func _hero(id: String) -> SimActor:
 	var simulation := Simulation.new(1, Rect2(0, 0, 4, 4))
 	var stats := HeroClasses.named(id).armed_stats()
 	return simulation.actor(simulation.add_actor(stats, Vector2.ONE))
+
+
+## The names of the values that a file of `data` holds.
+func _numbers(data: Resource) -> Array:
+	var stored := data.get_property_list().filter(
+		func(each: Dictionary) -> bool:
+			var own: bool = each["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE
+			return own and each["usage"] & PROPERTY_USAGE_STORAGE
+	)
+	return stored.map(func(each: Dictionary) -> String: return each["name"])
 
 
 func _green(text: String) -> String:
