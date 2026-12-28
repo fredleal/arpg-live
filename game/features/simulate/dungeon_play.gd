@@ -92,9 +92,7 @@ func _result(
 ## Plays one floor and returns the broken rule, or nothing.
 func _play_floor(simulation: Simulation, floor_number: int) -> Dictionary:
 	if _careful:
-		_player = WalkingRobot.new(HABITS) if _walks else CarefulRobot.new(HABITS)
-		if not _walks and _class != null and _class.id() == "mage":
-			_player = MageRobot.new(HABITS)
+		_player = _careful_player()
 		_robot = _player.commands
 	elif ArcherRobot.plays(simulation.actor(DungeonRobot.HERO)):
 		_robot = ArcherRobot.commands
@@ -109,6 +107,17 @@ func _play_floor(simulation: Simulation, floor_number: int) -> Dictionary:
 		var about := {"seed": _seed, "floor": floor_number}
 		failure.merge(about.merged({"tick": simulation.tick_count, "hash": state}))
 	return failure
+
+
+func _careful_player() -> CarefulRobot:
+	if _walks:
+		return WalkingRobot.new(HABITS)
+	match _class.id() if _class != null else "":
+		"mage":
+			return MageRobot.new(HABITS)
+		"archer":
+			return CarefulArcher.new(HABITS)
+	return CarefulRobot.new(HABITS)
 
 
 func _simulation(descent: Descent, brought: Array[Item]) -> Simulation:
