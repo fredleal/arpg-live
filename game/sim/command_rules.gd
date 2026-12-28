@@ -116,7 +116,7 @@ static func _why_no_use(simulation: Simulation, subject: SimActor, command: SimC
 		return LOCKED
 	if ability.strikes() and ElementRules.is_blind(simulation, subject):
 		return BLIND
-	return ability.why_ignored(simulation, subject, command)
+	return Item.skill_of(subject, ability).why_ignored(simulation, subject, command)
 
 
 static func _why_no_drink(drinker: SimActor) -> String:

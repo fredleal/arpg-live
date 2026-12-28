@@ -4,6 +4,17 @@ extends RefCounted
 
 const FOLDERS: Array[String] = ["res://features/abilities", "res://tests/abilities"]
 
+## The skills that a rare weapon puts in the place of another of the same command.
+const VARIANTS := "res://features/loot/skills"
+
+
+## Null for a name that no file of `VARIANTS` has.
+static func variant(name: String) -> CommandAbility:
+	var file := name + ".tres"
+	if file not in ResourceLoader.list_directory(VARIANTS):
+		return null
+	return load(VARIANTS.path_join(file)) as CommandAbility
+
 
 ## Null for a name that no file of the folders has.
 static func find(name: String) -> CommandAbility:

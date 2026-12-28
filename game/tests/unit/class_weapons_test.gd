@@ -8,11 +8,11 @@ const ENEMY_DROPS: DropTable = preload("res://features/loot/enemy_drops.tres")
 const CHEST_DROPS: DropTable = preload("res://features/chest/chest_drops.tres")
 
 
-func test_each_class_has_two_weapons_of_numbers_and_one_that_changes_the_attack() -> void:
+func test_each_class_has_two_of_numbers_one_that_changes_the_attack_and_a_rare_one() -> void:
 	for id: String in CLASSES:
 		var all := ClassLoot.of(id).all()
 
-		assert_int(all.size()).is_equal(3)
+		assert_int(all.size()).is_equal(4)
 		var changing := all.filter(func(each: Item) -> bool: return each.attack != null)
 		assert_int(changing.size()).is_equal(1)
 		for weapon: Item in all:

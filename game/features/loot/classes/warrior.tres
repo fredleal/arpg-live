@@ -5,8 +5,9 @@
 [ext_resource type="Resource" path="res://features/loot/rusty_sword.tres" id="rusty_sword"]
 [ext_resource type="Resource" path="res://features/loot/weapons/crescent_axe.tres" id="crescent_axe"]
 [ext_resource type="Resource" path="res://features/chest/keen_blade.tres" id="keen_blade"]
+[ext_resource type="Resource" path="res://features/loot/weapons/jailer_cleaver.tres" id="jailer_cleaver"]
 
 [resource]
 script = ExtResource("script")
 found = Array[ExtResource("item")]([ExtResource("rusty_sword"), ExtResource("crescent_axe")])
-chest = Array[ExtResource("item")]([ExtResource("keen_blade"), ExtResource("crescent_axe")])
+chest = Array[ExtResource("item")]([ExtResource("keen_blade"), ExtResource("crescent_axe"), ExtResource("jailer_cleaver")])

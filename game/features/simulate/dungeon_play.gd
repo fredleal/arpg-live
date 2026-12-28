@@ -18,6 +18,8 @@ var rules: DungeonRules = RULES
 var floors: RunFloors = DungeonDescent.FLOORS
 ## Whether the rules are checked after every tick and the run replayed. That costs most of the time.
 var checked := true
+## What the hero wears from the start.
+var brought: Array[Item] = []
 
 var _seed: int
 var _class: HeroClass
@@ -58,16 +60,16 @@ static func walking(seed_value: int, hero_class: HeroClass = null) -> DungeonPla
 func play() -> Dictionary:
 	var descent := Descent.new(_seed, rules, floors)
 	var hashes := ""
-	var brought: Array[Item] = []
+	var worn := brought
 	while true:
-		var simulation := _simulation(descent, brought)
+		var simulation := _simulation(descent, worn)
 		var failure := _play_floor(simulation, descent.floor_number)
 		hashes += StateHash.of(simulation)
 		var hero := simulation.actor(DungeonRobot.HERO)
 		if not failure.is_empty() or not descent.leads_down(simulation, DungeonRobot.HERO):
 			var outcome := Outcome.of(simulation, DungeonRobot.HERO)
 			return _result(hero, outcome, descent.floor_number, hashes, failure)
-		brought = descent.go_down(simulation, DungeonRobot.HERO)
+		worn = descent.go_down(simulation, DungeonRobot.HERO)
 		_tally.next_floor()
 	return {}
 
@@ -111,11 +113,11 @@ func _play_floor(simulation: Simulation, floor_number: int) -> Dictionary:
 	return failure
 
 
-func _simulation(descent: Descent, brought: Array[Item]) -> Simulation:
+func _simulation(descent: Descent, worn: Array[Item]) -> Simulation:
 	var dungeon := descent.dungeon()
 	var simulation := Simulation.new(_seed, DungeonRun.bounds_of(dungeon))
 	var hero_id := DungeonRun.fill(simulation, dungeon, descent.rules(), _class)
-	descent.enter(simulation, hero_id, brought)
+	descent.enter(simulation, hero_id, worn)
 	return simulation
 
 

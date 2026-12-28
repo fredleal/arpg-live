@@ -28,11 +28,15 @@ static func color(item: Item) -> Color:
 
 ## Not static, like the others that write words: `tr` needs an object.
 func adds(item: Item) -> String:
-	var text := _list(_numbers(item))
+	var parts := PackedStringArray()
+	var numbers := _list(_numbers(item))
+	if not numbers.is_empty():
+		parts.append(numbers)
 	if item.attack != null:
-		var changes := tr("CHANGES_ATTACK")
-		return changes if text.is_empty() else "%s, %s" % [text, changes]
-	return tr("NO_BONUS") if text.is_empty() else text
+		parts.append(tr("CHANGES_ATTACK"))
+	if item.skill != null:
+		parts.append(_change(item))
+	return tr("NO_BONUS") if parts.is_empty() else ", ".join(parts)
 
 
 ## `worn` is null when nothing of that kind is worn. `base` is the basic attack of who would wear
@@ -41,6 +45,8 @@ static func verdict(found: Item, worn: Item, base: AttackStats = null) -> Verdic
 	var changes := _changes(found, worn, base)
 	var more := changes.any(func(change: float) -> bool: return change > 0.0)
 	var less := changes.any(func(change: float) -> bool: return change < 0.0)
+	more = more or _has_new_skill(found, worn)
+	less = less or _has_new_skill(worn, found)
 	if more:
 		return Verdict.MIXED if less else Verdict.BETTER
 	return Verdict.WORSE if less else Verdict.SAME
@@ -57,7 +63,21 @@ func comparison(found: Item, worn: Item, base: AttackStats = null) -> String:
 		if not is_zero_approx(changes[index]):
 			var color := BETTER_COLOR if changes[index] > 0.0 else WORSE_COLOR
 			parts.append(colored(_part(index, changes[index]), color))
+	if _has_new_skill(found, worn):
+		parts.append(colored("+ " + _change(found), BETTER_COLOR))
+	if _has_new_skill(worn, found):
+		parts.append(colored("- " + _change(worn), WORSE_COLOR))
 	return word if parts.is_empty() else "%s: %s" % [word, ", ".join(parts)]
+
+
+## Whether `item` changes a skill in a way that `other` does not.
+static func _has_new_skill(item: Item, other: Item) -> bool:
+	return item != null and item.skill != null and (other == null or other.skill != item.skill)
+
+
+## The line that says what the skill of a weapon does differently.
+func _change(item: Item) -> String:
+	return tr("CHANGES_" + item.skill_name().to_upper())
 
 
 static func colored(text: String, color: Color) -> String:
