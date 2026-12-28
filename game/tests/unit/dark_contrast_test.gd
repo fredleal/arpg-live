@@ -49,12 +49,10 @@ func test_the_lanes_of_arrows_have_edges_that_stand_out() -> void:
 	var body: Node = auto_free(load("res://features/archer/archer.tscn").instantiate())
 	add_child(body)
 	var warning: VolleyWarning = body.find_child("VolleyWarning")
-	var lane: MeshInstance3D = warning.add_lane()
 
-	var edges := _edges(lane)
-	assert_array(edges).is_not_empty()
-	for edge: MeshInstance3D in edges:
-		_check_in_every_look(_albedo(edge), "arrow lane")
+	var edges := _edges(warning)
+	assert_array(edges).has_size(1)
+	_check_in_every_look(_albedo(edges[0]), "arrow lane")
 
 
 func test_items_doors_and_arrows_stand_out_from_the_floor() -> void:
@@ -114,7 +112,7 @@ func _edges(area: Node) -> Array[Node]:
 	)
 
 
-func _albedo(mesh: MeshInstance3D) -> Color:
+func _albedo(mesh: GeometryInstance3D) -> Color:
 	var material := mesh.material_override as StandardMaterial3D
 	assert_int(material.shading_mode).is_equal(BaseMaterial3D.SHADING_MODE_UNSHADED)
 	assert_int(material.transparency).is_equal(BaseMaterial3D.TRANSPARENCY_DISABLED)

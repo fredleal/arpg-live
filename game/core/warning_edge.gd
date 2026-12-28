@@ -31,6 +31,32 @@ static func along(lane: MeshInstance3D, color: Color) -> void:
 		_add(lane, strip, material, way * side)
 
 
+## The sides of many lanes in one mesh: one draw, however many lanes there are. `lay` places them.
+static func of_many(color: Color) -> MultiMeshInstance3D:
+	var strip := BoxMesh.new()
+	strip.size = Vector3(WIDTH, HEIGHT, 1)
+	var many := MultiMesh.new()
+	many.transform_format = MultiMesh.TRANSFORM_3D
+	many.mesh = strip
+	var edges := MultiMeshInstance3D.new()
+	edges.name = "Edge"
+	edges.multimesh = many
+	edges.material_override = _paint(color)
+	return edges
+
+
+## Along both long sides of the shown lanes, `across` meters wide. They share a parent with `edges`.
+static func lay(edges: MultiMeshInstance3D, lanes: Array[MeshInstance3D], across: float) -> void:
+	var places: Array[Transform3D] = []
+	for lane: MeshInstance3D in lanes:
+		if lane.visible:
+			for way: int in [-1, 1]:
+				places.append(lane.transform.translated_local(Vector3(way * across / 2, 0, 0)))
+	edges.multimesh.instance_count = places.size()
+	for index in places.size():
+		edges.multimesh.set_instance_transform(index, places[index])
+
+
 ## The color of the mesh of a warning.
 static func color_of(warning: MeshInstance3D) -> Color:
 	return (warning.mesh.surface_get_material(0) as StandardMaterial3D).albedo_color
