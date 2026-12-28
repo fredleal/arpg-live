@@ -34,6 +34,7 @@ func test_no_blow_takes_more_than_four_fifths_of_a_hero() -> void:
 	for floor_number in range(1, 4):
 		var rules := FLOORS.rules(RULES, floor_number)
 		var kinds: Array[ActorStats] = [rules.enemy, rules.healer, rules.boss, rules.mix.crowd]
+		kinds.append(rules.elite)
 		kinds.append_array(rules.more_enemies)
 		for each: ActorStats in kinds:
 			var hardest := 0 if each == null else each.attack.damage
