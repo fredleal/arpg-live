@@ -10,6 +10,8 @@ static func lines(simulation: Simulation) -> String:
 	for each: SimActor in simulation.actors():
 		if not each.health.is_dead():
 			found += _element_lines(each, simulation.tick_count) + _steady_line(simulation, each)
+		if not each.health.is_dead() and simulation.tick_count < each.elements.stun_free_at:
+			found += "steadfast %d %d\n" % [each.id, each.elements.stun_free_at]
 	return found
 
 

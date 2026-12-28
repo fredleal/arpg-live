@@ -1,4 +1,4 @@
-# 0063: Skills can leave zones on the floor
+# 0065: Skills can leave zones on the floor
 
 Status: Accepted
 Date: 2026-12-27

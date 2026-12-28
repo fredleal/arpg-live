@@ -65,10 +65,7 @@ static func _advance(simulation: Simulation, arrow: Arrow) -> bool:
 	var struck := _first_in_way(simulation, arrow, next)
 	var bursts := arrow.attack.burst_radius > 0.0
 	if struck != null:
-		if bursts:
-			SpellRules.burst(simulation, arrow, struck.position)
-		else:
-			StrikeRules.damage(simulation, simulation.actor(arrow.shooter), struck, arrow.attack)
+		_stop_at(simulation, arrow, struck)
 		return false
 	var walled := not simulation.sees(arrow.position, next)
 	var outside := next != next.clamp(simulation.bounds.position, simulation.bounds.end)
@@ -78,6 +75,17 @@ static func _advance(simulation: Simulation, arrow: Arrow) -> bool:
 		SpellRules.burst(simulation, arrow, arrow.position if walled or outside else next)
 	arrow.position = next
 	return flies
+
+
+## A parried one is stopped there: it hurts nobody and does not burst.
+static func _stop_at(simulation: Simulation, arrow: Arrow, struck: SimActor) -> void:
+	var back := arrow.position.direction_to(arrow.end)
+	if GuardRules.blocks(simulation, struck, struck.position - back):
+		return
+	if arrow.attack.burst_radius > 0.0:
+		SpellRules.burst(simulation, arrow, struck.position)
+	else:
+		StrikeRules.deal(simulation, simulation.actor(arrow.shooter), struck, arrow.attack)
 
 
 ## The first actor that this step of the arrow touches, with no wall between, or null.

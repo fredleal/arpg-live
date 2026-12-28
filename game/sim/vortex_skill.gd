@@ -1,6 +1,6 @@
 class_name VortexSkill
 extends AreaSkill
-## Pulls whoever is around a place to its centre (ADR 0063). It does no damage.
+## Pulls whoever is around a place to its centre (ADR 0065). It does no damage.
 
 ## Ticks the pull lasts.
 @export var pull_ticks: int

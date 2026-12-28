@@ -5,30 +5,15 @@ extends Node
 ## A sound began. Nothing begins while the sound is off.
 signal started(kind: SoundMaker.Kind)
 
-const KIND_OF: Dictionary[SimEvent.Kind, SoundMaker.Kind] = {
-	SimEvent.Kind.HIT: SoundMaker.Kind.HIT,
-	SimEvent.Kind.PREPARE: SoundMaker.Kind.PREPARE,
-	SimEvent.Kind.DEATH: SoundMaker.Kind.DEATH,
-	SimEvent.Kind.HEAL: SoundMaker.Kind.HEAL,
-	SimEvent.Kind.HEAVY_RAISE: SoundMaker.Kind.HEAVY_RAISE,
-	SimEvent.Kind.HEAVY_READY: SoundMaker.Kind.HEAVY_READY,
-}
-## These and the spells use the player of the heal: they never add up with it nor hide a warning.
-const ON_THE_HEAL_VOICE: Array = (
-	[SoundMaker.Kind.HEAVY_RAISE, SoundMaker.Kind.HEAVY_READY] + SoundMaker.SPELLS
+const KIND_OF := SoundMaker.OF_EVENT
+## These use the player of the heal, so that they never add up with it nor cut off a warning.
+const ON_THE_HEAL_VOICE := SoundMaker.OF_THE_HERO
+## The hit on a group, the reactions and two skills use the voice of the hit, and are heard instead
+## of the hits.
+const ON_THE_HIT_VOICE: Array = (
+	SoundMaker.OF_REACTION
+	+ [SoundMaker.Kind.GROUP, SoundMaker.Kind.CRUSH, SoundMaker.Kind.PARRY, SoundMaker.Kind.QUAKE]
 )
-
-## The hit on a group has these, and like the reactions is heard instead of the hits.
-const ON_THE_HIT_VOICE: Array[SoundMaker.Kind] = [
-	SoundMaker.Kind.FREEZE,
-	SoundMaker.Kind.JUMP,
-	SoundMaker.Kind.STEAM,
-	SoundMaker.Kind.STUNNED,
-	SoundMaker.Kind.EXPLODE,
-	SoundMaker.Kind.BURN,
-	SoundMaker.Kind.GROUP,
-	SoundMaker.Kind.CRUSH
-]
 ## Many equal sounds of one tick are one: one of them this many decibels under full, and each more
 ## this many louder, up to full.
 const ALONE_DB := -3.0
@@ -131,6 +116,9 @@ static func kinds_of(events: Array[SimEvent]) -> Dictionary[SoundMaker.Kind, int
 			kinds[SoundMaker.SPELLS[event.target]] = 0
 		elif event.kind == SimEvent.Kind.REACTION and reaction == null:
 			reaction = event.reaction
+	# An earthquake is heard instead of its hits.
+	if kinds.has(SoundMaker.Kind.QUAKE):
+		kinds.erase(SoundMaker.Kind.HIT)
 	if reaction != null:
 		kinds.erase(SoundMaker.Kind.HIT)
 		kinds[SoundMaker.OF_REACTION[reaction.effect]] = 0

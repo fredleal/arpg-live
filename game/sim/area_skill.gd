@@ -1,7 +1,7 @@
 class_name AreaSkill
 extends CommandAbility
 ## A skill that is aimed at a place or a way, and waits on its cooldown, or with `kills` fills with
-## defeated enemies (ADR 0063). Without an aim it goes to the best group.
+## defeated enemies (ADR 0065). Without an aim it goes to the best group.
 
 ## Its name in commands and in data.
 @export var title: String
@@ -22,6 +22,10 @@ func strikes() -> bool:
 
 func kills_to_fill() -> int:
 	return kills
+
+
+func aim_reach(user: SimActor) -> float:
+	return user.reach(attack)
 
 
 func full_wait(user: SimActor) -> int:

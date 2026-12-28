@@ -10,6 +10,13 @@ static func follow(simulation: Simulation, walker: SimActor) -> void:
 		walker.order = SimActor.Order.NONE
 
 
+## Goes on with a move order while it does something else that allows it, such as a spin.
+static func keep_on(simulation: Simulation, walker: SimActor) -> void:
+	if walker.order == SimActor.Order.MOVE:
+		follow(simulation, walker)
+		walker.stay_in_room()
+
+
 static func step(simulation: Simulation, walker: SimActor, to: Vector2) -> void:
 	var pace := StrideRules.pace(simulation, walker) * ZoneRules.pace(simulation, walker)
 	var distance := walker.speed() * pace / Simulation.TICKS_PER_SECOND

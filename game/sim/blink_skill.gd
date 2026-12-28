@@ -18,6 +18,14 @@ func strikes() -> bool:
 	return false
 
 
+func goes_a_way() -> bool:
+	return true
+
+
+func aim_reach(_user: SimActor) -> float:
+	return distance
+
+
 ## Where it is aimed: only the direction counts, so a wall in between is no reason to refuse.
 func place(simulation: Simulation, user: SimActor, command: SimCommand) -> Vector2:
 	if command.aimed:

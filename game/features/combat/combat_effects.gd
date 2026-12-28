@@ -19,6 +19,8 @@ var signs := ElementSigns.new()
 var bursts := ReactionBursts.new()
 var magic := MagicView.new()
 var heavy := HeavyView.new()
+var skills := SkillLooks.new()
+var warrior := WarriorView.new()
 var mage := MageView.new()
 
 var _world: World
@@ -36,6 +38,8 @@ func _ready() -> void:
 	add_child(arcs)
 	add_child(magic)
 	add_child(heavy)
+	add_child(skills)
+	add_child(warrior)
 	add_child(mage)
 
 
@@ -54,6 +58,10 @@ func follow(world: World) -> void:
 	bursts.follow(world)
 	magic.world = world
 	heavy.world = world
+	skills.world = world
+	_world.ticked.connect(skills.show_events)
+	warrior.world = world
+	_world.ticked.connect(warrior.show_events)
 	mage.world = world
 	_world.ticked.connect(mage.show_events)
 	_world.ticked.connect(heavy.show_events)
@@ -112,4 +120,6 @@ func _forget_old_run() -> void:
 		arcs.clear()
 		magic.clear()
 		heavy.clear()
+		skills.clear()
+		warrior.clear()
 		mage.clear()

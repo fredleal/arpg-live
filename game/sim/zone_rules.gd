@@ -1,7 +1,7 @@
 class_name ZoneRules
 extends RefCounted
 ## What lies on the floor after a skill: burning ground, ice, a vortex and a falling meteor. Also
-## the slow that ice leaves on an actor (ADR 0063). Walls hide from a zone as they do from a blow.
+## the slow that ice leaves on an actor (ADR 0065). Walls hide from a zone as they do from a blow.
 
 
 ## A new zone that acts from the next tick on, for `ticks`.

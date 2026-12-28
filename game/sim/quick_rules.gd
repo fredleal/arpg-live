@@ -57,13 +57,18 @@ static func in_line(offset: Vector2, way: Vector2, width: float) -> bool:
 	return offset.dot(way) >= 0.0 and absf(offset.cross(way)) <= width / 2.0
 
 
-## Straight away from the striker. A boss stays where it is, and so does one that dashes, and a
-## charger that aims or runs: its lane was checked for walls from where it stands.
+## A boss stays where it is, and so does one that dashes, and a charger that aims or runs: its lane
+## was checked for walls from where it stands.
+static func is_held_fast(simulation: Simulation, target: SimActor) -> bool:
+	var held := target.stats.volley != null or ChargerRules.keeps_its_lane(target)
+	return held or target.is_dashing(simulation.tick_count)
+
+
+## Straight away from the striker, unless it is held fast.
 static func push_away(
 	simulation: Simulation, striker: SimActor, target: SimActor, meters: float
 ) -> void:
-	var held_fast := target.stats.volley != null or ChargerRules.keeps_its_lane(target)
-	if held_fast or target.health.is_dead() or target.is_dashing(simulation.tick_count):
+	if target.health.is_dead() or is_held_fast(simulation, target):
 		return
 	var way := ArrowRules.toward(striker.position, target.position)
 	var at := target.position
@@ -72,3 +77,11 @@ static func push_away(
 	target.position = PlaceRules.place(simulation, target, at)
 	target.stay_in_room()
 	target.route.clear()
+
+
+## Pushes only the weak: those with no more full health than `used` can push.
+static func push_weak(
+	simulation: Simulation, striker: SimActor, target: SimActor, used: AttackStats
+) -> void:
+	if used.push > 0.0 and target.stats.max_health <= used.push_health:
+		push_away(simulation, striker, target, used.push)

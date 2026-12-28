@@ -28,11 +28,20 @@ static func aimed_point(
 ## The place of the enemy within reach of `used` that has the most enemies within its burst
 ## radius. Of equal ones the nearest. `Vector2.INF` when no enemy is in reach.
 static func best_point(simulation: Simulation, striker: SimActor, used: AttackStats) -> Vector2:
+	var from := striker.position
+	var foes := BlowRules.enemies_near(simulation, striker, from, striker.reach(used))
+	return best_of(simulation, striker, foes, used.burst_radius)
+
+
+## The same among `foes`, with a group of `radius` around each.
+static func best_of(
+	simulation: Simulation, striker: SimActor, foes: Array[SimActor], radius: float
+) -> Vector2:
 	var best := Vector2.INF
 	var most := 0
 	var from := striker.position
-	for each: SimActor in BlowRules.enemies_near(simulation, striker, from, striker.reach(used)):
-		var count := group(simulation, striker, each.position, used).size()
+	for each: SimActor in foes:
+		var count := BlowRules.enemies_near(simulation, striker, each.position, radius).size()
 		var closer := from.distance_to(each.position) < from.distance_to(best)
 		if count > most or (count == most and closer):
 			best = each.position

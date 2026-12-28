@@ -19,6 +19,11 @@ enum Kind {
 	CRUSH,
 	HEAVY_RAISE,
 	HEAVY_READY,
+	CHAIN,
+	SPIN,
+	GUARD,
+	PARRY,
+	QUAKE,
 	VORTEX,
 	WAVE,
 	BLINK,
@@ -27,8 +32,26 @@ enum Kind {
 	BURNING,
 }
 
+## What is heard of each kind of event.
+const OF_EVENT: Dictionary[SimEvent.Kind, Kind] = {
+	SimEvent.Kind.HIT: Kind.HIT,
+	SimEvent.Kind.PREPARE: Kind.PREPARE,
+	SimEvent.Kind.DEATH: Kind.DEATH,
+	SimEvent.Kind.HEAL: Kind.HEAL,
+	SimEvent.Kind.HEAVY_RAISE: Kind.HEAVY_RAISE,
+	SimEvent.Kind.HEAVY_READY: Kind.HEAVY_READY,
+	SimEvent.Kind.CHAIN: Kind.CHAIN,
+	SimEvent.Kind.SPIN: Kind.SPIN,
+	SimEvent.Kind.GUARD: Kind.GUARD,
+	SimEvent.Kind.PARRY: Kind.PARRY,
+	SimEvent.Kind.QUAKE: Kind.QUAKE,
+}
 ## The sounds of the spells, in the order of `SimEvent.Spell`.
 const SPELLS: Array = [Kind.VORTEX, Kind.WAVE, Kind.BLINK, Kind.METEOR, Kind.IMPACT, Kind.BURNING]
+## The charged attack and the skills of the hero.
+const OF_THE_HERO: Array = (
+	[Kind.HEAVY_RAISE, Kind.HEAVY_READY, Kind.CHAIN, Kind.SPIN, Kind.GUARD] + SPELLS
+)
 
 ## By `Reaction.Effect`.
 const OF_REACTION: Array[Kind] = [
@@ -42,8 +65,8 @@ const OF_REACTION: Array[Kind] = [
 
 ## The loudest a sample of each kind gets, of full volume. A fight plays at most one of each, and
 ## it is won or lost, the exit opens instead of a death, and the reactions and hits on a group
-## share the player of the hit, so that one of them is heard instead of it. The charged attack of
-## the hero shares the player of the heal. So together they never pass full volume.
+## share the player of the hit, so that one of them is heard instead of it. The charged attack and
+## the skills of the hero share the player of the heal. So together they never pass full volume.
 const PEAKS: Dictionary[Kind, float] = {
 	Kind.HIT: 0.25,
 	Kind.PREPARE: 0.15,
@@ -62,6 +85,11 @@ const PEAKS: Dictionary[Kind, float] = {
 	Kind.CRUSH: 0.25,
 	Kind.HEAVY_RAISE: 0.08,
 	Kind.HEAVY_READY: 0.09,
+	Kind.CHAIN: 0.09,
+	Kind.SPIN: 0.09,
+	Kind.GUARD: 0.09,
+	Kind.PARRY: 0.25,
+	Kind.QUAKE: 0.25,
 	Kind.VORTEX: 0.09,
 	Kind.WAVE: 0.09,
 	Kind.BLINK: 0.09,
@@ -87,6 +115,9 @@ const NOTES: Dictionary[Kind, Array] = {
 	# A low tone that rises for as long as it is held up, and two bright notes when it is ready.
 	Kind.HEAVY_RAISE: [[110.0, 330.0, 0.6, 0.15]],
 	Kind.HEAVY_READY: [[988.0, 988.0, 0.07, 0.0], [1319.0, 1319.0, 0.2, 0.0]],
+	# Links that clink as they fly out and are pulled back, and a whoosh for each hit of the spin.
+	Kind.CHAIN: [[900.0, 500.0, 0.05, 0.5], [700.0, 1100.0, 0.05, 0.5], [500.0, 200.0, 0.14, 0.6]],
+	Kind.SPIN: [[200.0, 480.0, 0.16, 0.75]],
 	Kind.GROUP: [[130.0, 45.0, 0.16, 0.5]],
 	Kind.CRUSH: [[95.0, 30.0, 0.26, 0.5]],
 	Kind.PREPARE: [[220.0, 660.0, 0.3, 0.0]],
@@ -101,6 +132,10 @@ const NOTES: Dictionary[Kind, Array] = {
 	Kind.STEAM: [[900.0, 400.0, 0.5, 0.95]],
 	Kind.STUNNED: [[440.0, 330.0, 0.1, 0.0], [440.0, 330.0, 0.1, 0.0], [440.0, 220.0, 0.2, 0.0]],
 	Kind.EXPLODE: [[140.0, 35.0, 0.5, 0.7]],
+	# A short swish of the blade, a ring of steel and a long rumble.
+	Kind.GUARD: [[500.0, 900.0, 0.12, 0.35]],
+	Kind.PARRY: [[1960.0, 1960.0, 0.04, 0.4], [1480.0, 1400.0, 0.35, 0.05]],
+	Kind.QUAKE: [[70.0, 40.0, 0.2, 0.8], [55.0, 25.0, 0.6, 0.6]],
 	Kind.BURN: [[120.0, 240.0, 0.1, 0.8], [200.0, 90.0, 0.08, 0.6], [150.0, 320.0, 0.25, 0.8]],
 }
 

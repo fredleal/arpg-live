@@ -2,7 +2,7 @@ class_name HeavyRules
 extends RefCounted
 ## A charged attack (ADR 0060): the actor holds its weapon up and walks slowly. Let go after
 ## `hold_ticks`, it hits everybody in a line in front of it and pushes the weak ones, or with a
-## `burst_radius` it shoots a bolt that bursts (ADR 0063). Let go sooner,
+## `burst_radius` it shoots a bolt that bursts (ADR 0065). Let go sooner,
 ## nothing happens here, and the attack order that the device gives next makes the normal one.
 
 ## Ticks of a press that is only a tap: it is not yet seen or heard as a charge.
@@ -22,9 +22,7 @@ static func hold(simulation: Simulation, holder: SimActor) -> void:
 		simulation.events.append(SimEvent.new(SimEvent.Kind.HEAVY_RAISE, holder.id))
 	if held == holder.stats.heavy.hold_ticks:
 		simulation.events.append(SimEvent.new(SimEvent.Kind.HEAVY_READY, holder.id))
-	if holder.order == SimActor.Order.MOVE:
-		Walking.follow(simulation, holder)
-		holder.stay_in_room()
+	Walking.keep_on(simulation, holder)
 
 
 ## How far a held charge has come at `tick`, from 0 to 1, as it is drawn: a tap does not show yet.
@@ -92,5 +90,4 @@ static func _strike(simulation: Simulation, holder: SimActor, way: Vector2) -> v
 		if not target.is_dashing(simulation.tick_count):
 			StrikeRules.damage(simulation, holder, target, used)
 	for target: SimActor in targets:
-		if used.push > 0.0 and target.stats.max_health <= used.push_health:
-			QuickRules.push_away(simulation, holder, target, used.push)
+		QuickRules.push_weak(simulation, holder, target, used)

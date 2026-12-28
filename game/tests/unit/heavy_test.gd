@@ -75,15 +75,15 @@ func test_the_robot_raises_it_for_two_in_a_line_and_lets_go_when_ready() -> void
 	assert_bool(last[0].aimed).is_true()
 
 
-func test_a_tap_of_the_key_makes_the_normal_attack() -> void:
+func test_a_tap_of_the_button_makes_the_normal_attack() -> void:
 	var runner := scene_runner(SCENE)
 	var world: World = runner.scene().get_node("World")
 	var hero := world.simulation.actor(1)
 	await get_tree().process_frame
 	_ready_again(world, hero)
 
-	DeviceInput.key(KEY_SPACE, true)
-	DeviceInput.key(KEY_SPACE, false)
+	DeviceInput.pad(JOY_BUTTON_X, true)
+	DeviceInput.pad(JOY_BUTTON_X, false)
 	world.step()
 
 	assert_int(hero.held_since).is_equal(0)
@@ -91,7 +91,7 @@ func test_a_tap_of_the_key_makes_the_normal_attack() -> void:
 	assert_int(hero.order).is_equal(SimActor.Order.ATTACK)
 
 
-func test_a_key_held_long_enough_makes_the_charged_attack() -> void:
+func test_a_button_held_long_enough_makes_the_charged_attack() -> void:
 	var runner := scene_runner(SCENE)
 	var world: World = runner.scene().get_node("World")
 	var effects: CombatEffects = runner.scene().get_node("CombatEffects")
@@ -99,14 +99,14 @@ func test_a_key_held_long_enough_makes_the_charged_attack() -> void:
 	await get_tree().process_frame
 	_ready_again(world, hero)
 
-	DeviceInput.key(KEY_SPACE, true)
+	DeviceInput.pad(JOY_BUTTON_X, true)
 	for tick in hero.stats.heavy.hold_ticks + 2:
 		world.step()
 	effects.heavy.refresh()
 	var shown := effects.heavy.get_children().filter(
 		func(each: Node3D) -> bool: return each.visible
 	)
-	DeviceInput.key(KEY_SPACE, false)
+	DeviceInput.pad(JOY_BUTTON_X, false)
 	world.step()
 
 	assert_int(shown.size()).is_equal(3)
@@ -121,11 +121,11 @@ func test_only_the_input_that_raised_it_lets_it_go() -> void:
 	await get_tree().process_frame
 	_ready_again(world, hero)
 
-	DeviceInput.key(KEY_SPACE, true)
+	DeviceInput.pad(JOY_BUTTON_X, true)
 	PointerInput.click(viewport, Vector2(8, viewport.get_visible_rect().size.y - 8))
 	world.step()
 	var held := hero.held_since
-	DeviceInput.key(KEY_SPACE, false)
+	DeviceInput.pad(JOY_BUTTON_X, false)
 	world.step()
 
 	assert_int(held).is_greater(0)

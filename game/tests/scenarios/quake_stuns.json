@@ -1,0 +1,76 @@
+{
+ "name": "A heavy one that the earthquake stuns stands still for a second",
+ "seed": 1,
+ "bounds": [
+  -10,
+  -10,
+  20,
+  20
+ ],
+ "ticks": 62,
+ "actors": [
+  {
+   "position": [
+    0,
+    0
+   ],
+   "speed": 0,
+   "max_health": 100,
+   "detection": 0,
+   "side": 1,
+   "attack": {
+    "damage": 1,
+    "reach": 1.5,
+    "cooldown_ticks": 600
+   },
+   "skills": [
+    "test_one",
+    "test_two",
+    "parry",
+    "earthquake"
+   ],
+   "filled": 25
+  },
+  {
+   "position": [
+    4,
+    0
+   ],
+   "speed": 6,
+   "max_health": 200,
+   "detection": 20,
+   "side": 2,
+   "attack": {
+    "damage": 0,
+    "reach": 1,
+    "cooldown_ticks": 60
+   },
+   "hunts": 1
+  }
+ ],
+ "commands": [
+  {
+   "tick": 1,
+   "actor": 1,
+   "skill": 4
+  }
+ ],
+ "expect": [
+  {
+   "tick": 60,
+   "actor": 2,
+   "position": [
+    4,
+    0
+   ]
+  },
+  {
+   "tick": 62,
+   "actor": 2,
+   "position": [
+    3.8,
+    0
+   ]
+  }
+ ]
+}

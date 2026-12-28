@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ParrySkill" format=3]
+
+[ext_resource type="Script" path="res://sim/parry_skill.gd" id="1_parry"]
+[ext_resource type="Script" path="res://sim/skill_stun.gd" id="2_stun"]
+
+[sub_resource type="Resource" id="stun"]
+script = ExtResource("2_stun")
+ticks = 90
+boss_ticks = 30
+boss_pause_ticks = 300
+
+[resource]
+script = ExtResource("1_parry")
+title = "parry"
+cooldown_ticks = 480
+guard_ticks = 30
+stun_reach = 3.0
+stun = SubResource("stun")
+refund_percent = 50

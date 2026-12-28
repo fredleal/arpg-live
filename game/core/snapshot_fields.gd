@@ -16,10 +16,10 @@ const SAVED: Dictionary[String, String] = {
 	(
 		"id position home room stats health order order_point order_target chosen route route_tile "
 		+ "turn prey memory seen_at invincible shield added first_tick last_attack_tick dash "
-		+ "blow_strike blow_at blow_ready quick_ready held_since heavy_ready ready_at open_skills "
-		+ "filled slowed_until slow_percent refunded_tick attack prepared aim preparing strike_tick "
-		+ "charge worn modifiers "
-		+ "elements potions potion"
+		+ "blow_strike blow_at blow_ready quick_ready held_since heavy_ready spin_start ready_at "
+		+ "open_skills filled slowed_until slow_percent "
+		+ "refunded_tick attack prepared aim preparing strike_tick charge worn modifiers "
+		+ "elements potions potion guard"
 	),
 	"Arena": "area plan stage wave next_wave_tick queue warnings arrived doors",
 	"Arrow": "shooter attack position end",
@@ -27,8 +27,12 @@ const SAVED: Dictionary[String, String] = {
 	"Chest": "id position guards drops opened",
 	"Dash": "way end ready trail",
 	"ElementState":
-	"mark mark_until frozen_until shocked_until blind_until burn burn_by burn_next " + "burn_until",
+	(
+		"mark mark_until frozen_until shocked_until blind_until stun_free_at burn burn_by "
+		+ "burn_next burn_until"
+	),
 	"FloorItem": "id item position left_behind",
+	"Guard": "skill way end spent struck",
 	"FloorMap": "origin rows base",
 	"Health": "_current _maximum _owed",
 	"Modifier": "stat amount kind",
