@@ -6,6 +6,9 @@ extends RefCounted
 
 const HERO := DungeonRobot.HERO
 
+## Whether it parries and shakes the ground. Without them only its walk avoids a hit.
+var uses_skills := true
+
 var _habits: RobotHabits
 var _eyes: RobotEyes
 var _retreat: RobotRetreat
@@ -19,8 +22,8 @@ func _init(habits: RobotHabits) -> void:
 
 ## The commands for the next tick: none while nothing has to change.
 func commands(simulation: Simulation) -> Array[SimCommand]:
-	var skills := WarriorSkills.commands(simulation) + DungeonRobot.drinks(simulation)
-	return _orders(simulation) + skills
+	var found := _orders(simulation) + DungeonRobot.drinks(simulation)
+	return found + WarriorSkills.commands(simulation) if uses_skills else found
 
 
 ## None while the order of the hero is still the right one.

@@ -16,11 +16,18 @@ func test_a_parried_hit_gives_half_of_the_wait_back_once() -> void:
 	assert_int(simulation.actor(1).health.current).is_equal(100)
 
 
-func test_the_guard_of_a_dead_or_late_actor_stops_nothing() -> void:
+func test_a_guard_stops_hits_until_its_last_tick_and_no_longer() -> void:
 	var simulation := _fight()
+	simulation.step([SimCommand.skill_at(1, PARRY, Vector2.RIGHT)])
+	var last := simulation.actor(1).guard.end
 
+	while simulation.tick_count < last:
+		simulation.step()
 	StrikeRules.damage(simulation, simulation.actor(2), simulation.actor(1), _hit())
+	assert_int(simulation.actor(1).health.current).is_equal(100)
 
+	simulation.step()
+	StrikeRules.damage(simulation, simulation.actor(2), simulation.actor(1), _hit())
 	assert_int(simulation.actor(1).health.current).is_equal(90)
 
 
@@ -77,6 +84,7 @@ func test_the_parry_faces_who_prepares_a_hit_before_a_nearer_enemy() -> void:
 	var attacker := simulation.actor(simulation.add_actor(_foe(), Vector2(-5, 0)))
 	attacker.preparing = 1
 	attacker.strike_tick = 100
+	attacker.stats.attack.reach = 6.0
 
 	simulation.step([SimCommand.skill_at(1, PARRY)])
 
@@ -93,3 +101,26 @@ func test_the_parry_does_not_face_an_enemy_behind_a_wall() -> void:
 	simulation.step([SimCommand.skill_at(1, PARRY)])
 
 	assert_vector(simulation.actor(1).guard.way).is_equal(Vector2.RIGHT)
+
+
+## The archer is far on the left and an enemy near on the right.
+func test_the_parry_faces_an_arrow_in_the_air() -> void:
+	var simulation := _fight()
+	var archer := simulation.add_actor(_foe(), Vector2(-9, 0))
+	var shot := _hit()
+	shot.arrow_speed = 13.0
+	simulation.arrows.append(Arrow.new(archer, shot, Vector2(-4, 0), Vector2(5, 0)))
+
+	simulation.step([SimCommand.skill_at(1, PARRY)])
+
+	assert_vector(simulation.actor(1).guard.way).is_equal(Vector2.LEFT)
+
+
+func test_the_parry_faces_a_charger_that_runs() -> void:
+	var simulation := _fight()
+	var charger := simulation.actor(simulation.add_actor(_foe(), Vector2(-6, 0)))
+	charger.charge = Charge.new()
+	charger.charge.phase = Charge.Phase.RUN
+	charger.charge.end = Vector2(6, 0)
+
+	assert_vector(IncomingRules.next(simulation, simulation.actor(1)).from).is_equal(Vector2(-6, 0))

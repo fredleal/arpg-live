@@ -48,12 +48,13 @@ func hash_lines(simulation: Simulation, user: SimActor) -> String:
 	return lines
 
 
-## The aim, or else the nearest enemy in sight, one that prepares a hit on the user first.
+## The aim, or else the next hit on its way (`IncomingRules`), or the nearest enemy in sight.
 static func _facing(simulation: Simulation, user: SimActor, command: SimCommand) -> Vector2:
 	if command.aimed:
 		return ArrowRules.toward(user.position, command.point)
+	var hit := IncomingRules.next(simulation, user)
+	if not hit.is_empty():
+		return ArrowRules.toward(user.position, hit.from)
 	var foes := BlowRules.enemies_near(simulation, user, user.position, INF)
-	var attackers := foes.filter(func(each: SimActor) -> bool: return each.preparing == user.id)
-	var first := foes if attackers.is_empty() else attackers
-	var found := PowerUpRules.nearest(first, user.position, [])
+	var found := PowerUpRules.nearest(foes, user.position, [])
 	return Vector2.RIGHT if found == null else ArrowRules.toward(user.position, found.position)
