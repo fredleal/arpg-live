@@ -14,11 +14,15 @@ static func broken(simulation: Simulation) -> Dictionary:
 	return {}
 
 
-## A boss gives its attack up when its living prey is not in its room (`BossRules`): takes those
-## out of `due`, which has the attacks that are prepared, by actor.
+## A stun or a freeze ends what was being prepared, and a boss gives its attack up when its living
+## prey is not in its room (`BossRules`): takes those out of `due`, which has the attacks that are
+## prepared, by actor.
 static func forget_given_up(simulation: Simulation, due: Dictionary[int, Vector3i]) -> void:
 	for id: int in due.keys():
 		var boss := simulation.actor(id)
+		if ElementRules.is_held(simulation, boss):
+			due.erase(id)
+			continue
 		if boss.prey == 0 or not boss.room.has_area():
 			continue
 		var prey := simulation.actor(boss.prey)
