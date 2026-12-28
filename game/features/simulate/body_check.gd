@@ -9,21 +9,25 @@ extends RefCounted
 static func overlapping(
 	simulation: Simulation, positions: Dictionary[int, Vector2], charges: ChargeCheck
 ) -> int:
-	var actors := simulation.actors()
-	for first in actors:
-		for second in actors:
-			if first.id >= second.id or first.health.is_dead() or second.health.is_dead():
-				continue
-			if first.stats.body_radius <= 0.0 or second.stats.body_radius <= 0.0:
+	var solid := simulation.actors().filter(
+		func(each: SimActor) -> bool:
+			return each.stats.body_radius > 0.0 and not each.health.is_dead()
+	)
+	# The tick it lands is checked: a dash does not end on a body.
+	var next_tick := simulation.tick_count + 1
+	for index in solid.size():
+		var first: SimActor = solid[index]
+		for other in range(index + 1, solid.size()):
+			var second: SimActor = solid[other]
+			var apart := first.stats.body_radius + second.stats.body_radius - BodyRules.OVERLAP
+			var now := first.position.distance_to(second.position)
+			# Nearly every pair is far apart, and there are many of them.
+			if now >= apart - Simulation.ARRIVAL_TOLERANCE:
 				continue
 			if charges.ran(first) or charges.ran(second):
 				continue
-			var tick := simulation.tick_count
-			# The tick it lands is checked: a dash does not end on a body.
-			if first.is_dashing(tick + 1) or second.is_dashing(tick + 1):
+			if first.is_dashing(next_tick) or second.is_dashing(next_tick):
 				continue
-			var apart := first.stats.body_radius + second.stats.body_radius - BodyRules.OVERLAP
-			var now := first.position.distance_to(second.position)
 			var before := positions[first.id].distance_to(positions[second.id])
 			if now < minf(apart, before) - Simulation.ARRIVAL_TOLERANCE:
 				return first.id
