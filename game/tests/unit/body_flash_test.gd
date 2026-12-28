@@ -3,7 +3,9 @@ extends GdUnitTestSuite
 
 const HERO: PackedScene = preload("res://features/hero/hero.tscn")
 const HERO_STATS: ActorStats = preload("res://features/hero/hero.tres")
-const KINDS: Array[String] = ["enemy/enemy", "brute/brute", "archer/archer", "boss/boss"]
+const KINDS: Array[String] = [
+	"enemy/enemy", "brute/brute", "archer/archer", "boss/boss", "runt/runt"
+]
 
 
 func test_every_mesh_of_every_kind_of_body_flashes_and_then_stops() -> void:

@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://sim/run_floors.gd" id="1_run"]
 [ext_resource type="Script" path="res://sim/floor_rules.gd" id="2_floor"]
 [ext_resource type="Script" path="res://sim/actor_stats.gd" id="3_stats"]
+[ext_resource type="Script" path="res://sim/room_mix.gd" id="4_mix"]
+[ext_resource type="Resource" path="res://features/runt/runt.tres" id="runt"]
 [ext_resource type="Resource" path="res://features/enemy/enemy.tres" id="enemy"]
 [ext_resource type="Resource" path="res://features/brute/brute.tres" id="brute"]
 [ext_resource type="Resource" path="res://features/archer/archer.tres" id="archer"]
@@ -10,12 +12,45 @@
 [ext_resource type="Resource" path="res://features/healer/healer.tres" id="healer"]
 [ext_resource type="Resource" path="res://features/boss/boss.tres" id="boss"]
 
+[sub_resource type="Resource" id="mix_1"]
+script = ExtResource("4_mix")
+crowd = ExtResource("runt")
+crowd_min = 6
+crowd_max = 10
+threats_min = 1
+threats_max = 2
+rest_max = 3
+opening = 3
+threat_health_percent = 550
+threat_damage_percent = 125
+
+[sub_resource type="Resource" id="mix_2"]
+script = ExtResource("4_mix")
+crowd = ExtResource("runt")
+crowd_min = 6
+crowd_max = 10
+threats_min = 1
+threats_max = 2
+rest_max = 3
+threat_health_percent = 420
+threat_damage_percent = 110
+
+[sub_resource type="Resource" id="mix_3"]
+script = ExtResource("4_mix")
+crowd = ExtResource("runt")
+crowd_min = 6
+crowd_max = 10
+threats_min = 1
+threats_max = 2
+rest_max = 3
+threat_health_percent = 370
+threat_damage_percent = 110
+
 [sub_resource type="Resource" id="floor_1"]
 script = ExtResource("2_floor")
 enemy = ExtResource("enemy")
 more_enemies = Array[ExtResource("3_stats")]([ExtResource("archer")])
-enemies_min = 1
-enemies_max = 2
+mix = SubResource("mix_1")
 health_percent = 65
 damage_percent = 65
 
@@ -24,8 +59,7 @@ script = ExtResource("2_floor")
 enemy = ExtResource("enemy")
 more_enemies = Array[ExtResource("3_stats")]([ExtResource("archer"), ExtResource("charger")])
 healer = ExtResource("healer")
-enemies_min = 1
-enemies_max = 3
+mix = SubResource("mix_2")
 health_percent = 110
 damage_percent = 160
 
@@ -35,8 +69,7 @@ enemy = ExtResource("enemy")
 more_enemies = Array[ExtResource("3_stats")]([ExtResource("brute"), ExtResource("archer"), ExtResource("charger")])
 healer = ExtResource("healer")
 boss = ExtResource("boss")
-enemies_min = 1
-enemies_max = 4
+mix = SubResource("mix_3")
 health_percent = 125
 damage_percent = 185
 

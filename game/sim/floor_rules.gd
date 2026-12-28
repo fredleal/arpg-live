@@ -8,6 +8,8 @@ extends Resource
 @export var more_enemies: Array[ActorStats] = []
 @export var healer: ActorStats
 @export var boss: ActorStats
+## Mixes the rooms in place of the two numbers below (`DungeonRules.mix`), or null.
+@export var mix: RoomMix
 ## Per room, except the one the hero starts in.
 @export var enemies_min: int
 @export var enemies_max: int
@@ -20,12 +22,13 @@ func applied_to(base: DungeonRules) -> DungeonRules:
 	var rules: DungeonRules = base.duplicate()
 	rules.enemy = _of_floor(enemy)
 	var others: Array[ActorStats] = []
-	others.assign(more_enemies.map(_of_floor))
+	others.assign(more_enemies.map(_of_threat))
 	rules.more_enemies = others
-	rules.healer = _of_floor(healer)
+	rules.healer = _of_threat(healer)
 	rules.boss = _of_floor(boss)
 	rules.enemies_min = enemies_min
 	rules.enemies_max = enemies_max
+	rules.mix = _mix_of_floor()
 	return rules
 
 
@@ -48,6 +51,25 @@ static func scaled(stats: ActorStats, health: int, damage: int) -> ActorStats:
 
 func _of_floor(stats: ActorStats) -> ActorStats:
 	return scaled(stats, health_percent, damage_percent) if stats != null else null
+
+
+## A kind that is a threat on a mixed floor, and only one more kind on any other.
+func _of_threat(stats: ActorStats) -> ActorStats:
+	if stats == null:
+		return null
+	if mix == null:
+		return _of_floor(stats)
+	var health := _percent(health_percent, mix.threat_health_percent)
+	return scaled(stats, health, _percent(damage_percent, mix.threat_damage_percent))
+
+
+## The weak kind takes only the damage of the floor: it falls to one or two hits on every floor.
+func _mix_of_floor() -> RoomMix:
+	if mix == null:
+		return null
+	var copy: RoomMix = mix.duplicate()
+	copy.crowd = scaled(mix.crowd, 100, damage_percent)
+	return copy
 
 
 ## `attack` with this much of its damage, or null without one.

@@ -126,18 +126,42 @@ static func _farthest_room(dungeon: Dungeon) -> int:
 
 static func _place_enemies(rules: DungeonRules, rng: Rng, dungeon: Dungeon) -> void:
 	dungeon.enemies.append(PackedVector2Array())
+	var roles: Dictionary[int, RoomPlan.Role] = {}
+	if rules.mix != null:
+		roles = RoomPlan.roles(rules, dungeon)
 	for index in range(1, dungeon.rooms.size()):
 		if rules.boss != null and index == dungeon.exit_room:
 			dungeon.enemies.append(PackedVector2Array([dungeon.exit + BOSS_FROM_EXIT]))
 			continue
 		var places := _hidden_places(dungeon, dungeon.rooms[index], rules.sight_in(index))
-		var group := PackedVector2Array()
-		var count := rng.range_int(rules.enemies_min, rules.enemies_max)
-		while group.size() < count and not places.is_empty():
-			var chosen := rng.range_int(0, places.size() - 1)
-			group.append(places[chosen])
-			places.remove_at(chosen)
-		dungeon.enemies.append(group)
+		var count := _count(rules, rng, dungeon, roles, index)
+		dungeon.enemies.append(_group(rng, places, count))
+
+
+## How many enemies the room gets. On a mixed floor it also notes how many of them are threats.
+static func _count(
+	rules: DungeonRules,
+	rng: Rng,
+	dungeon: Dungeon,
+	roles: Dictionary[int, RoomPlan.Role],
+	room: int
+) -> int:
+	if rules.mix == null:
+		return rng.range_int(rules.enemies_min, rules.enemies_max)
+	var drawn := rules.mix.draw(roles[room], rng)
+	if drawn.y > 0:
+		dungeon.threats[room] = drawn.y
+	return drawn.x + drawn.y
+
+
+## `count` of `places`, or all of them when there are fewer.
+static func _group(rng: Rng, places: PackedVector2Array, count: int) -> PackedVector2Array:
+	var group := PackedVector2Array()
+	while group.size() < count and not places.is_empty():
+		var chosen := rng.range_int(0, places.size() - 1)
+		group.append(places[chosen])
+		places.remove_at(chosen)
+	return group
 
 
 ## The middles of the floor tiles of a room, but the exit, from where the start is not noticed.

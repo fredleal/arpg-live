@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://features/enemy/enemy.tscn" id="1_enemy"]
+[ext_resource type="Resource" path="res://features/runt/runt_moves.tres" id="2_moves"]
+
+[node name="Runt" instance=ExtResource("1_enemy")]
+
+[node name="Pose" parent="." index="0"]
+moves = ExtResource("2_moves")
