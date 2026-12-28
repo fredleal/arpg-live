@@ -1,6 +1,7 @@
 extends GdUnitTestSuite
 ## `FightCheck` over an earthquake: what it throws and stuns breaks no rule of a fight.
 
+const SPIN := 2
 const QUAKE := 4
 
 var _simulation: Simulation
@@ -11,6 +12,41 @@ func test_the_thrown_dead_break_no_rule() -> void:
 	_fight(_foe(20))
 
 	assert_dict(_step([SimCommand.skill_at(1, QUAKE)])).is_empty()
+
+
+## The earthquake does not stop the sword, so both can hit the same enemy at once.
+func test_the_sword_may_hit_in_the_tick_of_the_earthquake() -> void:
+	_fight(_foe(500))
+	_simulation.actor(2).position = Vector2(1.2, 0)
+	_check = FightCheck.new(_simulation)
+
+	var both := [SimCommand.attack(1, 2), SimCommand.skill_at(1, QUAKE)] as Array[SimCommand]
+	var failure := _step(both)
+
+	var hits := _simulation.events.filter(
+		func(each: SimEvent) -> bool: return each.kind == SimEvent.Kind.HIT
+	)
+	assert_int(hits.size()).is_equal(2)
+	assert_dict(failure).is_empty()
+
+
+## An arrow has no swing, but its hit also takes time off the cooldown of the spin.
+func test_the_spin_may_come_back_sooner_by_arrows() -> void:
+	_fight(_foe(50000))
+	var hero := _simulation.actor(1)
+	hero.attack = (load("res://features/classes/weapons/bow.tres") as Weapon).attack
+	_check = FightCheck.new(_simulation)
+	var failure := {}
+	var first_hits := 0
+
+	for tick in 900:
+		var commands := [SimCommand.skill_at(1, SPIN), SimCommand.attack(1, 2)]
+		failure.merge(_step(Array(commands, TYPE_OBJECT, "RefCounted", SimCommand)))
+		for event: SimEvent in _simulation.events:
+			first_hits += int(event.kind == SimEvent.Kind.SPIN and event.damage == 1)
+
+	assert_int(first_hits).is_greater(1)
+	assert_dict(failure).is_empty()
 
 
 ## The hero walks away, so that the stunned one has to walk after it.
