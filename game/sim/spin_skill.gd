@@ -34,9 +34,7 @@ func use(simulation: Simulation, user: SimActor, _command: SimCommand) -> void:
 func goes_on(simulation: Simulation, user: SimActor) -> bool:
 	if user.spin_start == 0:
 		return false
-	if user.order == SimActor.Order.MOVE:
-		Walking.follow(simulation, user)
-		user.stay_in_room()
+	Walking.keep_on(simulation, user)
 	var age := simulation.tick_count - user.spin_start
 	var last := every_ticks * (hits - 1)
 	if age <= last and age % every_ticks == 0:
@@ -62,7 +60,6 @@ func _hit(simulation: Simulation, user: SimActor, number: int) -> void:
 		return
 	for target: SimActor in targets:
 		var before := target.position
-		if target.stats.max_health <= attack.push_health:
-			QuickRules.push_away(simulation, user, target, attack.push)
+		QuickRules.push_weak(simulation, user, target, attack)
 		if target.position != before:
 			ChainRules.yanked(simulation, user, target)

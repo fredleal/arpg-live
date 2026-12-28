@@ -78,3 +78,11 @@ static func push_away(
 	target.position = PlaceRules.place(simulation, target, at)
 	target.stay_in_room()
 	target.route.clear()
+
+
+## Pushes only the weak: those with no more full health than `used` can push.
+static func push_weak(
+	simulation: Simulation, striker: SimActor, target: SimActor, used: AttackStats
+) -> void:
+	if used.push > 0.0 and target.stats.max_health <= used.push_health:
+		push_away(simulation, striker, target, used.push)
