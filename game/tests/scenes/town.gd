@@ -5,3 +5,8 @@ extends "res://features/town/town_game.gd"
 func _ready() -> void:
 	super()
 	_go_to_town()
+
+
+## Also back here after a run, as in the published game.
+func _on_restart_requested() -> void:
+	_go_to_town()

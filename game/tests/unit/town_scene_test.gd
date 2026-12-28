@@ -37,6 +37,17 @@ func test_after_the_choice_of_class_the_hero_stands_in_the_square_without_skills
 	assert_bool((_game.get_node("Hud/End") as Button).visible).is_false()
 
 
+func test_no_victory_is_heard_in_the_square() -> void:
+	var heard: Array[SoundMaker.Kind] = []
+	var sounds: FightSounds = _game.get_node("FightSounds")
+	sounds.started.connect(func(kind: SoundMaker.Kind) -> void: heard.append(kind))
+
+	await _choose("warrior")
+	await _runner.simulate_frames(5)
+
+	assert_array(heard).not_contains([SoundMaker.Kind.WIN])
+
+
 func test_walking_through_the_door_starts_the_run() -> void:
 	await _choose("warrior")
 

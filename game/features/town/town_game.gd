@@ -19,6 +19,8 @@ func _show_run() -> void:
 	super()
 	if _town.is_open():
 		_town.dress()
+		# Nothing is won by arriving here, so no victory is heard.
+		_sounds.goes_on = true
 	else:
 		_town.close()
 
