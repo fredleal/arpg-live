@@ -93,6 +93,8 @@ func _result(
 func _play_floor(simulation: Simulation, floor_number: int) -> Dictionary:
 	if _careful:
 		_player = WalkingRobot.new(HABITS) if _walks else CarefulRobot.new(HABITS)
+		if not _walks and _class != null and _class.id() == "mage":
+			_player = MageRobot.new(HABITS)
 		_robot = _player.commands
 	recording = Recording.of_start(simulation)
 	var failure := _run(simulation)

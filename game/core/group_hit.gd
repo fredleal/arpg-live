@@ -12,6 +12,7 @@ const STRIKES: Array[SimEvent.Kind] = [
 	SimEvent.Kind.QUICK,
 	SimEvent.Kind.BURST,
 	SimEvent.Kind.HEAVY,
+	SimEvent.Kind.SPELL,
 	SimEvent.Kind.SPIN,
 	SimEvent.Kind.QUAKE,
 ]
@@ -31,6 +32,9 @@ static func reached(events: Array[SimEvent], hero_id: int) -> int:
 	var targets: Dictionary[int, bool] = {}
 	for event: SimEvent in events:
 		if event.actor != hero_id:
+			continue
+		# The bites of burning ground come again and again.
+		if event.kind == SimEvent.Kind.SPELL and event.target == SimEvent.Spell.BURN:
 			continue
 		if event.kind in STRIKES:
 			struck = true

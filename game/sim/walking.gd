@@ -18,7 +18,7 @@ static func keep_on(simulation: Simulation, walker: SimActor) -> void:
 
 
 static func step(simulation: Simulation, walker: SimActor, to: Vector2) -> void:
-	var pace := StrideRules.pace(simulation, walker)
+	var pace := StrideRules.pace(simulation, walker) * ZoneRules.pace(simulation, walker)
 	var distance := walker.speed() * pace / Simulation.TICKS_PER_SECOND
 	var map := simulation.floor_map
 	var aim := to

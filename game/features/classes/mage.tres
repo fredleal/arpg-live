@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="HeroClass" format=3]
+
+[ext_resource type="Script" path="res://features/classes/hero_class.gd" id="1_class"]
+[ext_resource type="Resource" path="res://features/mage/mage.tres" id="2_stats"]
+[ext_resource type="Resource" path="res://features/mage/mage_staff.tres" id="3_weapon"]
+[ext_resource type="Resource" path="res://features/hero/looks/mage.tres" id="4_look"]
+
+[resource]
+script = ExtResource("1_class")
+names = Dictionary[String, String]({
+"en": "Mage",
+"pt": "Mago"
+})
+stats = ExtResource("2_stats")
+weapon = ExtResource("3_weapon")
+skills = Array[String](["vortex", "ice_wave", "blink", "meteor"])
+about = Dictionary[String, String]({
+"en": "Fragile. Burns whole groups from afar.",
+"pt": "Frágil. Queima grupos inteiros de longe."
+})
+difficulty = 2
+look = ExtResource("4_look")

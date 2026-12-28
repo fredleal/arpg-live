@@ -32,6 +32,11 @@ func aim_reach(_user: SimActor) -> float:
 	return 0.0
 
 
+## Whether only the direction of an aim counts, and no group is looked for.
+func goes_a_way() -> bool:
+	return false
+
+
 ## Ticks from one use to the next, for the bar. 0 for one that fills instead.
 func full_wait(_user: SimActor) -> int:
 	return 0

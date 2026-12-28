@@ -77,7 +77,8 @@ func _show_held(hero: SimActor) -> void:
 func _lay(lane: Node3D, hero: SimActor, way: Vector2, share: float, height: float) -> void:
 	var used := hero.stats.heavy
 	FloorLane.lay(lane, way * hero.reach(used) * share, height)
-	lane.scale.x = used.line_width
+	# A bolt has no width of line: a thin one shows its way.
+	lane.scale.x = maxf(used.line_width, 0.25)
 	lane.position += Vector3(hero.position.x, 0, hero.position.y)
 
 

@@ -66,6 +66,7 @@
 | [0062](0062-class-weapons.md) | A worn weapon can carry its own basic attack | Accepted |
 | [0063](0063-controls-on-three-devices.md) | Controls on three devices | Accepted |
 | [0064](0064-chain-and-spin.md) | The chain and the spin of the warrior | Accepted |
+| [0065](0065-zones-slows-and-the-mage.md) | Skills can leave zones on the floor | Accepted |
 | [0067](0067-parry-and-earthquake.md) | A parry and the stun of a skill | Accepted |
 
 New ADRs copy the structure of an existing one: Status, Date, Context, Decision, Alternatives considered, Rationale.

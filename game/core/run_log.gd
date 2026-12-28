@@ -11,6 +11,7 @@ const ALONE: Dictionary[SimEvent.Kind, String] = {
 	SimEvent.Kind.FULL: "filled a skill",
 	SimEvent.Kind.STUN: "ran into a wall and is stunned",
 	SimEvent.Kind.BURST: "shot what burst",
+	SimEvent.Kind.SPELL: "acted with a skill",
 	SimEvent.Kind.CHAIN: "threw a chain",
 	SimEvent.Kind.SPIN: "spun",
 	SimEvent.Kind.GUARD: "raised its guard",
@@ -97,8 +98,8 @@ static func _event_text(event: SimEvent) -> String:
 	if ALONE.has(event.kind):
 		return "actor %d %s" % [event.actor, ALONE[event.kind]]
 	if event.kind == SimEvent.Kind.REACTION:
-		var what := event.reaction.effect_name()
-		return "actor %d set off %s on actor %d" % [event.actor, what, event.target]
+		var what := [event.actor, event.reaction.effect_name(), event.target]
+		return "actor %d set off %s on actor %d" % what
 	var pair: Dictionary[SimEvent.Kind, String] = {
 		SimEvent.Kind.PREPARE: "actor %d prepares to hit or heal actor %d",
 		SimEvent.Kind.SWAP: "actor %d traded places with actor %d",

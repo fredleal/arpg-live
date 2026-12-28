@@ -21,6 +21,7 @@ var magic := MagicView.new()
 var heavy := HeavyView.new()
 var skills := SkillLooks.new()
 var warrior := WarriorView.new()
+var mage := MageView.new()
 
 var _world: World
 ## Opening a situation or a new fight replaces the run of the world.
@@ -39,6 +40,7 @@ func _ready() -> void:
 	add_child(heavy)
 	add_child(skills)
 	add_child(warrior)
+	add_child(mage)
 
 
 func _process(_delta: float) -> void:
@@ -60,6 +62,8 @@ func follow(world: World) -> void:
 	_world.ticked.connect(skills.show_events)
 	warrior.world = world
 	_world.ticked.connect(warrior.show_events)
+	mage.world = world
+	_world.ticked.connect(mage.show_events)
 	_world.ticked.connect(heavy.show_events)
 	_world.ticked.connect(magic.show_events)
 	_world.ticked.connect(_show_events)
@@ -118,3 +122,4 @@ func _forget_old_run() -> void:
 		heavy.clear()
 		skills.clear()
 		warrior.clear()
+		mage.clear()
