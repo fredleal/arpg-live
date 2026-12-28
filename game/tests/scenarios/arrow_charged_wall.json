@@ -1,0 +1,94 @@
+{
+	"name": "A wall stops a charged arrow",
+	"seed": 1,
+	"bounds": [
+		0,
+		0,
+		8,
+		1
+	],
+	"ticks": 70,
+	"actors": [
+		{
+			"position": [
+				0.5,
+				0.5
+			],
+			"speed": 4,
+			"max_health": 75,
+			"detection": 0,
+			"attack": {
+				"damage": 0,
+				"reach": 0,
+				"cooldown_ticks": 0
+			},
+			"heavy": {
+				"damage": 24,
+				"reach": 10,
+				"cooldown_ticks": 30,
+				"arrow_speed": 30,
+				"pierce": -1,
+				"line_width": 0.8,
+				"hold_ticks": 36
+			}
+		},
+		{
+			"position": [
+				2.5,
+				0.5
+			],
+			"speed": 0,
+			"max_health": 100,
+			"detection": 0,
+			"attack": {
+				"damage": 0,
+				"reach": 0,
+				"cooldown_ticks": 0
+			}
+		},
+		{
+			"position": [
+				6.5,
+				0.5
+			],
+			"speed": 0,
+			"max_health": 100,
+			"detection": 0,
+			"attack": {
+				"damage": 0,
+				"reach": 0,
+				"cooldown_ticks": 0
+			}
+		}
+	],
+	"commands": [
+		{
+			"tick": 1,
+			"actor": 1,
+			"heavy": true
+		},
+		{
+			"tick": 38,
+			"actor": 1,
+			"heavy": [
+				1,
+				0
+			]
+		}
+	],
+	"expect": [
+		{
+			"tick": 70,
+			"actor": 2,
+			"health": 76
+		},
+		{
+			"tick": 70,
+			"actor": 3,
+			"health": 100
+		}
+	],
+	"floor": [
+		"....#..."
+	]
+}

@@ -16,6 +16,7 @@ var _robot := CarefulRobot.new(TrialRobot.HABITS)
 
 
 func _ready() -> void:
+	_robot.uses_skills = false
 	_world.start(($Room as Room).bounds)
 	WalkOut.fill(_world.simulation, GROUP)
 	_hero.follow(_world, Outcome.HERO)

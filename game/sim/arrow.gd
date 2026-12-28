@@ -9,6 +9,8 @@ var attack: AttackStats
 var position: Vector2
 ## Where it stops if nothing does it before: the range of the shot.
 var end: Vector2
+## Ids of the actors it has gone through (`AttackStats.pierce`).
+var struck: Array[int] = []
 
 
 func _init(archer: int, shot: AttackStats, from: Vector2, to: Vector2) -> void:

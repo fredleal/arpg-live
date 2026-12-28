@@ -1,0 +1,10 @@
+{
+  "reason": "The archer is one more card in the choice of class, with its own 3D picture, and the sound scene has a button for each sound of its skills, beside those of the other classes. Only these two test scenes and screens draw more, by a fixed amount that does not grow with the enemies. The game is 12% larger to download because this branch carries the four before it (#386, #387, #389 and #385); the archer alone is about 3%.",
+  "metrics": [
+    "drawing.menu_classes.draw_calls",
+    "drawing.menu_classes.primitives",
+    "drawing.sound.draw_calls",
+    "drawing.sound.primitives",
+    "size.gzip.game"
+  ]
+}

@@ -1,0 +1,69 @@
+{
+ "name": "A parried arrow is stopped",
+ "seed": 1,
+ "bounds": [
+  -10,
+  -10,
+  20,
+  20
+ ],
+ "ticks": 60,
+ "actors": [
+  {
+   "position": [
+    0,
+    0
+   ],
+   "speed": 0,
+   "max_health": 100,
+   "detection": 0,
+   "side": 1,
+   "attack": {
+    "damage": 1,
+    "reach": 1.5,
+    "cooldown_ticks": 600
+   },
+   "skills": [
+    "test_one",
+    "test_two",
+    "parry",
+    "earthquake"
+   ]
+  },
+  {
+   "position": [
+    4,
+    0
+   ],
+   "speed": 0,
+   "max_health": 100,
+   "detection": 20,
+   "side": 2,
+   "attack": {
+    "damage": 20,
+    "reach": 8,
+    "cooldown_ticks": 600,
+    "arrow_speed": 12
+   },
+   "hunts": 1
+  }
+ ],
+ "commands": [
+  {
+   "tick": 10,
+   "actor": 1,
+   "skill": 3,
+   "at": [
+    1,
+    0
+   ]
+  }
+ ],
+ "expect": [
+  {
+   "tick": 60,
+   "actor": 1,
+   "health": 100
+  }
+ ]
+}

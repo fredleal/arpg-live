@@ -23,6 +23,8 @@ const TAP_RADIUS := 1.5
 @export var floor_view: FloorView
 ## Holds a press that stays on an enemy. Without it the press attacks at once.
 @export var heavy: HeroHeavy
+## With it, a finger is its business: the emulated mouse of a touch is not listened to.
+@export var fingers: TouchMoves
 
 var _held := false
 var _following := false
@@ -43,6 +45,8 @@ func _process(delta: float) -> void:
 func handle(event: InputEvent) -> void:
 	var button := event as InputEventMouseButton
 	var motion := event as InputEventMouseMotion
+	if fingers and event.device == InputEvent.DEVICE_ID_EMULATION:
+		return
 	if button and button.button_index == MOUSE_BUTTON_LEFT:
 		if not button.pressed and heavy:
 			heavy.release(&"pointer")
@@ -59,6 +63,13 @@ func handle(event: InputEvent) -> void:
 		_following = _following or _pointer.distance_to(_pressed_at) > DRAG_DISTANCE
 
 
+## A finger that went down and up in place: attacks, takes or opens what is there, else walks.
+func tap(at: Vector2) -> void:
+	# A tap is over at once: only the large button holds the charged attack of a finger.
+	if not orders.is_over() and not (_attack(at, false) or _take(at) or _open(at)):
+		_send(_point_at(at))
+
+
 ## Whether a press on the floor is down.
 func is_held() -> bool:
 	return _held
@@ -67,6 +78,8 @@ func is_held() -> bool:
 ## Forgets a press that is still held.
 func release() -> void:
 	_held = false
+	if fingers:
+		fingers.release()
 
 
 func advance(delta: float) -> void:
@@ -83,7 +96,7 @@ func advance(delta: float) -> void:
 
 
 ## Attacks the target closest to this point of the screen, if one is close enough.
-func _attack(at: Vector2) -> bool:
+func _attack(at: Vector2, holds := true) -> bool:
 	var closest: SimActor = null
 	var best := _tap_pixels()
 	for target: SimActor in orders.targets():
@@ -91,7 +104,7 @@ func _attack(at: Vector2) -> bool:
 		if distance <= best:
 			closest = target
 			best = distance
-	if closest and not (heavy and heavy.press(&"pointer", _bound(closest.id))):
+	if closest and not (holds and heavy and heavy.press(&"pointer", _bound(closest.id))):
 		orders.attack(closest.id)
 	return closest != null
 

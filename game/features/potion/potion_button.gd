@@ -7,12 +7,18 @@ const FADED := Color(1, 1, 1, 0.45)
 
 @export var orders: HeroOrders
 
+var _device := HintDevice.first()
+
 @onready var _button: Button = $Drink
 
 
 func _ready() -> void:
 	# `pressed` of a Godot button only knows the first finger.
 	_button.gui_input.connect(_on_input)
+
+
+func _input(event: InputEvent) -> void:
+	_device = HintDevice.of(event, _device)
 
 
 func _process(_delta: float) -> void:
@@ -22,7 +28,9 @@ func _process(_delta: float) -> void:
 func refresh() -> void:
 	var hero := _hero()
 	var left := hero.potions if hero != null else 0
-	_button.text = tr("POTION_BUTTON") % left
+	var key := ControlKeys.of(_device, "F", "LB")
+	var text := tr("POTION_BUTTON") % left
+	_button.text = text if key.is_empty() else "%s\n%s" % [text, key]
 	_button.modulate = FADED if left == 0 else Color.WHITE
 
 

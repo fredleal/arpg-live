@@ -2,7 +2,7 @@ extends GdUnitTestSuite
 ## The dash from the keys, the gamepad and the button on the screen.
 
 const SCENE := "res://tests/scenes/dash.tscn"
-const RIGHT_SHOULDER := JOY_BUTTON_RIGHT_SHOULDER
+const ROLL := JOY_BUTTON_A
 
 var _runner: GdUnitSceneRunner
 var _world: World
@@ -66,8 +66,8 @@ func test_the_gamepad_button_dashes_the_way_the_stick_points() -> void:
 	var from := _hero().position
 	_world.paused = false
 	DeviceInput.stick(Vector2.LEFT)
-	DeviceInput.pad(RIGHT_SHOULDER, true)
-	DeviceInput.pad(RIGHT_SHOULDER, false)
+	DeviceInput.pad(ROLL, true)
+	DeviceInput.pad(ROLL, false)
 	for tick in 12:
 		_world.step()
 
@@ -80,8 +80,8 @@ func test_the_key_dashes_toward_the_mouse() -> void:
 	var from := _hero().position
 	_runner.set_mouse_position(Vector2.ZERO)
 	await get_tree().process_frame
-	DeviceInput.key(KEY_SHIFT, true)
-	DeviceInput.key(KEY_SHIFT, false)
+	DeviceInput.key(KEY_SPACE, true)
+	DeviceInput.key(KEY_SPACE, false)
 	_world.step()
 
 	# The top left of the screen is toward negative x of the floor.

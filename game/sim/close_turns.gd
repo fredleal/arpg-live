@@ -82,6 +82,8 @@ static func _wants_turn(simulation: Simulation, each: SimActor, prey: SimActor) 
 	# One that a reaction keeps from acting would hold its turn and never use it.
 	if ElementRules.is_held(simulation, each) or ElementRules.is_blind(simulation, each):
 		return false
+	if simulation.tick_count < each.snared_until:
+		return false
 	return _ready(simulation, each) and simulation.sees(each.position, prey.position)
 
 

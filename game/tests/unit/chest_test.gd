@@ -71,7 +71,7 @@ func test_a_shut_chest_says_why_and_the_map_shows_it() -> void:
 	assert_int(map.chests_shown()).is_greater_equal(1)
 
 
-func test_the_attack_key_opens_a_free_chest_in_reach() -> void:
+func test_the_attack_button_opens_a_free_chest_in_reach() -> void:
 	var runner := scene_runner(CHEST_SCENE)
 	await runner.simulate_frames(3)
 	var world: World = runner.scene().get_node("World")
@@ -80,7 +80,7 @@ func test_the_attack_key_opens_a_free_chest_in_reach() -> void:
 		world.simulation.actor(id).health.apply_damage(1000)
 	var action: ActionMove = runner.scene().get_node("ActionMove")
 
-	action._attack()
+	action.strike(&"key")
 	world.step()
 	world.step()
 

@@ -24,6 +24,7 @@ static func text(simulation: Simulation) -> String:
 	var items := _items(simulation) + _chests(simulation) + _companion(simulation)
 	var skills := ElementHash.lines(simulation) + _power_ups(simulation)
 	lines += skills + items + _arrows(simulation)
+	lines += _zones(simulation)
 	return lines + _waves(simulation) + RewardRules.hashed(simulation) + _turns(simulation)
 
 
@@ -103,6 +104,8 @@ static func _bar(simulation: Simulation) -> String:
 			lines += "filled %d %d\n" % [each.id, each.filled]
 		if each.open_skills < each.stats.skills.size():
 			lines += "open %d %d\n" % [each.id, each.open_skills]
+		if simulation.tick_count < each.snared_until:
+			lines += "snared %d %d\n" % [each.id, each.snared_until]
 	return lines
 
 
@@ -150,12 +153,26 @@ static func _chests(simulation: Simulation) -> String:
 	return lines
 
 
+## Nothing in a run without zones or slows, for the same reason as `_items`.
+static func _zones(simulation: Simulation) -> String:
+	var lines := ""
+	for zone: Zone in simulation.zones:
+		var values := [zone.kind, zone.owner, millimeters(zone.at.x), millimeters(zone.at.y)]
+		lines += "zone %d %d %d %d %d\n" % (values + [zone.until])
+	for each: SimActor in simulation.actors():
+		if simulation.tick_count < each.slowed_until:
+			lines += "slowed %d %d %d\n" % [each.id, each.slowed_until, each.slow_percent]
+	return lines
+
+
 static func _arrows(simulation: Simulation) -> String:
 	var lines := ""
 	for arrow: Arrow in simulation.arrows:
 		var at := [millimeters(arrow.position.x), millimeters(arrow.position.y)]
 		var to := [millimeters(arrow.end.x), millimeters(arrow.end.y)]
 		lines += "arrow %d %d %d %d %d\n" % ([arrow.shooter] + at + to)
+		for id: int in arrow.struck:
+			lines += "through %d\n" % id
 	return lines
 
 

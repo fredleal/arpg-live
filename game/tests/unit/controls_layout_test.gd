@@ -22,8 +22,7 @@ const CONTROLS: PackedStringArray = [
 	"Toggle",
 	"PotionButton/Drink",
 	"Dash/Layer/Button",
-	"Blow/Layer/Button",
-	"Quick/Layer/Button",
+	"Attack/Button",
 	"FightSounds/Buttons/Sound",
 	"Skills/Skill1",
 	"Skills/Skill2",
@@ -32,8 +31,9 @@ const CONTROLS: PackedStringArray = [
 	"Box",
 	"LootView/Hud/Panel",
 ]
-const MOST_USED: PackedStringArray = [
-	"PotionButton/Drink", "Dash/Layer/Button", "Blow/Layer/Button", "Quick/Layer/Button"
+const MOST_USED: PackedStringArray = ["Attack/Button"]
+const SKILLS: PackedStringArray = [
+	"Skills/Skill1", "Skills/Skill2", "Skills/Skill3", "Skills/Skill4"
 ]
 const SMALLEST_PHONE := 360.0
 const SMALLEST_TARGET := 44.0
@@ -41,6 +41,8 @@ const SMALLEST_TARGET := 44.0
 const SHORT_SIDE := 720.0
 const EDGE := 16.0
 const THUMB_REACH := 320.0
+## The four skills lie around the attack button, so a little further.
+const SKILL_REACH := 360.0
 ## The least room between two controls, so that they never look glued.
 const GAP := 8.0
 
@@ -110,6 +112,20 @@ func test_the_most_used_buttons_are_within_reach_of_the_right_thumb() -> void:
 				. override_failure_message("%s is out of reach at %s" % [each, points])
 				. is_less_equal(THUMB_REACH)
 			)
+		for each: String in SKILLS:
+			var far := (rects[each] as Rect2).get_center().distance_to(_units(points))
+			assert_float(far).override_failure_message(each).is_less_equal(SKILL_REACH)
+
+
+## Nothing but the floor lies over the middle of the screen, where the hero is, wide or upright.
+func test_no_button_covers_the_hero() -> void:
+	for points: Vector2 in SCREENS:
+		var rects := _rects_of(await _game_on(points))
+		var middle := _units(points) / 2.0
+		var hero := Rect2(middle - Vector2(50, 100), Vector2(100, 150))
+		for each: String in rects:
+			var covers := (rects[each] as Rect2).intersects(hero)
+			assert_bool(covers).override_failure_message("%s at %s" % [each, points]).is_false()
 
 
 func test_the_exit_sign_stays_off_the_controls_wherever_the_exit_is() -> void:
