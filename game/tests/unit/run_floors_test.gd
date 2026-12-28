@@ -26,6 +26,20 @@ func test_each_floor_is_harder_than_the_one_before() -> void:
 		assert_int(here.mix.most()).is_greater_equal(before.mix.most())
 
 
+## A hero at full health always survives the first mistake, also the one with the least health.
+func test_no_blow_takes_more_than_four_fifths_of_a_hero() -> void:
+	var least := INF
+	for each: HeroClass in HeroClasses.playable():
+		least = minf(least, each.armed_stats().max_health)
+	for floor_number in range(1, 4):
+		var rules := FLOORS.rules(RULES, floor_number)
+		var kinds: Array[ActorStats] = [rules.enemy, rules.healer, rules.boss, rules.mix.crowd]
+		kinds.append_array(rules.more_enemies)
+		for each: ActorStats in kinds:
+			var hardest := 0 if each == null else each.attack.damage
+			assert_float(hardest / least).is_less_equal(0.8)
+
+
 func test_health_and_damage_are_scaled_on_a_copy_that_keeps_its_kind() -> void:
 	var weak := FloorRules.scaled(RULES.enemy, 50, 50)
 

@@ -2,6 +2,7 @@ extends GdUnitTestSuite
 ## The brute on the screen: its own look, and a warning while it prepares.
 
 const SCENE := "res://tests/scenes/brute.tscn"
+const BRUTE: ActorStats = preload("res://features/brute/brute.tres")
 
 
 func test_the_scene_opens_paused_while_the_brute_prepares() -> void:
@@ -32,7 +33,8 @@ func test_the_warning_fills_up_and_goes_away_with_the_hit() -> void:
 		world.step()
 	brute.refresh()
 	assert_bool(brute.get_node("PrepareWarning").visible).is_false()
-	assert_int(world.simulation.actor(1).health.current).is_equal(65)
+	var health := world.simulation.actor(1).health
+	assert_int(health.current).is_equal(health.maximum - BRUTE.attack.damage)
 
 
 func test_a_tap_on_a_button_does_not_go_on_and_a_tap_on_the_floor_does() -> void:
