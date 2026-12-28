@@ -3,9 +3,9 @@
 Robots play random fights without graphics and check the rules of the game after every tick.
 
 ```bash
-task simulate                  # 1000 fights and 75 runs from seed 1
-task simulate RUNS=50 SEED=300 # fights with the seeds 300 to 349, 75 runs from seed 300
-task simulate DUNGEONS=1 SEED=7 # 1000 fights and the dungeon of seed 7
+task simulate                  # 1000 fights, and 20 runs of each class from seed 1
+task simulate RUNS=50 SEED=300 # fights with the seeds 300 to 349, 20 runs of each class from seed 300
+task simulate DUNGEONS=1 SEED=7 # 1000 fights and the dungeon of seed 7, with each class
 ```
 
 The same values give exactly the same report, printed and saved as `build/simulate/report.json`. `state_hash` sums up
@@ -32,18 +32,18 @@ its room.
 A robot also plays generated dungeons from the start to the exit, at the same time as the fights.
 `scripts/simulate-dungeons.sh` shares the dungeons among one Godot per processor and then adds them up: the report does
 not depend on how many there were. Threads of one Godot get in each other's way and were several times slower.
-Each one prints to `build/simulate/dungeons-<robot>-<part>.log`. The robot gives only the
+Each one prints to `build/simulate/<class>/dungeons-<robot>-<part>.log`. The robot gives only the
 orders of a player: it attacks the nearest enemy that it sees within 8 m, and otherwise walks to the exit
 (`game/features/simulate/dungeon_robot.gd`). Each run is checked after every tick and replayed from its recording.
 
-The report is saved as `build/simulate/dungeons.json`: the dungeons won and lost, what killed the hero (the kind that
+The report is saved as `build/simulate/<class>/dungeons.json`: the dungeons won and lost, what killed the hero (the kind that
 struck last), the lengths in ticks of all runs and of the won ones, the average health left in the won ones, and for
 each kind of enemy the dungeons in which the hero fought it, how many of those were won and how many of that kind it
 killed. `skills` has, for the chain and the spin of the warrior, how often the robot used it, how many enemies all uses reached
 (pulled by the chain, hit by the spin) and `enemies_per_use`. When neither the blow nor the charged attack is ready, the simple robot spins with two around it, and else
 throws the chain at two or more. A run that is still going after 3 minutes of
 game time is stopped and its seed is listed in `stopped_seeds`. That does not fail the task, a broken rule does: the
-recording is then saved as `build/simulate/failure-dungeon-seed-<seed>.json`, to be used as below.
+recording is then saved as `build/simulate/<class>/failure-dungeon-seed-<seed>.json`, to be used as below.
 
 ### The careful robot
 
@@ -51,11 +51,11 @@ A second robot plays the same dungeons as a person who dodges does (`game/featur
 leaves the area of a warning, steps off the line of an arrow, goes back from a group to the last corridor it walked
 through, takes better items and drinks a potion when badly hurt, like the first robot. It only knows what is in view, after a reaction time, and only gives the orders of a
 player, but it knows the moment of a hit that it parries better than a person would. Its habits, the reaction time among them, are in `careful_habits.tres`. Its report is saved as
-`build/simulate/careful-dungeons.json`. `task simulate` plays it on 25 runs, `CAREFUL=<dungeons>` on others. The rules of the game are not checked in its runs: the simple robot does that.
+`build/simulate/<class>/careful-dungeons.json`. `task simulate` plays it on 6 runs of each class, `CAREFUL=<dungeons>` on others. The rules of the game are not checked in its runs: the simple robot does that.
 
 It plays each class with its skills: the warrior as the simple robot does (`WarriorSkills` and the group rules of
 `DungeonRobot`), the archer (`CarefulArcher`) and the mage (`MageRobot`) walking around the enemies and using a skill
-when it reaches three. `HERO_CLASS=archer task simulate` plays another class than the warrior.
+when it reaches three. `HERO_CLASS=archer task simulate` plays only the archer.
 
 ### The walking robot
 

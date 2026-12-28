@@ -106,21 +106,22 @@ tasks:
       - task: test:tools
 
   simulate:
-    desc: Play random fights and whole dungeons and check the rules, RUNS=<fights> DUNGEONS=<dungeons> CAREFUL=<dungeons> SEED=<first> (docs/simulate.md)
+    desc: Play random fights and whole dungeons and check the rules, RUNS=<fights> DUNGEONS=<of each class> CAREFUL=<of each class> SEED=<first> (docs/simulate.md)
     vars:
       RUNS: '{{.RUNS | default 1000}}'
-      DUNGEONS: '{{.DUNGEONS | default 75}}'
+      DUNGEONS: '{{.DUNGEONS | default 20}}'
       # Fewer for the careful robot: its runs are long, and CI has 10 minutes. A run has up to three floors.
-      CAREFUL: '{{.CAREFUL | default 25}}'
+      CAREFUL: '{{.CAREFUL | default 6}}'
       SEED: '{{.SEED | default 1}}'
       OUT: "{{.ROOT_DIR}}/build/simulate"
     cmds:
       - task: import
-      - rm -f {{.OUT}}/*.json && mkdir -p {{.OUT}}
+      - rm -rf {{.OUT}} && mkdir -p {{.OUT}}
       - task: simulate:both
         vars: {RUNS: '{{.RUNS}}', DUNGEONS: '{{.DUNGEONS}}', SEED: '{{.SEED}}', OUT: '{{.OUT}}'}
       # After them, so that they do not share the processors.
-      - scripts/simulate-dungeons.sh {{.GAME}} "{{.SEED}}" "{{.CAREFUL}}" "{{.OUT}}" careful
+      - task: simulate:dungeons
+        vars: {DUNGEONS: '{{.CAREFUL}}', SEED: '{{.SEED}}', OUT: '{{.OUT}}', ROBOT: careful}
 
   # The two run at the same time, so that both fit in the time of CI.
   simulate:both:
@@ -129,12 +130,16 @@ tasks:
       - task: simulate:fights
         vars: {RUNS: '{{.RUNS}}', SEED: '{{.SEED}}', OUT: '{{.OUT}}'}
       - task: simulate:dungeons
-        vars: {DUNGEONS: '{{.DUNGEONS}}', SEED: '{{.SEED}}', OUT: '{{.OUT}}'}
+        vars: {DUNGEONS: '{{.DUNGEONS}}', SEED: '{{.SEED}}', OUT: '{{.OUT}}', ROBOT: simple}
 
+  # Each class has skills of its own, and so mistakes of its own.
   simulate:dungeons:
     internal: true
+    vars:
+      CLASSES: '{{.HERO_CLASS | default "warrior archer mage"}}'
     cmds:
-      - scripts/simulate-dungeons.sh {{.GAME}} "{{.SEED}}" "{{.DUNGEONS}}" "{{.OUT}}" simple
+      - for: { var: CLASSES }
+        cmd: HERO_CLASS={{.ITEM}} scripts/simulate-dungeons.sh {{.GAME}} "{{.SEED}}" "{{.DUNGEONS}}" "{{.OUT}}/{{.ITEM}}" {{.ROBOT}}
 
   simulate:fights:
     internal: true

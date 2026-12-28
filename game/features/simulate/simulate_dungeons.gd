@@ -79,7 +79,8 @@ func _report(results: Array[Dictionary]) -> bool:
 	# A recording is a JSON object too, so it saves the report.
 	var name := "dungeons.json" if _robot == "simple" else "%s-dungeons.json" % _robot
 	var saved := Recording.save_file(_folder.path_join(name), report)
-	_print("%s robot" % _robot, report)
+	var played := OS.get_environment("HERO_CLASS")
+	_print("%s robot%s" % [_robot, " as the " + played if played else ""], report)
 	return saved == OK and failure.is_empty()
 
 
