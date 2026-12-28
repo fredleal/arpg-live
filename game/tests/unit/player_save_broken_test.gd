@@ -18,6 +18,7 @@ const OLD_SAVES: Array[String] = [
 		'{"version": 5, %s, "dungeons_won": 2, "best_times": {"6": 900}, "run_times": {"6": 2700}}'
 		% PLAYED
 	),
+	'{"version": 6, %s, "dungeons_won": 2, "best_times": {}, "run_times": {"6": 2700}}' % PLAYED,
 ]
 const CASES_PER_SAVE := 400
 ## In yardsticks, as in `broken_data_test`.
@@ -46,7 +47,7 @@ func test_saves_of_every_older_format_open() -> void:
 		assert_int(save.dungeons_won).is_equal(2)
 
 
-func test_2000_broken_saves_open_or_are_refused() -> void:
+func test_broken_saves_open_or_are_refused() -> void:
 	var cases := BrokenDataCases.of(PackedStringArray(OLD_SAVES), CASES_PER_SAVE)
 	var history := RunLog.new()
 	var capture := ErrorCapture.new(history)
@@ -60,7 +61,7 @@ func test_2000_broken_saves_open_or_are_refused() -> void:
 	OS.remove_logger(_printed)
 
 	print("broken saves: %d read, %d opened" % [cases.size(), _opened])
-	assert_int(cases.size()).is_equal(2000)
+	assert_int(cases.size()).is_equal(OLD_SAVES.size() * CASES_PER_SAVE)
 	assert_str("\n".join(_problems)).is_empty()
 	assert_int(_opened).is_between(cases.size() / 20, cases.size() - cases.size() / 20)
 

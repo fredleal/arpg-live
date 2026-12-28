@@ -58,6 +58,11 @@ func test_the_skill_is_in_the_hash_the_recording_the_snapshot_and_the_save() -> 
 	assert_object(saved[0].skill).is_same(rare.skill)
 
 
+func test_a_build_without_weapon_skills_sees_a_newer_save() -> void:
+	# Version 6 is the last one whose items had no `skill`.
+	assert_int(PlayerSave.newest(PlayerSave.steps())).is_greater(6)
+
+
 func test_data_cannot_name_a_skill_that_is_not_one() -> void:
 	var check := DataCheck.new()
 
