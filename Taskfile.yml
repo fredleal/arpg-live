@@ -116,7 +116,7 @@ tasks:
       OUT: "{{.ROOT_DIR}}/build/simulate"
     cmds:
       - task: import
-      - rm -rf {{.OUT}} && mkdir -p {{.OUT}}
+      - rm -rf "{{.OUT}}" && mkdir -p "{{.OUT}}"
       - task: simulate:both
         vars: {RUNS: '{{.RUNS}}', DUNGEONS: '{{.DUNGEONS}}', SEED: '{{.SEED}}', OUT: '{{.OUT}}'}
       # After them, so that they do not share the processors.
@@ -148,8 +148,8 @@ tasks:
       - |
         set -o pipefail
         godot --headless --path {{.GAME}} -s res://features/simulate/simulate.gd \
-          -- "{{.SEED}}" "{{.RUNS}}" "{{.OUT}}" 2>&1 | tee {{.OUT}}/simulate.log
-        ! grep -q 'SCRIPT ERROR' {{.OUT}}/simulate.log
+          -- "{{.SEED}}" "{{.RUNS}}" "{{.OUT}}" 2>&1 | tee "{{.OUT}}/simulate.log"
+        ! grep -q 'SCRIPT ERROR' "{{.OUT}}/simulate.log"
 
   balance:
     desc: Print how wins change with the health and damage of each kind, DUNGEONS=<dungeons> SEED=<first> (docs/simulate.md)

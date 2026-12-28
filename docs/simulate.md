@@ -51,7 +51,8 @@ A second robot plays the same dungeons as a person who dodges does (`game/featur
 leaves the area of a warning, steps off the line of an arrow, goes back from a group to the last corridor it walked
 through, takes better items and drinks a potion when badly hurt, like the first robot. It only knows what is in view, after a reaction time, and only gives the orders of a
 player, but it knows the moment of a hit that it parries better than a person would. Its habits, the reaction time among them, are in `careful_habits.tres`. Its report is saved as
-`build/simulate/<class>/careful-dungeons.json`. `task simulate` plays it on 6 runs of each class, `CAREFUL=<dungeons>` on others. The rules of the game are not checked in its runs: the simple robot does that.
+`build/simulate/<class>/careful-dungeons.json`. `task simulate` plays it on 6 runs of each class, `CAREFUL=<dungeons>` on others. Its runs are checked and
+replayed too: only it uses the skills of the mage.
 
 It plays each class with its skills: the warrior as the simple robot does (`WarriorSkills` and the group rules of
 `DungeonRobot`), the archer (`CarefulArcher`) and the mage (`MageRobot`) walking around the enemies and using a skill

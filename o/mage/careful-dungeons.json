@@ -1,0 +1,69 @@
+{
+  "dungeons": 48,
+  "won": 35,
+  "lost": 13,
+  "lost_on_floor": {
+    "3": 6,
+    "2": 7
+  },
+  "killed_by": {
+    "brute": 1,
+    "archer": 5,
+    "charger": 6,
+    "runt": 1
+  },
+  "stopped_seeds": [],
+  "shortest_ticks": 1287,
+  "average_ticks": 7502.42,
+  "longest_ticks": 13161,
+  "shortest_won_ticks": 4572,
+  "average_won_ticks": 8141.31,
+  "longest_won_ticks": 13161,
+  "average_health_left_won": 71.09,
+  "by_kind": {
+    "runt": {
+      "met": 48,
+      "won": 35,
+      "killed": 2275
+    },
+    "archer": {
+      "met": 48,
+      "won": 35,
+      "killed": 184
+    },
+    "charger": {
+      "met": 40,
+      "won": 28,
+      "killed": 56
+    },
+    "brute": {
+      "met": 27,
+      "won": 24,
+      "killed": 34
+    },
+    "healer": {
+      "met": 27,
+      "won": 21,
+      "killed": 39
+    },
+    "boss": {
+      "met": 35,
+      "won": 35,
+      "killed": 35
+    }
+  },
+  "skills": {
+    "chain": {
+      "uses": 0,
+      "enemies": 0,
+      "enemies_per_use": 0.0
+    },
+    "spin": {
+      "uses": 0,
+      "enemies": 0,
+      "enemies_per_use": 0.0
+    }
+  },
+  "state_hash": "94a805366b2439e390a303b084c1a13808f7cd4d134d32235dcf7742747e3fa9",
+  "failure": {}
+}
