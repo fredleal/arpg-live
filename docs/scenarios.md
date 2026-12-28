@@ -137,7 +137,7 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
   - `blow` (optional): an attack that only hits, written as `attack`, without `arrow_speed`, `directions` and `arc_degrees`: what a
     `blow` command does (ADR 0041). Without it the actor cannot strike all around.
     - With a `burst_radius` it is a spell (ADR 0055): it hits every enemy within that many meters of its aim that no
-      wall hides from there. The aim is that of the command, cut back to `reach`; behind a wall the command is ignored.
+      wall hides from there. The aim is that of the command, cut back to `reach`, and to the wall when one hides it.
       Without one it is the place of the enemy in `reach` with the most enemies around it, of equal ones the nearest.
       With no enemy in reach the command is ignored.
     - The actor stands for `prepare_ticks`, keeping its order, and then every enemy in `reach` that no wall hides is
