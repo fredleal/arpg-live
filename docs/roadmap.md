@@ -27,7 +27,11 @@ that answer.
 
 On Dec 27, 2026, after playing the prototype, Fred chose to release the game without the companion first: warrior, archer
 and mage, a town and a church (`docs/base-version.md`, #341 to #364). One version to play each day; the release on `main`
-is expected between Jan 2 and Jan 6, 2027. The warlock, who brings the companion, is the first novelty after it.
+was expected between Jan 2 and Jan 6, 2027. The warlock, who brings the companion, is the first novelty after it.
+
+On Dec 28 six reviews found that the fight plays itself and that nothing is left to do after about three runs. Fred chose
+"The debt" (`docs/game-design.md`), which has the dates: combat until Jan 4, debt and pacts until Jan 11, art and story
+until Jan 23, when version 1.0 is expected.
 
 ## Out of scope for the MVP
 
