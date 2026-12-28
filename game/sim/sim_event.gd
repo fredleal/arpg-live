@@ -22,12 +22,16 @@ enum Kind {
 	CHAIN,
 	SPIN,
 	YANK,
+	GUARD,
+	PARRY,
+	QUAKE,
 }
 
 var kind: Kind
 ## Who hit or died, began to prepare an attack or a heal, traded places, healed, found an item, is
 ## stunned, struck all around, raised, held or let go a charged attack, has a full skill, set off
-## a reaction, swung, shot what burst, threw a chain, spun, or pulled or pushed someone.
+## a reaction, swung, shot what burst, threw a chain, spun, pulled or pushed
+## someone, parries or shook the ground.
 var actor: int
 ## Who was hit, swung at or healed, or is about to be, or gave up its place, or the id of the item.
 ## Not for a death, a stun or a blow.

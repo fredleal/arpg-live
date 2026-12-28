@@ -1,0 +1,116 @@
+{
+ "name": "A parried hit takes no health and stuns those around for a second and a half",
+ "seed": 1,
+ "bounds": [
+  -10,
+  -10,
+  20,
+  20
+ ],
+ "ticks": 91,
+ "actors": [
+  {
+   "position": [
+    0,
+    0
+   ],
+   "speed": 0,
+   "max_health": 100,
+   "detection": 0,
+   "side": 1,
+   "attack": {
+    "damage": 1,
+    "reach": 1.5,
+    "cooldown_ticks": 600
+   },
+   "skills": [
+    "test_one",
+    "test_two",
+    "parry",
+    "earthquake"
+   ]
+  },
+  {
+   "position": [
+    1,
+    0
+   ],
+   "speed": 0,
+   "max_health": 100,
+   "detection": 20,
+   "side": 2,
+   "attack": {
+    "damage": 20,
+    "reach": 1.5,
+    "cooldown_ticks": 60
+   },
+   "hunts": 1
+  },
+  {
+   "position": [
+    -2,
+    0
+   ],
+   "speed": 0,
+   "max_health": 100,
+   "detection": 0,
+   "side": 2,
+   "attack": {
+    "damage": 0,
+    "reach": 0,
+    "cooldown_ticks": 0
+   }
+  },
+  {
+   "position": [
+    0,
+    5
+   ],
+   "speed": 0,
+   "max_health": 100,
+   "detection": 0,
+   "side": 2,
+   "attack": {
+    "damage": 0,
+    "reach": 0,
+    "cooldown_ticks": 0
+   }
+  }
+ ],
+ "commands": [
+  {
+   "tick": 1,
+   "actor": 1,
+   "skill": 3,
+   "at": [
+    1,
+    0
+   ]
+  }
+ ],
+ "expect": [
+  {
+   "tick": 1,
+   "events": [
+    {
+     "kind": "guard",
+     "actor": 1
+    },
+    {
+     "kind": "parry",
+     "actor": 1
+    }
+   ]
+  },
+  {
+   "tick": 90,
+   "actor": 1,
+   "health": 100
+  },
+  {
+   "tick": 91,
+   "actor": 1,
+   "health": 80
+  }
+ ]
+}

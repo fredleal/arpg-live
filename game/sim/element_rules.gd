@@ -65,8 +65,9 @@ static func is_held(simulation: Simulation, actor: SimActor) -> bool:
 ## dash or run.
 static func suffer(simulation: Simulation, actor: SimActor) -> bool:
 	# Every actor passes here on every tick, so a run without elements leaves at once.
+	# A stun of a skill holds also without them.
 	if simulation.reactions == null:
-		return false
+		return is_held(simulation, actor)
 	_bite(simulation, actor)
 	if actor.health.is_dead() or is_held(simulation, actor):
 		return true
@@ -87,6 +88,11 @@ static func _hold(simulation: Simulation, target: SimActor, reaction: Reaction) 
 		target.elements.frozen_until = maxi(target.elements.frozen_until, until)
 	else:
 		target.elements.shocked_until = maxi(target.elements.shocked_until, until)
+	seize(simulation, target)
+
+
+## Ends what the target was doing, when something begins to hold it.
+static func seize(simulation: Simulation, target: SimActor) -> void:
 	_interrupt(target)
 	# The dash ends, and its cooldown stays.
 	if target.dash != null:

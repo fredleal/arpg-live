@@ -104,6 +104,7 @@ func step(commands: Array[SimCommand] = []) -> void:
 		if not each.health.is_dead() and each.first_tick <= tick_count:
 			TargetRules.choose(self, each)
 			_act(each)
+	GuardRules.settle(self)
 	WaveRules.step(self)
 	RewardRules.step(self)
 	Loot.pick_up(self)

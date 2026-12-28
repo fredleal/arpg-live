@@ -1,7 +1,7 @@
 class_name BlowCheck
 extends RefCounted
-## For `FightCheck`: the rules of a blow all around and of a charged attack, which hit many at once
-## and have their own cooldown.
+## For `FightCheck`: the rules of a blow all around, of a charged attack and of an earthquake,
+## which hit many at once and have their own wait.
 
 ## For each actor and each of its two attacks, as `[id, attack]`: the tick the last one landed.
 var _last: Dictionary = {}
@@ -18,7 +18,10 @@ var _swings: Dictionary[int, int] = {}
 func takes(simulation: Simulation, event: SimEvent) -> bool:
 	if event.kind == SimEvent.Kind.SWING:
 		_swings[event.actor] = _swings.get(event.actor, 0) + 1
-	if event.kind in [SimEvent.Kind.BLOW, SimEvent.Kind.HEAVY, SimEvent.Kind.SPIN]:
+	if (
+		event.kind
+		in [SimEvent.Kind.BLOW, SimEvent.Kind.HEAVY, SimEvent.Kind.SPIN, SimEvent.Kind.QUAKE]
+	):
 		return true
 	return event.kind == SimEvent.Kind.HIT and _ticks.get(event.actor) == simulation.tick_count
 
@@ -26,12 +29,24 @@ func takes(simulation: Simulation, event: SimEvent) -> bool:
 ## The broken rule, or an empty text. `before` has where everyone was after the tick before.
 func broken_by(simulation: Simulation, event: SimEvent, before: Dictionary[int, Vector2]) -> String:
 	var striker := simulation.actor(event.actor)
-	if event.kind == SimEvent.Kind.BLOW:
-		return _broken_by_start(simulation, striker, striker.stats.blow, "blow after cooldown")
-	if event.kind == SimEvent.Kind.HEAVY:
-		return _broken_by_start(simulation, striker, striker.stats.heavy, "charged after cooldown")
-	if event.kind == SimEvent.Kind.SPIN:
-		return _broken_by_spin(simulation, striker, event.damage)
+	match event.kind:
+		SimEvent.Kind.BLOW:
+			return _broken_by_start(simulation, striker, striker.stats.blow, "blow after cooldown")
+		SimEvent.Kind.HEAVY:
+			var used := striker.stats.heavy
+			return _broken_by_start(simulation, striker, used, "charged after cooldown")
+		SimEvent.Kind.SPIN:
+			return _broken_by_spin(simulation, striker, event.damage)
+		SimEvent.Kind.QUAKE:
+			var quake := striker.stats.command("earthquake") as QuakeSkill
+			return _broken_by_start(simulation, striker, quake.attack, "one quake on a tick")
+	return _broken_by_hit(simulation, event, before)
+
+
+func _broken_by_hit(
+	simulation: Simulation, event: SimEvent, before: Dictionary[int, Vector2]
+) -> String:
+	var striker := simulation.actor(event.actor)
 	if _hit[striker.id].has(event.target):
 		return "a blow hits each once"
 	_hit[striker.id][event.target] = true
