@@ -35,7 +35,7 @@ func cast(_simulation: Simulation, _user: SimActor, _at: Vector2) -> void:
 	pass
 
 
-## Where it goes: the aim, or the best group. `Vector2.INF` without either, or behind a wall.
+## Where it goes: the aim, or the best group. `Vector2.INF` without either.
 func place(simulation: Simulation, user: SimActor, command: SimCommand) -> Vector2:
 	if not command.aimed:
 		return SpellRules.best_point(simulation, user, attack)

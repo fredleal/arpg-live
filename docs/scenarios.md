@@ -137,7 +137,7 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
   - `blow` (optional): an attack that only hits, written as `attack`, without `arrow_speed`, `directions` and `arc_degrees`: what a
     `blow` command does (ADR 0041). Without it the actor cannot strike all around.
     - With a `burst_radius` it is a spell (ADR 0055): it hits every enemy within that many meters of its aim that no
-      wall hides from there. The aim is that of the command, cut back to `reach`; behind a wall the command is ignored.
+      wall hides from there. The aim is that of the command, cut back to `reach`, and to the wall when one hides it.
       Without one it is the place of the enemy in `reach` with the most enemies around it, of equal ones the nearest.
       With no enemy in reach the command is ignored.
     - The actor stands for `prepare_ticks`, keeping its order, and then every enemy in `reach` that no wall hides is
@@ -260,6 +260,10 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
     numbers) and `speed` (meters per second). A potion also needs `heals` and `carry` (see "Potions"). `nothing` and the
     weights are whole numbers, never negative, and add up to at most 1000000000. A weapon may have an `attack`, which takes the place of the basic attack while it is worn. An item may also have `bonuses`, as below, and `drops` may have `rarity`
     (see "Items").
+  A weapon may also have `skill`: the name of a file in `game/features/loot/skills`, which takes the place of the skill
+  of the same command while the weapon is worn (ADR 0069). No draw adds bonuses to an item that has its own.
+  - `mark` (optional): how an elite looks and what it is called, as `{"title": "FOE_GNAWER", "size": 1.5,
+    "tint": "bf8cff"}`. All three are required. No rule reads it.
 - `chests` (optional): see "Chests". Each is `{"position": [x, y], "guards": [actor ids], "drops": {...}}`, with `drops` as
   of an actor. A position in a wall becomes the nearest point of the floor.
 - `developer` (optional, `true` or `false`, `false` without it): whether the simulation obeys developer commands.

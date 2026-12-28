@@ -5,7 +5,7 @@ extends RefCounted
 const KINDS: Array[String] = ["weapon", "armor", "charm", "potion"]
 const NUMBERS: Array[String] = ["damage", "max_health", "speed", "heals", "carry"]
 const OPTIONAL: Array[String] = [
-	"damage", "max_health", "speed", "heals", "carry", "bonuses", "attack"
+	"damage", "max_health", "speed", "heals", "carry", "bonuses", "attack", "skill"
 ]
 ## The sum of the weights of a table must fit a draw of `Rng`.
 const MAX_WEIGHTS := 1000000000
@@ -38,6 +38,13 @@ static func _check_weights(table: DropTable, where: String, check: DataCheck) ->
 	weights.append(table.nothing)
 	if weights.any(too_large) or table.total_weight() > MAX_WEIGHTS:
 		check.fail(where, "the weights must add up to at most %d" % MAX_WEIGHTS)
+
+
+## What the actor wears and carries at the start, and the locks and charge of its skills.
+static func read_start(actor: SimActor, data: Dictionary, where: String, check: DataCheck) -> void:
+	for item: Item in LootData.read_brought(data, where, check):
+		Loot.give(actor, item)
+	AbilityData.read_state(actor, data, where, check)
 
 
 ## What an actor has at the start: what it `wears` and the potions it `carries`.
@@ -113,6 +120,10 @@ static func _read_item(data: Dictionary, where: String, check: DataCheck) -> Ite
 		item.bonuses = RarityData.read_bonuses(data["bonuses"], where + " bonuses", check)
 	if data.has("attack"):
 		item.attack = ActorData.read_attack(data["attack"], where, "attack", check)
+	if data.has("skill"):
+		item.skill = AbilityBook.variant(str(data["skill"]))
+		if item.skill == null:
+			check.fail(where, "no skill of a weapon is named '%s'" % data["skill"])
 	return item
 
 
@@ -133,4 +144,6 @@ static func _item_data(item: Item) -> Dictionary:
 		data["bonuses"] = RarityData.write_bonuses(item.bonuses)
 	if item.attack != null:
 		data["attack"] = ActorData.attack_data(item.attack)
+	if item.skill != null:
+		data["skill"] = item.skill_name()
 	return data

@@ -16,6 +16,8 @@ var steps_from_exit: PackedInt32Array
 var enemies: Array[PackedVector2Array] = []
 ## How many of the last of a group are threats, by the room, on a mixed floor (`RoomMix`).
 var threats: Dictionary[int, int] = {}
+## The room whose last threat is the elite of the floor, or -1 for none (`EliteRooms`).
+var elite_room := -1
 ## Where the chest of a room stands, by the room's place in `rooms`. Most rooms have none.
 var chests: Dictionary[int, Vector2] = {}
 

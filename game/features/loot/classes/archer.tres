@@ -5,8 +5,9 @@
 [ext_resource type="Resource" path="res://features/loot/weapons/ash_bow.tres" id="ash_bow"]
 [ext_resource type="Resource" path="res://features/loot/weapons/thorn_bow.tres" id="thorn_bow"]
 [ext_resource type="Resource" path="res://features/loot/weapons/horn_bow.tres" id="horn_bow"]
+[ext_resource type="Resource" path="res://features/loot/weapons/starling_bow.tres" id="starling_bow"]
 
 [resource]
 script = ExtResource("script")
 found = Array[ExtResource("item")]([ExtResource("ash_bow"), ExtResource("thorn_bow")])
-chest = Array[ExtResource("item")]([ExtResource("horn_bow"), ExtResource("thorn_bow")])
+chest = Array[ExtResource("item")]([ExtResource("horn_bow"), ExtResource("thorn_bow"), ExtResource("starling_bow")])

@@ -49,15 +49,23 @@ static func _strikes(simulation: Simulation, hero: SimActor) -> Array[SimCommand
 	if hero.held_since != 0:
 		if not HeavyRules.is_full(simulation, hero):
 			return []
-		return [SimCommand.let_go(HERO, _line(simulation, hero)[0])]
+		return [SimCommand.let_go(HERO, line(simulation, hero)[0])]
+	var found := strike(simulation, hero)
+	if found == null:
+		return []
+	return [found]
+
+
+## The skill or the charge to use now, or null.
+static func strike(simulation: Simulation, hero: SimActor) -> SimCommand:
 	for slot in range(hero.stats.skills.size(), 0, -1):
 		var command := _skill(simulation, hero, slot)
 		if command != null:
-			return [command]
+			return command
 	var ready := CommandRules.why_ignored(simulation, SimCommand.heavy(HERO)).is_empty()
-	if ready and hero.stats.heavy != null and _line(simulation, hero)[1] >= GROUP:
-		return [SimCommand.heavy(HERO)]
-	return []
+	if ready and hero.stats.heavy != null and line(simulation, hero)[1] >= GROUP:
+		return SimCommand.heavy(HERO)
+	return null
 
 
 ## The use of the skill in `slot` when it is ready and worth it, or null.
@@ -97,7 +105,7 @@ static func _cone(simulation: Simulation, hero: SimActor, reach: float) -> Vecto
 
 
 ## The way of the charged arrow that goes through the most enemies, and how many.
-static func _line(simulation: Simulation, hero: SimActor) -> Array:
+static func line(simulation: Simulation, hero: SimActor) -> Array:
 	var best: Array = [Vector2.ZERO, 0]
 	var far := hero.reach(hero.stats.heavy)
 	for aimed: SimActor in BlowRules.enemies_near(simulation, hero, hero.position, far):

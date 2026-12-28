@@ -21,8 +21,7 @@ static func run(
 
 ## The results of `DungeonPlay.play`, one after the other: threads get in each other's way and take
 ## longer than this. Run `n` uses the seed `first_seed + n`. The result of a broken rule also has
-## the `recording`. `walking` takes the `WalkingRobot` for the careful one. Only the runs of the
-## simple robot are checked.
+## the `recording`. `walking` takes the `WalkingRobot` for the careful one.
 static func play(
 	first_seed: int, runs: int, careful := false, hero_class: HeroClass = null, walking := false
 ) -> Array[Dictionary]:
@@ -34,12 +33,18 @@ static func play(
 	var results: Array[Dictionary] = []
 	for index in runs:
 		var dungeon: DungeonPlay = begin.call(first_seed + index, hero_class)
-		dungeon.checked = not careful
 		var result := dungeon.play()
 		if not result["failure"].is_empty():
 			result["failure"]["recording"] = dungeon.recording
 		results.append(result)
 	return results
+
+
+## The runs of one of several parts of nearly the same size: x is the first of them, from 0, and y
+## how many. The results of all parts, one after the other, are those of the whole.
+static func share(runs: int, part: int, parts: int) -> Vector2i:
+	var from := runs * part / parts
+	return Vector2i(from, runs * (part + 1) / parts - from)
 
 
 ## Sums up what `play` returned, in the order of the seeds, up to the first broken rule.

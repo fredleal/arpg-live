@@ -55,11 +55,11 @@ Non-goals: live streaming, a commercial release, a custom engine on the critical
 - The prototype `?scene=companion` has a floor of rooms, two weapons, three companions and elements that react. Nothing
   of it is in the published game.
 - The base game comes first: three classes, a town and a church (`docs/base-version.md`). All three classes can be
-  played, each with four skills of its own. An elite on each floor (#391) and a rare weapon for each class (#375) are
-  what the part to play still misses. The town, gold, events, the dark look and the music (#356 to #364) wait until
-  Fred has played and says so.
-- **The balance is not done:** the careful robot wins 71% of the dungeons as the warrior, 68% as the mage and 33% as the
-  archer, whose skills it does not use. The goal is 40% to 60%. The numbers change after Fred has played.
+  played, each with four skills of its own and a rare weapon that changes one of them (#375). Each floor has an elite
+  (#391). With that the part to play is complete. The town, gold, events, the dark look and the music (#356 to #364)
+  wait until Fred has played and says so.
+- **Balance:** the careful robot wins 48% of the dungeons as the warrior, 56% as the mage and 75% as the archer. The goal is
+  40% to 60%. The archer waits for what people say: Fred shows the version of staging to testers since Dec 28.
 - Agents take issues from a queue (`scripts/queue.sh`) and open pull requests into `night`. CI merges what passes there;
   only Fred merges `night` into `develop` (ADR 0026). At most 14 may be open until 2027-01-03, then 3 again.
 - The game is 3D with an isometric camera. Rules live in `game/sim/`, away from the engine (ADR 0015).
@@ -121,6 +121,19 @@ Follow `docs/setup.md` Phase 7. Record the Claude usage consumed by the run in t
 ## 6. Log
 
 Append dated entries here (newest first): what was done, versions installed, problems found.
+
+- 2026-12-28 (afternoon) — **Seventh package: `night` into `develop`, harder floors and elites.** Pull requests #395 and
+  #398 to #406. What a player sees: one elite on each floor (#405), a rare weapon for each class (#401), floors that hurt
+  more without a blow that kills at full health (#404), skills that work next to a wall (#403), and a hero that strikes an
+  enemy in reach before it picks up an item (#400).
+  **Balance.** The sixth package was too easy: with a robot that uses the skills of each class (#399) the warrior won
+  75%, the archer 85% and the mage 73%. The 33% of the archer in the entry below came from a robot that did not use them.
+  **Lessons.** (1) More damage for all would have made one blow of the brute take the whole health of the mage. A test now
+  holds every blow under four fifths of the weakest hero. (2) Two changes that each reached the goal, the damage and the
+  elites, were far too hard together (37%). Balance is measured on the joined result. (3) `task simulate` plays the three
+  classes and checks the runs of the careful robot too (#402). That found a false alarm about the vortex at once. (4)
+  Weakening Redhorn made it equal to an ordinary charger, and only the review saw it. A test compares each elite with its
+  kind now.
 
 - 2026-12-28 — **Sixth package: `night` into `develop`, the three classes.** Pull requests #384 to #390 and #392 to #394.
   What a player sees: the mage (#385) and the archer (#390), the real skills of the warrior (#386, #389), the controls of

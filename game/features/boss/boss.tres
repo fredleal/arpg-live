@@ -7,7 +7,7 @@
 
 [sub_resource type="Resource" id="slam"]
 script = ExtResource("2_attack")
-damage = 30
+damage = 21
 reach = 2.8
 cooldown_ticks = 90
 prepare_ticks = 60

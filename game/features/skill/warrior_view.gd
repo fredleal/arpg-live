@@ -81,7 +81,7 @@ func _ring(at: Vector2, radius: float, color: Color, ticks: int) -> void:
 
 
 func _quake(hero: SimActor, events: Array[SimEvent]) -> void:
-	var skill := hero.stats.command("earthquake") as QuakeSkill
+	var skill := Item.skill_of(hero, hero.stats.command("earthquake")) as QuakeSkill
 	var reach := hero.reach(skill.attack)
 	_ring(hero.position, reach, EARTH, QUAKE_TICKS)
 	_ring(hero.position, reach * 0.6, EARTH, QUAKE_TICKS)

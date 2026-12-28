@@ -37,6 +37,8 @@ extends Resource
 ## Alone in the room of the exit, which then fills its cell, and keeps the exit shut while it lives.
 ## Null for no boss.
 @export var boss: ActorStats
+## Takes the place of one threat of the floor (`EliteRooms`), or null for none. It needs a mix.
+@export var elite: ActorStats
 ## Of 100 rooms off every shortest way to the exit, how many get a chest.
 @export var chest_percent: int
 @export var chest_drops: DropTable
@@ -70,6 +72,8 @@ func kind_in(dungeon: Dungeon, room: int, place: int) -> ActorStats:
 		return kind_at(room, place, count)
 	var threats: int = dungeon.threats.get(room, 0)
 	var threat := place - (count - threats)
+	if room == dungeon.elite_room and place == count - 1:
+		return elite
 	return mix.crowd if threat < 0 else _threat(room, threat, threats)
 
 
@@ -117,6 +121,8 @@ func shape_weights() -> PackedInt32Array:
 
 
 func _count_problem() -> String:
+	if elite != null and (mix == null or mix.threats_min < 1):
+		return "an elite needs a mix with threats_min of at least 1"
 	if mix != null:
 		var lacks := mix.threats_max > 0 and more_enemies.is_empty()
 		return "a mix with threats needs more_enemies" if lacks else mix.problem()
@@ -140,6 +146,8 @@ func _mixed_kinds() -> Array[ActorStats]:
 	kinds.append(mix.crowd)
 	if healer != null:
 		kinds.append(healer)
+	if elite != null:
+		kinds.append(elite)
 	return kinds
 
 

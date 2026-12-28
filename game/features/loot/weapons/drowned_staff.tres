@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="Item" format=3]
+
+[ext_resource type="Script" path="res://sim/item.gd" id="1_item"]
+[ext_resource type="Resource" path="res://features/loot/skills/drowned_vortex.tres" id="2_skill"]
+
+[resource]
+script = ExtResource("1_item")
+title = "Drowned staff"
+skill = ExtResource("2_skill")
+bonuses = Dictionary[int, int]({
+0: 3,
+1: 10
+})

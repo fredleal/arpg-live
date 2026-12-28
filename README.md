@@ -70,8 +70,8 @@ The lesson so far: what an agent can get wrong should be caught by a check, not 
 Choose a class (warrior, archer or mage, each with four skills of its own) and fight through three floors made from a
 number, the seed, to the boss that guards the last exit. Every enemy shows its hit before it lands, so walk out of it.
 Click or tap the floor to walk and an enemy to attack it, and hold the attack to charge it; a keyboard or a gamepad
-works too. There are a roll, potions, chests, and weapons that change how you hit. Close the page and go on later. Press Play
-and choose a seed there, or add `?seed=7` to the address. The prototype of a later idea, a companion that fights
+works too. There are a roll, potions, chests, and rare weapons that change a skill. Each floor hides an elite, larger
+and with a name, that always drops something good. Close the page and go on later. Press Play and choose a seed there, or add `?seed=7` to the address. The prototype of a later idea, a companion that fights
 beside you, is at [`?scene=companion`](https://arpg-live-staging.vercel.app/?scene=companion).
 [`?scene=start`](https://arpg-live-staging.vercel.app/?scene=start) lists the test scenes.
 

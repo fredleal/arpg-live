@@ -20,6 +20,7 @@ static func generate(rules: DungeonRules, seed_value: int) -> Dungeon:
 	_place_enemies(rules, rng, dungeon)
 	# Last, so that the rest of a seed's dungeon is what it was without chests.
 	DungeonChests.place(rules, rng, dungeon)
+	EliteRooms.place(rules, rng, dungeon)
 	return dungeon
 
 

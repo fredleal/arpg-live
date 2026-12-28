@@ -11,6 +11,9 @@
 [ext_resource type="Resource" path="res://features/charger/charger.tres" id="charger"]
 [ext_resource type="Resource" path="res://features/healer/healer.tres" id="healer"]
 [ext_resource type="Resource" path="res://features/boss/boss.tres" id="boss"]
+[ext_resource type="Resource" path="res://features/elite/gnawer.tres" id="gnawer"]
+[ext_resource type="Resource" path="res://features/elite/redhorn.tres" id="redhorn"]
+[ext_resource type="Resource" path="res://features/elite/gravemaw.tres" id="gravemaw"]
 
 [sub_resource type="Resource" id="mix_1"]
 script = ExtResource("4_mix")
@@ -32,8 +35,8 @@ crowd_max = 10
 threats_min = 1
 threats_max = 2
 rest_max = 3
-threat_health_percent = 420
-threat_damage_percent = 110
+threat_health_percent = 380
+threat_damage_percent = 95
 
 [sub_resource type="Resource" id="mix_3"]
 script = ExtResource("4_mix")
@@ -51,8 +54,9 @@ script = ExtResource("2_floor")
 enemy = ExtResource("enemy")
 more_enemies = Array[ExtResource("3_stats")]([ExtResource("archer")])
 mix = SubResource("mix_1")
+elite = ExtResource("gnawer")
 health_percent = 65
-damage_percent = 65
+damage_percent = 85
 
 [sub_resource type="Resource" id="floor_2"]
 script = ExtResource("2_floor")
@@ -60,8 +64,9 @@ enemy = ExtResource("enemy")
 more_enemies = Array[ExtResource("3_stats")]([ExtResource("archer"), ExtResource("charger")])
 healer = ExtResource("healer")
 mix = SubResource("mix_2")
+elite = ExtResource("redhorn")
 health_percent = 110
-damage_percent = 160
+damage_percent = 180
 
 [sub_resource type="Resource" id="floor_3"]
 script = ExtResource("2_floor")
@@ -70,8 +75,9 @@ more_enemies = Array[ExtResource("3_stats")]([ExtResource("brute"), ExtResource(
 healer = ExtResource("healer")
 boss = ExtResource("boss")
 mix = SubResource("mix_3")
+elite = ExtResource("gravemaw")
 health_percent = 125
-damage_percent = 185
+damage_percent = 240
 
 [resource]
 script = ExtResource("1_run")

@@ -3,8 +3,13 @@ extends RefCounted
 ## The rules that no fight may break, checked after every tick. It remembers the tick before and
 ## does its own arithmetic, so that a mistake in the rules of the game does not hide itself.
 
+## Far less than a step, for the rounding of a pull.
+const TINY := 0.001
+
 var _simulation: Simulation
 var _positions: Dictionary[int, Vector2] = {}
+## How far the vortexes on the floor may pull each actor in the next tick.
+var _pulls: Dictionary[int, float] = {}
 ## Actors whose death was reported.
 var _dead: Dictionary[int, bool] = {}
 ## Where each of those who died in this tick fell.
@@ -44,6 +49,10 @@ func after_tick() -> Dictionary:
 func _remember() -> void:
 	for each: SimActor in _simulation.actors():
 		_positions[each.id] = each.position
+	_pulls = {}
+	for zone: Zone in _simulation.zones:
+		for id: int in zone.pulls:
+			_pulls[id] = _pulls.get(id, 0.0) + zone.pulls[id]
 	_attacks.remember()
 	_charges.remember()
 
@@ -167,7 +176,8 @@ func _broken_by_step(actor: int, was_dead: bool) -> String:
 	# It may walk or be pulled and then die in the same tick, but nothing moves it after that.
 	if was_dead or _fell.get(actor, at) != at:
 		return "the dead do not move"
-	return "a preparing attacker does not move" if _is_preparing(actor) else ""
+	var pulled: bool = at.distance_to(_positions[actor]) <= _pulls.get(actor, 0.0) + TINY
+	return "" if pulled or not _is_preparing(actor) else "a preparing attacker does not move"
 
 
 ## From the tick after it began, as it may walk into reach in that one, until the tick its attack is
