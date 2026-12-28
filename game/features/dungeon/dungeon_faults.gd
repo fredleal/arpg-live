@@ -21,6 +21,8 @@ static func of(rules: DungeonRules, dungeon: Dungeon) -> Array[String]:
 	if rules.boss != null:
 		_check_boss_room(rules, dungeon, faults)
 	_check_chests(dungeon, from_start, faults)
+	if rules.elite != null and not dungeon.threats.has(dungeon.elite_room):
+		faults.append("the floor has no elite")
 	return faults
 
 
