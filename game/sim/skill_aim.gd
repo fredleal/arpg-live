@@ -20,9 +20,17 @@ static func way(simulation: Simulation, user: SimActor, command: SimCommand, far
 	var from := user.position
 	if command.aimed:
 		return ArrowRules.toward(from, command.point)
-	var foes := BlowRules.enemies_near(simulation, user, from, far)
-	var nearest := PowerUpRules.nearest(foes, from, [])
-	if nearest != null:
-		return ArrowRules.toward(from, nearest.position)
+	var found := toward_nearest(simulation, user, far)
+	if found != Vector2.ZERO:
+		return found
 	var walks := user.order == SimActor.Order.MOVE
 	return ArrowRules.toward(from, user.order_point) if walks else Vector2.RIGHT
+
+
+## The direction of length 1 to the nearest enemy within `far` that no wall hides, or
+## `Vector2.ZERO` without one.
+static func toward_nearest(simulation: Simulation, user: SimActor, far: float) -> Vector2:
+	var from := user.position
+	var foes := BlowRules.enemies_near(simulation, user, from, far)
+	var nearest := PowerUpRules.nearest(foes, from, [])
+	return Vector2.ZERO if nearest == null else ArrowRules.toward(from, nearest.position)

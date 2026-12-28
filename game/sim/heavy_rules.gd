@@ -52,10 +52,9 @@ static func let_go(simulation: Simulation, holder: SimActor, toward: Vector2) ->
 static func aim(simulation: Simulation, holder: SimActor, toward: Vector2) -> Vector2:
 	if not toward.is_zero_approx():
 		return toward.normalized()
-	var from := holder.position
-	var foes := BlowRules.enemies_near(simulation, holder, from, holder.reach(holder.stats.heavy))
-	var found := PowerUpRules.nearest(foes, from, [])
-	return Vector2.RIGHT if found == null else ArrowRules.toward(from, found.position)
+	var far := holder.reach(holder.stats.heavy)
+	var found := SkillAim.toward_nearest(simulation, holder, far)
+	return Vector2.RIGHT if found == Vector2.ZERO else found
 
 
 ## The enemies in the line toward `way`, which has length 1, that no wall hides.

@@ -24,8 +24,7 @@ func use(simulation: Simulation, user: SimActor, command: SimCommand) -> void:
 
 ## Away from where it shoots. With no aim and no enemy it goes on the way it walks.
 func _jump(simulation: Simulation, user: SimActor, command: SimCommand, way: Vector2) -> Vector2:
-	var far := user.reach(attack)
-	var nobody := BlowRules.enemies_near(simulation, user, user.position, far).is_empty()
+	var nobody := SkillAim.toward_nearest(simulation, user, user.reach(attack)) == Vector2.ZERO
 	var walks := user.order == SimActor.Order.MOVE
 	return way if nobody and walks and not command.aimed else -way
 

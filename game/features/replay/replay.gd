@@ -131,17 +131,9 @@ func _add_body(actor_id: int) -> void:
 		var hero: Hero = HERO.instantiate()
 		add_child(hero)
 		hero.follow(_world, actor_id)
-		_dress(hero)
 		_bodies[actor_id] = hero
 	else:
 		_bodies[actor_id] = Enemy.add_to(self, _world, actor_id)
-
-
-## As the class of the run looks. The warrior is how the hero already looks.
-func _dress(hero: Hero) -> void:
-	var name := _world.simulation.hero_class
-	if not name.is_empty() and name != HeroClasses.WARRIOR:
-		hero.dress(HeroClasses.named(name).look)
 
 
 func _refresh_body(actor_id: int) -> void:
