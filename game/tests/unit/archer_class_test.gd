@@ -71,29 +71,20 @@ func _nothing(_simulation: Simulation) -> Array[SimCommand]:
 	return []
 
 
-func test_a_rain_with_nobody_to_fall_on_keeps_its_charge() -> void:
+func test_a_trap_or_a_rain_with_nobody_in_reach_is_not_spent() -> void:
 	var trial := AreaTrial.new(HeroClasses.named("archer"), _nothing, 1)
+
 	var hero := trial.simulation.actor(1)
 	hero.filled = 25
 
-	trial.simulation.step([SimCommand.skill_at(1, 4)])
+	# A mouse, a stick or a finger always aims.
+	for slot: int in [1, 4]:
+		for aim: Vector2 in [Vector2.INF, hero.position + Vector2(4, 0)]:
+			trial.simulation.step([SimCommand.skill_at(1, slot, aim)])
+			assert_str(trial.simulation.ignored[0].reason).is_equal(CommandRules.NO_AIM)
 
+	assert_bool(hero.ready_at.has("snare")).is_false()
 	assert_int(hero.filled).is_equal(25)
-	(
-		assert_array(
-			trial.simulation.ignored.map(func(each: Dictionary) -> String: return each.reason)
-		)
-		. contains_exactly([CommandRules.NO_AIM])
-	)
-
-
-func test_a_trap_with_nobody_to_catch_keeps_its_wait() -> void:
-	var trial := AreaTrial.new(HeroClasses.named("archer"), _nothing, 1)
-
-	trial.simulation.step([SimCommand.skill_at(1, 1)])
-
-	assert_bool(trial.simulation.actor(1).ready_at.has("snare")).is_false()
-	assert_str(trial.simulation.ignored[0].reason).is_equal(CommandRules.NO_AIM)
 
 
 func test_a_parry_stops_an_arrow_that_goes_through_all() -> void:

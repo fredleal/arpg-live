@@ -104,7 +104,7 @@ func _wave(caster: SimActor, way: Vector2) -> void:
 	var reach := caster.reach(skill.attack)
 	for index in 7:
 		var turned := way.rotated(lerpf(-half, half, index / 6.0))
-		var shard := _part(_box(Vector3(0.25, 0.15, reach)), WAVE_COLOR)
+		var shard := FlatPart.of(_box(Vector3(0.25, 0.15, reach)), WAVE_COLOR)
 		shard.basis = Basis(Vector3.UP, atan2(turned.x, turned.y))
 		shard.position = Vector3(turned.x, 0, turned.y) * reach / 2.0
 		fan.add_child(shard)
@@ -130,7 +130,7 @@ static func _disc(radius: float, color: Color) -> MeshInstance3D:
 	disc.height = 0.02
 	disc.radial_segments = 24
 	disc.rings = 1
-	return _part(disc, color)
+	return FlatPart.of(disc, color)
 
 
 static func _rock() -> MeshInstance3D:
@@ -139,21 +139,10 @@ static func _rock() -> MeshInstance3D:
 	rock.height = 1.4
 	rock.radial_segments = 6
 	rock.rings = 3
-	return _part(rock, IMPACT_COLOR)
+	return FlatPart.of(rock, IMPACT_COLOR)
 
 
 static func _box(size: Vector3) -> BoxMesh:
 	var box := BoxMesh.new()
 	box.size = size
 	return box
-
-
-static func _part(mesh: Mesh, color: Color) -> MeshInstance3D:
-	var material := StandardMaterial3D.new()
-	material.albedo_color = color
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	var node := MeshInstance3D.new()
-	node.mesh = mesh
-	node.material_override = material
-	return node

@@ -14,7 +14,8 @@ and arrows that fall for a while. Each changes the simulation tick.
 - A snare holds with `SimActor.snared_until`: the actor does nothing until then. It springs when it is used.
 - A rain of arrows is a zone on the floor (`Zone.Kind.RAIN`, ADR 0065), which `ZoneRules.act` ticks after the arrows, so
   that it goes on whatever its caller does.
-- A trap or a rain without an aim and without an enemy in reach is ignored, as the other area skills are.
+- An area skill that strikes is ignored while no enemy is in reach of any aim, also when it is aimed: a mouse and a stick
+  always aim, and the skill would be spent on an empty floor. With an enemy near it goes where the player points.
 - A leap is a dash with its own numbers (`Dash.stats`), so nothing hits in the air. It leaves the roll's wait alone.
 - Turns of a fan are cosines and sines in the data: the simulation uses no trigonometry.
 - A `hit` event says which attack it was (`SimEvent.used`), so that `AreaTrial` can count what each cast reached.

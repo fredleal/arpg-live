@@ -1,0 +1,19 @@
+class_name FlatPart
+extends RefCounted
+## A mesh in one flat colour without light, for what skills draw over a fight. With an alpha under 1
+## the floor shows through.
+
+
+## `two_sided` also draws the back of it, for a flat sheet that is seen from both sides.
+static func of(mesh: Mesh, color: Color, two_sided := false) -> MeshInstance3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	if color.a < 1.0:
+		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	if two_sided:
+		material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var node := MeshInstance3D.new()
+	node.mesh = mesh
+	node.material_override = material
+	return node

@@ -78,7 +78,7 @@ func _throw(from: Vector2, to: Vector2) -> void:
 		var link := TorusMesh.new()
 		link.inner_radius = 0.07
 		link.outer_radius = 0.16
-		var node := _drawn(link, CHAIN_COLOR)
+		var node := FlatPart.of(link, CHAIN_COLOR, true)
 		var at := from + way * LINK_GAP * (index + 0.5)
 		node.position = Vector3(at.x, CHAIN_HEIGHT, at.y)
 		node.rotation = Vector3(PI / 2.0 * (index % 2), atan2(way.x, way.y), 0)
@@ -90,21 +90,10 @@ func _spin(actor_id: int) -> void:
 	if _blades.get_child_count() == 0:
 		var skill := world.simulation.actor(actor_id).stats.command("spin") as SpinSkill
 		for half in 2:
-			var blade := _drawn(ArcView.sector(skill.attack.reach, BLADE_DEGREES), BLADE_COLOR)
+			var blade := FlatPart.of(
+				ArcView.sector(skill.attack.reach, BLADE_DEGREES), BLADE_COLOR, true
+			)
 			blade.rotation.y = PI * half
 			_blades.add_child(blade)
 	_spinner = actor_id
 	_spun = world.clock()
-
-
-static func _drawn(mesh: Mesh, color: Color) -> MeshInstance3D:
-	var material := StandardMaterial3D.new()
-	material.albedo_color = color
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	if color.a < 1.0:
-		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	var node := MeshInstance3D.new()
-	node.mesh = mesh
-	node.material_override = material
-	return node

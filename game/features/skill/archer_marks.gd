@@ -110,12 +110,6 @@ func _place_drop(index: int, rain: Zone) -> void:
 
 
 func _made(mesh: Mesh, color: Color) -> MeshInstance3D:
-	var material := StandardMaterial3D.new()
-	material.albedo_color = color
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	var node := MeshInstance3D.new()
-	node.mesh = mesh
-	node.material_override = material
+	var node := FlatPart.of(mesh, color)
 	add_child(node)
 	return node

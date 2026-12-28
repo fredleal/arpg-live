@@ -12,13 +12,22 @@ func why_ignored(simulation: Simulation, user: SimActor, command: SimCommand) ->
 	var waits := super(simulation, user, command)
 	if not waits.is_empty():
 		return waits
-	return CommandRules.NO_AIM if place(simulation, user, command) == Vector2.INF else ""
+	var wasted := strikes() and not _has_anyone(simulation, user)
+	var nowhere := wasted or place(simulation, user, command) == Vector2.INF
+	return CommandRules.NO_AIM if nowhere else ""
 
 
 func use(simulation: Simulation, user: SimActor, command: SimCommand) -> void:
 	var at := place(simulation, user, command)
 	super(simulation, user, command)
 	cast(simulation, user, at)
+
+
+## Whether an enemy is near enough for any aim to reach it. Without one the skill would be spent
+## on an empty floor, and a mouse or a stick always aims.
+func _has_anyone(simulation: Simulation, user: SimActor) -> bool:
+	var far := user.reach(attack) + attack.burst_radius
+	return not BlowRules.enemies_near(simulation, user, user.position, far).is_empty()
 
 
 ## What it does at `at`.
