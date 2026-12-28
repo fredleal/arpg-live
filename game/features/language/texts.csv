@@ -202,3 +202,8 @@ CHANGES_JAILER_CHAIN,the chain also stuns for 1 s,a corrente também atordoa por
 CHANGES_STARLING_FAN,the fan has 11 arrows,o leque tem 11 flechas
 CHANGES_DROWNED_VORTEX,the vortex bursts at its end,o vórtice explode no fim
 EVENT_BELL,"The bell rings: more foes and more spoils below.","O sino toca: mais inimigos e mais espólios no andar de baixo."
+CHURCH,CHURCH,IGREJA
+TALK,TALK,FALAR
+TO_TOWN,Leave to the town,Voltar à cidade
+VILLAGER_1,"The bell rang twice last night. Nobody was in the tower.","O sino tocou duas vezes ontem à noite. Não havia ninguém na torre."
+VILLAGER_2,"Warm yourself before you go down. Not everybody comes back up.","Aqueça-se antes de descer. Nem todos sobem de volta."

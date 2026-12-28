@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://features/dungeon/dungeon_game.gd" id="1_test"]
+[ext_resource type="Script" path="res://features/town/town_game.gd" id="1_test"]
 [ext_resource type="Script" path="res://core/world.gd" id="2_world"]
 [ext_resource type="PackedScene" path="res://features/room/floor_view.tscn" id="3_view"]
 [ext_resource type="PackedScene" path="res://features/light/dungeon_light.tscn" id="4_light"]
@@ -38,6 +38,7 @@
 
 [ext_resource type="PackedScene" path="res://features/turn/turn_guard.tscn" id="34_turn"]
 [ext_resource type="Script" path="res://features/events/run_event_notice.gd" id="40_event"]
+[ext_resource type="Script" path="res://features/town/town.gd" id="38_town"]
 
 [node name="DungeonGame" type="Node3D"]
 script = ExtResource("1_test")
@@ -209,6 +210,15 @@ avoid = [NodePath("../Menu/Pause"), NodePath("../FightSounds/Buttons/Sound"), No
 world = NodePath("../World")
 orders = NodePath("../HeroOrders")
 pointer = NodePath("../PointerMove")
+
+[node name="Town" type="Node3D" parent="." node_paths=PackedStringArray("orders", "camera", "floor_view", "torches", "looks", "fight_only")]
+script = ExtResource("38_town")
+orders = NodePath("../HeroOrders")
+camera = NodePath("../IsoCamera")
+floor_view = NodePath("../FloorView")
+torches = NodePath("../Torches")
+looks = NodePath("../Looks")
+fight_only = [NodePath("../Minimap"), NodePath("../PotionButton"), NodePath("../Attack"), NodePath("../Hud/HeroHealth"), NodePath("../Hud/EnemyHealth"), NodePath("../Hud/Seed"), NodePath("../Hud/Floor"), NodePath("../Hud/Shake")]
 
 [node name="Menu" parent="." instance=ExtResource("26_menu")]
 

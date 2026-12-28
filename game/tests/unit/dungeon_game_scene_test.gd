@@ -24,6 +24,8 @@ func test_a_loss_and_a_reload_keep_what_the_hero_wore() -> void:
 	world.step()
 	(scene.scene().get_node("Hud") as FightHud).restart_requested.emit()
 	await scene.simulate_frames(2)
+	_enter_the_church(scene.scene())
+	await scene.simulate_frames(2)
 
 	assert_int(world.simulation.seed_value).is_equal(4)
 	assert_bool(world.simulation.actor(1).worn.has(Item.Kind.ARMOR)).is_true()
@@ -49,6 +51,8 @@ func test_reaching_the_exit_pauses_and_the_next_tap_gives_a_new_dungeon() -> voi
 	assert_bool((scene.find_child("End") as Button).visible).is_true()
 	(scene.scene().get_node("Hud") as FightHud).restart_requested.emit()
 	await scene.simulate_frames(2)
+	_enter_the_church(scene.scene())
+	await scene.simulate_frames(2)
 	assert_int(world.simulation.seed_value).is_equal(2)
 	assert_bool(world.paused).is_false()
 	assert_bool((scene.find_child("End") as Button).visible).is_false()
@@ -69,6 +73,8 @@ func test_dying_offers_the_same_dungeon_again() -> void:
 	assert_bool((scene.find_child("End") as Button).visible).is_true()
 	(scene.scene().get_node("Hud") as FightHud).restart_requested.emit()
 	await scene.simulate_frames(2)
+	_enter_the_church(scene.scene())
+	await scene.simulate_frames(2)
 	assert_int(world.simulation.seed_value).is_equal(5)
 	assert_int(world.simulation.actor(1).health.current).is_greater(0)
 
@@ -79,6 +85,11 @@ func test_the_end_test_scene_shows_a_won_dungeon() -> void:
 
 	var world: World = scene.find_child("World")
 	assert_int(Outcome.of(world.simulation, 1)).is_equal(Outcome.Result.WON)
+
+
+## Back in the square after a run: through the door into the next one.
+func _enter_the_church(game: Node) -> void:
+	(game.get_node("Town") as Town).entered.emit()
 
 
 func _empty_path() -> String:
