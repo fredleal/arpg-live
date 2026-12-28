@@ -41,7 +41,9 @@ save.save_file()
 Options in use: `camera_shake` (true or false; without it, the reduced motion setting of the browser decides);
 `hints_done` (which hints of the first run are over, one bit each, `HintMemory`; 0 shows all again);
 `wide_tip_done` (true once the player was told that the game can be played wide, `TurnGuard`); `class` (the
-class chosen last, which the choice of class marks: the name of a file in `game/features/classes/`).
+class chosen last, which the choice of class marks: the name of a file in `game/features/classes/`);
+`story_last` (`death` or `win`, the last run that ended, which the villagers talk about) and `demon_spoke`
+(true once the demon has said why the hero comes back, `StoryMemory`).
 
 A file that cannot be read, is larger than 1 MB or has a newer version is renamed to
 `player.json.<number>.old`, and the game starts with empty data. A save is written to `player.json.new`
