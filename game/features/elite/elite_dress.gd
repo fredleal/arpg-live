@@ -30,6 +30,10 @@ static func on(body: Enemy, mark: EliteMark) -> void:
 	for part: Node in pose.find_children("*", "MeshInstance3D", true, false):
 		_tint(part as MeshInstance3D, mark.tint)
 	_prepare_flash(pose)
+	var stars := body.get_node_or_null("StunMark") as Node3D
+	if stars:
+		stars.position *= mark.size
+		stars.scale *= mark.size
 	var bar: Node3D = body.get_node("HealthBar")
 	bar.position.y *= mark.size
 	body.add_child(_name(mark, bar.position.y + NAME_OVER_BAR))
