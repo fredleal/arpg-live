@@ -8,12 +8,18 @@ const PARTS := 5
 
 
 ## It drops the order and what was being prepared, so that the actor does not walk back.
-static func begin(simulation: Simulation, dasher: SimActor, way: Vector2) -> void:
-	var stats := dasher.stats.dash
+static func begin(
+	simulation: Simulation, dasher: SimActor, way: Vector2, leap: DashStats = null
+) -> void:
+	var stats := dasher.stats.dash if leap == null else leap
 	var dash := Dash.new()
+	dash.stats = leap
 	dash.way = ArrowRules.toward(Vector2.ZERO, way)
 	dash.end = simulation.tick_count + stats.ticks - 1
 	dash.ready = simulation.tick_count + stats.cooldown_ticks
+	# A leap leaves the wait of the dash as it is.
+	if leap != null:
+		dash.ready = 0 if dasher.dash == null else dasher.dash.ready
 	dash.trail = [dasher.position]
 	dasher.dash = dash
 	dasher.halt()
@@ -21,7 +27,7 @@ static func begin(simulation: Simulation, dasher: SimActor, way: Vector2) -> voi
 
 ## One tick of a dash under way. It slides along walls and stays in its room, as a walk does.
 static func step(simulation: Simulation, dasher: SimActor) -> void:
-	var stats := dasher.stats.dash
+	var stats := _stats_of(dasher)
 	var length := stats.distance / stats.ticks
 	var to := dasher.position + dasher.dash.way * length
 	dasher.position = Walking.slid(simulation, dasher.position, to)
@@ -37,7 +43,7 @@ static func step(simulation: Simulation, dasher: SimActor) -> void:
 static func _landing(simulation: Simulation, dasher: SimActor) -> Vector2:
 	var here := dasher.position
 	var trail := dasher.dash.trail
-	var far := dasher.stats.dash.distance
+	var far := _stats_of(dasher).distance
 	var others := BodyRules.obstacles(simulation, dasher, here, far)
 	if BodyRules.is_free(dasher, here, others):
 		return here
@@ -48,6 +54,10 @@ static func _landing(simulation: Simulation, dasher: SimActor) -> Vector2:
 			if _is_floor(simulation, spot) and BodyRules.is_free(dasher, spot, others):
 				return spot
 	return PlaceRules.place(simulation, dasher, here)
+
+
+static func _stats_of(dasher: SimActor) -> DashStats:
+	return dasher.stats.dash if dasher.dash.stats == null else dasher.dash.stats
 
 
 static func _is_floor(simulation: Simulation, spot: Vector2) -> bool:

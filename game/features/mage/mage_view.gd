@@ -1,7 +1,7 @@
 class_name MageView
 extends Node3D
-## Draws what the skills of the mage leave: what is on the floor while it acts, and a short flash
-## where a skill struck. It only draws.
+## Draws what skills leave on the floor while it acts, also the place of the archer's rain, and a
+## short flash where a skill of the mage struck. It only draws.
 
 ## Ticks that a flash stays in view.
 const SHOWN_TICKS := 15
@@ -13,6 +13,7 @@ const ZONE_COLORS: Array[Color] = [
 	Color(0.6, 0.9, 1.0, 0.4),
 	Color(0.55, 0.3, 0.9, 0.4),
 	Color(1.0, 0.8, 0.2, 0.3),
+	Color(0.95, 0.55, 0.25, 0.35),
 ]
 const WAVE_COLOR := Color(0.7, 0.95, 1.0, 0.6)
 const BLINK_COLOR := Color(0.75, 0.6, 1.0, 0.7)
@@ -103,7 +104,7 @@ func _wave(caster: SimActor, way: Vector2) -> void:
 	var reach := caster.reach(skill.attack)
 	for index in 7:
 		var turned := way.rotated(lerpf(-half, half, index / 6.0))
-		var shard := _part(_box(Vector3(0.25, 0.15, reach)), WAVE_COLOR)
+		var shard := FlatPart.of(_box(Vector3(0.25, 0.15, reach)), WAVE_COLOR)
 		shard.basis = Basis(Vector3.UP, atan2(turned.x, turned.y))
 		shard.position = Vector3(turned.x, 0, turned.y) * reach / 2.0
 		fan.add_child(shard)
@@ -129,7 +130,7 @@ static func _disc(radius: float, color: Color) -> MeshInstance3D:
 	disc.height = 0.02
 	disc.radial_segments = 24
 	disc.rings = 1
-	return _part(disc, color)
+	return FlatPart.of(disc, color)
 
 
 static func _rock() -> MeshInstance3D:
@@ -138,21 +139,10 @@ static func _rock() -> MeshInstance3D:
 	rock.height = 1.4
 	rock.radial_segments = 6
 	rock.rings = 3
-	return _part(rock, IMPACT_COLOR)
+	return FlatPart.of(rock, IMPACT_COLOR)
 
 
 static func _box(size: Vector3) -> BoxMesh:
 	var box := BoxMesh.new()
 	box.size = size
 	return box
-
-
-static func _part(mesh: Mesh, color: Color) -> MeshInstance3D:
-	var material := StandardMaterial3D.new()
-	material.albedo_color = color
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	var node := MeshInstance3D.new()
-	node.mesh = mesh
-	node.material_override = material
-	return node

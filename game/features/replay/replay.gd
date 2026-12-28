@@ -14,6 +14,9 @@ const TAIL_TICKS := 60
 const FLOOR_VIEW := Vector2(18, 13)
 const DEFAULT_RECORDING := "res://tests/recordings/prototype_win.json"
 
+## The recording it opens with.
+@export_file("*.json") var opens := DEFAULT_RECORDING
+
 var _bodies: Dictionary[int, Node3D] = {}
 var _ticks := 0
 ## The recording on the screen, to start it again.
@@ -41,7 +44,7 @@ func _ready() -> void:
 	add_child(companion)
 	companion.follow(_world)
 	_hud.restart_requested.connect(func() -> void: open(_text))
-	open(FileAccess.get_file_as_string(DEFAULT_RECORDING))
+	open(FileAccess.get_file_as_string(opens))
 	if OS.has_feature("web"):
 		_listen_to_the_page()
 

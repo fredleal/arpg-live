@@ -55,6 +55,5 @@ static func _facing(simulation: Simulation, user: SimActor, command: SimCommand)
 	var hit := IncomingRules.next(simulation, user)
 	if not hit.is_empty():
 		return ArrowRules.toward(user.position, hit.from)
-	var foes := BlowRules.enemies_near(simulation, user, user.position, INF)
-	var found := PowerUpRules.nearest(foes, user.position, [])
-	return Vector2.RIGHT if found == null else ArrowRules.toward(user.position, found.position)
+	var found := SkillAim.toward_nearest(simulation, user, INF)
+	return Vector2.RIGHT if found == Vector2.ZERO else found

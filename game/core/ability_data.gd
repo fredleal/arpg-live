@@ -87,14 +87,14 @@ static func read_quick(value: Variant, where: String, check: DataCheck) -> Attac
 	return quick
 
 
-## A line that hits at once when it is let go, or a bolt that bursts.
+## A line that hits at once when it is let go, or as an arrow flies it, or a bolt that bursts.
 static func read_heavy(value: Variant, where: String, check: DataCheck) -> AttackStats:
 	var heavy := ActorData.read_attack(value, where, "heavy", check)
 	if heavy.arc_degrees > 0 or heavy.directions > 0 or heavy.prepare_ticks > 0:
 		check.fail(where, "'heavy' has no arc, 'directions' or 'prepare_ticks'")
-	var bolt := heavy.arrow_speed > 0.0 and heavy.burst_radius > 0.0
-	if not bolt and (heavy.arrow_speed > 0.0 or heavy.burst_radius > 0.0):
-		check.fail(where, "a bolt as 'heavy' needs 'arrow_speed' and 'burst_radius'")
+	var bolt := heavy.burst_radius > 0.0
+	if bolt and heavy.arrow_speed <= 0.0:
+		check.fail(where, "a 'heavy' that bursts needs 'arrow_speed'")
 	if heavy.hold_ticks <= 0 or (heavy.line_width <= 0.0 and not bolt):
 		check.fail(where, "'heavy' needs 'hold_ticks', and 'line_width' unless it is a bolt")
 	return heavy
@@ -104,6 +104,10 @@ static func read_heavy(value: Variant, where: String, check: DataCheck) -> Attac
 static func read_shape(
 	attack: AttackStats, data: Dictionary, where: String, name: String, check: DataCheck
 ) -> void:
+	# What an arrow does when it gets there, or goes through on the way.
+	attack.burst_radius = check.number(data, "burst_radius", where)
+	attack.pierce = check.integer(data, "pierce", where)
+	attack.pierce_health = check.integer(data, "pierce_health", where)
 	BurnData.read_into(attack, data, where, check)
 	attack.line_width = check.number(data, "line_width", where)
 	attack.push = check.number(data, "push", where)
@@ -117,6 +121,9 @@ static func read_shape(
 
 ## Left out at 0, as the other keys of an attack are.
 static func write_shape(attack: AttackStats, data: Dictionary) -> void:
+	if attack.pierce != 0:
+		data["pierce"] = attack.pierce
+		data["pierce_health"] = attack.pierce_health
 	BurnData.write(attack, data)
 	if attack.line_width > 0.0:
 		data["line_width"] = attack.line_width

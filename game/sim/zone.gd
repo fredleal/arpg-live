@@ -2,7 +2,7 @@ class_name Zone
 extends RefCounted
 ## Something a skill left on the floor, which acts for some ticks, as plain data (`ZoneRules`).
 
-enum Kind { BURN, ICE, VORTEX, METEOR }
+enum Kind { BURN, ICE, VORTEX, METEOR, RAIN }
 
 var kind := Kind.BURN
 ## Actor id of who left it.
@@ -14,7 +14,7 @@ var radius: float
 var from: int
 ## The last tick on which it acts.
 var until: int
-## Ticks from one bite of a burn to the next.
+## Ticks from one bite of a burn, or one fall of a rain of arrows, to the next.
 var every: int
 ## Percent of their speed that ice takes from those on it, and for how long after.
 var slow_percent: int

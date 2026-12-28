@@ -109,7 +109,8 @@ arrow <id> <x> <y> <end x> <end y>
 - With the `quick` and `blow` lines of each actor, after them, `ready <id> <name> <ready tick>` for each other ability
   on command that is cooling down (ADR 0059). Right after it, `spin <id> <start tick>` for a spin under way (ADR 0064).
 - After those, for each actor in order, `filled <id> <count>` for one whose skill without a clock has any defeats, and
-  `open <id> <slots>` for one with locked skills (ADR 0061).
+  `open <id> <slots>` for one with locked skills (ADR 0061). Then `snared <id> <tick>` for one held by a trap, with the
+  first tick on which it moves again (ADR 0066).
 - After those, for each living actor, in order of actor, what of this has not run out: `mark <id> <element> <tick>`,
   `frozen <id> <tick>`, `shocked <id> <tick>` (stunned by a reaction), `blind <id> <tick>`, each with the first tick
   on which it is over, and `burn <id> <damage> <every> <next tick> <last tick> <by>`. `steady <id> <tick>` during
@@ -129,10 +130,10 @@ arrow <id> <x> <y> <end x> <end y>
 - A run with a companion then has `companion <x> <y> <tick>`: its position in millimeters and the tick of its last
   attack or heal, and one `shield <id> <amount>` line for each actor with a shield, in order of actor.
 - Then one line for each arrow in the air, in the order they were shot: the id of its archer, where it is and where
-  its range ends, in millimeters.
+  its range ends, in millimeters. Right after it, `through <id>` for each actor it has gone through (ADR 0066).
 - After the arrow lines, one line `zone <kind> <owner> <x> <y> <last tick>` for each zone on the floor, in the order
-  they were left (0 burning, 1 ice, 2 vortex, 3 meteor), and then `slowed <id> <first free tick> <percent>` for each
-  slowed actor. A run without them has no such lines.
+  they were left (0 burning, 1 ice, 2 vortex, 3 meteor, 4 rain of arrows), and then `slowed <id> <first free tick>
+  <percent>` for each slowed actor. A run without them has no such lines.
 - A run with rooms with waves ends, after the arrow lines, with a line `waves <stage> <wave> <next tick> <queued>`
   for each room, in order (stage 0 waiting, 1 shut, 2 cleared), each followed by one `warning <x> <y> <tick>` line per
   warning on its floor, in millimeters and the tick of the arrival. A run without such rooms has no such lines.

@@ -28,6 +28,11 @@ extends Resource
 ## Degrees of the arc in front of the attacker that it hits all of (`ArcRules`). 0 hits only the
 ## target.
 @export var arc_degrees: int
+## Weak enemies that its arrow goes through before the one that stops it. -1 goes through
+## everybody.
+@export var pierce: int
+## An enemy with at most this much full health is weak for `pierce`.
+@export var pierce_health: int
 ## Meters around the place where it bursts: every enemy there that no wall hides is hurt. An arrow
 ## bursts where it stops, and a strong attack is then a spell at an aim (`SpellRules`). 0 is none.
 @export var burst_radius: float

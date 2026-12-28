@@ -96,6 +96,8 @@ func _play_floor(simulation: Simulation, floor_number: int) -> Dictionary:
 		if not _walks and _class != null and _class.id() == "mage":
 			_player = MageRobot.new(HABITS)
 		_robot = _player.commands
+	elif ArcherRobot.plays(simulation.actor(DungeonRobot.HERO)):
+		_robot = ArcherRobot.commands
 	recording = Recording.of_start(simulation)
 	var failure := _run(simulation)
 	# The tally ends a run that is won, so the last tick is counted before the next floor.

@@ -169,6 +169,8 @@ func _act(each: SimActor) -> void:
 	if ElementRules.suffer(self, each):
 		each.held_since = 0
 		return
+	if tick_count < each.snared_until:
+		return
 	for ability: CommandAbility in each.stats.commands():
 		if ability.goes_on(self, each):
 			return

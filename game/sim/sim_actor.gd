@@ -13,8 +13,7 @@ var position: Vector2:
 		position = value
 		if on_moved.is_valid():
 			on_moved.call(self)
-## Called with the actor after `position` is set (`NearBodies`).
-var on_moved: Callable
+var on_moved: Callable  # Called with the actor after `position` is set (`NearBodies`).
 var home: Vector2  # Where it started.
 ## It never leaves this area (`Simulation.keep_in`). Without a size it goes anywhere.
 var room: Rect2
@@ -49,6 +48,7 @@ var blow_strike: int  # The tick the blow being prepared lands, or 0 when none i
 var blow_at: Vector2  # Where the spell being cast lands (`SpellRules`).
 var blow_ready: int  # The first tick on which the next blow is allowed.
 var quick_ready: int  # The first tick on which the next quick one is allowed (`QuickRules`).
+var snared_until: int  # The first tick on which it moves again after a trap (`SnareSkill`).
 var held_since: int  # The tick it raised its weapon (`HeavyRules`), or 0.
 var heavy_ready: int  # The first tick on which it may raise it again.
 var slowed_until: int  # The first tick on which it is no longer slow (`ZoneRules`).

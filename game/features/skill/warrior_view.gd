@@ -111,14 +111,7 @@ func _throw(from: Vector2, to: Vector2, size: float, height: float) -> void:
 
 
 func _add(mesh: Mesh, color: Color, ticks: int) -> MeshInstance3D:
-	var material := StandardMaterial3D.new()
-	material.albedo_color = color
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	var node := MeshInstance3D.new()
-	node.mesh = mesh
-	node.material_override = material
+	var node := FlatPart.of(mesh, color, true)
 	add_child(node)
 	var still := func(_node: MeshInstance3D, _done: float) -> void: pass
 	_effects.append({"node": node, "began": world.clock(), "lasts": ticks, "moves": still})

@@ -55,10 +55,9 @@ static func aim(simulation: Simulation, holder: SimActor, toward: Vector2) -> Ve
 		var best := SpellRules.best_point(simulation, holder, holder.stats.heavy)
 		if best != Vector2.INF:
 			return ArrowRules.toward(holder.position, best)
-	var from := holder.position
-	var foes := BlowRules.enemies_near(simulation, holder, from, holder.reach(holder.stats.heavy))
-	var found := PowerUpRules.nearest(foes, from, [])
-	return Vector2.RIGHT if found == null else ArrowRules.toward(from, found.position)
+	var far := holder.reach(holder.stats.heavy)
+	var found := SkillAim.toward_nearest(simulation, holder, far)
+	return Vector2.RIGHT if found == Vector2.ZERO else found
 
 
 ## The enemies in the line toward `way`, which has length 1, that no wall hides.
@@ -81,10 +80,16 @@ static func _strike(simulation: Simulation, holder: SimActor, way: Vector2) -> v
 	var event := SimEvent.new(SimEvent.Kind.HEAVY, holder.id)
 	event.at = way
 	simulation.events.append(event)
-	if SpellRules.is_spell(used):
-		var end := holder.position + way * holder.reach(used)
-		simulation.arrows.append(Arrow.new(holder.id, used, holder.position, end))
+	# One with a speed is an arrow that flies down the line, and hits as it gets there.
+	if used.arrow_speed > 0.0:
+		ArrowRules.shoot(simulation, holder, used, [way] as Array[Vector2])
 		return
+	_break(simulation, holder, used, way)
+
+
+static func _break(
+	simulation: Simulation, holder: SimActor, used: AttackStats, way: Vector2
+) -> void:
 	var targets := reached(simulation, holder, way)
 	for target: SimActor in targets:
 		if not target.is_dashing(simulation.tick_count):

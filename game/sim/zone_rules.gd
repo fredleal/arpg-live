@@ -1,7 +1,8 @@
 class_name ZoneRules
 extends RefCounted
-## What lies on the floor after a skill: burning ground, ice, a vortex and a falling meteor. Also
-## the slow that ice leaves on an actor (ADR 0065). Walls hide from a zone as they do from a blow.
+## What lies on the floor after a skill: burning ground, ice, a vortex, a falling meteor and a rain
+## of arrows. Also the slow that ice leaves on an actor (ADR 0065). Walls hide from a zone as they
+## do from a blow.
 
 
 ## A new zone that acts from the next tick on, for `ticks`.
@@ -67,7 +68,10 @@ static func _act(simulation: Simulation, zone: Zone) -> void:
 		if simulation.tick_count == zone.until:
 			_hit(simulation, owner, zone, SimEvent.Spell.IMPACT)
 	elif (simulation.tick_count - zone.from) % zone.every == 0:
-		_hit(simulation, owner, zone, SimEvent.Spell.BURN)
+		if zone.kind == Zone.Kind.RAIN:
+			_hurt(simulation, owner, zone)
+		else:
+			_hit(simulation, owner, zone, SimEvent.Spell.BURN)
 
 
 static func _inside(simulation: Simulation, owner: SimActor, zone: Zone) -> Array[SimActor]:
@@ -80,6 +84,10 @@ static func _hit(
 	var event := SimEvent.spell(owner.id, spell, zone.at)
 	event.radius = zone.radius
 	simulation.events.append(event)
+	_hurt(simulation, owner, zone)
+
+
+static func _hurt(simulation: Simulation, owner: SimActor, zone: Zone) -> void:
 	var burns := zone.kind == Zone.Kind.BURN
 	for each: SimActor in _inside(simulation, owner, zone):
 		if each.is_dashing(simulation.tick_count):

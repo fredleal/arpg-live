@@ -1,50 +1,33 @@
 class_name AreaSkill
-extends CommandAbility
+extends TitledSkill
 ## A skill that is aimed at a place or a way, and waits on its cooldown, or with `kills` fills with
-## defeated enemies (ADR 0065). Without an aim it goes to the best group.
+## defeated enemies (ADR 0065). Without an aim it goes to the best group. The `reach` of its attack
+## is how far it is aimed, and its `burst_radius` how wide it is around the place.
 
-## Its name in commands and in data.
-@export var title: String
-## Its `reach` is how far it is aimed, and its `burst_radius` how wide it is around the place.
-@export var attack: AttackStats
-@export var kills: int
 ## The most that it moves or slows a boss, in percent.
 @export var boss_percent: int
 
 
-func command_name() -> String:
-	return title
-
-
-func strikes() -> bool:
-	return true
-
-
-func kills_to_fill() -> int:
-	return kills
-
-
-func aim_reach(user: SimActor) -> float:
-	return user.reach(attack)
-
-
-func full_wait(user: SimActor) -> int:
-	return 0 if kills > 0 else user.cooldown_of(attack)
-
-
 func why_ignored(simulation: Simulation, user: SimActor, command: SimCommand) -> String:
-	if lacks_charge(simulation, user):
-		return CommandRules.SKILL_NOT_READY
 	var waits := super(simulation, user, command)
 	if not waits.is_empty():
 		return waits
-	return CommandRules.NO_AIM if place(simulation, user, command) == Vector2.INF else ""
+	var wasted := strikes() and not _has_anyone(simulation, user)
+	var nowhere := wasted or place(simulation, user, command) == Vector2.INF
+	return CommandRules.NO_AIM if nowhere else ""
 
 
 func use(simulation: Simulation, user: SimActor, command: SimCommand) -> void:
 	var at := place(simulation, user, command)
-	spend(simulation, user)
+	super(simulation, user, command)
 	cast(simulation, user, at)
+
+
+## Whether an enemy is near enough for any aim to reach it. Without one the skill would be spent
+## on an empty floor, and a mouse or a stick always aims.
+func _has_anyone(simulation: Simulation, user: SimActor) -> bool:
+	var far := user.reach(attack) + attack.burst_radius
+	return not BlowRules.enemies_near(simulation, user, user.position, far).is_empty()
 
 
 ## What it does at `at`.

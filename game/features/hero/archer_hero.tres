@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="ActorStats" format=3]
+
+[ext_resource type="Script" path="res://sim/actor_stats.gd" id="1_stats"]
+[ext_resource type="Script" path="res://sim/dash_stats.gd" id="3_dash"]
+[ext_resource type="Script" path="res://sim/ability.gd" id="4_ability"]
+[ext_resource type="Script" path="res://sim/dash_ability.gd" id="5_dashing"]
+[ext_resource type="Script" path="res://sim/command_ability.gd" id="11_command"]
+[ext_resource type="Resource" path="res://features/abilities/snare.tres" id="snare"]
+[ext_resource type="Resource" path="res://features/abilities/fan.tres" id="fan"]
+[ext_resource type="Resource" path="res://features/abilities/vault.tres" id="vault"]
+[ext_resource type="Resource" path="res://features/abilities/rain.tres" id="rain"]
+
+[sub_resource type="Resource" id="dash"]
+script = ExtResource("3_dash")
+distance = 3.0
+ticks = 12
+cooldown_ticks = 90
+
+[sub_resource type="Resource" id="dash_ability"]
+script = ExtResource("5_dashing")
+dash = SubResource("dash")
+
+[resource]
+script = ExtResource("1_stats")
+speed = 4.2
+max_health = 75
+body_radius = 0.4
+picks_up = true
+abilities = Array[ExtResource("4_ability")]([SubResource("dash_ability")])
+skills = Array[ExtResource("11_command")]([ExtResource("snare"), ExtResource("fan"), ExtResource("vault"), ExtResource("rain")])
+hit_refund_ticks = 18
+skills_at_first = 2

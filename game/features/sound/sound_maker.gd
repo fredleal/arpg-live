@@ -30,6 +30,10 @@ enum Kind {
 	METEOR,
 	IMPACT,
 	BURNING,
+	SNARE,
+	VOLLEY,
+	LEAP,
+	RAIN,
 }
 
 ## What is heard of each kind of event.
@@ -45,12 +49,18 @@ const OF_EVENT: Dictionary[SimEvent.Kind, Kind] = {
 	SimEvent.Kind.GUARD: Kind.GUARD,
 	SimEvent.Kind.PARRY: Kind.PARRY,
 	SimEvent.Kind.QUAKE: Kind.QUAKE,
+	SimEvent.Kind.SNARE: Kind.SNARE,
+	SimEvent.Kind.VOLLEY: Kind.VOLLEY,
+	SimEvent.Kind.LEAP: Kind.LEAP,
+	SimEvent.Kind.RAIN: Kind.RAIN,
 }
 ## The sounds of the spells, in the order of `SimEvent.Spell`.
 const SPELLS: Array = [Kind.VORTEX, Kind.WAVE, Kind.BLINK, Kind.METEOR, Kind.IMPACT, Kind.BURNING]
 ## The charged attack and the skills of the hero.
 const OF_THE_HERO: Array = (
-	[Kind.HEAVY_RAISE, Kind.HEAVY_READY, Kind.CHAIN, Kind.SPIN, Kind.GUARD] + SPELLS
+	[Kind.HEAVY_RAISE, Kind.HEAVY_READY, Kind.CHAIN, Kind.SPIN, Kind.GUARD]
+	+ [Kind.SNARE, Kind.VOLLEY, Kind.LEAP, Kind.RAIN]
+	+ SPELLS
 )
 
 ## By `Reaction.Effect`.
@@ -96,6 +106,10 @@ const PEAKS: Dictionary[Kind, float] = {
 	Kind.METEOR: 0.09,
 	Kind.IMPACT: 0.09,
 	Kind.BURNING: 0.05,
+	Kind.SNARE: 0.09,
+	Kind.VOLLEY: 0.09,
+	Kind.LEAP: 0.08,
+	Kind.RAIN: 0.09,
 }
 ## Samples per second.
 const RATE := 22050
@@ -114,6 +128,11 @@ const NOTES: Dictionary[Kind, Array] = {
 	Kind.BURNING: [[300.0, 150.0, 0.12, 0.9]],
 	# A low tone that rises for as long as it is held up, and two bright notes when it is ready.
 	Kind.HEAVY_RAISE: [[110.0, 330.0, 0.6, 0.15]],
+	# A snap that shuts, three strings, a rush of air and a long hiss.
+	Kind.SNARE: [[600.0, 90.0, 0.12, 0.4], [90.0, 60.0, 0.15, 0.1]],
+	Kind.VOLLEY: [[520.0, 260.0, 0.05, 0.2], [620.0, 310.0, 0.05, 0.2], [720.0, 360.0, 0.08, 0.2]],
+	Kind.LEAP: [[150.0, 600.0, 0.18, 0.7]],
+	Kind.RAIN: [[900.0, 200.0, 0.5, 0.8]],
 	Kind.HEAVY_READY: [[988.0, 988.0, 0.07, 0.0], [1319.0, 1319.0, 0.2, 0.0]],
 	# Links that clink as they fly out and are pulled back, and a whoosh for each hit of the spin.
 	Kind.CHAIN: [[900.0, 500.0, 0.05, 0.5], [700.0, 1100.0, 0.05, 0.5], [500.0, 200.0, 0.14, 0.6]],
