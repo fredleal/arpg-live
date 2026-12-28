@@ -1,0 +1,6 @@
+{
+  "reason": "The sound scene has a button for each sound, so it draws one more for each of the new sounds of the skills. Only this test scene draws more, by a fixed amount that does not grow with the enemies.",
+  "metrics": [
+    "drawing.sound.draw_calls"
+  ]
+}
