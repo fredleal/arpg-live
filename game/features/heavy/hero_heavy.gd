@@ -79,10 +79,9 @@ func _way(target: SimActor) -> Vector2:
 		pointed = holder.position.direction_to(target.position)
 	if holder.stats.heavy != null:
 		var simulation := orders.world.simulation
-		var reach := holder.reach(holder.stats.heavy)
-		var at := AimRules.point(simulation, holder, pointed, reach, HeroOrders.AIM_RADIUS)
-		if at != Vector2.INF:
-			return holder.position.direction_to(at)
+		var found := AimRules.line(simulation, holder, pointed, HeroOrders.AIM_RADIUS)
+		if found != Vector2.ZERO:
+			return found
 	return pointed if pointed != Vector2.ZERO else hero.looks()
 
 

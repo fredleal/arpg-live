@@ -52,17 +52,10 @@ static func stopped(simulation: Simulation, from: Vector2, to: Vector2) -> Vecto
 	return at
 
 
-## The middle of the best group, or its best enemy when a wall or a wide spread is in the way.
-## `why_ignored` has said that there is one.
+## The middle of the best group (`AimRules`). `why_ignored` has said that there is one.
 static func _middle(simulation: Simulation, user: SimActor, used: AttackStats) -> Vector2:
 	var best := SpellRules.best_point(simulation, user, used)
-	var group := SpellRules.group(simulation, user, best, used)
-	var sum := Vector2.ZERO
-	for each: SimActor in group:
-		sum += each.position
-	var middle := sum / group.size()
-	var fewer := SpellRules.group(simulation, user, middle, used).size() < group.size()
-	return best if fewer or not simulation.sees(user.position, middle) else middle
+	return AimRules.middle(simulation, user, best, used.burst_radius)
 
 
 ## A pull ends what its target was preparing. A boss does not move.
