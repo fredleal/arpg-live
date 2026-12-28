@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## The published game: the guitar on the title, the music of the fight in a run.
+## The published game: the guitar on the title and in the square, the music of the fight in a run.
 
 const GAME := "res://features/dungeon/dungeon_game.tscn"
 const PATH := "user://title_music_test.save"
@@ -46,6 +46,22 @@ func test_a_run_and_its_pause_do_not() -> void:
 	_title.follow()
 
 	assert_bool(_title.music.there).is_false()
+
+
+func test_the_square_and_its_pause_play_the_guitar_until_the_hero_goes_in() -> void:
+	_menu.play_chosen.emit()
+	_show(GameMenu.Screen.NONE)
+	assert_bool(_title.music.there).is_true()
+	assert_float(_fight.level(MusicMaker.Layer.CALM)).is_zero()
+
+	_show(GameMenu.Screen.PAUSE)
+	assert_bool(_title.music.there).is_true()
+
+	(_game.get_node("Town") as Town).entered.emit()
+	_show(GameMenu.Screen.NONE)
+
+	assert_bool(_title.music.there).is_false()
+	assert_float(_fight.level(MusicMaker.Layer.CALM)).is_equal(1.0)
 
 
 func _show(screen: GameMenu.Screen) -> void:

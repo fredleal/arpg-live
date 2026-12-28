@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://features/dungeon/dungeon_game.gd" id="1_test"]
+[ext_resource type="Script" path="res://features/town/town_game.gd" id="1_test"]
 [ext_resource type="Script" path="res://core/world.gd" id="2_world"]
 [ext_resource type="PackedScene" path="res://features/room/floor_view.tscn" id="3_view"]
 [ext_resource type="PackedScene" path="res://features/light/dungeon_light.tscn" id="4_light"]
@@ -31,13 +31,14 @@
 [ext_resource type="PackedScene" path="res://features/skill/skill_bar.tscn" id="34_skills"]
 [ext_resource type="PackedScene" path="res://features/controls/attack_button.tscn" id="36_attack"]
 [ext_resource type="Script" path="res://features/controls/touch_moves.gd" id="37_touch"]
+[ext_resource type="Script" path="res://features/sound/title_music.gd" id="title_music"]
 
 [ext_resource type="PackedScene" path="res://features/hints/hints.tscn" id="32_hints"]
 
 [ext_resource type="PackedScene" path="res://features/save_notice/save_notice.tscn" id="33_notice"]
 
 [ext_resource type="PackedScene" path="res://features/turn/turn_guard.tscn" id="34_turn"]
-[ext_resource type="Script" path="res://features/sound/title_music.gd" id="title_music"]
+[ext_resource type="Script" path="res://features/town/town.gd" id="38_town"]
 
 [node name="DungeonGame" type="Node3D"]
 script = ExtResource("1_test")
@@ -205,13 +206,23 @@ world = NodePath("../World")
 orders = NodePath("../HeroOrders")
 pointer = NodePath("../PointerMove")
 
+[node name="Town" type="Node3D" parent="." node_paths=PackedStringArray("orders", "camera", "floor_view", "torches", "looks", "fight_only")]
+script = ExtResource("38_town")
+orders = NodePath("../HeroOrders")
+camera = NodePath("../IsoCamera")
+floor_view = NodePath("../FloorView")
+torches = NodePath("../Torches")
+looks = NodePath("../Looks")
+fight_only = [NodePath("../Minimap"), NodePath("../PotionButton"), NodePath("../Attack"), NodePath("../Hud/HeroHealth"), NodePath("../Hud/EnemyHealth"), NodePath("../Hud/Seed"), NodePath("../Hud/Floor"), NodePath("../Hud/Shake")]
+
 [node name="Menu" parent="." instance=ExtResource("26_menu")]
 
 [node name="SaveNotice" parent="." instance=ExtResource("33_notice")]
 
 [editable path="PotionButton"]
 
-[node name="TitleMusic" type="Node" parent="." node_paths=PackedStringArray("menu", "sounds")]
+[node name="TitleMusic" type="Node" parent="." node_paths=PackedStringArray("menu", "town", "sounds")]
 script = ExtResource("title_music")
 menu = NodePath("../Menu")
+town = NodePath("../Town")
 sounds = NodePath("../FightSounds")
