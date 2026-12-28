@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## The piece of the town and the church: its files are the ones made from the notes, and they repeat.
+## The piece of the town and the church: its files are made from the notes, and they repeat.
 
 const FOLDER := "res://features/sound/town_theme"
 
