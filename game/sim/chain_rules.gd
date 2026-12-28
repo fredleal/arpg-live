@@ -26,6 +26,8 @@ static func throw(
 	)
 	for each: SimActor in caught:
 		_pull(simulation, user, each, front, skill)
+		if skill.stun != null:
+			StunRules.stun(simulation, each, skill.stun)
 
 
 ## Where the chain ends: at its aim, or else at the middle of the best group, as far as it reaches.

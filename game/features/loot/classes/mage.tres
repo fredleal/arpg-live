@@ -5,8 +5,9 @@
 [ext_resource type="Resource" path="res://features/loot/weapons/charred_wand.tres" id="charred_wand"]
 [ext_resource type="Resource" path="res://features/loot/weapons/bell_rod.tres" id="bell_rod"]
 [ext_resource type="Resource" path="res://features/loot/weapons/bone_staff.tres" id="bone_staff"]
+[ext_resource type="Resource" path="res://features/loot/weapons/drowned_staff.tres" id="drowned_staff"]
 
 [resource]
 script = ExtResource("script")
 found = Array[ExtResource("item")]([ExtResource("charred_wand"), ExtResource("bell_rod")])
-chest = Array[ExtResource("item")]([ExtResource("bone_staff"), ExtResource("bell_rod")])
+chest = Array[ExtResource("item")]([ExtResource("bone_staff"), ExtResource("bell_rod"), ExtResource("drowned_staff")])

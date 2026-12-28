@@ -1,0 +1,18 @@
+{
+ "name": "The chain of the rare weapon also stuns for 1 s",
+ "seed": 1,
+ "bounds": [-12, -12, 24, 24],
+ "ticks": 120,
+ "actors": [
+  {"attack": {"damage": 0, "reach": 0, "cooldown_ticks": 0}, "position": [0, 0], "speed": 4, "max_health": 100, "detection": 0, "side": 1, "body_radius": 0.4, "skills": ["chain"], "wears": [{"name": "Jailer's cleaver", "kind": "weapon", "skill": "jailer_chain", "bonuses": {"damage": 3}}]},
+  {"attack": {"damage": 0, "reach": 0, "cooldown_ticks": 0}, "position": [6, 0], "speed": 4, "max_health": 40, "detection": 0, "side": 2, "body_radius": 0.4}
+ ],
+ "commands": [
+  {"tick": 1, "actor": 1, "skill": 1},
+  {"tick": 2, "actor": 2, "move": [8, 0]}
+ ],
+ "expect": [
+  {"tick": 60, "actor": 2, "position": [1.5, 0]},
+  {"tick": 120, "actor": 2, "position": [5.5, 0]}
+ ]
+}

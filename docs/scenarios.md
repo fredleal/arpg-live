@@ -260,6 +260,8 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
     numbers) and `speed` (meters per second). A potion also needs `heals` and `carry` (see "Potions"). `nothing` and the
     weights are whole numbers, never negative, and add up to at most 1000000000. A weapon may have an `attack`, which takes the place of the basic attack while it is worn. An item may also have `bonuses`, as below, and `drops` may have `rarity`
     (see "Items").
+  A weapon may also have `skill`: the name of a file in `game/features/loot/skills`, which takes the place of the skill
+  of the same command while the weapon is worn (ADR 0069). No draw adds bonuses to an item that has its own.
 - `chests` (optional): see "Chests". Each is `{"position": [x, y], "guards": [actor ids], "drops": {...}}`, with `drops` as
   of an actor. A position in a wall becomes the nearest point of the floor.
 - `developer` (optional, `true` or `false`, `false` without it): whether the simulation obeys developer commands.

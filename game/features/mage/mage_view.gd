@@ -96,7 +96,7 @@ func _show_zone(node: MeshInstance3D, rock: MeshInstance3D, zone: Zone) -> void:
 
 ## A fan of shards as far and as wide as the wave reaches.
 func _wave(caster: SimActor, way: Vector2) -> void:
-	var skill := caster.stats.command("ice_wave") as AreaSkill
+	var skill := Item.skill_of(caster, caster.stats.command("ice_wave")) as AreaSkill
 	if skill == null:
 		return
 	var fan := Node3D.new()

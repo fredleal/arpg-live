@@ -69,7 +69,7 @@ func clear() -> void:
 
 
 func _skill(hero: SimActor, title: String) -> CommandAbility:
-	return hero.stats.command(title)
+	return Item.skill_of(hero, hero.stats.command(title))
 
 
 func _start(kind: SimEvent.Kind, at: Vector2, radius: float, color: Color, ticks: int) -> void:

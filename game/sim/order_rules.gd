@@ -12,7 +12,7 @@ static func obey(simulation: Simulation, command: SimCommand) -> void:
 			# Any other ability, such as a dash, gives up a charged attack.
 			if command.skill != "heavy":
 				user.held_since = 0
-			user.stats.used_by(command).use(simulation, user, command)
+			Item.skill_of(user, user.stats.used_by(command)).use(simulation, user, command)
 		_:
 			DeveloperCommands.apply(simulation, command)
 

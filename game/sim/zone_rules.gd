@@ -60,6 +60,9 @@ static func pace(simulation: Simulation, walker: SimActor) -> float:
 static func _act(simulation: Simulation, zone: Zone) -> void:
 	var owner := simulation.actor(zone.owner)
 	if zone.kind == Zone.Kind.VORTEX:
+		# The burst comes first: whoever it kills is not pulled in that tick.
+		if zone.attack != null and simulation.tick_count == zone.until:
+			_hit(simulation, owner, zone, SimEvent.Spell.IMPACT)
 		_pull(simulation, zone)
 	elif zone.kind == Zone.Kind.ICE:
 		for each: SimActor in _inside(simulation, owner, zone):
