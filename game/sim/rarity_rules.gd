@@ -8,10 +8,11 @@ extends Resource
 @export var ranges: Dictionary[Item.Stat, Vector2i] = {}
 
 
-## `base` itself when it comes out common, otherwise a copy of it with bonuses of different kinds.
+## `base` itself when it comes out common or has bonuses of its own, otherwise a copy of it with
+## bonuses of different kinds. The rarity is drawn either way.
 func roll(base: Item, rng: Rng) -> Item:
 	var count := rng.pick_weighted(weights)
-	if count == 0:
+	if count == 0 or not base.bonuses.is_empty():
 		return base
 	# In the order of the kinds, however the data lists them, so that a seed gives the same.
 	var left := Item.Stat.values().filter(func(stat: int) -> bool: return ranges.has(stat))

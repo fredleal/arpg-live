@@ -59,7 +59,7 @@ jobs:
     needs: review
     if: github.base_ref == 'night' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30 # it waits up to 20 for the other checks
     permissions:
       contents: write
       checks: read

@@ -5,7 +5,7 @@ extends RefCounted
 
 ## The rest of the line that names it, and then its own attack and its bonuses.
 static func lines(item: Item) -> String:
-	return _item(item) + "\n" + _attack(item) + _bonuses(item)
+	return _item(item) + "\n" + _attack(item) + _skill(item) + _bonuses(item)
 
 
 ## The kind and then the name, which may have spaces.
@@ -24,6 +24,11 @@ static func _attack(item: Item) -> String:
 	values.append_array([attack.walk_percent, attack.walk_ticks])
 	values.append_array(distances.map(StateHash.millimeters))
 	return "attack %s\n" % " ".join(values.map(str))
+
+
+## Nothing for a weapon without one, for the same reason.
+static func _skill(item: Item) -> String:
+	return "" if item.skill == null else "skill %s\n" % item.skill_name()
 
 
 ## One line for each, in the order of the kinds, after the line of the item.

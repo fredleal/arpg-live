@@ -88,7 +88,8 @@ func _throw(from: Vector2, to: Vector2) -> void:
 
 func _spin(actor_id: int) -> void:
 	if _blades.get_child_count() == 0:
-		var skill := world.simulation.actor(actor_id).stats.command("spin") as SpinSkill
+		var user := world.simulation.actor(actor_id)
+		var skill := Item.skill_of(user, user.stats.command("spin")) as SpinSkill
 		for half in 2:
 			var blade := FlatPart.of(
 				ArcView.sector(skill.attack.reach, BLADE_DEGREES), BLADE_COLOR, true

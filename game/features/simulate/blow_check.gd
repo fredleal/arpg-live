@@ -10,6 +10,8 @@ var _ticks: Dictionary[int, int] = {}
 var _hit: Dictionary[int, Dictionary] = {}
 ## For each actor: the attack of that strike.
 var _used: Dictionary[int, AttackStats] = {}
+## For each actor: where it stood when that strike landed.
+var _from: Dictionary[int, Vector2] = {}
 ## For each actor: its swings, or its arrows that hit, since its last spin, each of which may bring
 ## the spin back sooner.
 var _swings: Dictionary[int, int] = {}
@@ -39,6 +41,11 @@ static func _is_basic_arrow(simulation: Simulation, event: SimEvent) -> bool:
 ## The broken rule, or an empty text. `before` has where everyone was after the tick before.
 func broken_by(simulation: Simulation, event: SimEvent, before: Dictionary[int, Vector2]) -> String:
 	var striker := simulation.actor(event.actor)
+	if event.kind in [SimEvent.Kind.HEAVY, SimEvent.Kind.QUAKE]:
+		# An order is obeyed before anyone takes a step in that tick.
+		_from[striker.id] = before[striker.id]
+	elif event.kind != SimEvent.Kind.HIT:
+		_from[striker.id] = striker.position
 	match event.kind:
 		SimEvent.Kind.BLOW:
 			return _broken_by_start(simulation, striker, striker.stats.blow, "blow after cooldown")
@@ -64,9 +71,10 @@ func _broken_by_hit(
 	var at := before[event.target]
 	if event.target < event.actor:
 		at = simulation.actor(event.target).position
-	if striker.position.distance_to(at) > _farthest(striker, _used[striker.id]):
+	var from := _from[striker.id]
+	if from.distance_to(at) > _farthest(striker, _used[striker.id]):
 		return "hit within reach"
-	return "" if simulation.sees(striker.position, at) else "no blow through a wall"
+	return "" if simulation.sees(from, at) else "no blow through a wall"
 
 
 func _broken_by_start(

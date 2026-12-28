@@ -32,7 +32,7 @@ static func _orders(simulation: Simulation) -> Array[SimCommand]:
 	var hero := simulation.actor(HERO)
 	if hero.health.is_dead():
 		return []
-	var group := _at_a_group(simulation, hero)
+	var group := at_a_group(simulation, hero)
 	if not group.is_empty() or hero.held_since != 0:
 		return group
 	# An attack goes on until the target is dead, so that the robot does not change its mind.
@@ -47,7 +47,7 @@ static func _orders(simulation: Simulation) -> Array[SimCommand]:
 
 
 ## The blow or else the charged attack, when one is ready and would hit a group.
-static func _at_a_group(simulation: Simulation, hero: SimActor) -> Array[SimCommand]:
+static func at_a_group(simulation: Simulation, hero: SimActor) -> Array[SimCommand]:
 	if hero.held_since != 0:
 		return _lets_go(simulation, hero)
 	if _strikes_all_around(simulation, hero):

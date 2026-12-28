@@ -3,12 +3,17 @@ extends RefCounted
 ## The rules that no fight may break, checked after every tick. It remembers the tick before and
 ## does its own arithmetic, so that a mistake in the rules of the game does not hide itself.
 
+## Far less than a step, for the rounding of a pull.
+const TINY := 0.001
+
 var _simulation: Simulation
 var _positions: Dictionary[int, Vector2] = {}
+## How far the vortexes on the floor may pull each actor in the next tick.
+var _pulls: Dictionary[int, float] = {}
 ## Actors whose death was reported.
 var _dead: Dictionary[int, bool] = {}
-## Who killed whom in this tick.
-var _killers: Dictionary[int, int] = {}
+## Where each of those who died in this tick fell.
+var _fell: Dictionary[int, Vector2] = {}
 var _last_hits: Dictionary[int, int] = {}
 ## For each actor that prepared an attack or a heal: the tick it is due, at whom, and after how
 ## many ticks.
@@ -44,20 +49,23 @@ func after_tick() -> Dictionary:
 func _remember() -> void:
 	for each: SimActor in _simulation.actors():
 		_positions[each.id] = each.position
+	_pulls = {}
+	for zone: Zone in _simulation.zones:
+		for id: int in zone.pulls:
+			_pulls[id] = _pulls.get(id, 0.0) + zone.pulls[id]
 	_attacks.remember()
 	_charges.remember()
 
 
 func _check_events() -> Dictionary:
-	_killers = {}
+	_fell = {}
 	_attacks.count_landed()
-	var killer := 0
 	for event: SimEvent in _simulation.events:
 		if event.kind == SimEvent.Kind.DEATH:
 			if _dead.has(event.actor):
 				return _broken(event.actor, "death reported once")
 			_dead[event.actor] = true
-			_killers[event.actor] = killer
+			_fell[event.actor] = event.at
 			continue
 		if event.kind == SimEvent.Kind.PREPARE:
 			var wait := _attacks.used(_simulation.actor(event.actor)).prepare_ticks
@@ -66,7 +74,6 @@ func _check_events() -> Dictionary:
 		if event.kind in [SimEvent.Kind.SWAP, SimEvent.Kind.YANK]:
 			_move(event)
 			continue
-		killer = event.actor if event.kind == SimEvent.Kind.HIT else killer
 		var rule := _broken_by_act(event)
 		if not rule.is_empty():
 			return _broken(event.actor, rule)
@@ -165,11 +172,12 @@ func _check_actor(each: SimActor, was_dead: bool) -> Dictionary:
 
 ## Why this actor was not allowed to move in this tick, or an empty text.
 func _broken_by_step(actor: int, was_dead: bool) -> String:
-	# Killed earlier in the same tick: it must not have moved either.
-	var killed_first: bool = _killers.has(actor) and actor > _killers[actor]
-	if was_dead or killed_first:
+	var at := _simulation.actor(actor).position
+	# It may walk or be pulled and then die in the same tick, but nothing moves it after that.
+	if was_dead or _fell.get(actor, at) != at:
 		return "the dead do not move"
-	return "a preparing attacker does not move" if _is_preparing(actor) else ""
+	var pulled: bool = at.distance_to(_positions[actor]) <= _pulls.get(actor, 0.0) + TINY
+	return "" if pulled or not _is_preparing(actor) else "a preparing attacker does not move"
 
 
 ## From the tick after it began, as it may walk into reach in that one, until the tick its attack is

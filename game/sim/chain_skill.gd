@@ -11,6 +11,8 @@ extends CommandAbility
 @export var heavy_health: int
 ## Percent of the way that a heavy one comes.
 @export var heavy_percent: int
+## The stun of whoever is caught, or null for none.
+@export var stun: SkillStun
 
 
 func command_name() -> String:

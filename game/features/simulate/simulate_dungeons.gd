@@ -13,6 +13,7 @@ var _first_seed: int
 var _runs: int
 var _folder: String
 var _robot := "simple"
+var _class: HeroClass
 
 
 func _initialize() -> void:
@@ -21,6 +22,8 @@ func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
 	if not _read(args):
 		printerr("SEED and DUNGEONS must be whole numbers and the robot one of %s" % [ROBOTS])
+	elif not _read_class():
+		printerr("HERO_CLASS must be the name of a class, such as mage")
 	elif _do(args.slice(4)):
 		quit(0)
 
@@ -37,21 +40,25 @@ func _read(args: PackedStringArray) -> bool:
 	return _runs > 0 and _robot in ROBOTS
 
 
+## A name that no class has gives the warrior, which would be reported as another class.
+func _read_class() -> bool:
+	var asked := OS.get_environment("HERO_CLASS")
+	_class = HeroClasses.named(asked)
+	return asked.is_empty() or _class.id() == asked
+
+
 func _do(job: PackedStringArray) -> bool:
 	if job.is_empty():
 		return _report(_play(_first_seed, _runs))
 	if job[0] == "sum":
 		return _sum(job[1].to_int())
 	var part := job[1].to_int()
-	var parts := job[2].to_int()
-	# Whole parts of nearly the same size, in the order of the seeds.
-	var from := _runs * part / parts
-	return _save_part(part, _play(_first_seed + from, _runs * (part + 1) / parts - from))
+	var share := DungeonReport.share(_runs, part, job[2].to_int())
+	return _save_part(part, _play(_first_seed + share.x, share.y))
 
 
 func _play(first_seed: int, runs: int) -> Array[Dictionary]:
-	var hero_class := HeroClasses.named(OS.get_environment("HERO_CLASS"))
-	return DungeonReport.play(first_seed, runs, _robot != "simple", hero_class, _robot == "walking")
+	return DungeonReport.play(first_seed, runs, _robot != "simple", _class, _robot == "walking")
 
 
 func _part_path(part: int) -> String:
@@ -81,7 +88,7 @@ func _report(results: Array[Dictionary]) -> bool:
 	# A recording is a JSON object too, so it saves the report.
 	var name := "dungeons.json" if _robot == "simple" else "%s-dungeons.json" % _robot
 	var saved := Recording.save_file(_folder.path_join(name), report)
-	_print("%s robot" % _robot, report)
+	_print("%s robot as the %s" % [_robot, _class.id()], report)
 	return saved == OK and failure.is_empty()
 
 

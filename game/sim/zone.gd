@@ -8,7 +8,7 @@ var kind := Kind.BURN
 ## Actor id of who left it.
 var owner: int
 var at: Vector2
-## Its damage and its radius (`burst_radius`), or null for ice.
+## Its damage and its radius (`burst_radius`), or null for ice and a vortex without a burst.
 var attack: AttackStats
 var radius: float
 var from: int
