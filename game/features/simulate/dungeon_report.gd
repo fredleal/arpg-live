@@ -13,57 +13,47 @@ var _by_kind := {}
 var _skills := SkillTally.new(DungeonRobot.HERO)
 
 
-## Run `n` uses the seed `first_seed + n`. The dungeons are played at the same time, each on its
-## own, and summed up in the order of their seeds up to the first broken rule. Then `failure` also
-## has the `recording`. `walking` takes the `WalkingRobot` for the careful one.
 static func run(
 	first_seed: int, runs: int, careful := false, hero_class: HeroClass = null, walking := false
 ) -> Dictionary:
+	return of(first_seed, play(first_seed, runs, careful, hero_class, walking))
+
+
+## The results of `DungeonPlay.play`, one after the other: threads get in each other's way and take
+## longer than this. Run `n` uses the seed `first_seed + n`. The result of a broken rule also has
+## the `recording`. `walking` takes the `WalkingRobot` for the careful one. Only the runs of the
+## simple robot are checked.
+static func play(
+	first_seed: int, runs: int, careful := false, hero_class: HeroClass = null, walking := false
+) -> Array[Dictionary]:
 	if hero_class == null:
 		hero_class = HeroClasses.named(HeroClasses.WARRIOR)
+	var begin := DungeonPlay.new
+	if careful:
+		begin = DungeonPlay.walking if walking else DungeonPlay.careful
+	var results: Array[Dictionary] = []
+	for index in runs:
+		var dungeon: DungeonPlay = begin.call(first_seed + index, hero_class)
+		dungeon.checked = not careful
+		var result := dungeon.play()
+		if not result["failure"].is_empty():
+			result["failure"]["recording"] = dungeon.recording
+		results.append(result)
+	return results
+
+
+## Sums up what `play` returned, in the order of the seeds, up to the first broken rule.
+static func of(first_seed: int, results: Array[Dictionary]) -> Dictionary:
 	var total := DungeonReport.new()
 	var failure := {}
 	var hashes := ""
-	var play := _play_all
-	if careful:
-		play = _play_careful.bind(DungeonPlay.walking if walking else DungeonPlay.careful)
-	var played: Array[Dictionary] = play.call(first_seed, runs, hero_class)
-	for index in played.size():
-		var result: Dictionary = played[index]["result"]
-		total.add(first_seed + index, result)
-		hashes += result["hash"]
-		if not result["failure"].is_empty():
-			failure = result["failure"].merged({"recording": played[index]["recording"]})
+	for index in results.size():
+		total.add(first_seed + index, results[index])
+		hashes += results[index]["hash"]
+		failure = results[index]["failure"]
+		if not failure.is_empty():
 			break
 	return total.summary().merged({"state_hash": hashes.sha256_text(), "failure": failure})
-
-
-## For each dungeon, the `result` and the `recording` of its `DungeonPlay`.
-static func _play_all(first_seed: int, runs: int, hero_class: HeroClass) -> Array[Dictionary]:
-	var played: Array[Dictionary] = []
-	if runs < 1:
-		return played
-	played.resize(runs)
-	var play := func(index: int) -> void:
-		var dungeon := DungeonPlay.new(first_seed + index, hero_class)
-		var result := dungeon.play()
-		played[index] = {"result": result, "recording": dungeon.recording}
-	var group := WorkerThreadPool.add_group_task(play, runs, -1, true)
-	WorkerThreadPool.wait_for_group_task_completion(group)
-	return played
-
-
-## The same with the `CarefulRobot`, one after the other and without checking the rules: without the
-## checks, threads get in each other's way and take longer than this.
-static func _play_careful(
-	first_seed: int, runs: int, hero_class: HeroClass, begin: Callable
-) -> Array[Dictionary]:
-	var played: Array[Dictionary] = []
-	for index in runs:
-		var dungeon: DungeonPlay = begin.call(first_seed + index, hero_class)
-		dungeon.checked = false
-		played.append({"result": dungeon.play(), "recording": dungeon.recording})
-	return played
 
 
 ## `result` is what `DungeonPlay.play` returns. A run that is neither won nor lost was stopped.
