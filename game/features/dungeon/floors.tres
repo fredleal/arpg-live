@@ -66,7 +66,7 @@ healer = ExtResource("healer")
 mix = SubResource("mix_2")
 elite = ExtResource("redhorn")
 health_percent = 110
-damage_percent = 210
+damage_percent = 180
 
 [sub_resource type="Resource" id="floor_3"]
 script = ExtResource("2_floor")
