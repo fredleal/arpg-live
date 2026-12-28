@@ -17,25 +17,15 @@ const ALONE: Dictionary[SimEvent.Kind, String] = {
 	SimEvent.Kind.GUARD: "raised its guard",
 	SimEvent.Kind.PARRY: "parried a hit",
 	SimEvent.Kind.QUAKE: "shook the ground",
-}
-const MAX_EVENTS := 50
-const MAX_ERRORS := 20
-## A longer message is cut.
-const MAX_MESSAGE := 200
-
-## What the events that name only who did it.
-const ALONE: Dictionary[SimEvent.Kind, String] = {
-	SimEvent.Kind.DEATH: "died",
-	SimEvent.Kind.BLOW: "struck all around",
-	SimEvent.Kind.QUICK: "used the quick ability",
-	SimEvent.Kind.FULL: "filled a skill",
-	SimEvent.Kind.STUN: "ran into a wall and is stunned",
-	SimEvent.Kind.BURST: "shot what burst",
 	SimEvent.Kind.SNARE: "threw a snare",
 	SimEvent.Kind.VOLLEY: "shot a fan of arrows",
 	SimEvent.Kind.LEAP: "leapt back shooting",
 	SimEvent.Kind.RAIN: "called a rain of arrows",
 }
+const MAX_EVENTS := 50
+const MAX_ERRORS := 20
+## A longer message is cut.
+const MAX_MESSAGE := 200
 
 ## The tick an error that arrives now belongs to.
 var tick := 0
