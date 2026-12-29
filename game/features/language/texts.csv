@@ -230,3 +230,14 @@ STORY_ROAD_4,"The King never bargains, so nobody owes him a thing. Nobody gets a
 STORY_ROAD_5,"The King felt what you did down there. Say what you like of your master, it knows every family here by name.","O Rei sentiu o que você fez lá embaixo. Fale o que quiser do seu dono, mas ele sabe o nome de cada família daqui."
 STORY_ROAD_6,"Two demons want one throne, and you carry the bags of one. At least yours pays what it promised.","Dois demônios querem um só trono, e você carrega as malas de um. Pelo menos o seu paga o que prometeu."
 STORY_DEMON,"A voice under your ribs: ""Up, your soul is mine and the grave can't have it. Your family is still safe.""","Uma voz sob as costelas: ""De pé, sua alma é minha e a cova não fica com ela. Sua família continua a salvo."""
+PHONE_TITLE,Phone test (20 s),Teste no celular (20 s)
+PHONE_START,Start,Começar
+PHONE_MEASURING,Measuring: %d s,Medindo: %d s
+PHONE_SMOOTH,Smooth,Liso
+PHONE_ALMOST,Almost smooth,Quase liso
+PHONE_NOT_SMOOTH,Not smooth,Não está liso
+PHONE_FPS,%d frames per second,%d quadros por segundo
+PHONE_SLOWEST_5,Slowest 5%%: %.1f ms,5%% mais lentos: %.1f ms
+PHONE_SLOWEST,Slowest frame: %.1f ms,Quadro mais lento: %.1f ms
+PHONE_COPY,Copy result,Copiar resultado
+PHONE_COPIED,Copied,Copiado
