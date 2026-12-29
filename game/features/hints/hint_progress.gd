@@ -41,24 +41,12 @@ func done_by(hero: SimActor) -> Array[String]:
 	for hint: HintRules.Hint in done:
 		if done[hint]:
 			result.append(HintRules.id(hint))
-	for skill: String in _used_skills(hero):
+	var used := SkillRules.used_since(hero, _ready_at, _filled)
+	_keep_waits(hero)
+	for skill: String in used:
 		result.append(HintRules.id(HintRules.Hint.SKILL))
 		result.append(HintRules.id(HintRules.Hint.OPENED, skill))
 	return result
-
-
-## A use starts a wait, or empties the charge.
-func _used_skills(hero: SimActor) -> Array[String]:
-	var used: Array[String] = []
-	for skill: CommandAbility in hero.stats.skills:
-		var name := skill.command_name()
-		var waits: int = hero.ready_at.get(name, 0)
-		var emptied := skill.kills_to_fill() > 0 and hero.filled < _filled
-		if waits > _ready_at.get(name, 0) or emptied:
-			used.append(name)
-	_ready_at = hero.ready_at.duplicate()
-	_filled = hero.filled
-	return used
 
 
 func _struck_on_the_move(hero: SimActor) -> bool:
@@ -78,5 +66,9 @@ func _begin(hero: SimActor) -> void:
 	_quick_ready = hero.quick_ready
 	_since = hero.last_attack_tick
 	_chosen = hero.chosen
-	_filled = hero.filled
+	_keep_waits(hero)
+
+
+func _keep_waits(hero: SimActor) -> void:
 	_ready_at = hero.ready_at.duplicate()
+	_filled = hero.filled

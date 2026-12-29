@@ -6,8 +6,9 @@ extends CanvasLayer
 
 ## In screen units. A narrower screen gets a narrower hint.
 const WIDTH := 520.0
-## In ticks. A warning is over too soon to read what to do about it, so its hint stays a while.
-const LINGER := 90
+## In ticks after a warning is gone. It is over too soon to read what to do about it, so its hint
+## stays a while.
+const LINGER := 3 * Simulation.TICKS_PER_SECOND
 ## In meters. So close to the exit, the hero has found it.
 const AT_EXIT := 1.5
 
@@ -17,6 +18,8 @@ const AT_EXIT := 1.5
 @export var avoid: Array[Control] = []
 ## Tells whether the way to the exit is known. Without one it always is.
 @export var minimap: Minimap
+## On touch the button that a hint names shows its number.
+@export var skills: HeroSkills
 
 ## Where the memory is kept. Without one there are no hints, as in scenes made of the game.
 var path := ""
@@ -150,6 +153,7 @@ func _show(id: String) -> void:
 	_shown = id
 	if id == HintRules.NONE:
 		_text.hide()
+		_number_button()
 		return
 	var screen := get_viewport().get_visible_rect().size
 	_close.text = ControlKeys.of(_device, "× H", "× SELECT") if _is_keyed() else "×"
@@ -160,6 +164,12 @@ func _show(id: String) -> void:
 	_text.visible = _spot.is_finite()
 	if _text.visible:
 		_text.position = _spot
+	_number_button()
+
+
+func _number_button() -> void:
+	if skills:
+		skills.numbered = HintWords.slot_of(_shown, _about) if _text.visible else -1
 
 
 func _is_keyed() -> bool:

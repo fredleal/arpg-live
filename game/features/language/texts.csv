@@ -135,9 +135,9 @@ HINT_QUICK_PAD,Press RT for a quick extra hit,Aperte RT para um golpe rápido a 
 HINT_SKILL_TOUCH,"Surrounded? Tap skill %s.","Cercado? Toque na habilidade %s."
 HINT_SKILL_KEYS,"Surrounded? Press %s to use a skill.","Cercado? Aperte %s para usar uma habilidade."
 HINT_SKILL_PAD,"Surrounded? Press %s to use a skill.","Cercado? Aperte %s para usar uma habilidade."
-HINT_EXIT_TOUCH,Walk to the EXIT sign to go down,Ande até a placa EXIT para descer
-HINT_EXIT_KEYS,Walk or click to the EXIT sign to go down,Ande ou clique até a placa EXIT para descer
-HINT_EXIT_PAD,Follow the EXIT sign with the left stick,Siga a placa EXIT com o analógico esquerdo
+HINT_EXIT_TOUCH,Walk to the EXIT sign to go down,Ande até a placa SAÍDA para descer
+HINT_EXIT_KEYS,Walk or click to the EXIT sign to go down,Ande ou clique até a placa SAÍDA para descer
+HINT_EXIT_PAD,Follow the EXIT sign with the left stick,Siga a placa SAÍDA com o analógico esquerdo
 HINT_OPENED_TOUCH,"New: %s. Tap skill %s.","Novo: %s. Toque na habilidade %s."
 HINT_OPENED_KEYS,"New: %s. Press %s.","Novo: %s. Aperte %s."
 HINT_OPENED_PAD,"New: %s. Press %s.","Novo: %s. Aperte %s."

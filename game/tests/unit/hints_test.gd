@@ -115,3 +115,46 @@ func _show_again_from_the_pause(scene: GdUnitSceneRunner) -> void:
 	HintMemory.forget(_path)
 	get_tree().paused = false
 	await scene.simulate_frames(3)
+
+
+func test_the_roll_hint_stays_three_seconds_after_the_warning() -> void:
+	var scene := scene_runner("res://tests/scenes/hint_dash.tscn")
+	await scene.simulate_frames(5)
+	var hints: Hints = scene.find_child("Hints")
+	var world: World = scene.find_child("World")
+	var enemy := world.simulation.actor(2)
+	assert_str(hints.shown()).is_equal("DASH")
+
+	await _step_without_a_warning(scene, world, enemy, 3 * Simulation.TICKS_PER_SECOND - 10)
+	assert_str(hints.shown()).is_equal("DASH")
+	await _step_without_a_warning(scene, world, enemy, 20)
+
+	assert_str(hints.shown()).is_not_equal("DASH")
+
+
+func test_on_touch_the_button_that_the_hint_names_shows_its_number() -> void:
+	var scene := scene_runner("res://tests/scenes/hint_opened.tscn")
+	var hints: Hints = scene.find_child("Hints")
+	var bar: HeroSkills = auto_free(load("res://features/skill/skill_bar.tscn").instantiate())
+	bar.orders = scene.find_child("HeroOrders")
+	(scene.scene() as Node).add_child(bar)
+	hints.skills = bar
+
+	hints._input(InputEventScreenTouch.new())
+	bar._input(InputEventScreenTouch.new())
+	await scene.simulate_frames(5)
+
+	# The parry is the third skill.
+	assert_str((bar.get_child(2) as SkillButton).key).is_equal("3")
+	assert_str((bar.get_child(0) as SkillButton).key).is_empty()
+
+
+func _step_without_a_warning(
+	scene: GdUnitSceneRunner, world: World, enemy: SimActor, ticks: int
+) -> void:
+	for tick in ticks:
+		# Off the screen to a side, where it takes no room from the hint.
+		enemy.position = Vector2(15, -15)
+		enemy.preparing = 0
+		world.step()
+	await scene.simulate_frames(2)

@@ -17,6 +17,19 @@ static func refund(simulation: Simulation, user: SimActor, used: AttackStats) ->
 			user.ready_at[name] -= off
 
 
+## The skills that `user` used since it had the waits `ready_at` and the charge `filled`: a wait
+## grew, or a charge of kills was spent (`CommandAbility.spend`).
+static func used_since(user: SimActor, ready_at: Dictionary, filled: int) -> Array[String]:
+	var used: Array[String] = []
+	for skill: CommandAbility in user.stats.skills:
+		var name := skill.command_name()
+		var waits: int = user.ready_at.get(name, 0)
+		var emptied := skill.kills_to_fill() > 0 and user.filled < filled
+		if waits > ready_at.get(name, 0) or emptied:
+			used.append(name)
+	return used
+
+
 ## `dead` fills the charge of everyone with a skill that it was no friend of.
 static func count_defeat(simulation: Simulation, dead: SimActor) -> void:
 	for each: SimActor in simulation.near.living:

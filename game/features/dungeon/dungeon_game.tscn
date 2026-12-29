@@ -221,7 +221,8 @@ effects = NodePath("../CombatEffects")
 hero = NodePath("../Hero")
 action = NodePath("../ActionMove")
 
-[node name="Hints" parent="." node_paths=PackedStringArray("orders", "camera", "avoid", "minimap") instance=ExtResource("32_hints")]
+[node name="Hints" parent="." node_paths=PackedStringArray("orders", "camera", "avoid", "minimap", "skills") instance=ExtResource("32_hints")]
+skills = NodePath("../Skills")
 minimap = NodePath("../Minimap")
 orders = NodePath("../HeroOrders")
 camera = NodePath("../IsoCamera")

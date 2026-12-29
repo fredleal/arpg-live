@@ -85,6 +85,15 @@ func test_every_hint_has_its_words_for_every_device_in_both_languages() -> void:
 			assert_str(str(texts.get_message(key))).override_failure_message(key).is_not_empty()
 
 
+func test_the_exit_hints_name_the_sign_as_it_reads() -> void:
+	for locale: String in ["en", "pt_BR"]:
+		var texts: Translation = load("res://features/language/texts.%s.translation" % locale)
+		var sign := str(texts.get_message("EXIT"))
+		for device: int in HintDevice.Kind.values():
+			var key := HintRules.key(HintRules.Hint.EXIT, device)
+			assert_str(str(texts.get_message(key))).contains(sign)
+
+
 func test_the_last_input_tells_the_device() -> void:
 	var keys := HintDevice.Kind.KEYS
 	var touch := HintDevice.Kind.TOUCH
