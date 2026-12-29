@@ -11,6 +11,9 @@ const GAP := 14.0
 const BOTTOM := 24.0
 const MAP := 112.0
 const EDGE := 16.0
+const PAUSE_FONT := 20
+## The side of the round button that talks to a villager.
+const TALK := 160.0
 const SLOTS: PackedStringArray = [
 	"Skills/Skill1", "Skills/Skill2", "Skills/Skill3", "Skills/Skill4", "Dash/Layer/Button"
 ]
@@ -26,11 +29,12 @@ const FIELDS: PackedStringArray = [
 	"scale",
 	"color",
 	"horizontal_alignment",
-	"theme_override_font_sizes/font_size",
 ]
 
 ## What each moved control had, by the control.
 var _before := {}
+## The normal size of the text of the pause button, to put it back. 0 while it has it.
+var _pause_font := 0
 
 
 static func bar_width() -> float:
@@ -53,6 +57,9 @@ func place(game: Node, screen: Vector2) -> void:
 	at.x += GAP - SPACE
 	_put(game.get_node("PotionButton/Drink"), Rect2(at, Vector2(SLOT, SLOT)))
 	_place_top(game, screen)
+	# Above the bar, which reaches under it on a narrow screen.
+	var talk := Vector2(screen.x - EDGE - TALK, screen.y - BOTTOM - SLOT - EDGE - TALK)
+	_put(game.get_node("Town/Talk/Button"), Rect2(talk, Vector2(TALK, TALK)))
 
 
 func restore() -> void:
@@ -63,6 +70,9 @@ func restore() -> void:
 			control.square = false
 		for field: String in _before[control]:
 			control.set(field, _before[control][field])
+		if control.name == "Pause" and _pause_font > 0:
+			TextSize.give_back(control, _pause_font)
+			_pause_font = 0
 	_before.clear()
 
 
@@ -70,7 +80,10 @@ func _place_top(game: Node, screen: Vector2) -> void:
 	var right := screen.x - EDGE
 	var pause: Button = game.get_node("Menu/Pause")
 	_put(pause, Rect2(right - 44, EDGE, 44, 44))
-	pause.add_theme_font_size_override("font_size", 20)
+	if _pause_font == 0:
+		var shown := pause.get_theme_font_size("font_size")
+		_pause_font = pause.get_meta(TextSize.META, shown)
+	pause.add_theme_font_size_override("font_size", PAUSE_FONT)
 	pause.size = Vector2(44, 44)
 	var box: ColorRect = game.get_node("Minimap/Box")
 	_put(box, Rect2(right - MAP, 68, box.size.x, box.size.y))

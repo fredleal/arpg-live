@@ -49,7 +49,10 @@ func _show_extras(computer: bool, fight: bool) -> void:
 	for child: Node in _game.get_node("World").get_children():
 		if child is DeveloperPanel:
 			(child.get_node("Toggle") as Control).visible = not computer
-	(_game.get_node("PotionButton") as PotionButton).slot = computer
+	var potion: PotionButton = _game.get_node("PotionButton")
+	potion.slot = computer
+	# Also while the pause is open, when the potion does not look for itself.
+	potion.refresh()
 
 
 func _show_health(shown: bool) -> void:

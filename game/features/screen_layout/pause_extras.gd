@@ -2,14 +2,15 @@ class_name PauseExtras
 ## What the pause screen holds for the computer layout, which keeps the fight clear: sound, camera
 ## shake, seed, version, the worn items and the developer panel.
 
-## As wide as fits on the narrowest screen.
-const WIDTH := 640.0
+## At most. A wide screen keeps a long item on one line.
+const WIDTH := 1000.0
+const SIDE := 20.0
 
 
 static func fill(game: Node, menu: GameMenu, rows: MenuRows) -> void:
 	var switches := HFlowContainer.new()
 	switches.alignment = FlowContainer.ALIGNMENT_CENTER
-	switches.custom_minimum_size.x = WIDTH
+	switches.custom_minimum_size.x = _width(menu)
 	switches.add_theme_constant_override("h_separation", 24)
 	rows.add_child(switches)
 	_add_sound(switches, game, menu)
@@ -18,23 +19,33 @@ static func fill(game: Node, menu: GameMenu, rows: MenuRows) -> void:
 	# The square has no seed of its own.
 	if not (game.get_node("Town") as Town).is_open():
 		var line := "%s · %s" % [menu.tr("SEED") % seed_value, BuildVersion.commit()]
-		_add_line(rows, line).name = "SeedLine"
+		_add_line(rows, line, _width(menu)).name = "SeedLine"
 	var worn := game.get_node("LootView/Hud/Panel/Worn")
 	for label: Label in worn.get_children():
-		var copy := _add_line(rows, label.text)
+		var copy := _add_line(rows, label.text, _width(menu))
 		copy.name = "Worn" + label.name
 		copy.self_modulate = label.self_modulate
 	_add_developer(switches, game, menu)
 	if menu.get_viewport().get_visible_rect().size.y < OptionGrid.SHORT_SCREEN:
-		for button: Button in rows.find_children("*", "Button", false, false):
-			button.custom_minimum_size.y = OptionGrid.LOW_BUTTON
+		_make_room(rows)
+
+
+static func _width(menu: GameMenu) -> float:
+	return minf(WIDTH, menu.get_viewport().get_visible_rect().size.x - 2 * SIDE)
+
+
+## A short screen has no room for the title and for buttons of full height.
+static func _make_room(rows: MenuRows) -> void:
+	(rows.get_child(0) as Control).hide()
+	for button: Button in rows.find_children("*", "Button", false, false):
+		button.custom_minimum_size.y = OptionGrid.LOW_BUTTON
 
 
 ## A long item takes a second line instead of the sides of the screen.
-static func _add_line(rows: MenuRows, text: String) -> Label:
+static func _add_line(rows: MenuRows, text: String, width: float) -> Label:
 	var label := rows.add_text(text, 18)
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.custom_minimum_size.x = WIDTH
+	label.custom_minimum_size.x = width
 	return label
 
 

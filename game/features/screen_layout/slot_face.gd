@@ -2,10 +2,10 @@ class_name SlotFace
 ## Draws a skill button as a slot of the bar: its icon, how long it is not ready, its lock, and
 ## under it the letter of the key or gamepad button.
 
-const BONE := Color(0.92, 0.87, 0.74)
-const GOLD := Color(0.66, 0.53, 0.27)
+const BONE := HeroHealth.BONE
+const GOLD := HeroHealth.GOLD
 const DIM := Color(0.92, 0.87, 0.74, 0.3)
-const GROUND := Color(0.07, 0.06, 0.05, 0.85)
+const GROUND := HeroHealth.GROUND
 
 
 static func draw(button: SkillButton) -> void:
