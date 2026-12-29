@@ -147,6 +147,20 @@ func test_on_touch_the_button_that_the_hint_names_shows_its_number() -> void:
 	# The parry is the third skill.
 	assert_str((bar.get_child(2) as SkillButton).key).is_equal("3")
 	assert_str((bar.get_child(0) as SkillButton).key).is_empty()
+	# The touch layout draws no letter of a key, but the hint points to this number.
+	for slot in 4:
+		(bar.get_child(slot) as SkillButton).touch = true
+	assert_str((bar.get_child(2) as SkillButton).drawn_key()).is_equal("3")
+
+
+func test_the_touch_layout_draws_no_letter_of_a_key() -> void:
+	var button: SkillButton = auto_free(SkillButton.new())
+	button.key = "Q"
+	assert_str(button.drawn_key()).is_equal("Q")
+
+	button.touch = true
+
+	assert_str(button.drawn_key()).is_empty()
 
 
 func _step_without_a_warning(

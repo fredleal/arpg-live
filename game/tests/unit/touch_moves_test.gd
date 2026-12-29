@@ -42,6 +42,20 @@ func test_a_thumb_dragged_on_the_left_walks_that_way_until_it_lifts() -> void:
 	assert_vector(pushed).is_equal(Vector2.ZERO)
 
 
+func test_the_stick_is_under_the_finger_that_walks_and_not_one_that_rests() -> void:
+	var moves: TouchMoves = _scene.get_node("TouchMoves")
+	assert_dict(moves.thumb()).is_empty()
+	_touch(0, _at(0.1, 0.3), true)
+	assert_vector(moves.thumb()["from"]).is_equal(_at(0.1, 0.3))
+	_touch(1, _at(0.3, 0.7), true)
+
+	_drag(1, _at(0.3, 0.7) + Vector2(0, 80))
+
+	assert_vector(moves.thumb()["from"]).is_equal(_at(0.3, 0.7))
+	_touch(0, _at(0.1, 0.3), false)
+	_touch(1, _at(0.3, 0.7) + Vector2(0, 80), false)
+
+
 func test_a_thumb_back_in_its_place_stands_still() -> void:
 	var at := _at(0.2, 0.6)
 	_touch(0, at, true)

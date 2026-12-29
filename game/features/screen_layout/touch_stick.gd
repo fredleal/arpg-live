@@ -12,11 +12,11 @@ var _to := Vector2.ZERO
 
 ## Null hides it.
 func follow(moves: TouchMoves) -> void:
-	var thumbs := [] if moves == null else moves.thumbs()
-	visible = not thumbs.is_empty()
+	var thumb := {} if moves == null else moves.thumb()
+	visible = not thumb.is_empty()
 	if visible:
-		_from = thumbs[0].from
-		_to = thumbs[0].to
+		_from = thumb.from
+		_to = thumb.to
 		queue_redraw()
 
 

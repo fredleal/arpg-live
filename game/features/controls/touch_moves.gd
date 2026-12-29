@@ -40,12 +40,16 @@ static func is_flick(moved: Vector2, msec: int) -> bool:
 	return moved.length() >= SWIPE and msec <= SWIPE_MSEC
 
 
-## The thumbs on the walking side, each with where it went down ("from") and where it is ("to").
-func thumbs() -> Array:
+## The finger that walks, or the first one that rests on that side: where it went down ("from") and
+## where it is ("to"). Empty without one.
+func thumb() -> Dictionary:
+	if _fingers.has(_stick):
+		return _fingers[_stick]
 	var width := pointer.get_viewport().get_visible_rect().size.x
-	return _fingers.values().filter(
-		func(finger: Dictionary) -> bool: return finger.from.x < width * WALK_SIDE
-	)
+	for finger: Dictionary in _fingers.values():
+		if finger.from.x < width * WALK_SIDE:
+			return finger
+	return {}
 
 
 ## Forgets every finger, so that a thumb that was down walks no further.

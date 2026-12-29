@@ -34,6 +34,8 @@ var fills := false
 var square := false
 ## Drawn for a touch screen: thin lines of bone and gold, and no letter of a key.
 var touch := false
+## Whether a hint names it by the number in `key`, which is then drawn on a touch screen too.
+var numbered := false
 ## Drawn with a sword instead of the title.
 var sword := false
 ## What is still to wait: seconds, or kills for one that fills.
@@ -102,8 +104,13 @@ func _draw() -> void:
 	var part := 0.0 if locked else 1.0 - waiting
 	draw_arc(middle, radius, from, from + TAU * part, 48, color, ring, true)
 	_draw_face(middle, radius, color)
-	if not key.is_empty() and not touch:
-		_draw_text(key, size.y - 2.0, KEY_SIZE, Color.WHITE)
+	if not drawn_key().is_empty():
+		_draw_text(drawn_key(), size.y - 2.0, KEY_SIZE, Color.WHITE)
+
+
+## The small text at its foot, or "".
+func drawn_key() -> String:
+	return "" if touch and not numbered else key
 
 
 func _ring_color() -> Color:
