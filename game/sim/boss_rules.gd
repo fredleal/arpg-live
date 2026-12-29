@@ -1,16 +1,43 @@
 class_name BossRules
 extends RefCounted
 ## What a boss does: it slams what is near, shoots arrows all around, and goes home when its prey
-## leaves its room.
+## leaves its room. At half of its health it changes, and has one more attack from then on.
 
 
 ## A slam when the prey is near, and arrows when it is far or the last attack was a slam. While
 ## neither is ready it walks as for the slam.
 static func decide(simulation: Simulation, boss: SimActor, prey: SimActor) -> void:
-	boss.attack = boss.stats.volley
-	if not _takes_volley(simulation, boss, prey):
-		boss.attack = boss.stats.attack
+	if not _takes_turned(simulation, boss, prey):
+		boss.attack = boss.stats.volley
+		if not _takes_volley(simulation, boss, prey):
+			boss.attack = boss.stats.attack
 	ChaserRules.decide(boss, prey)
+
+
+## Once, when a hit leaves less than half of the health: what it prepared is given up, and for a
+## while it neither acts nor can be hurt.
+static func change_at_half(simulation: Simulation, boss: SimActor) -> void:
+	var ability := boss.stats.volley_ability()
+	var due := ability != null and ability.turn_ticks > 0 and boss.changed_until == 0
+	if not due or boss.health.is_dead() or boss.health.current * 2 >= boss.health.maximum:
+		return
+	boss.changed_until = simulation.tick_count + ability.turn_ticks
+	boss.preparing = 0
+	boss.prepared = null
+
+
+## Whether it is in the middle of that change.
+static func is_changing(actor: SimActor, tick: int) -> bool:
+	return tick < actor.changed_until
+
+
+## The lines of `StateHash`: nothing before a change, so that other runs keep their hash.
+static func hashed(simulation: Simulation) -> String:
+	var lines := ""
+	for each: SimActor in simulation.actors():
+		if each.changed_until != 0:
+			lines += "changed %d %d\n" % [each.id, each.changed_until]
+	return lines
 
 
 ## Whether the actor hunts from a room that its living prey is not in.
@@ -33,6 +60,7 @@ static func fighting_guard(simulation: Simulation, hero_id: int) -> SimActor:
 ## Back to where it started, unhurt. An attack it was preparing is given up.
 static func go_home(boss: SimActor) -> void:
 	boss.health.restore()
+	boss.changed_until = 0
 	boss.preparing = 0
 	boss.charge = null
 	boss.elements = ElementState.new()
@@ -41,6 +69,23 @@ static func go_home(boss: SimActor) -> void:
 	boss.memory = SimActor.Memory.NONE
 	boss.order = SimActor.Order.NONE if boss.position == boss.home else SimActor.Order.MOVE
 	boss.order_point = boss.home
+
+
+## Whether the attack of the second half is ready, would reach, and is due: it is every other one.
+## Sets it as the attack in use then.
+static func _takes_turned(simulation: Simulation, boss: SimActor, prey: SimActor) -> bool:
+	var ability := boss.stats.volley_ability()
+	var used: AttackStats = null if ability == null else ability.turned
+	if used == null or boss.changed_until == 0 or boss.prepared == used:
+		return false
+	var before := boss.attack
+	boss.attack = used
+	var tick := simulation.tick_count
+	var ready := AttackRules.is_cooldown_over(boss.last_attack_tick, tick, boss.cooldown())
+	if ready and AttackRules.can_hit(simulation, boss, prey):
+		return true
+	boss.attack = before
+	return false
 
 
 ## Whether the volley is ready, would reach, and is the better one now.

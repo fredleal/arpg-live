@@ -84,3 +84,13 @@ static func _rules(stats: ActorStats, rng: Rng) -> void:
 	stats.volley.arrow_speed = rng.range_float(4, 20)
 	stats.volley.directions = DIRECTIONS[rng.range_int(0, DIRECTIONS.size() - 1)]
 	stats.haste = rng.range_float(1, 2)
+	_changes(stats.volley_ability(), stats.attack)
+
+
+## At half of its health it stops for a while and then has a ring too. It draws no number of its
+## own, so that the fights of a seed without a boss that changes stay as they were.
+static func _changes(ability: VolleyAbility, slam: AttackStats) -> void:
+	ability.turn_ticks = 60 + slam.prepare_ticks
+	ability.turned = slam.duplicate()
+	ability.turned.reach = ability.attack.reach
+	ability.turned.inner_reach = minf(slam.reach, ability.attack.reach / 2)

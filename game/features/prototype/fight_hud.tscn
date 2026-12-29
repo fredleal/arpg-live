@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://features/prototype/fight_hud.gd" id="1_hud"]
 [ext_resource type="StyleBox" path="res://core/selected.tres" id="2_selected"]
+[ext_resource type="Script" path="res://features/boss/boss_bar.gd" id="3_bar"]
 
 [sub_resource type="StyleBoxEmpty" id="clear"]
 
@@ -34,6 +35,14 @@ mouse_filter = 2
 theme_override_colors/font_color = Color(1, 0.55, 0.5, 1)
 theme_override_font_sizes/font_size = 36
 horizontal_alignment = 2
+
+[node name="BossBar" type="Control" parent="EnemyHealth"]
+visible = false
+anchor_right = 1.0
+offset_top = 58.0
+offset_bottom = 74.0
+mouse_filter = 2
+script = ExtResource("3_bar")
 
 [node name="End" type="Button" parent="."]
 visible = false

@@ -21,8 +21,7 @@ var stats: ActorStats
 var health: Health
 var order := Order.NONE
 var order_point: Vector2  # Destination of a move order.
-## Actor id of an attack order, item id of a take order, or chest id of an open order.
-var order_target: int
+var order_target: int  # An actor, item or chest id, by the order: attack, take or open.
 var chosen: int  # The enemy that its attack on the move takes first, or 0 (`StrideRules`).
 ## The corners still to pass on the way around walls, and the tile the way leads to (`FloorRoutes`).
 var route: Array[Vector2] = []
@@ -37,6 +36,7 @@ var seen_at: Vector2
 ## Takes hits without losing health. Only a developer command turns it on.
 var invincible := false
 var shield: int  # Takes damage before the health does (`HealerRules`).
+var changed_until: int  # The first tick after its change at half health, or 0 (`BossRules`).
 var guard: Guard  # Its last parry, or null before the first one.
 ## A developer command added it: no scene set it up, so no scene draws it.
 var added := false

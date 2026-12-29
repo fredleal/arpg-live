@@ -9,6 +9,11 @@ static func is_in_reach(from: Vector2, to: Vector2, reach: float) -> bool:
 	return distance <= reach or is_equal_approx(distance, reach)
 
 
+## Whether `at` is in the safe middle of the ring of the attack of `attacker` (`inner_reach`).
+static func is_inside(attacker: SimActor, at: Vector2) -> bool:
+	return attacker.position.distance_to(at) < attacker.attack.inner_reach
+
+
 ## Whether two actors are friends: arrows, blows and charges pass them by, and a healer heals them.
 ## When both have a side it decides; otherwise the hunters of one prey are friends.
 static func same_side(one: SimActor, other: SimActor) -> bool:

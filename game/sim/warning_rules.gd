@@ -24,7 +24,8 @@ static func _covers(attacker: SimActor, subject: SimActor, point: Vector2) -> bo
 		var lane := ChargerRules.half_width(attacker, subject)
 		return _is_on(point, attacker.position, attacker.charge.end, lane)
 	if used.arrow_speed <= 0.0:
-		return AttackRules.is_in_reach(attacker.position, point, used.reach)
+		var within := AttackRules.is_in_reach(attacker.position, point, used.reach)
+		return within and not AttackRules.is_inside(attacker, point)
 	for way: Vector2 in ArrowRules.ways(attacker.aim, used.directions):
 		var end := attacker.position + way * used.reach
 		if _is_on(point, attacker.position, end, ArrowRules.HIT_RADIUS):

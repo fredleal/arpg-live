@@ -7,6 +7,9 @@ extends Resource
 @export var healing: int
 ## Longest distance that still hits, in meters.
 @export var reach: float
+## Meters around the attacker that a prepared hit on its target misses, so that the warning is a
+## ring with a safe middle. 0 is none.
+@export var inner_reach: float
 ## Ticks from one attack until the next one is allowed.
 @export var cooldown_ticks: int
 ## Ticks the attacker stands still before the hit lands. 0 hits at once.

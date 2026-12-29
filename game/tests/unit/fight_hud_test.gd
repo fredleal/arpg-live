@@ -3,6 +3,22 @@ extends GdUnitTestSuite
 const END_SCENE := "res://tests/scenes/prototype_end.tscn"
 
 
+func test_the_boss_has_a_bar_and_other_enemies_have_none() -> void:
+	var hud := await _shown_hud()
+	var bar: BossBar = hud.get_node("EnemyHealth/BossBar")
+	var health := Health.new(100)
+	health.apply_damage(25)
+
+	hud.show_health(Health.new(10), health, "BOSS_HEALTH")
+
+	assert_bool(bar.visible).is_true()
+	assert_float(bar.share()).is_equal(0.75)
+
+	hud.show_health(Health.new(10), health)
+
+	assert_bool(bar.visible).is_false()
+
+
 func test_the_end_message_ignores_a_click_for_half_a_second() -> void:
 	var hud := await _shown_hud()
 	var restarts := _count_restarts(hud)

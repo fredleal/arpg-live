@@ -9,8 +9,9 @@ extends Node3D
 
 func show_actor(actor: SimActor, tick: int) -> void:
 	var attack := actor.attack
-	# Arrows all around have their own warning (`VolleyWarning`).
-	visible = actor.preparing != 0 and attack.directions <= 1
+	# Arrows all around and rings have their own warnings (`VolleyWarning`, `RingWarning`).
+	var whole := attack.directions <= 1 and attack.inner_reach <= 0.0
+	visible = actor.preparing != 0 and whole
 	if not visible:
 		return
 	show_fill(attack.reach, float(actor.strike_tick - tick) / attack.prepare_ticks)

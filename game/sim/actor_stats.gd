@@ -38,12 +38,12 @@ extends Resource
 ## The attack of its `VolleyAbility`, or null without one.
 var volley: AttackStats:
 	get:
-		var found := _volley_ability()
+		var found := volley_ability()
 		return null if found == null else found.attack
 	set(value):
 		var made := VolleyAbility.new()
 		made.attack = value
-		_put(_volley_ability(), made if value != null else null)
+		_put(volley_ability(), made if value != null else null)
 
 ## The heal of its `HealAbility`, or null without one.
 var heal: AttackStats:
@@ -150,7 +150,8 @@ func first_wait() -> int:
 	return longest
 
 
-func _volley_ability() -> VolleyAbility:
+## The ability that makes it a boss, or null.
+func volley_ability() -> VolleyAbility:
 	for each: Ability in abilities:
 		if each is VolleyAbility:
 			return each

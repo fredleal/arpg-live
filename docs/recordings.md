@@ -138,6 +138,8 @@ arrow <id> <x> <y> <end x> <end y>
   for each room, in order (stage 0 waiting, 1 shut, 2 cleared), each followed by one `warning <x> <y> <tick>` line per
   warning on its floor, in millimeters and the tick of the arrival. A run without such rooms has no such lines.
 - A run with `rewards` ends with a line `rewarded <rooms>`: how many cleared rooms the hero was rewarded for.
+- After the `rewarded` line, `changed <id> <tick>` for each boss that has changed at half of its health, with the
+  first tick after the change, in order of actor.
 - A run with events then has, after the `rewarded` line, one line `waits <name> <x> <y> <width> <height>` for each
   event that has not happened, its room in millimeters, then `rang <name>` for each that happened on this floor, and
   `more loot <percent>` when the floor above left that. A run without events has no such lines.

@@ -13,14 +13,33 @@
         4.0
       ],
       "speed": 4.0,
-      "max_health": 100,
+      "max_health": 300,
       "detection": 0.0,
       "attack": {
-        "damage": 10,
+        "damage": 40,
         "reach": 1.5,
         "cooldown_ticks": 30
       },
-      "body_radius": 0.4
+      "body_radius": 0.4,
+      "picks_up": true,
+      "dash": {
+        "distance": 3.0,
+        "ticks": 12,
+        "cooldown_ticks": 90
+      },
+      "blow": {
+        "damage": 12,
+        "reach": 2.0,
+        "cooldown_ticks": 240,
+        "prepare_ticks": 18
+      },
+      "skills": [
+        "chain",
+        "spin",
+        "parry",
+        "earthquake"
+      ],
+      "hit_refund_ticks": 18
     },
     {
       "position": [
@@ -28,13 +47,14 @@
         -2.0
       ],
       "speed": 2.2,
-      "max_health": 240,
+      "max_health": 960,
       "detection": 30.0,
       "attack": {
-        "damage": 30,
+        "damage": 21,
         "reach": 2.8,
         "cooldown_ticks": 90,
-        "prepare_ticks": 60
+        "prepare_ticks": 60,
+        "recover_ticks": 45
       },
       "body_radius": 0.9,
       "volley": {
@@ -42,8 +62,20 @@
         "reach": 9.0,
         "cooldown_ticks": 90,
         "prepare_ticks": 54,
+        "recover_ticks": 30,
         "arrow_speed": 8.0,
         "directions": 8
+      },
+      "turn": {
+        "ticks": 120,
+        "attack": {
+          "damage": 18,
+          "reach": 8.0,
+          "cooldown_ticks": 90,
+          "prepare_ticks": 66,
+          "recover_ticks": 60,
+          "inner_reach": 2.8
+        }
       },
       "haste": 1.5,
       "hunts": 1,
@@ -65,8 +97,8 @@
       "tick": 2,
       "actor": 1,
       "move": [
-        -4.801387786865234,
-        3.1043314933776855
+        -3.1043314933776855,
+        4.801387786865234
       ]
     },
     {
@@ -75,31 +107,161 @@
       "attack": 2
     },
     {
-      "tick": 674,
+      "tick": 146,
       "actor": 1,
       "move": [
-        -3.2017617225646973,
-        1.9038385152816772
+        -1.0732686519622803,
+        2.09505033493042
       ]
+    },
+    {
+      "tick": 206,
+      "actor": 1,
+      "attack": 2
+    },
+    {
+      "tick": 296,
+      "actor": 1,
+      "move": [
+        1.2870862483978271,
+        0.9491133093833923
+      ]
+    },
+    {
+      "tick": 350,
+      "actor": 1,
+      "attack": 2
+    },
+    {
+      "tick": 440,
+      "actor": 1,
+      "move": [
+        1.3669182062149048,
+        2.8524179458618164
+      ]
+    },
+    {
+      "tick": 500,
+      "actor": 1,
+      "attack": 2
+    },
+    {
+      "tick": 590,
+      "actor": 1,
+      "move": [
+        2.468081474304199,
+        0.4708450734615326
+      ]
+    },
+    {
+      "tick": 644,
+      "actor": 1,
+      "attack": 2
     },
     {
       "tick": 734,
       "actor": 1,
-      "attack": 2
+      "move": [
+        3.735112428665161,
+        1.893368124961853
+      ]
     },
     {
       "tick": 794,
       "actor": 1,
+      "attack": 2
+    },
+    {
+      "tick": 979,
+      "actor": 1,
       "move": [
-        -0.6685535311698914,
-        1.5030546188354492
+        2.2718567848205566,
+        0.2505406141281128
       ]
     },
     {
-      "tick": 848,
+      "tick": 1045,
+      "actor": 1,
+      "attack": 2
+    },
+    {
+      "tick": 1106,
+      "actor": 1,
+      "move": [
+        3.7351109981536865,
+        1.8933695554733276
+      ]
+    },
+    {
+      "tick": 1166,
+      "actor": 1,
+      "attack": 2
+    },
+    {
+      "tick": 1226,
+      "actor": 1,
+      "move": [
+        2.2718563079833984,
+        0.25054097175598145
+      ]
+    },
+    {
+      "tick": 1292,
+      "actor": 1,
+      "attack": 2
+    },
+    {
+      "tick": 1353,
+      "actor": 1,
+      "move": [
+        3.735109806060791,
+        1.893370270729065
+      ]
+    },
+    {
+      "tick": 1413,
+      "actor": 1,
+      "attack": 2
+    },
+    {
+      "tick": 1473,
+      "actor": 1,
+      "move": [
+        2.271855354309082,
+        0.25054192543029785
+      ]
+    },
+    {
+      "tick": 1539,
+      "actor": 1,
+      "attack": 2
+    },
+    {
+      "tick": 1600,
+      "actor": 1,
+      "move": [
+        3.735107183456421,
+        1.8933724164962769
+      ]
+    },
+    {
+      "tick": 1660,
+      "actor": 1,
+      "attack": 2
+    },
+    {
+      "tick": 1720,
+      "actor": 1,
+      "move": [
+        2.271854877471924,
+        0.2505422830581665
+      ]
+    },
+    {
+      "tick": 1786,
       "actor": 1,
       "attack": 2
     }
   ],
-  "ticks": 943
+  "ticks": 1787
 }

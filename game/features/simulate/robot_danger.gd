@@ -15,7 +15,9 @@ func _init(eyes: RobotEyes, margin: float) -> void:
 	for attacker: SimActor in eyes.warning:
 		var attack := attacker.attack
 		if attack.directions <= 1 and attack.arrow_speed <= 0.0:
-			_circles.append({"center": attacker.position, "radius": attack.reach + margin})
+			var hole := maxf(attack.inner_reach - margin, 0.0)
+			var circle := {"center": attacker.position, "radius": attack.reach + margin}
+			_circles.append(circle.merged({"hole": hole}))
 			continue
 		for way: Vector2 in ArrowRules.ways(attacker.aim, attack.directions):
 			_add_line(attacker.position, attacker.position + way * attack.reach)
@@ -25,7 +27,8 @@ func _init(eyes: RobotEyes, margin: float) -> void:
 
 func is_safe(point: Vector2) -> bool:
 	for circle: Dictionary in _circles:
-		if point.distance_to(circle["center"]) <= circle["radius"]:
+		var distance := point.distance_to(circle["center"])
+		if distance <= circle["radius"] and distance >= circle["hole"]:
 			return false
 	for line: PackedVector2Array in _lines:
 		var closest := Geometry2D.get_closest_point_to_segment(point, line[0], line[1])

@@ -72,5 +72,6 @@
 | [0067](0067-parry-and-earthquake.md) | A parry and the stun of a skill | Accepted |
 | [0069](0069-weapons-that-change-a-skill.md) | A weapon can change a skill | Accepted |
 | [0070](0070-run-events.md) | Events that the seed draws for a run | Accepted |
+| [0071](0071-the-boss-changes-at-half.md) | The boss changes at half of its health | Accepted |
 
 New ADRs copy the structure of an existing one: Status, Date, Context, Decision, Alternatives considered, Rationale.
