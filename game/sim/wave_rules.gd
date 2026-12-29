@@ -57,6 +57,8 @@ static func _alive(simulation: Simulation, arena: Arena) -> Array[SimActor]:
 
 ## Puts a warning down for each enemy that is queued, as far as the limit allows.
 static func _warn(simulation: Simulation, arena: Arena, hero: SimActor) -> void:
+	if not simulation.is_on_beat():
+		return
 	var taken := _alive(simulation, arena).size() + arena.warnings.size()
 	while not arena.queue.is_empty() and taken < arena.plan.max_alive:
 		var at: Variant = _place(simulation, arena, hero)

@@ -191,7 +191,7 @@ func _show_state() -> void:
 	var guard := BossRules.fighting_guard(_world.simulation, _hero_id)
 	var hero := _world.simulation.actor(_hero_id)
 	_hud.show_health(hero.health, guard.health if guard else null, "BOSS_HEALTH")
-	_exit.show_shut(Outcome.is_shut(_world.simulation))
+	_show_exit(hero)
 	var result := Outcome.of(_world.simulation, _hero_id)
 	if _descent.leads_down(_world.simulation):
 		# The next floor is coming: this is no end.
