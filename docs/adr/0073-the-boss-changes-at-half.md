@@ -1,4 +1,4 @@
-# 0072. The boss changes at half of its health
+# 0073. The boss changes at half of its health
 
 Status: accepted. Date: 2026-12-29. Issue #421.
 
