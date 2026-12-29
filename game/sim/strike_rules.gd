@@ -55,7 +55,7 @@ static func deal(
 ## `amount` less the armor comes off the shield and then the health of `target`, on the account of
 ## `attacker_id`. The event tells what the health lost.
 static func hurt(simulation: Simulation, attacker_id: int, target: SimActor, amount: int) -> void:
-	var safe := target.invincible or BossRules.is_changing(target, simulation.tick_count)
+	var safe := target.invincible or BossRules.is_safe(simulation, target)
 	var taken := 0 if safe else target.taken(amount)
 	var shielded := mini(target.shield, taken)
 	target.shield -= shielded

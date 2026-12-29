@@ -3,6 +3,9 @@ extends RefCounted
 ## What a boss does: it slams what is near, shoots arrows all around, and goes home when its prey
 ## leaves its room. At half of its health it changes, and has one more attack from then on.
 
+## Ticks that its prey may be out of its room before it gets its health back: five seconds.
+const GRACE := 5 * Simulation.TICKS_PER_SECOND
+
 
 ## A slam when the prey is near, and arrows when it is far or the last attack was a slam. While
 ## neither is ready it walks as for the slam.
@@ -31,12 +34,20 @@ static func is_changing(actor: SimActor, tick: int) -> bool:
 	return tick < actor.changed_until
 
 
+## Whether no hit hurts it now: in the middle of its change, or while its prey is out of its room,
+## so that nobody wins by hitting it from there.
+static func is_safe(simulation: Simulation, actor: SimActor) -> bool:
+	return is_changing(actor, simulation.tick_count) or is_left(simulation, actor)
+
+
 ## The lines of `StateHash`: nothing before a change, so that other runs keep their hash.
 static func hashed(simulation: Simulation) -> String:
 	var lines := ""
 	for each: SimActor in simulation.actors():
 		if each.changed_until != 0:
 			lines += "changed %d %d\n" % [each.id, each.changed_until]
+		if each.left_at != 0:
+			lines += "left %d %d\n" % [each.id, each.left_at]
 	return lines
 
 
@@ -57,10 +68,22 @@ static func fighting_guard(simulation: Simulation, hero_id: int) -> SimActor:
 	return guard if guard.room.has_area() and guard.is_in_room(at) else null
 
 
-## Back to where it started, unhurt. An attack it was preparing is given up.
-static func go_home(boss: SimActor) -> void:
-	boss.health.restore()
-	boss.changed_until = 0
+## Whether the prey of `boss` left its room. Then it goes back to where it started and gives up the
+## attack it was preparing. It is unhurt once `GRACE` is over, and keeps its wounds until then.
+static func goes_home(simulation: Simulation, boss: SimActor) -> bool:
+	if not is_left(simulation, boss):
+		boss.left_at = 0
+		return false
+	if boss.left_at == 0 and boss.health.current < boss.health.maximum:
+		boss.left_at = simulation.tick_count
+	if boss.left_at == 0 or simulation.tick_count - boss.left_at >= GRACE:
+		boss.health.restore()
+		boss.changed_until = 0
+	_go_home(boss)
+	return true
+
+
+static func _go_home(boss: SimActor) -> void:
 	boss.preparing = 0
 	boss.charge = null
 	boss.elements = ElementState.new()
