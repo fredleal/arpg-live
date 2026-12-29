@@ -28,6 +28,30 @@ func test_the_hunted_layer_needs_five_hunters() -> void:
 	assert_bool(MarksMusic.is_hunted(simulation)).is_true()
 
 
+func test_the_hunted_layer_ends_with_the_run() -> void:
+	var simulation := Simulation.new(1, Rect2(0, 0, 20, 20))
+	var hero := simulation.add_actor(MarksRoom.HERO, Vector2(10, 10))
+	for index in 5:
+		var id := simulation.add_actor(MarksRoom.HERO.duplicate(), Vector2(index * 2, 2))
+		simulation.hunt(id, hero)
+	simulation.actor(hero).health.apply_damage(1000)
+	assert_bool(MarksMusic.is_hunted(simulation)).is_false()
+
+
+func test_a_warning_laid_again_waits_for_the_beat() -> void:
+	var simulation := _room()
+	simulation.step()
+	while simulation.waves.arenas[0].warnings.is_empty():
+		simulation.step()
+	var warning: Dictionary = simulation.waves.arenas[0].warnings[0]
+	warning["due"] = simulation.tick_count + 1
+	simulation.actor(Outcome.HERO).position = warning["at"]
+	for tick in MarksRoom.BEAT_TICKS:
+		simulation.step()
+	var again: Dictionary = simulation.waves.arenas[0].warnings[0]
+	assert_int((again["due"] - simulation.waves.arenas[0].plan.warning_ticks) % 15).is_equal(0)
+
+
 func test_the_place_in_the_music_follows_the_ticks() -> void:
 	# Eight beats of half a second.
 	assert_float(MarksMusic.place(0)).is_equal(0.0)
