@@ -113,6 +113,12 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
   - `volley` (optional): a second attack, written as `attack`, which makes a hunter a boss. It uses the volley when
     it is ready, sees its prey in reach of it, and the prey is out of reach of `attack` or the last prepared attack
     was `attack`. Otherwise it uses `attack`.
+  - `turn` (optional, only with `volley`): `{"ticks", "attack"}`, what the boss does at half of its health. On the
+    hit that first leaves it below half, it gives up what it prepared and for `ticks` ticks (at least 1) neither acts
+    nor loses health. From then on it uses `attack`, written as any other, every other time it is ready and its prey is
+    in reach of it. Going home takes the change back.
+  - `inner_reach` (optional in an attack, meters, 0 without it): a prepared hit misses a target closer than this, so
+    that the warning is a ring with a safe middle.
   - `heal` (optional): makes a hunter a healer. Written as `attack`, plus `healing` (whole number above 0): the health
     it gives its target, up to the maximum. Its `damage` and `arrow_speed` are 0, and `healing` is allowed only here.
     Its friends are the living actors on its side (see `side`), not itself.

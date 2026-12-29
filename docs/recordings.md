@@ -143,6 +143,8 @@ arrow <id> <x> <y> <end x> <end y>
 - A run with events then has, after the `rewarded` line, one line `waits <name> <x> <y> <width> <height>` for each
   event that has not happened, its room in millimeters, then `rang <name>` for each that happened on this floor, and
   `more loot <percent>` when the floor above left that. A run without events has no such lines.
+- After those, `changed <id> <tick>` for each boss that has changed at half of its health, with the first tick after
+  the change, in order of actor.
 - All numbers are decimal integers, fields are separated by one space, and every line, the last one too, ends with `\n`.
 
 For example, the committed walk ends as `tick 120\nactor 1 3000 2000 100\n`.
