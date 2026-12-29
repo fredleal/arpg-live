@@ -200,7 +200,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
 
   # Which scenes look different from the base (docs/screens.md). It may never make a check red, so every step
-  # goes on after a failure: the preview then shows all screenshots. Not on pull requests into `night`: it needs two
+  # goes on after a failure: the preview then says so. Not on pull requests into `night`: it needs two
   # machines for more than 12 minutes each, and the one into `develop` compares everything.
   screens:
     strategy:

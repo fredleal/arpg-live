@@ -152,13 +152,18 @@ pictured_scenes() {
   find build/evidence -maxdepth 1 -name '*.png' -exec basename {} .png \; | sort
 }
 
-# The scenes that the pull request adds or edits, and those that its description names in a line `Pictures: a, b`.
+# The scenes that the pull request adds or edits, by their own file or by the script they use, and those that its
+# description names in a line `Pictures: a, b`.
 # Only names that CI pictured count, so nothing else of the description reaches a command.
 own_scenes() {
-  local body
+  local body edited
   body=$(gh api "repos/$repo/pulls/$pr" --jq '.body // ""')
+  edited=$(git diff --name-only --diff-filter=AMR HEAD^1 HEAD -- game/tests/scenes)
   {
-    git diff --name-only --diff-filter=AMR HEAD^1 HEAD -- game/tests/scenes | sed -E 's|.*/||; s|\.[a-z.]+$||'
+    sed -E 's|.*/||; s|\.[a-z.]+$||' <<<"$edited"
+    # `|| true`: no script was edited, or no scene uses it.
+    sed -n 's|^game/\(.*\.gd\)$|res://\1"|p' <<<"$edited" |
+      { grep -rlFf - --include='*.tscn' game/tests/scenes || true; } | sed 's|.*/||; s|\.tscn$||'
     sed -nE 's/^Pictures: *//p' <<<"$body" | tr ',' '\n' | tr -d ' `\r'
   } | sort -u | comm -12 - <(pictured_scenes)
 }
@@ -171,6 +176,8 @@ save_screenshots() {
     save_changes "$sha" "$result"
     return
   fi
+  # Only a pull request into `night` goes without the comparison on purpose.
+  [ "$2" = night ] || printf '\n**The comparison with the base did not run.** Its job in the run below says why.\n'
   scenes=$(own_scenes)
   if [ -z "$scenes" ]; then
     printf '\n**No pictures:** this pull request edits no test scene. A line `Pictures: boss, marks` in its description shows those. '
@@ -284,13 +291,14 @@ publish() {
 
 # Puts the pictures and the numbers in the comment about the same commit. The jobs that make them may have failed.
 details() {
-  local body numbers images replays
+  local body base numbers images replays
   body=$(read_comment)
   if [[ "$body" != *"$pending"* || "$body" != *"Commit \`${HEAD_SHA:0:7}\`"* ]]; then
     echo "The comment is about another commit or has its details; nothing to add."
     return
   fi
-  images=$(save_screenshots "$HEAD_SHA" | fold "More scenes")
+  base=$(gh api "repos/$repo/pulls/$pr" --jq .base.ref)
+  images=$(save_screenshots "$HEAD_SHA" "$base" | fold "More scenes")
   replays=$(save_replays "$HEAD_SHA" | fold "More replays")
   numbers=$(cat build/metrics-out/comment.md 2>/dev/null ||
     echo "**Numbers:** not measured; see the \`metrics\` job of this run.")

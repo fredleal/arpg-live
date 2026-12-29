@@ -19,6 +19,7 @@ function preview(context, { changed = true, base = "develop", state = "open", co
   box.git(".", "add", "game", "Taskfile.yml", ".github");
   box.git(".", "commit", "--quiet", "-m", "base");
   box.write(changed ? "game/main.gd" : "README.md", "2");
+  for (const [path, text] of Object.entries(options.files ?? {})) box.write(path, text);
   for (const scene of options.scenes ?? []) box.write(`game/tests/scenes/${scene}.tscn`, "scene");
   box.git(".", "add", changed ? "game" : "README.md");
   box.git(".", "commit", "--quiet", "-m", "pull request");
@@ -147,6 +148,27 @@ test("without a comparison only the scenes of the pull request are shown", async
   const comment = await box.details();
   assert.deepEqual(headings(comment), ["boss", "marks"]);
   assert.equal(box.calls().filter((call) => call.method === "PUT").length, 4); // wide and upright
+});
+
+test("an edited script shows every scene that uses it", async (context) => {
+  const files = {
+    "game/tests/scenes/hints.gd": "script",
+    "game/tests/scenes/hint_walk.tscn": 'path="res://tests/scenes/hints.gd"',
+    "game/tests/scenes/hint_dash.tscn": 'path="res://tests/scenes/hints.gd"',
+    "game/tests/scenes/boss.tscn": 'path="res://tests/scenes/boss.gd"',
+  };
+  const box = preview(context, { comment: await waiting(context), pictured: ["boss", "hint_dash", "hint_walk"], files, scenes: [] });
+  box.git(".", "commit", "--quiet", "--allow-empty", "-m", "scenes already there");
+  box.write("game/tests/scenes/hints.gd", "changed");
+  box.git(".", "commit", "--quiet", "-am", "pull request");
+  assert.deepEqual(headings(await box.details()), ["hint_dash", "hint_walk"]);
+});
+
+test("a comparison that failed is told, except into night, where none is made", async (context) => {
+  for (const [base, told] of [["develop", true], ["night", false]]) {
+    const comment = await preview(context, { comment: await waiting(context), base }).details();
+    assert.equal(comment.includes("comparison with the base did not run"), told, base);
+  }
 });
 
 test("a pull request without scenes of its own shows no picture and says how to ask for one", async (context) => {
