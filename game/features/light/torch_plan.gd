@@ -10,13 +10,16 @@ const SIDES: Array[Vector2i] = [Vector2i.DOWN, Vector2i.RIGHT]
 
 
 ## One torch on each of these walls of each room, where one of them can hang.
-static func of(map: FloorMap, rooms: Array[Rect2i], seed_value: int) -> Array[Vector3]:
+## With less than 100 `percent`, some of those walls stay without one.
+static func of(
+	map: FloorMap, rooms: Array[Rect2i], seed_value: int, percent: int = 100
+) -> Array[Vector3]:
 	var rng := Rng.new(seed_value)
 	var torches: Array[Vector3] = []
 	for room: Rect2i in rooms:
 		for side: Vector2i in SIDES:
 			var walls := _walls(map, room, side)
-			if walls.is_empty():
+			if walls.is_empty() or (percent < 100 and rng.range_int(1, 100) > percent):
 				continue
 			var wall := walls[rng.range_int(0, walls.size() - 1)]
 			var at := Vector2(map.origin + wall) + Vector2.ONE * 0.5 + Vector2(side) * OUT

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="DungeonLook" format=3]
+
+[ext_resource type="Script" path="res://features/looks/dungeon_look.gd" id="1_look"]
+[ext_resource type="Script" path="res://features/looks/look_object.gd" id="2_object"]
+[ext_resource type="Resource" path="res://features/looks/objects/tomb.tres" id="tomb"]
+[ext_resource type="Resource" path="res://features/looks/objects/low_vault.tres" id="low_vault"]
+[ext_resource type="Resource" path="res://features/looks/objects/blue_candles.tres" id="blue_candles"]
+
+[resource]
+script = ExtResource("1_look")
+title = "PLACE_CRYPT"
+floor_color = Color(0.15, 0.19, 0.29, 1)
+wall_color = Color(0.25, 0.3, 0.43, 1)
+background = Color(0.02, 0.035, 0.08, 1)
+sun_color = Color(0.75, 0.85, 1, 1)
+ambient_color = Color(0.5, 0.65, 1, 1)
+torch_color = Color(0.35, 0.6, 1, 1)
+hero_light = Color(0.7, 0.82, 1, 1)
+torch_percent = 100
+objects = Array[ExtResource("2_object")]([ExtResource("tomb"), ExtResource("low_vault"), ExtResource("blue_candles")])

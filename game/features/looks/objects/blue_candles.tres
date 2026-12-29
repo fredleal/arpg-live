@@ -1,0 +1,82 @@
+[gd_resource type="Resource" script_class="LookObject" format=3]
+
+[ext_resource type="Script" path="res://features/looks/look_object.gd" id="1_object"]
+[ext_resource type="Script" path="res://features/body/shape_mesh.gd" id="2_mesh"]
+[ext_resource type="Script" path="res://features/body/body_shape.gd" id="3_shape"]
+
+[sub_resource type="Gradient" id="blue_candles_colors"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875)
+colors = PackedColorArray(0.55, 0.55, 0.55, 1, 0.35, 0.75, 1, 1, 0.2, 0.22, 0.3, 1, 0.55, 0.55, 0.55, 1, 0.55, 0.55, 0.55, 1, 0.55, 0.55, 0.55, 1, 0.55, 0.55, 0.55, 1, 0.55, 0.55, 0.55, 1)
+
+[sub_resource type="GradientTexture1D" id="blue_candles_palette"]
+gradient = SubResource("blue_candles_colors")
+width = 8
+
+[sub_resource type="StandardMaterial3D" id="blue_candles_paint"]
+shading_mode = 0
+albedo_texture = SubResource("blue_candles_palette")
+texture_filter = 0
+
+[sub_resource type="Resource" id="blue_candles_0"]
+script = ExtResource("3_shape")
+bottom = Vector2(0.17, 0.17)
+top = Vector2(0.17, 0.17)
+height = 0.05
+at = Vector3(0, 1, 0)
+color = 2
+
+[sub_resource type="Resource" id="blue_candles_1"]
+script = ExtResource("3_shape")
+bottom = Vector2(0.035, 0.035)
+top = Vector2(0.035, 0.035)
+height = 0.22
+at = Vector3(-0.09, 1.05, 0)
+
+[sub_resource type="Resource" id="blue_candles_2"]
+script = ExtResource("3_shape")
+bottom = Vector2(0.035, 0.035)
+top = Vector2(0.035, 0.035)
+height = 0.3
+at = Vector3(0.07, 1.05, -0.06)
+
+[sub_resource type="Resource" id="blue_candles_3"]
+script = ExtResource("3_shape")
+bottom = Vector2(0.035, 0.035)
+top = Vector2(0.035, 0.035)
+height = 0.16
+at = Vector3(0.05, 1.05, 0.1)
+
+[sub_resource type="Resource" id="blue_candles_4"]
+script = ExtResource("3_shape")
+bottom = Vector2(0.04, 0.04)
+top = Vector2(0, 0)
+height = 0.12
+at = Vector3(-0.09, 1.27, 0)
+color = 1
+
+[sub_resource type="Resource" id="blue_candles_5"]
+script = ExtResource("3_shape")
+bottom = Vector2(0.04, 0.04)
+top = Vector2(0, 0)
+height = 0.12
+at = Vector3(0.07, 1.35, -0.06)
+color = 1
+
+[sub_resource type="Resource" id="blue_candles_6"]
+script = ExtResource("3_shape")
+bottom = Vector2(0.04, 0.04)
+top = Vector2(0, 0)
+height = 0.12
+at = Vector3(0.05, 1.21, 0.1)
+color = 1
+
+[sub_resource type="PrimitiveMesh" id="blue_candles_mesh"]
+script = ExtResource("2_mesh")
+shapes = Array[ExtResource("3_shape")]([SubResource("blue_candles_0"), SubResource("blue_candles_1"), SubResource("blue_candles_2"), SubResource("blue_candles_3"), SubResource("blue_candles_4"), SubResource("blue_candles_5"), SubResource("blue_candles_6")])
+material = SubResource("blue_candles_paint")
+
+[resource]
+script = ExtResource("1_object")
+mesh = SubResource("blue_candles_mesh")
+chance = 14

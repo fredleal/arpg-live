@@ -61,6 +61,7 @@ func dress() -> void:
 	camera.target = null
 	camera.center = MIDDLE
 	floor_view.paint(FLOOR_COLOR, WALL_COLOR)
+	torches.burn(TorchView.FIRE)
 	torches.show_torches(TownScenery.FLAMES)
 	_show_fight(false)
 	_talk.visible = true
