@@ -1,0 +1,68 @@
+{
+ "seed": 1,
+ "bounds": [
+  -12,
+  -12,
+  24,
+  24
+ ],
+ "name": "With a beat a prepared attack starts on it",
+ "ticks": 15,
+ "beat": 15,
+ "actors": [
+  {
+   "attack": {
+    "damage": 0,
+    "reach": 0,
+    "cooldown_ticks": 0
+   },
+   "position": [
+    0,
+    0
+   ],
+   "speed": 0,
+   "max_health": 100,
+   "detection": 0,
+   "side": 1
+  },
+  {
+   "attack": {
+    "damage": 5,
+    "reach": 3,
+    "cooldown_ticks": 60,
+    "prepare_ticks": 30
+   },
+   "position": [
+    1,
+    0
+   ],
+   "speed": 0,
+   "max_health": 100,
+   "detection": 0,
+   "side": 2
+  }
+ ],
+ "commands": [
+  {
+   "tick": 1,
+   "actor": 2,
+   "attack": 1
+  }
+ ],
+ "expect": [
+  {
+   "tick": 14,
+   "events": []
+  },
+  {
+   "tick": 15,
+   "events": [
+    {
+     "kind": "prepare",
+     "actor": 2,
+     "target": 1
+    }
+   ]
+  }
+ ]
+}
