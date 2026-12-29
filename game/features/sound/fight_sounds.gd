@@ -23,6 +23,8 @@ const PER_MORE_DB := 1.0
 var choice_path := SoundChoice.PATH
 ## Whether winning this fight ends nothing, as on a floor with another one below: no sound of a win.
 var goes_on := false
+## The floor of the run that is played, for its music.
+var floor_number := 1
 
 var _world: World
 var _hero_id: int
@@ -61,6 +63,11 @@ func follow(world: World, hero_id: int) -> void:
 	_music.follow(world, hero_id)
 	if not _world.ticked.is_connected(_hear):
 		_world.ticked.connect(_hear)
+
+
+## 0 before the first fight.
+func hero_id() -> int:
+	return _hero_id
 
 
 func music() -> FightMusic:
