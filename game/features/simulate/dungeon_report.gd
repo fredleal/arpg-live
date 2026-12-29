@@ -22,23 +22,33 @@ static func run(
 
 ## The results of `DungeonPlay.play`, one after the other: threads get in each other's way and take
 ## longer than this. Run `n` uses the seed `first_seed + n`. The result of a broken rule also has
-## the `recording`. `walking` takes the `WalkingRobot` for the careful one.
+## the `recording`. `walking` takes the `WalkingRobot` for the careful one, and checks no rules to
+## save time: the careful one checks them on the same dungeons.
 static func play(
 	first_seed: int, runs: int, careful := false, hero_class: HeroClass = null, walking := false
 ) -> Array[Dictionary]:
 	if hero_class == null:
 		hero_class = HeroClasses.named(HeroClasses.WARRIOR)
-	var begin := DungeonPlay.new
-	if careful:
-		begin = DungeonPlay.walking if walking else DungeonPlay.careful
 	var results: Array[Dictionary] = []
 	for index in runs:
-		var dungeon: DungeonPlay = begin.call(first_seed + index, hero_class)
+		var dungeon := start(first_seed + index, hero_class, careful, walking)
 		var result := dungeon.play()
 		if not result["failure"].is_empty():
 			result["failure"]["recording"] = dungeon.recording
 		results.append(result)
 	return results
+
+
+## One run, not yet played, set up for the robot that `play` asks for.
+static func start(
+	seed_value: int, hero_class: HeroClass, careful: bool, walking: bool
+) -> DungeonPlay:
+	var begin := DungeonPlay.new
+	if careful:
+		begin = DungeonPlay.walking if walking else DungeonPlay.careful
+	var run: DungeonPlay = begin.call(seed_value, hero_class)
+	run.checked = not walking
+	return run
 
 
 ## The runs of one of several parts of nearly the same size: x is the first of them, from 0, and y
