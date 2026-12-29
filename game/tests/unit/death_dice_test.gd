@@ -4,6 +4,7 @@ extends GdUnitTestSuite
 const TABLE: DiceTable = preload("res://features/death_dice/dice.tres")
 const SWORD := "res://features/loot/rusty_sword.tres"
 const COAT := "res://features/loot/padded_coat.tres"
+const HERO: ActorStats = preload("res://features/hero/hero.tres")
 const DEATHS := 10000
 
 
@@ -133,7 +134,7 @@ func _save(gold: int, items: Array) -> PlayerSave:
 
 func test_a_crack_stays_on_the_item_in_a_kept_run() -> void:
 	var run := Simulation.new(1, Rect2(0, 0, 8, 8))
-	var id := run.add_actor(load("res://features/hero/hero.tres") as ActorStats, Vector2(2, 2))
+	var id := run.add_actor(HERO, Vector2(2, 2))
 	var item: Item = (load(SWORD) as Item).duplicate()
 	item.cracked = true
 	Loot.give(run.actor(id), item)
@@ -145,7 +146,7 @@ func test_a_crack_stays_on_the_item_in_a_kept_run() -> void:
 
 func test_a_shut_room_between_two_waves_is_a_hunt() -> void:
 	var run := Simulation.new(1, Rect2(0, 0, 8, 8))
-	run.add_actor(load("res://features/hero/hero.tres") as ActorStats, Vector2(2, 2))
+	run.add_actor(HERO, Vector2(2, 2))
 	var arena := Arena.new(Rect2i(1, 1, 4, 4), null)
 	arena.stage = Arena.Stage.SHUT
 	run.waves.arenas.append(arena)
