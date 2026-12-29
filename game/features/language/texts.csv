@@ -19,7 +19,14 @@ NEW_BEST,New best %s!,Novo recorde %s!
 DEFEATED,Defeated: %s,Derrotados: %s
 DAMAGE,Damage dealt %d / taken %d,Dano causado %d / sofrido %d
 ITEMS_FOUND,Items found: %d,Itens achados: %d
-KILLED_BY,Killed by: %s,Morto por: %s
+DEFEATED_BY,Defeated by %s,Derrotado por %s
+BOSS_FELL,The boss fell,O chefe caiu
+YOU_KEEP,You keep: %s,Você fica com: %s
+SKILLS_OPENED,All skills are open now,Todas as habilidades abertas
+BACK_TO_TOWN,Back to town,Voltar à cidade
+LEAVE_ENDS_RUN,This ends the run.,Isso encerra a partida.
+STAY,Stay,Ficar
+LEAVE_RUN,Leave,Sair
 COPY_LINK,Copy link,Copiar link
 LINK_COPIED,Link copied,Link copiado
 FOE_ENEMY,Grunt,Capanga

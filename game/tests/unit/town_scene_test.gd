@@ -99,6 +99,7 @@ func test_leaving_from_the_pause_brings_the_hero_back_with_what_it_wears() -> vo
 	var menu: GameMenu = _game.get_node("Menu")
 	menu.open_pause()
 	(menu.find_child("Town", true, false) as Button).pressed.emit()
+	(menu.find_child("Leave", true, false) as Button).pressed.emit()
 	await _runner.simulate_frames(2)
 
 	_assert_home_with_the_coat()
