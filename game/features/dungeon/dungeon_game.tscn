@@ -224,10 +224,12 @@ effects = NodePath("../CombatEffects")
 hero = NodePath("../Hero")
 action = NodePath("../ActionMove")
 
-[node name="Hints" parent="." node_paths=PackedStringArray("orders", "camera", "avoid") instance=ExtResource("32_hints")]
+[node name="Hints" parent="." node_paths=PackedStringArray("orders", "camera", "avoid", "minimap", "skills") instance=ExtResource("32_hints")]
+skills = NodePath("../Skills")
+minimap = NodePath("../Minimap")
 orders = NodePath("../HeroOrders")
 camera = NodePath("../IsoCamera")
-avoid = [NodePath("../Menu/Pause"), NodePath("../FightSounds/Buttons/Sound"), NodePath("../Hud/Shake"), NodePath("../Hud/HeroHealth"), NodePath("../Hud/EnemyHealth"), NodePath("../Hud/Seed"), NodePath("../Hud/Floor"), NodePath("../LootView/Hud/Panel"), NodePath("../Minimap/Box"), NodePath("../Dash/Layer/Button"), NodePath("../Attack/Button"), NodePath("../Skills/Skill1"), NodePath("../Skills/Skill2"), NodePath("../Skills/Skill3"), NodePath("../Skills/Skill4"), NodePath("../ScreenLayout/Health"), NodePath("../ScreenLayout/PickupLine/Line"), NodePath("../PotionButton/Drink"), NodePath("../ExitMarker/Layer/Sign"), NodePath("../TurnGuard/Tip"), NodePath("../GoldView/Hud/Held")]
+avoid = [NodePath("../Menu/Pause"), NodePath("../FightSounds/Buttons/Sound"), NodePath("../Hud/Shake"), NodePath("../Hud/HeroHealth"), NodePath("../Hud/EnemyHealth"), NodePath("../Hud/Seed"), NodePath("../Hud/Floor"), NodePath("../LootView/Hud/Panel"), NodePath("../Minimap/Box"), NodePath("../Dash/Layer/Button"), NodePath("../Attack/Button"), NodePath("../Skills/Skill1"), NodePath("../Skills/Skill2"), NodePath("../Skills/Skill3"), NodePath("../Skills/Skill4"), NodePath("../ScreenLayout/Health"), NodePath("../ScreenLayout/PickupLine/Line"), NodePath("../PotionButton/Drink"), NodePath("../ExitMarker/Layer/Sign"), NodePath("../GoldView/Hud/Held")]
 
 [node name="TurnGuard" parent="." node_paths=PackedStringArray("world", "orders", "pointer") instance=ExtResource("34_turn")]
 world = NodePath("../World")

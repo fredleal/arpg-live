@@ -37,7 +37,6 @@ func _ready() -> void:
 	_times_path = save_path if published else ""
 	_class = HeroClasses.in_query(query)
 	($Hints as Hints).path = _times_path
-	($TurnGuard as TurnGuard).path = _times_path
 	_progress = DungeonProgress.open(query, _own_file(_times_path), _class.first_seed)
 	if published:
 		_keeper = RunKeeper.new(_world, save_path)

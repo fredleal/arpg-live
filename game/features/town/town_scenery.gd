@@ -48,6 +48,7 @@ func _ready() -> void:
 static func _church_name() -> Label3D:
 	var said := Label3D.new()
 	said.name = "ChurchName"
+	said.add_to_group(HintTaken.GROUP)
 	said.text = "CHURCH"
 	said.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	said.no_depth_test = true

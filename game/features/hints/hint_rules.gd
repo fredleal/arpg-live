@@ -1,35 +1,48 @@
 class_name HintRules
 extends RefCounted
-## Which hint of the first run is useful now. A set of hints is a number with one bit for each.
+## Which hint is useful now. A hint is known by its id, a text: the name of its kind, and for a
+## newly opened skill also the name of the skill.
 
-enum Hint { WALK, ATTACK, DASH, DRINK, QUICK, STRIDE }
+enum Hint { WALK, ATTACK, DASH, DRINK, QUICK, STRIDE, SKILL, EXIT, OPENED }
 
 ## No hint.
-const NONE := -1
-const ALL := 63
-## In meters. An enemy this close is a reason to dash.
-const DANGER := 3.5
+const NONE := ""
 ## The share of its health below which a hero is hurt enough to drink.
 const HURT := 0.6
+## So many enemies within `NEAR` meters are a reason to use a skill.
+const CROWD := 3
+const NEAR := 6.0
 
 
-static func bit(hint: Hint) -> int:
-	return 1 << hint
+## `skill` names the skill of `Hint.OPENED`.
+static func id(hint: Hint, skill := "") -> String:
+	var name: String = Hint.keys()[hint]
+	return name if skill.is_empty() else "%s_%s" % [name, skill]
 
 
-## `closest` is how far the closest enemy is, in meters, and `in_view` whether one is on screen.
-static func wanted(done: int, hero: SimActor, closest: float, in_view: bool) -> int:
+## The id of the most urgent hint of the `moment` that is not in `skipped`.
+static func wanted(skipped: Dictionary, moment: HintMoment) -> String:
+	var hero := moment.hero
 	var hurt := hero.health.current < hero.health.maximum * HURT
-	var useful := {
-		Hint.DRINK: hurt and hero.potions > 0,
-		Hint.STRIDE: in_view and StrideRules.strides(hero),
-		Hint.ATTACK: in_view,
-		Hint.DASH: hero.stats.dash != null and closest <= DANGER,
-		Hint.WALK: true,
-	}
-	for hint: Hint in useful:
-		if useful[hint] and not done & bit(hint):
-			return hint
+	var useful: Array[String] = []
+	if moment.warned and hero.stats.dash != null:
+		useful.append(id(Hint.DASH))
+	if hurt and hero.potions > 0:
+		useful.append(id(Hint.DRINK))
+	for skill: String in moment.opened:
+		useful.append(id(Hint.OPENED, skill))
+	if moment.ready_slot >= 0 and moment.near >= CROWD:
+		useful.append(id(Hint.SKILL))
+	if moment.in_view and StrideRules.strides(hero):
+		useful.append(id(Hint.STRIDE))
+	if moment.in_view:
+		useful.append(id(Hint.ATTACK))
+	if moment.exit_known:
+		useful.append(id(Hint.EXIT))
+	useful.append(id(Hint.WALK))
+	for each: String in useful:
+		if not skipped.has(each):
+			return each
 	return NONE
 
 

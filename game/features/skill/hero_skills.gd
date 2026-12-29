@@ -14,6 +14,9 @@ const DRAG := 32.0
 ## For the aim. Without it a skill goes to the nearest group.
 @export var action: ActionMove
 
+## The slot, from 0, that shows its number on touch because a hint names it, or -1.
+var numbered := -1
+
 var _device := HintDevice.first()
 ## The slots whose key or button is down: a trigger sends many events for one press.
 var _down := {}
@@ -111,6 +114,8 @@ func _show(button: SkillButton, hero: SimActor, slot: int) -> void:
 
 
 func _key(slot: int) -> String:
+	if _device == HintDevice.Kind.TOUCH and slot - 1 == numbered:
+		return str(slot)
 	return ControlKeys.of(_device, KEYS[slot - 1], PAD[slot - 1])
 
 
