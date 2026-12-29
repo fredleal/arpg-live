@@ -5,7 +5,7 @@ extends CanvasLayer
 ## floor or run. It only draws, and writes what is learned (`HintMemory`).
 
 ## In screen units. A narrower screen gets a narrower hint.
-const WIDTH := 520.0
+const WIDTH := 440.0
 ## In ticks after a warning is gone. It is over too soon to read what to do about it, so its hint
 ## stays a while.
 const LINGER := 3 * Simulation.TICKS_PER_SECOND

@@ -53,7 +53,8 @@ static func _church_name() -> Label3D:
 	said.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	said.no_depth_test = true
 	said.fixed_size = false
-	said.pixel_size = 0.011
+	# 14 points of a phone, upright.
+	said.pixel_size = 0.021
 	said.outline_size = 12
 	said.position = Vector3(6, 2.6, 0.6)
 	return said

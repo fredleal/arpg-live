@@ -102,6 +102,7 @@ func _show(button: SkillButton, hero: SimActor, slot: int) -> void:
 	button.icon = _icon(skill.command_name())
 	button.title = str(slot)
 	button.key = _key(slot)
+	button.numbered = _is_numbered(slot)
 	button.locked = slot > hero.open_skills
 	var needed := skill.kills_to_fill()
 	button.fills = needed > 0
@@ -114,9 +115,13 @@ func _show(button: SkillButton, hero: SimActor, slot: int) -> void:
 
 
 func _key(slot: int) -> String:
-	if _device == HintDevice.Kind.TOUCH and slot - 1 == numbered:
+	if _is_numbered(slot):
 		return str(slot)
 	return ControlKeys.of(_device, KEYS[slot - 1], PAD[slot - 1])
+
+
+func _is_numbered(slot: int) -> bool:
+	return _device == HintDevice.Kind.TOUCH and slot - 1 == numbered
 
 
 ## Null for a skill without a picture: the button then shows its slot.

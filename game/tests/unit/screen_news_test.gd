@@ -78,7 +78,7 @@ func test_the_pause_in_the_square_shows_no_seed() -> void:
 	assert_object(game.get_node("Menu").find_child("SeedLine", true, false)).is_null()
 
 
-func test_the_potion_button_is_as_before_after_a_touch() -> void:
+func test_the_potion_button_turns_round_after_a_touch() -> void:
 	var game := await _game()
 	var potion: PotionButton = game.get_node("PotionButton")
 	var drink: Button = game.get_node("PotionButton/Drink")
@@ -86,11 +86,10 @@ func test_the_potion_button_is_as_before_after_a_touch() -> void:
 	game.get_viewport().push_input(InputEventScreenTouch.new())
 	await _frames()
 
-	for state: String in ["normal", "hover", "pressed"]:
-		assert_bool(drink.has_theme_stylebox_override(state)).is_false()
-	assert_bool(drink.has_theme_constant_override("line_spacing")).is_false()
-	assert_int(drink.get_theme_font_size("font_size")).is_equal(24)
-	assert_bool(potion.slot).is_false()
+	assert_bool(potion.rounded).is_true()
+	assert_vector(drink.size).is_equal(Vector2(TouchPlaces.SMALL, TouchPlaces.SMALL))
+	var box: StyleBoxFlat = drink.get_theme_stylebox("normal")
+	assert_int(box.corner_radius_top_left).is_greater(0)
 
 
 func _game() -> Node:

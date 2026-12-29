@@ -38,11 +38,11 @@ func _init() -> void:
 	_button.pressed.connect(talk)
 	add_child(_button)
 	_add_line(_said, "Said", 30)
-	_said.add_to_group(HintTaken.GROUP)
 	_add_line(_offer, "Offer", 26)
 	_offer.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_offer.add_theme_color_override("font_color", Color(1, 0.86, 0.5))
 	_buy.name = "Buy"
+	_buy.add_to_group(HintTaken.GROUP)
 	_buy.title = "BUY"
 	_buy.visible = false
 	_buy.pressed.connect(buy)
@@ -126,6 +126,7 @@ func _hide_talk() -> void:
 
 func _add_line(line: Label, named: String, font_size: int) -> void:
 	line.name = named
+	line.add_to_group(HintTaken.GROUP)
 	line.visible = false
 	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

@@ -48,6 +48,7 @@
 [ext_resource type="Script" path="res://features/screen_layout/hero_health.gd" id="51_health"]
 [ext_resource type="Script" path="res://features/screen_layout/low_health_edge.gd" id="52_edge"]
 [ext_resource type="Script" path="res://features/screen_layout/pickup_line.gd" id="53_pickup"]
+[ext_resource type="Script" path="res://features/screen_layout/touch_stick.gd" id="54_stick"]
 
 [node name="DungeonGame" type="Node3D"]
 script = ExtResource("1_test")
@@ -207,10 +208,11 @@ hero = NodePath("../Hero")
 orders = NodePath("../HeroOrders")
 action = NodePath("../ActionMove")
 
-[node name="Attack" parent="." node_paths=PackedStringArray("orders", "action", "heavy") instance=ExtResource("36_attack")]
+[node name="Attack" parent="." node_paths=PackedStringArray("orders", "action", "heavy", "dash") instance=ExtResource("36_attack")]
 orders = NodePath("../HeroOrders")
 action = NodePath("../ActionMove")
 heavy = NodePath("../Heavy")
+dash = NodePath("../Dash")
 
 [node name="TouchMoves" type="Node" parent="." node_paths=PackedStringArray("pointer", "action", "dash")]
 script = ExtResource("37_touch")
@@ -257,6 +259,11 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("52_edge")
+
+[node name="Stick" type="Control" parent="ScreenLayout"]
+visible = false
+mouse_filter = 2
+script = ExtResource("54_stick")
 
 [node name="Health" type="Control" parent="ScreenLayout"]
 mouse_filter = 2

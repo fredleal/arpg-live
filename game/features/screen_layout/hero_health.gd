@@ -1,7 +1,8 @@
 class_name HeroHealth
 extends Control
-## The health of the hero in the bar at the bottom. Its pointed end gives it a shape of its own, so
-## that it is not taken for that of an enemy. It pulses when it is low.
+## The health of the hero, in the bar at the bottom or at the top left for touch. Its pointed
+## end gives it a shape of its own, so that it is not taken for that of an enemy. It pulses when
+## it is low.
 
 const LOW := 0.3
 const GROUND := Color(0.07, 0.06, 0.05, 0.85)
@@ -42,7 +43,9 @@ func _draw() -> void:
 	draw_polyline(line, GOLD, 1.0, true)
 	var text := "%d / %d" % [_health.current, _health.maximum]
 	var font := get_theme_default_font()
-	draw_string(font, Vector2(0, size.y - 5), text, HORIZONTAL_ALIGNMENT_CENTER, size.x, 15, BONE)
+	var letters := roundi(size.y * 0.75)
+	var at := Vector2(0, size.y - 5)
+	draw_string(font, at, text, HORIZONTAL_ALIGNMENT_CENTER, size.x, letters, BONE)
 
 
 func _shape(part: float) -> PackedVector2Array:

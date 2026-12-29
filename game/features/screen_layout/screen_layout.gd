@@ -8,10 +8,12 @@ static var choice := ""
 
 var _device := HintDevice.first()
 var _places := ComputerPlaces.new()
+var _touch := TouchPlaces.new()
 
 @onready var _game := get_parent()
 @onready var _health: HeroHealth = $Health
 @onready var _edge: LowHealthEdge = $Edge
+@onready var _stick: TouchStick = $Stick
 
 
 static func is_computer(chosen: String, device: HintDevice.Kind) -> bool:
@@ -31,33 +33,45 @@ func _process(_delta: float) -> void:
 		return
 	var computer := is_computer(choice, _device)
 	var fight := not (_game.get_node("Town") as Town).is_open()
+	var screen := get_viewport().get_visible_rect().size
+	# The other layout lets go first, so that each one remembers where the scene had a control.
 	if computer:
-		_places.place(_game, get_viewport().get_visible_rect().size)
+		_touch.restore()
+		_places.place(_game, screen)
 	else:
 		_places.restore()
-	_show_extras(computer, fight)
-	_show_health(computer and fight)
-	($PickupLine as PickupLine).listens = computer and fight
+		_touch.place(_game, screen)
+	_show_extras(computer)
+	_show_health(computer, fight)
+	_stick.follow(null if computer else _game.get_node("TouchMoves"))
+	($PickupLine as PickupLine).listens = fight
 
 
-## What the touch layout has on the screen and the computer one keeps in the pause.
-func _show_extras(computer: bool, fight: bool) -> void:
-	for path: String in ["Attack/Button", "FightSounds/Buttons/Sound", "LootView/Hud/Panel"]:
-		(_game.get_node(path) as Control).visible = not computer
-	for path: String in ["Hud/HeroHealth", "Hud/Seed", "Hud/Shake"]:
-		(_game.get_node(path) as Control).visible = not computer and fight
+## The attack button is for touch. What left the screen of the fight is in the pause.
+func _show_extras(computer: bool) -> void:
+	(_game.get_node("Attack/Button") as Control).visible = not computer
+	for path: String in [
+		"FightSounds/Buttons/Sound",
+		"LootView/Hud/Panel",
+		"Hud/HeroHealth",
+		"Hud/Seed",
+		"Hud/Shake",
+	]:
+		(_game.get_node(path) as Control).visible = false
 	for child: Node in _game.get_node("World").get_children():
 		if child is DeveloperPanel:
-			(child.get_node("Toggle") as Control).visible = not computer
+			(child.get_node("Toggle") as Control).visible = false
 	var potion: PotionButton = _game.get_node("PotionButton")
-	potion.slot = computer
+	potion.slot = true
+	potion.rounded = not computer
 	# Also while the pause is open, when the potion does not look for itself.
 	potion.refresh()
 
 
-func _show_health(shown: bool) -> void:
+func _show_health(computer: bool, fight: bool) -> void:
 	var orders: HeroOrders = _game.get_node("HeroOrders")
-	var hero := orders.hero() if shown and orders.world != null else null
+	var hero := orders.hero() if fight and orders.world != null else null
 	var screen := get_viewport().get_visible_rect().size
-	_health.show_health(hero.health if hero else null, ComputerPlaces.health(screen))
+	var place := ComputerPlaces.health(screen) if computer else TouchPlaces.health()
+	_health.show_health(hero.health if hero else null, place)
 	_edge.low = hero != null and HeroHealth.is_low(hero.health) and not orders.is_over()

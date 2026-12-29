@@ -1,5 +1,5 @@
 class_name ComputerPlaces
-extends RefCounted
+extends LayoutPlaces
 ## Where the controls of a fight go with mouse, keys and gamepad: one bar at the bottom, the pause
 ## and the small map at the top right. It remembers where they were, to put them back for touch.
 
@@ -17,22 +17,6 @@ const TALK := 160.0
 const SLOTS: PackedStringArray = [
 	"Skills/Skill1", "Skills/Skill2", "Skills/Skill3", "Skills/Skill4", "Dash/Layer/Button"
 ]
-const FIELDS: PackedStringArray = [
-	"anchor_left",
-	"anchor_top",
-	"anchor_right",
-	"anchor_bottom",
-	"offset_left",
-	"offset_top",
-	"offset_right",
-	"offset_bottom",
-	"scale",
-	"color",
-	"horizontal_alignment",
-]
-
-## What each moved control had, by the control.
-var _before := {}
 ## The normal size of the text of the pause button, to put it back. 0 while it has it.
 var _pause_font := 0
 
@@ -64,18 +48,10 @@ func place(game: Node, screen: Vector2) -> void:
 	_put(game.get_node("Town/Talk/Buy"), Rect2(buy, Vector2(TALK, TALK)))
 
 
-func restore() -> void:
-	for control: Variant in _before:
-		if not is_instance_valid(control):
-			continue
-		if control is SkillButton:
-			control.square = false
-		for field: String in _before[control]:
-			control.set(field, _before[control][field])
-		if control.name == "Pause" and _pause_font > 0:
-			TextSize.give_back(control, _pause_font)
-			_pause_font = 0
-	_before.clear()
+func _restored(control: Control) -> void:
+	if control.name == "Pause" and _pause_font > 0:
+		TextSize.give_back(control, _pause_font)
+		_pause_font = 0
 
 
 func _place_top(game: Node, screen: Vector2) -> void:
@@ -87,10 +63,7 @@ func _place_top(game: Node, screen: Vector2) -> void:
 		_pause_font = pause.get_meta(TextSize.META, shown)
 	pause.add_theme_font_size_override("font_size", PAUSE_FONT)
 	pause.size = Vector2(44, 44)
-	var box: ColorRect = game.get_node("Minimap/Box")
-	_put(box, Rect2(right - MAP, 68, box.size.x, box.size.y))
-	box.scale = Vector2.ONE * (MAP / box.size.x)
-	box.color.a = 0.0
+	_put_map(game, Vector2(right - MAP, 68), MAP)
 	var floor_name: Label = game.get_node("Hud/Floor")
 	_put(floor_name, Rect2(right - 220, 68 + MAP + 4, 220, 40))
 	floor_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -100,15 +73,3 @@ func _place_top(game: Node, screen: Vector2) -> void:
 	var boss: Label = game.get_node("Hud/EnemyHealth")
 	_put(boss, Rect2(screen.x / 2 - 200, EDGE + 56, 400, 56))
 	boss.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-
-
-func _put(control: Control, rect: Rect2) -> void:
-	if not _before.has(control):
-		var had := {}
-		for field: String in FIELDS:
-			if field in control:
-				had[field] = control.get(field)
-		_before[control] = had
-	control.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	control.position = rect.position
-	control.size = rect.size

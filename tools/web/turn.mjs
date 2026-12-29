@@ -12,7 +12,7 @@ const PHONES = [
   { name: "android", width: 412, height: 915 },
 ];
 // Parts of the names of the buttons that a fight shows. The pause is there too.
-const BUTTONS = ["Menu/Pause", "Dash/Layer/Button", "PotionButton/Drink", "Hud/Shake", "FightSounds"];
+const BUTTONS = ["Menu/Pause", "Dash/Layer/Button", "PotionButton/Drink", "Attack/Button", "Skills/Skill1"];
 // The ways to drag the thumb, right and down, and how many pixels.
 const WAYS = [[0, 1], [0, -1], [1, 0], [-1, 0]];
 const DRAGGED = 60;
