@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="LookObject" format=3]
+
+[ext_resource type="Script" path="res://features/looks/look_object.gd" id="1_object"]
+[ext_resource type="Script" path="res://features/body/shape_mesh.gd" id="2_mesh"]
+[ext_resource type="Script" path="res://features/body/body_shape.gd" id="3_shape"]
+
+[sub_resource type="Gradient" id="broken_bench_colors"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875)
+colors = PackedColorArray(0.37, 0.27, 0.18, 1, 0.29, 0.21, 0.14, 1, 0.37, 0.27, 0.18, 1, 0.37, 0.27, 0.18, 1, 0.37, 0.27, 0.18, 1, 0.37, 0.27, 0.18, 1, 0.37, 0.27, 0.18, 1, 0.37, 0.27, 0.18, 1)
+
+[sub_resource type="GradientTexture1D" id="broken_bench_palette"]
+gradient = SubResource("broken_bench_colors")
+width = 8
+
+[sub_resource type="StandardMaterial3D" id="broken_bench_paint"]
+albedo_texture = SubResource("broken_bench_palette")
+texture_filter = 0
+
+[sub_resource type="Resource" id="broken_bench_0"]
+script = ExtResource("3_shape")
+bottom = Vector2(0.4, 0.08)
+top = Vector2(0.4, 0.08)
+height = 0.016
+at = Vector3(0, 0, -0.12)
+
+[sub_resource type="Resource" id="broken_bench_1"]
+script = ExtResource("3_shape")
+bottom = Vector2(0.225, 0.08)
+top = Vector2(0.225, 0.08)
+height = 0.016
+at = Vector3(-0.2, 0, 0.14)
+turn = Vector3(0, 18, 0)
+color = 1
+
+[sub_resource type="Resource" id="broken_bench_2"]
+script = ExtResource("3_shape")
+bottom = Vector2(0.04, 0.2)
+top = Vector2(0.04, 0.2)
+height = 0.018
+at = Vector3(0.22, 0, 0)
+turn = Vector3(0, 30, 0)
+color = 1
+
+[sub_resource type="PrimitiveMesh" id="broken_bench_mesh"]
+script = ExtResource("2_mesh")
+shapes = Array[ExtResource("3_shape")]([SubResource("broken_bench_0"), SubResource("broken_bench_1"), SubResource("broken_bench_2")])
+material = SubResource("broken_bench_paint")
+
+[resource]
+script = ExtResource("1_object")
+mesh = SubResource("broken_bench_mesh")
+place = 2
+chance = 14

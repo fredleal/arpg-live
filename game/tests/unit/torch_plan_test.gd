@@ -9,7 +9,7 @@ func test_the_same_seed_gives_the_same_torches() -> void:
 	assert_array(_torches(SEED)).is_not_equal(_torches(SEED + 1))
 
 
-func test_every_torch_hangs_on_a_wall_of_a_room_and_faces_the_camera() -> void:
+func test_every_torch_hangs_beside_a_door_and_faces_the_camera() -> void:
 	for seed_value in range(1, 21):
 		var dungeon := DungeonGenerator.generate(RULES, seed_value)
 		var map := dungeon.floor_map()
@@ -17,7 +17,7 @@ func test_every_torch_hangs_on_a_wall_of_a_room_and_faces_the_camera() -> void:
 
 		assert_int(torches.size()).is_greater_equal(dungeon.rooms.size() / 2)
 		for torch: Vector3 in torches:
-			assert_bool(_is_in_a_room(dungeon.rooms, torch)).is_true()
+			assert_bool(_is_beside_a_door(map, dungeon.rooms, torch)).is_true()
 			# A wall that is cut down would leave its torch in the air.
 			assert_object(_wall_behind(map, torch)).is_not_null()
 
@@ -49,12 +49,18 @@ func test_with_fewer_torches_than_lights_all_are_lit() -> void:
 
 func _torches(seed_value: int) -> Array[Vector3]:
 	var dungeon := DungeonGenerator.generate(RULES, seed_value)
-	return TorchPlan.of(dungeon.floor_map(), dungeon.rooms, seed_value)
+	var torches: Array[Vector3] = []
+	torches.assign(TorchPlan.of(dungeon.floor_map(), dungeon.rooms, seed_value).keys())
+	return torches
 
 
-func _is_in_a_room(rooms: Array[Rect2i], torch: Vector3) -> bool:
-	var tile := Vector2i(Vector2(torch.x, torch.z).floor())
-	return rooms.any(func(room: Rect2i) -> bool: return room.has_point(tile))
+func _is_beside_a_door(map: FloorMap, rooms: Array[Rect2i], torch: Vector3) -> bool:
+	var at := Vector2(torch.x, torch.z)
+	for room: Rect2i in rooms:
+		for door: Rect2i in Doorways.of(map, room):
+			if Doorways.middle(map, door).distance_to(at) <= TorchPlan.BESIDE + 1.0:
+				return true
+	return false
 
 
 ## The wall that the flame is right in front of, if the camera sees it and it is never cut down.
