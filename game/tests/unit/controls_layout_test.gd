@@ -16,7 +16,7 @@ const SCREENS: Array[Vector2] = [
 	Vector2(1920, 1080),
 	Vector2(2560, 1080),
 ]
-## The map takes no touch, but nothing may lie on it.
+## The map, the health and the floor take no touch, but nothing may lie on them.
 const CONTROLS: PackedStringArray = [
 	"Menu/Pause",
 	"PotionButton/Drink",
@@ -27,6 +27,8 @@ const CONTROLS: PackedStringArray = [
 	"Skills/Skill3",
 	"Skills/Skill4",
 	"Box",
+	"ScreenLayout/Health",
+	"Hud/Floor",
 ]
 const MOST_USED: PackedStringArray = ["Attack/Button"]
 const SKILLS: PackedStringArray = [
@@ -88,7 +90,8 @@ func test_nothing_overlaps_with_larger_text() -> void:
 func test_touch_targets_are_large_enough_on_the_smallest_phone() -> void:
 	var smallest := SMALLEST_TARGET * SHORT_SIDE / SMALLEST_PHONE
 	var rects := _rects_of(await _game_on(SCREENS[0]))
-	rects.erase("Box")
+	for read_only: String in ["Box", "ScreenLayout/Health", "Hud/Floor"]:
+		rects.erase(read_only)
 	for each: String in rects:
 		var size: Vector2 = (rects[each] as Rect2).size
 		(
@@ -181,7 +184,10 @@ func _rects_of(scene: Node) -> Dictionary:
 	var rects := {}
 	for path: String in CONTROLS:
 		var parts := path.split("/")
-		var found: Node = scene.find_child(parts[0], true, false)
+		# The loot view has a "Hud" of its own, so the game's comes first.
+		var found: Node = scene.get_node_or_null(NodePath(parts[0]))
+		if found == null:
+			found = scene.find_child(parts[0], true, false)
 		if parts.size() > 1:
 			found = found.get_node("/".join(parts.slice(1)))
 		(
