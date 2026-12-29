@@ -20,6 +20,8 @@ const MARKS: Dictionary[String, Array] = {
 	"res://features/dungeon/exit_marker.tscn": ["Disc", "Bars/First"],
 	"res://features/combat/arrow.tscn": ["Tip"],
 }
+## The common enemies, whose skins are bone and bruised flesh.
+const SKINS: Array[String] = ["enemy/enemy", "runt/runt", "archer/archer", "charger/charger"]
 
 
 func after_test() -> void:
@@ -29,7 +31,10 @@ func after_test() -> void:
 func test_the_places_are_grey_brown_or_dark_blue() -> void:
 	for look: DungeonLook in DungeonLooks.ALL:
 		var places: Array[Color] = [look.floor_color, look.wall_color, look.background]
-		places.append_array([look.stone_color, look.cloth_color])
+		# Coloured windows, flames and bones are meant to be seen.
+		for object: LookObject in look.objects.filter(_is_of_the_place):
+			var material := (object.mesh as ShapeMesh).material as StandardMaterial3D
+			places.append_array((material.albedo_texture as GradientTexture1D).gradient.colors)
 		for color: Color in places:
 			assert_bool(_is_quiet(color)).override_failure_message(str(color)).is_true()
 
@@ -68,6 +73,19 @@ func test_items_doors_and_arrows_stand_out_from_the_floor() -> void:
 			_check_in_every_look(material.albedo_color, scene + ":" + path)
 
 
+func test_common_enemies_are_bone_and_bruised_flesh_and_stand_out() -> void:
+	for scene: String in SKINS:
+		var body: Node = auto_free(load("res://features/%s.tscn" % scene).instantiate())
+		var mesh: PrimitiveMesh = body.get_node("Pose/Body").mesh
+		var skin := (mesh.material as StandardMaterial3D).albedo_texture as GradientTexture1D
+		var main := skin.gradient.colors[0]
+		# Pale, or toward violet: never a plain red or an orange.
+		var bruised := main.h >= 0.7 and main.h <= 0.95
+		assert_bool(main.s <= 0.25 or bruised).override_failure_message(scene).is_true()
+		for look: DungeonLook in DungeonLooks.ALL:
+			_check_contrast(look.lit(main, Brightness.HIGH_AMBIENT), look, scene)
+
+
 func test_the_dungeon_is_darker_and_the_option_lifts_its_shadows() -> void:
 	var light: DungeonLight = auto_free(
 		load("res://features/light/dungeon_light.tscn").instantiate()
@@ -81,6 +99,11 @@ func test_the_dungeon_is_darker_and_the_option_lifts_its_shadows() -> void:
 	await await_idle_frame()
 
 	assert_float(world.environment.ambient_light_energy).is_greater(Brightness.AMBIENT * 3)
+
+
+func _is_of_the_place(object: LookObject) -> bool:
+	var file := object.resource_path.get_file().get_basename()
+	return file in ["column", "broken_bench", "tomb", "low_vault", "earth"]
 
 
 ## A grey, or a brown or blue that is not strong. By how far its channels are apart, because the
@@ -97,15 +120,17 @@ func _is_quiet(color: Color) -> bool:
 ## Against the floor where it is brightest, with the shadows lifted as far as the option goes.
 func _check_in_every_look(mark: Color, what: String) -> void:
 	for look: DungeonLook in DungeonLooks.ALL:
-		var floor_seen := look.lit(look.floor_color, Brightness.HIGH_AMBIENT)
-		var first := mark.srgb_to_linear().get_luminance() + 0.05
-		var second := floor_seen.srgb_to_linear().get_luminance() + 0.05
-		var contrast := maxf(first, second) / minf(first, second)
-		(
-			assert_float(contrast)
-			. override_failure_message("%s %.2f" % [what, contrast])
-			. is_greater_equal(SEEN)
-		)
+		_check_contrast(mark, look, what)
+
+
+func _check_contrast(mark: Color, look: DungeonLook, what: String) -> void:
+	var floor_seen := look.lit(look.floor_color, Brightness.HIGH_AMBIENT)
+	var first := mark.srgb_to_linear().get_luminance() + 0.05
+	var second := floor_seen.srgb_to_linear().get_luminance() + 0.05
+	var contrast := maxf(first, second) / minf(first, second)
+	assert_float(contrast).override_failure_message("%s %.2f" % [what, contrast]).is_greater_equal(
+		SEEN
+	)
 
 
 func _edges(area: Node) -> Array[Node]:
