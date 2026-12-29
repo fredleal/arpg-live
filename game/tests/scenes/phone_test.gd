@@ -9,7 +9,7 @@ const LENGTH_USEC := 20_000_000 + CrowdTimes.WARMUP_USEC
 ## Fits an upright screen.
 const REPORT_WIDTH := 640
 
-var _times: CrowdTimes
+var _times: PhoneTimes
 var _crowd: PhoneCrowd
 var _report := ""
 
@@ -50,7 +50,7 @@ func _ask() -> void:
 
 
 func _measure() -> void:
-	_times = CrowdTimes.new(LENGTH_USEC)
+	_times = PhoneTimes.new(LENGTH_USEC)
 	# The panel would hide the game and so make it cheaper to draw.
 	_shade.hide()
 	_left.show()

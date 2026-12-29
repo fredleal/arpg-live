@@ -40,7 +40,7 @@ func test_one_press_starts_the_walk_and_nobody_dies() -> void:
 func test_the_result_shows_the_text_to_copy_in_case_the_browser_refuses() -> void:
 	var scene := scene_runner(SCENE)
 	await scene.simulate_frames(3)
-	var times := CrowdTimes.new(2 * CrowdTimes.WARMUP_USEC)
+	var times := PhoneTimes.new(2 * CrowdTimes.WARMUP_USEC)
 	for second in 3:
 		times.add(second * CrowdTimes.WARMUP_USEC)
 	scene.scene()._times = times
