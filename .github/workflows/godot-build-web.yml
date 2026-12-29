@@ -51,7 +51,8 @@ jobs:
           - { name: scenes-1, task: "test:web:scenes PART=1/2" }
           - { name: scenes-2, task: "test:web:scenes PART=2/2" }
           # A pull request into `night` only draws the replays that it changes; the one into `develop` draws all.
-          - { name: app, task: "test:web:app BASE=${{ github.base_ref == 'night' && 'HEAD^1' || '' }}" }
+          - { name: app, task: "test:web:app PART=1/2 BASE=${{ github.base_ref == 'night' && 'HEAD^1' || '' }}" }
+          - { name: replays, task: "replay:gif PART=2/2 BASE=${{ github.base_ref == 'night' && 'HEAD^1' || '' }}" }
     name: web ${{ matrix.name }}
     runs-on: ubuntu-24.04
     timeout-minutes: 25

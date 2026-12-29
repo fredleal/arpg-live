@@ -13,17 +13,18 @@ static func begin(simulation: Simulation, attacker: SimActor, target: SimActor) 
 	simulation.events.append(SimEvent.new(SimEvent.Kind.PREPARE, attacker.id, target.id))
 
 
-## Whether the actor does nothing else: it prepares, runs, is stunned or recovers.
+## Whether the actor does nothing else: it prepares, runs, is stunned, changes or recovers.
 static func holds(simulation: Simulation, actor: SimActor) -> bool:
 	if actor.preparing != 0 or ChargerRules.busy(actor):
 		return true
-	return recovers(actor, simulation.tick_count)
+	var tick := simulation.tick_count
+	return BossRules.is_changing(actor, tick) or recovers(actor, tick)
 
 
-## The attacker stands until the strike tick. A target out of reach or behind a wall is missed,
-## except by arrows all around or with a locked aim, which leave. A heal needs its target all the
-## time: it ends at once when the healer cannot get to it. A charger then runs, and goes on here
-## until it is over.
+## The attacker stands until the strike tick. A target out of reach, inside the ring or behind a
+## wall is missed, except by arrows all around or with a locked aim, which leave. A heal needs its
+## target all the time: it ends at once when the healer cannot get to it. A charger then runs, and
+## goes on here until it is over.
 static func finish(simulation: Simulation, attacker: SimActor) -> void:
 	if ChargerRules.busy(attacker):
 		ChargerRules.act(simulation, attacker)
@@ -42,7 +43,8 @@ static func finish(simulation: Simulation, attacker: SimActor) -> void:
 		attacker.charge.phase = Charge.Phase.RUN
 		return
 	var leaves := attacker.attack.directions > 1 or attacker.attack.locks_aim
-	if leaves or AttackRules.can_hit(simulation, attacker, target):
+	var reached := leaves or AttackRules.can_hit(simulation, attacker, target)
+	if reached and not AttackRules.is_inside(attacker, target.position):
 		StrikeRules.strike(simulation, attacker, target)
 
 

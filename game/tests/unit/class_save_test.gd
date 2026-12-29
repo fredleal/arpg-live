@@ -171,6 +171,8 @@ func test_a_paused_run_offers_no_erasing() -> void:
 func _pick(game: Node, id: String) -> void:
 	_menu(game).show_screen(GameMenu.Screen.CHOICE)
 	_button(game, id).pressed.emit()
+	# Through the square and the door of the church into the run.
+	(game.get_node("Town") as Town).entered.emit()
 
 
 func _rogue_path() -> String:

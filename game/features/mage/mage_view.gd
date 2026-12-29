@@ -9,15 +9,15 @@ const HEIGHT := 0.04
 const METEOR_HEIGHT := 8.0
 ## By `Zone.Kind`.
 const ZONE_COLORS: Array[Color] = [
-	Color(1.0, 0.45, 0.1, 0.45),
+	Color(HeroColors.VIOLET, 0.45),
 	Color(0.6, 0.9, 1.0, 0.4),
-	Color(0.55, 0.3, 0.9, 0.4),
-	Color(1.0, 0.8, 0.2, 0.3),
-	Color(0.95, 0.55, 0.25, 0.35),
+	Color(0.55, 0.45, 0.95, 0.4),
+	Color(HeroColors.MAGE, 0.3),
+	Color(HeroColors.ARCHER, 0.3),
 ]
 const WAVE_COLOR := Color(0.7, 0.95, 1.0, 0.6)
-const BLINK_COLOR := Color(0.75, 0.6, 1.0, 0.7)
-const IMPACT_COLOR := Color(1.0, 0.6, 0.2, 0.7)
+const BLINK_COLOR := Color(HeroColors.VIOLET, 0.7)
+const IMPACT_COLOR := Color(HeroColors.MAGE, 0.7)
 
 var world: World
 

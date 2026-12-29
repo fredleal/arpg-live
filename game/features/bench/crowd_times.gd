@@ -1,15 +1,21 @@
 class_name CrowdTimes
 extends RefCounted
-## The frame times of the crowd scene, from its first frame to 10 seconds later, and the text they
-## give. Everything is in microseconds.
+## The frame times of a measuring scene, from its first frame to some seconds later, and the text
+## the crowd scene gives for them. Everything is in microseconds.
 
 ## Left out: building the crowd would count as a slow frame.
 const WARMUP_USEC := 1_000_000
 const LENGTH_USEC := 10_000_000
 
+var _length: int
 var _frames := PackedFloat64Array()
 var _started_at := -1
 var _last := 0
+
+
+## `length` counts from the first frame, the warm up included.
+func _init(length: int = LENGTH_USEC) -> void:
+	_length = length
 
 
 ## Call it on every frame with the time of the frame.
@@ -24,16 +30,21 @@ func add(now: int) -> void:
 
 
 func is_done() -> bool:
-	return not _frames.is_empty() and _last - _started_at >= LENGTH_USEC
+	return not _frames.is_empty() and _last - _started_at >= _length
 
 
 func seconds_left() -> int:
 	var passed := _last - _started_at if _started_at >= 0 else 0
-	return maxi(0, ceili((LENGTH_USEC - passed) / 1_000_000.0))
+	return maxi(0, ceili((_length - passed) / 1_000_000.0))
 
 
 func count() -> int:
 	return _frames.size()
+
+
+## The time of each measured frame.
+func frames() -> PackedFloat64Array:
+	return _frames
 
 
 ## The result, one line each. Only once `is_done`.

@@ -40,6 +40,7 @@ func _ready() -> void:
 	_loot.follow(_world, HERO_ID)
 	_chests.follow(_world, HERO_ID)
 	($WaveView as WaveView).follow(_world)
+	($MarkView as MarkView).follow(_world)
 	var companion := CompanionView.new()
 	add_child(companion)
 	companion.follow(_world)
@@ -157,7 +158,8 @@ func _show_exit() -> void:
 func _show_fight(actors: Array[SimActor]) -> void:
 	_hud.visible = actors.size() == 2
 	if _hud.visible:
-		_hud.show_health(actors[0].health, actors[1].health)
+		var kind := "BOSS_HEALTH" if actors[1].stats.volley != null else "ENEMY_HEALTH"
+		_hud.show_health(actors[0].health, actors[1].health, kind)
 		_hud.show_result(Outcome.of(_world.simulation, HERO_ID))
 
 

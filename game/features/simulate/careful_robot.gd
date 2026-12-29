@@ -5,13 +5,19 @@ extends RefCounted
 ## `RobotEyes` notices, and only gives the orders a player can give.
 
 const HERO := DungeonRobot.HERO
+## It orders one item this often before it leaves it where it is.
+const TRIES := 30
 
 ## Whether it uses skills and charged attacks. Without them only its walk avoids a hit.
 var uses_skills := true
+## Whether it goes out of its way for gold. Off, its runs are those it played before there was any.
+var takes_gold := false
 
 var _habits: RobotHabits
 var _eyes: RobotEyes
 var _retreat: RobotRetreat
+## How often it has ordered to take each item.
+var _ordered := {}
 
 
 func _init(habits: RobotHabits) -> void:
@@ -23,7 +29,9 @@ func _init(habits: RobotHabits) -> void:
 ## The commands for the next tick: none while nothing has to change.
 func commands(simulation: Simulation) -> Array[SimCommand]:
 	var found := _orders(simulation) + DungeonRobot.drinks(simulation)
-	return found + _skills(simulation) if uses_skills else found
+	# A skill on the tick of a roll would be lost in it.
+	var rolls := found.any(func(each: SimCommand) -> bool: return each.skill == "dash")
+	return found + _skills(simulation) if uses_skills and not rolls else found
 
 
 ## Those of the warrior. A robot of another class replaces this.
@@ -37,12 +45,15 @@ func _skills(simulation: Simulation) -> Array[SimCommand]:
 ## None while the order of the hero is still the right one.
 func _orders(simulation: Simulation) -> Array[SimCommand]:
 	var hero := simulation.actor(HERO)
-	if hero.health.is_dead():
+	if hero.health.is_dead() or hero.is_dashing(simulation.tick_count):
 		return []
 	_eyes.look(simulation, hero)
 	var danger := RobotDanger.new(_eyes, _habits.margin)
 	if not danger.is_safe(hero.position):
 		var out := danger.way_out(simulation, hero.position, _habits.dodge_steps)
+		var roll := RobotRoll.instead(simulation, hero, danger, out) if uses_skills else null
+		if roll != null:
+			return [roll]
 		if out != Vector2.INF:
 			return _walk(hero, out)
 	return _go_on(simulation, hero, danger)
@@ -59,8 +70,22 @@ func _go_on(simulation: Simulation, hero: SimActor, danger: RobotDanger) -> Arra
 		return _fight(hero, danger)
 	var item := _better_item(hero)
 	if item != null:
-		return _take(hero, item)
-	return _walk_clear(hero, danger, _goal(simulation))
+		var order := _take(hero, item)
+		_ordered[item.id] = _ordered.get(item.id, 0) + order.size()
+		return order
+	var pile := _pile(simulation, hero) if takes_gold else Vector2.INF
+	return _walk_clear(hero, danger, pile if pile != Vector2.INF else _goal(simulation))
+
+
+## The nearest gold on a floor that it can see, or `INF`: a player picks up what it sees.
+func _pile(simulation: Simulation, hero: SimActor) -> Vector2:
+	var nearest := Vector2.INF
+	for pile: GoldPile in simulation.gold.piles:
+		var seen := hero.position.distance_to(pile.position) <= DungeonRobot.SIGHT
+		if seen and simulation.sees(hero.position, pile.position):
+			if hero.position.distance_to(pile.position) < hero.position.distance_to(nearest):
+				nearest = pile.position
+	return nearest
 
 
 ## Where it goes while it sees nothing to do.
@@ -120,6 +145,8 @@ func _target(hero: SimActor) -> SimActor:
 func _better_item(hero: SimActor) -> FloorItem:
 	var nearest: FloorItem = null
 	for found: FloorItem in _eyes.items:
+		if _ordered.get(found.id, 0) >= TRIES:
+			continue
 		# A potion it has no room for stays on the floor, however often it is ordered to take it.
 		if found.item.kind == Item.Kind.POTION and hero.potions >= found.item.carry:
 			continue

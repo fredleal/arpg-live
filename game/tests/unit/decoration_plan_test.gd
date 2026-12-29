@@ -10,20 +10,22 @@ func test_the_same_seed_places_the_same_decorations() -> void:
 	assert_str(_text(map, 3)).is_not_equal(_text(map, 4))
 
 
-func test_a_dungeon_gets_every_kind() -> void:
+func test_a_dungeon_gets_every_object_of_its_place() -> void:
 	var map := DungeonGenerator.generate(RULES, 1).floor_map()
-	var kinds: Dictionary[int, bool] = {}
-	for each: Decoration in DecorationPlan.of(map, DungeonLooks.ALL[0], 1):
-		kinds[each.kind] = true
+	for look: DungeonLook in DungeonLooks.ALL:
+		var objects: Dictionary[LookObject, bool] = {}
+		for each: Decoration in DecorationPlan.of(map, look, 1):
+			objects[each.object] = true
 
-	assert_int(kinds.size()).is_equal(Decoration.Kind.size())
+		assert_array(objects.keys()).contains_exactly_in_any_order(look.objects)
 
 
-func test_decorations_stand_where_they_block_and_hide_nothing() -> void:
+func test_objects_stand_where_they_block_and_hide_nothing() -> void:
 	for seed_value in 20:
 		var map := DungeonGenerator.generate(RULES, seed_value).floor_map()
-		for each: Decoration in DecorationPlan.of(map, DungeonLooks.of(seed_value), seed_value):
-			_check(map, each)
+		for look: DungeonLook in DungeonLooks.ALL:
+			for each: Decoration in DecorationPlan.of(map, look, seed_value):
+				_check(map, each)
 
 
 func test_a_column_never_stands_in_front_of_floor() -> void:
@@ -39,20 +41,25 @@ func test_a_column_may_stand_on_the_far_wall_of_a_room() -> void:
 
 
 func _check(map: FloorMap, each: Decoration) -> void:
-	match each.kind:
-		Decoration.Kind.COLUMN:
-			assert_bool(DecorationPlan.is_far_wall(map, each.tile)).is_true()
-		Decoration.Kind.BANNER:
-			assert_bool(map.is_floor_tile(each.tile.x, each.tile.y)).is_false()
-			assert_float(each.transform.origin.y).is_less(WallCut.HEIGHT)
-		_:
-			assert_bool(map.is_floor_tile(each.tile.x, each.tile.y)).is_true()
-			# Under the warnings, which start 4 cm above the floor.
-			assert_float(each.transform.origin.y).is_less(0.03)
+	var box := each.transform * each.object.mesh.get_aabb()
+	if each.object.place == LookObject.Place.ON_WALL:
+		assert_bool(DecorationPlan.is_far_wall(map, each.tile, box.end.y)).is_true()
+	elif each.object.place == LookObject.Place.WALL_FACE:
+		assert_bool(map.is_floor_tile(each.tile.x, each.tile.y)).is_false()
+		assert_float(box.end.y).is_less_equal(WallCut.HEIGHT)
+		# Flat on the face: it does not reach into the way.
+		var out := maxf(absf(each.transform.origin.x - box.get_center().x), 0.0)
+		var deep := minf(box.size.x, box.size.z)
+		assert_float(deep).is_less_equal(0.13)
+		assert_float(out).is_less(0.6)
+	else:
+		assert_bool(map.is_floor_tile(each.tile.x, each.tile.y)).is_true()
+		# Under the warnings.
+		assert_float(box.end.y).is_less(WarningEdge.HEIGHT)
 
 
 func _text(map: FloorMap, seed_value: int) -> String:
 	var lines := PackedStringArray()
 	for each: Decoration in DecorationPlan.of(map, DungeonLooks.ALL[0], seed_value):
-		lines.append("%d %s" % [each.kind, each.transform])
+		lines.append("%s %s" % [each.object.resource_path, each.transform])
 	return "\n".join(lines)

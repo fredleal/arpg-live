@@ -1,5 +1,5 @@
 extends GridContainer
-## A contact sheet of the looks: the same dungeon fight in each, side by side. Each pauses soon
+## A contact sheet of the places: the same dungeon fight in each, side by side. Each pauses soon
 ## after the first hit.
 
 const FIGHT: PackedScene = preload("res://tests/scenes/dungeon_fight.tscn")

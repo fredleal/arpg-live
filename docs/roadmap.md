@@ -19,21 +19,26 @@ Still open from the finished milestones: the Discord notifications (M0) and the 
 ## After the second package: a companion
 
 Fred chose a direction on Dec 25, 2026: a dungeon with hordes and a companion that fights by itself
-(`docs/game-design.md`). First the rules lose what locks them to one hero against everyone (#256 to #260). Then a
+(`docs/companion.md`). First the rules lose what locks them to one hero against everyone (#256 to #260). Then a
 prototype in a test scene (#261 to #265) answers whether the idea is fun.
 
 Fred played it on Dec 26 and 27. The parts work, the fight is not fun yet: damage could not be avoided by walking, and
-too much time went by waiting. #310 to #313 brought rooms, weapons and a second ability; #314 to #316 and the pace of
-the fight come next. A base, expeditions and more items still wait.
+too much time went by waiting. #310 to #313 brought rooms, weapons and a second ability. All of it waits until
+after the first release.
 
 ## Before the first release: three classes
 
 On Dec 27, 2026, after playing the prototype, Fred chose to release the game without the companion first: warrior,
 archer and mage, a town and a church (`docs/base-version.md`, #341 to #364). One version to play each day; the release
-on `main` is expected between Jan 2 and Jan 6, 2027. The first version, with the warrior, went into `develop` on Dec
+on `main` was expected between Jan 2 and Jan 6, 2027. The first version, with the warrior, went into `develop` on Dec
 27. The second, on Dec 28, has the three classes and rooms with crowds. The third adds harder floors, an elite on each
-of them (#391) and a rare weapon for each class (#375), which completes the part to play. The town waits until Fred has
-played. The warlock, who brings the companion, is the first novelty after it.
+of them (#391) and a rare weapon for each class (#375), which completes the part to play. The fourth, on Dec 29,
+adds the town, the gold, the dark light and the music. The warlock, who brings the companion, is the first novelty after it.
+
+On Dec 28 six reviews found that the fight plays itself and that nothing is left to do after about three runs. Fred chose
+"The debt" (`docs/game-design.md`). On Dec 29 Fred decided that people play before more is built: three of them until
+Jan 3, then two batches of work, and version 1.0 between Jan 23 and Jan 30. The dates and what each step waits for are in
+that page.
 
 ## Out of scope for the MVP
 

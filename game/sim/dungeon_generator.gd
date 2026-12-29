@@ -92,6 +92,11 @@ static func _join(grid: TileGrid, from: Vector2i, to: Vector2i, width: int) -> v
 	grid.carve(Rect2i(to.x, mini(from.y, to.y), width, length.y))
 
 
+## Where the hero of a floor with these rooms starts.
+static func start_of(rooms: Array[Rect2i]) -> Vector2:
+	return Vector2(_middle(rooms[0])) + Vector2(0.5, 0.5)
+
+
 ## The exit is in the middle of the room that is the most steps away from the start. That room is
 ## opened, and grown for a boss, which can bring it nearer: then the choice is made again.
 static func _place_start_and_exit(rules: DungeonRules, dungeon: Dungeon) -> void:
@@ -102,7 +107,7 @@ static func _place_start_and_exit(rules: DungeonRules, dungeon: Dungeon) -> void
 		RoomShapes.open(dungeon.rows, room)
 		dungeon.rows = _without_tight_places(dungeon.rows, rules.corridor_width)
 		dungeon.exit_room = _farthest_room(dungeon)
-	dungeon.start = Vector2(_middle(dungeon.rooms[0])) + Vector2(0.5, 0.5)
+	dungeon.start = start_of(dungeon.rooms)
 	dungeon.exit = Vector2(_middle(dungeon.rooms[dungeon.exit_room])) + Vector2(0.5, 0.5)
 
 

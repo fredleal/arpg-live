@@ -1,0 +1,18 @@
+{
+	"name": "At half of its health a boss gives up its attack and cannot be hurt for a while",
+	"seed": 1,
+	"bounds": [-10, -10, 20, 20],
+	"ticks": 75,
+	"actors": [
+		{"position": [1.5, 0], "speed": 6, "max_health": 100, "detection": 0, "attack": {"damage": 60, "reach": 2, "cooldown_ticks": 30}},
+		{"position": [0, 0], "speed": 0, "max_health": 100, "detection": 30, "attack": {"damage": 30, "reach": 2, "cooldown_ticks": 100, "prepare_ticks": 30}, "volley": {"damage": 5, "reach": 10, "cooldown_ticks": 100, "prepare_ticks": 30, "arrow_speed": 6, "directions": 4}, "turn": {"ticks": 60, "attack": {"damage": 9, "reach": 8, "inner_reach": 3, "cooldown_ticks": 100, "prepare_ticks": 30, "recover_ticks": 40}}, "hunts": 1}
+	],
+	"commands": [{"tick": 30, "actor": 1, "attack": 2}],
+	"expect": [
+		{"tick": 30, "actor": 2, "health": 40},
+		{"tick": 31, "events": []},
+		{"tick": 60, "events": [{"kind": "hit", "actor": 1, "target": 2, "damage": 0}]},
+		{"tick": 75, "actor": 2, "health": 40},
+		{"tick": 75, "actor": 1, "health": 100}
+	]
+}

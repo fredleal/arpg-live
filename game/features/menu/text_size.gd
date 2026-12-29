@@ -19,6 +19,12 @@ static func apply(tree: SceneTree, large: bool) -> void:
 		_resize(each)
 
 
+## Gives `control` the size that the option has for it, after a fixed one.
+static func give_back(control: Control, normal: int) -> void:
+	control.set_meta(META, normal)
+	_resize(control)
+
+
 ## For text that is drawn and not a label or a button.
 static func is_large() -> bool:
 	return _large

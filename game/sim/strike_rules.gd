@@ -48,17 +48,20 @@ static func deal(
 	var from := simulation.events.size()
 	hurt(simulation, attacker.id, target, attacker.damage(used) + extra)
 	simulation.events[from].used = used
+	MarkRules.cut(simulation, attacker, target, used)
 	SkillRules.refund(simulation, attacker, used)
 
 
 ## `amount` less the armor comes off the shield and then the health of `target`, on the account of
 ## `attacker_id`. The event tells what the health lost.
 static func hurt(simulation: Simulation, attacker_id: int, target: SimActor, amount: int) -> void:
-	var taken := 0 if target.invincible else target.taken(amount)
+	var safe := target.invincible or BossRules.is_safe(simulation, target)
+	var taken := 0 if safe else target.taken(amount)
 	var shielded := mini(target.shield, taken)
 	target.shield -= shielded
 	taken -= shielded
 	target.health.apply_damage(taken)
+	BossRules.change_at_half(simulation, target)
 	simulation.events.append(SimEvent.new(SimEvent.Kind.HIT, attacker_id, target.id, taken))
 	if target.health.is_dead():
 		simulation.die(target)

@@ -22,5 +22,6 @@ const ALONE: Array[String] = [
 	"snare",
 	"volley",
 	"leap",
-	"rain"
+	"rain",
+	"run_event"
 ]

@@ -54,7 +54,8 @@ func hash_lines(simulation: Simulation, user: SimActor) -> String:
 ## The event has the number of the hit, from 1, as its amount.
 func _hit(simulation: Simulation, user: SimActor, number: int) -> void:
 	simulation.events.append(SimEvent.new(SimEvent.Kind.SPIN, user.id, 0, number))
-	var targets := BlowRules.enemies_near(simulation, user, user.position, user.reach(attack))
+	var near := BlowRules.enemies_near(simulation, user, user.position, user.reach(attack))
+	var targets := MarkRules.burst(simulation, user, near)
 	BlowRules.finish_on(simulation, user, attack, targets)
 	if number < hits:
 		return

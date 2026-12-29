@@ -4,7 +4,14 @@ extends Node3D
 
 ## The warnings and looks that only some kinds of enemy have.
 const PARTS: Array[String] = [
-	"PrepareWarning", "VolleyWarning", "EnrageLook", "HealBeam", "ChargeLane", "StunMark"
+	"PrepareWarning",
+	"VolleyWarning",
+	"RingWarning",
+	"ChangeLook",
+	"EnrageLook",
+	"HealBeam",
+	"ChargeLane",
+	"StunMark",
 ]
 
 @export var world: World

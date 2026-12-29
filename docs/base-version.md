@@ -1,7 +1,8 @@
 # The base version: three classes, one town and a church
 
-What the first release on `main` contains. Fred approved it on Dec 27, 2026. The companion of
-[game-design.md](game-design.md) comes after it and stays hidden in `?scene=companion` until then.
+What the first release on `main` contains. Fred approved it on Dec 27, 2026. The [companion](companion.md)
+comes after it and stays hidden in `?scene=companion` until then. On Dec 28 Fred added
+"The debt" to [game-design.md](game-design.md): it says how the combat and the progress of this version go on.
 
 ## In one sentence
 
@@ -94,10 +95,10 @@ A hit that reaches three or more freezes the picture for an instant, with a deep
 The warlock and the companion (first novelty after the release), a skill tree, levels, weapons of other classes, taking
 items apart, long quests, voices and an app for the stores.
 
-## Open
+## After a death
 
-What the hero loses when it dies. Fred wants a roll of chance after a death that can cost something, without costing
-everything. The odds are not decided. Until then the hero goes back to the town with what it wears.
+Today the hero goes back to the town with what it wears, so a death costs only the run. The rule that comes is "The
+church collects" in [game-design.md](game-design.md).
 
 ## Order of work
 

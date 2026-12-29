@@ -9,7 +9,7 @@ const OVERLAP := 0.05
 ## Moves the walker towards `next`, on the way to `goal`, without walking into a body. It steps
 ## around the body in the way, or trades places with it, or stays.
 static func step(simulation: Simulation, walker: SimActor, next: Vector2, goal: Vector2) -> void:
-	var end := Walking.slid(simulation, walker.position, next)
+	var end := _end_of(simulation, walker, next)
 	var blocker := in_the_way(simulation, walker, end)
 	if blocker == null:
 		walker.turn = 0
@@ -113,13 +113,21 @@ static func in_the_way(simulation: Simulation, walker: SimActor, at: Vector2) ->
 	return nearest
 
 
+## Where a step to `to` ends: walls and the room of the walker cut it short before the bodies are
+## looked at, or the room would push it into one afterwards.
+static func _end_of(simulation: Simulation, walker: SimActor, to: Vector2) -> Vector2:
+	var end := Walking.slid(simulation, walker.position, to)
+	var room := walker.room
+	return end.clamp(room.position, room.end) if room.has_area() else end
+
+
 ## A step of the same length along the side of the blocker that the walker has turned to.
 static func _step_around(
 	simulation: Simulation, walker: SimActor, blocker: SimActor, end: Vector2
 ) -> bool:
 	var length := walker.position.distance_to(end)
 	var side := walker.position.direction_to(blocker.position).orthogonal() * signi(walker.turn)
-	var spot := Walking.slid(simulation, walker.position, walker.position + side * length)
+	var spot := _end_of(simulation, walker, walker.position + side * length)
 	# A wall can cut a side step short. A tiny rest of it is no way around.
 	if walker.position.distance_to(spot) < length * 0.5:
 		return false

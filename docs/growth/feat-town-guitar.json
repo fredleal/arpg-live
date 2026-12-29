@@ -1,0 +1,6 @@
+{
+  "reason": "The piece of the town and of the church (#363) is two sound files of 85 s, about 0.8 MB more to download. The issue allows up to 1.5 MB. Nothing draws more and the rules do no more work.",
+  "metrics": [
+    "size.gzip.game"
+  ]
+}

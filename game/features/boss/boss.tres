@@ -11,6 +11,7 @@ damage = 21
 reach = 2.8
 cooldown_ticks = 90
 prepare_ticks = 60
+recover_ticks = 45
 
 [sub_resource type="Resource" id="volley"]
 script = ExtResource("2_attack")
@@ -18,17 +19,29 @@ damage = 12
 reach = 9.0
 cooldown_ticks = 90
 prepare_ticks = 54
+recover_ticks = 30
 arrow_speed = 8.0
 directions = 8
+
+[sub_resource type="Resource" id="ring"]
+script = ExtResource("2_attack")
+damage = 18
+reach = 8.0
+inner_reach = 2.8
+cooldown_ticks = 90
+prepare_ticks = 66
+recover_ticks = 60
 
 [sub_resource type="Resource" id="volley_ability"]
 script = ExtResource("5_volley")
 attack = SubResource("volley")
+turned = SubResource("ring")
+turn_ticks = 120
 
 [resource]
 script = ExtResource("1_actor")
 speed = 2.2
-max_health = 240
+max_health = 960
 detection = 30.0
 body_radius = 0.9
 attack = SubResource("slam")

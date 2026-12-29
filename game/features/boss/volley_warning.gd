@@ -6,6 +6,7 @@ extends Node3D
 
 ## Halvings of the length of a lane: to the nearest few centimeters.
 const STEPS := 8
+const WIDTH := ArrowRules.HIT_RADIUS * 2
 
 @export var area_material: Material
 @export var fill_material: Material
@@ -15,6 +16,14 @@ var simulation: Simulation
 
 var _areas: Array[MeshInstance3D] = []
 var _fills: Array[MeshInstance3D] = []
+var _edges: MultiMeshInstance3D
+
+
+func _ready() -> void:
+	# In the color of the filling, because the lane itself is dark. A test may draw without materials.
+	if fill_material:
+		_edges = WarningEdge.of_many((fill_material as StandardMaterial3D).albedo_color)
+		add_child(_edges)
 
 
 func show_actor(actor: SimActor, tick: int) -> void:
@@ -33,6 +42,8 @@ func show_actor(actor: SimActor, tick: int) -> void:
 		var length := _length(actor.position, way, attack.reach) if shown else 0.0
 		FloorLane.lay(_areas[index], way * length, 0.05)
 		FloorLane.lay(_fills[index], way * length * filled, 0.08)
+	if _edges:
+		WarningEdge.lay(_edges, _areas, WIDTH)
 
 
 ## How many lanes are drawn now.
@@ -68,7 +79,7 @@ func _grow(count: int) -> void:
 
 func _lane(material: Material) -> MeshInstance3D:
 	var mesh := BoxMesh.new()
-	mesh.size = Vector3(ArrowRules.HIT_RADIUS * 2, 0.02, 1)
+	mesh.size = Vector3(WIDTH, 0.02, 1)
 	mesh.material = material
 	var lane := MeshInstance3D.new()
 	lane.mesh = mesh

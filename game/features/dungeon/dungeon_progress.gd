@@ -9,8 +9,10 @@ var _path := ""
 
 
 ## `?seed=` chooses a dungeon without reading or writing the saved progress, and so does an empty
-## `path`.
-static func open(query: String, path: String) -> DungeonProgress:
+## `path`. While nothing is kept yet, the dungeon is `first`.
+static func open(
+	query: String, path: String, first: int = DungeonRun.DEFAULT_SEED
+) -> DungeonProgress:
 	var progress := DungeonProgress.new()
 	progress.seed_value = DungeonRun.seed_in(query)
 	if path.is_empty() or not BrowserAddress.parameter(query, "seed").is_empty():
@@ -18,8 +20,8 @@ static func open(query: String, path: String) -> DungeonProgress:
 	progress._path = path
 	var save := PlayerSave.load_file(path)
 	# Both are 0 before the first win, and 0 is also a seed.
-	if save.last_seed != 0 or save.dungeons_won > 0:
-		progress.seed_value = save.last_seed
+	var is_kept := save.last_seed != 0 or save.dungeons_won > 0
+	progress.seed_value = save.last_seed if is_kept else first
 	progress.worn = save.worn
 	return progress
 
@@ -38,9 +40,18 @@ func is_chosen() -> bool:
 	return _path.is_empty()
 
 
-## Leaves the run of `seed_value` unwon: the next one comes, with the same items.
+## Leaves the run of `seed_value` unwon, lost or skipped: the next one comes, with the same items.
 func skip() -> void:
-	seed_value = DungeonRun.seed_after(seed_value, Outcome.Result.WON)
+	_move_to(DungeonRun.seed_after(seed_value))
+
+
+## Back to the dungeon of `lost`, which the hero wants to try again.
+func go_back(lost: int) -> void:
+	_move_to(lost)
+
+
+func _move_to(next: int) -> void:
+	seed_value = next
 	if _path.is_empty():
 		return
 	var save := PlayerSave.load_file(_path)
@@ -48,9 +59,35 @@ func skip() -> void:
 	save.save_file(_path)
 
 
+## The level of the weapon place that the next run starts with.
+func forge() -> int:
+	return 0 if _path.is_empty() else PlayerSave.load_file(_path).purse.forge
+
+
+## What the next run starts with: what the hero wears and the potion it bought.
+func brought() -> Array[Item]:
+	var items := worn.duplicate()
+	if not _path.is_empty() and PlayerSave.load_file(_path).purse.potion:
+		items.append(Shop.POTION)
+	return items
+
+
+## `hero` left the run of `seed_value` unwon: it keeps what it wears, for the same dungeon, and
+## the `gold` it found. A run that is not `over` keeps its gold until it is.
+func keep_worn(hero: SimActor, gold := 0, over := true) -> void:
+	worn = hero.worn_items()
+	if _path.is_empty():
+		return
+	var save := PlayerSave.load_file(_path)
+	save.worn = worn
+	if over:
+		_bank(save, gold)
+	save.save_file(_path)
+
+
 ## `hero` won the run of `seed_value`: the next one comes, with what it wears now.
-func win(hero: SimActor) -> void:
-	seed_value = DungeonRun.seed_after(seed_value, Outcome.Result.WON)
+func win(hero: SimActor, gold := 0) -> void:
+	seed_value = DungeonRun.seed_after(seed_value)
 	worn = hero.worn_items()
 	if _path.is_empty():
 		return
@@ -59,4 +96,19 @@ func win(hero: SimActor) -> void:
 	save.last_seed = seed_value
 	save.worn = worn
 	save.dungeons_won += 1
+	_bank(save, gold)
 	save.save_file(_path)
+
+
+## A run has begun with what was bought for it: one purchase serves one run.
+func use_potion() -> void:
+	if _path.is_empty():
+		return
+	var save := PlayerSave.load_file(_path)
+	if save.purse.potion:
+		save.purse.potion = false
+		save.save_file(_path)
+
+
+static func _bank(save: PlayerSave, gold: int) -> void:
+	save.purse.gold += gold

@@ -21,5 +21,9 @@ func _opening_ticks() -> int:
 	return BOSS_OPENING_TICKS
 
 
+func _enemy_text() -> String:
+	return "BOSS_HEALTH"
+
+
 func _set_up(enemy_id: int) -> void:
 	_world.simulation.keep_in(enemy_id, _room.bounds)

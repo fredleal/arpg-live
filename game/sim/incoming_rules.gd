@@ -20,7 +20,8 @@ static func _of_enemies(simulation: Simulation, target: SimActor) -> Array[Dicti
 		if ChargerRules.runs(each) and _passes(from, each.charge.end, target, each):
 			found.append({"from": from, "ticks": 0})
 		elif each.preparing == target.id:
-			if AttackRules.is_in_reach(from, target.position, each.reach(each.attack)):
+			var within := AttackRules.is_in_reach(from, target.position, each.reach(each.attack))
+			if within and not AttackRules.is_inside(each, target.position):
 				found.append({"from": from, "ticks": each.strike_tick - simulation.tick_count})
 	return found
 

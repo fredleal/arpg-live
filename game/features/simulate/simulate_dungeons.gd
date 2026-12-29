@@ -80,6 +80,9 @@ func _sum(parts: int) -> bool:
 
 func _report(results: Array[Dictionary]) -> bool:
 	var report := DungeonReport.of(_first_seed, results)
+	if _robot != "simple":
+		var ticks := DungeonPlay.HABITS.reaction_ticks
+		report["reaction_seconds"] = ticks / float(Simulation.TICKS_PER_SECOND)
 	var failure: Dictionary = report["failure"]
 	if not failure.is_empty():
 		var path := _folder.path_join("failure-dungeon-seed-%d.json" % failure["seed"])

@@ -105,7 +105,7 @@ func _try() -> String:
 
 func _play(save: PlayerSave) -> void:
 	GameOptions.load_from(_path)
-	HintMemory.done(_path)
+	HintMemory.load_times(_path)
 	var world: World = auto_free(World.new())
 	DungeonDescent.new(save.last_seed).enter(world, save.worn)
 	for tick in 10:

@@ -20,6 +20,7 @@ static func read_attack_into(
 ) -> void:
 	attack.recover_ticks = check.integer(data, "recover_ticks", where)
 	attack.locks_aim = check.boolean(data, "locks_aim", where)
+	attack.inner_reach = check.number(data, "inner_reach", where)
 	var lasts := attack.recover_ticks > 0 or attack.locks_aim
 	if lasts and attack.prepare_ticks <= 0:
 		check.fail(where, "'recover_ticks' and 'locks_aim' need 'prepare_ticks'")
@@ -30,3 +31,5 @@ static func write_attack(attack: AttackStats, data: Dictionary) -> void:
 		data["recover_ticks"] = attack.recover_ticks
 	if attack.locks_aim:
 		data["locks_aim"] = true
+	if attack.inner_reach > 0.0:
+		data["inner_reach"] = attack.inner_reach

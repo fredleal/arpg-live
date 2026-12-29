@@ -5,7 +5,7 @@ Date: 2026-12-26
 
 ## Context
 
-The companion prepares and the hero finishes (`docs/game-design.md`). The simulation needs marks, six reactions and
+The companion prepares and the hero finishes (`docs/companion.md`). The simulation needs marks, six reactions and
 their data, without changing any run that has no elements.
 
 ## Decision

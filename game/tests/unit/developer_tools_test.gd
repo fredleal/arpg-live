@@ -37,6 +37,13 @@ func test_a_build_without_the_panel_ignores_developer_commands() -> void:
 	assert_bool(world.simulation.actor(1).health.is_dead()).is_false()
 
 
+func test_a_plain_address_gets_the_game_without_the_panel() -> void:
+	for plain: String in ["", "?lang=pt", "?seed=7&class=mage", "?dev=0"]:
+		assert_bool(DeveloperTools.is_asked_for(plain)).override_failure_message(plain).is_false()
+	for asked: String in ["?scene=marks", "?dev=1", "?seed=7&dev=1"]:
+		assert_bool(DeveloperTools.is_asked_for(asked)).override_failure_message(asked).is_true()
+
+
 func test_a_scene_without_a_3d_camera_offers_no_floor_buttons() -> void:
 	var scene := scene_runner("res://tests/scenes/tick.tscn").scene()
 	await get_tree().process_frame

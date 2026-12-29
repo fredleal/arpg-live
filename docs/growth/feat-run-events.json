@@ -1,0 +1,6 @@
+{
+  "reason": "The bell (issue #358) gives the floor below a third more enemies and half more drops. The run of the test scene dungeon_end (seed 26) hears it on floor 2, so its last floor has 26 actors instead of 20 and items on the floor. Only scenes that play past a bell draw more.",
+  "metrics": [
+    "drawing.dungeon_end.draw_calls"
+  ]
+}

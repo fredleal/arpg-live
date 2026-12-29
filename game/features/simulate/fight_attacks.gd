@@ -57,7 +57,9 @@ func is_first_on(hit: SimEvent) -> bool:
 
 ## Which attack of its kind it is using. Only its own act changes that, and before it strikes.
 func used(attacker: SimActor) -> AttackStats:
-	for second: AttackStats in [attacker.stats.volley, attacker.stats.heal]:
+	var boss := attacker.stats.volley_ability()
+	var turned: AttackStats = null if boss == null else boss.turned
+	for second: AttackStats in [attacker.stats.volley, turned, attacker.stats.heal]:
 		if second != null and attacker.attack == second:
 			return second
 	return _basic_of(attacker)

@@ -1,0 +1,19 @@
+{
+  "name": "On the floor below the bell, a pile holds half more gold",
+  "seed": 1,
+  "bounds": [-10, -10, 20, 20],
+  "developer": true,
+  "ticks": 1,
+  "exit": {"position": [-8, -8], "radius": 0.5, "guard": 2},
+  "gold": {"seed": 1, "more": 50},
+  "actors": [
+    {"position": [0, 0], "speed": 6, "max_health": 10, "detection": 0, "attack": {"damage": 1, "reach": 1, "cooldown_ticks": 60}},
+    {"position": [3, 0], "speed": 4, "max_health": 9, "detection": 0, "attack": {"damage": 1, "reach": 1, "cooldown_ticks": 60}}
+  ],
+  "commands": [
+    {"tick": 1, "actor": 2, "kill": true}
+  ],
+  "expect": [
+    {"tick": 1, "piles": [{"amount": 54, "position": [3, 0]}]}
+  ]
+}

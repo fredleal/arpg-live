@@ -1,6 +1,7 @@
 extends GdUnitTestSuite
 
-## The controls of a fight together, on screens of many shapes. A new one goes into `CONTROLS`.
+## The controls of the touch layout together, on screens of many shapes. A new one goes into
+## `CONTROLS`.
 
 ## The game itself: the test scenes of the dungeon have no pause button.
 const GAME: PackedScene = preload("res://features/dungeon/dungeon_game.tscn")
@@ -15,21 +16,19 @@ const SCREENS: Array[Vector2] = [
 	Vector2(1920, 1080),
 	Vector2(2560, 1080),
 ]
-## The map and the panel of worn items take no touch, but nothing may lie on them.
+## The map, the health and the floor take no touch, but nothing may lie on them.
 const CONTROLS: PackedStringArray = [
 	"Menu/Pause",
-	"Shake",
-	"Toggle",
 	"PotionButton/Drink",
 	"Dash/Layer/Button",
 	"Attack/Button",
-	"FightSounds/Buttons/Sound",
 	"Skills/Skill1",
 	"Skills/Skill2",
 	"Skills/Skill3",
 	"Skills/Skill4",
 	"Box",
-	"LootView/Hud/Panel",
+	"ScreenLayout/Health",
+	"Hud/Floor",
 ]
 const MOST_USED: PackedStringArray = ["Attack/Button"]
 const SKILLS: PackedStringArray = [
@@ -81,8 +80,8 @@ func test_nothing_overlaps_with_larger_text() -> void:
 		TranslationServer.set_locale(language)
 		_large = true
 		var scene := await _game_on(SCREENS[0])
-		var sound: Button = scene.find_child("Sound", true, false)
-		assert_int(sound.get_theme_font_size("font_size")).is_greater(sound.get_meta(TextSize.META))
+		var pause: Button = scene.get_node("Menu/Pause")
+		assert_int(pause.get_theme_font_size("font_size")).is_greater(pause.get_meta(TextSize.META))
 		await test_no_control_overlaps_another_or_leaves_the_screen()
 	TextSize.apply(get_tree(), false)
 	TranslationServer.set_locale("en")
@@ -91,8 +90,8 @@ func test_nothing_overlaps_with_larger_text() -> void:
 func test_touch_targets_are_large_enough_on_the_smallest_phone() -> void:
 	var smallest := SMALLEST_TARGET * SHORT_SIDE / SMALLEST_PHONE
 	var rects := _rects_of(await _game_on(SCREENS[0]))
-	rects.erase("Box")
-	rects.erase("LootView/Hud/Panel")
+	for read_only: String in ["Box", "ScreenLayout/Health", "Hud/Floor"]:
+		rects.erase(read_only)
 	for each: String in rects:
 		var size: Vector2 = (rects[each] as Rect2).size
 		(
@@ -135,8 +134,6 @@ func test_the_exit_sign_stays_off_the_controls_wherever_the_exit_is() -> void:
 		var exit: ExitMarker = scene.find_child("ExitMarker")
 		var sign_label: Label = exit.get_node("Layer/Sign")
 		var rects := _rects_of(scene)
-		# The sign never comes near that corner from the side.
-		rects.erase("LootView/Hud/Panel")
 		for point: Vector2 in _around(_units(points)):
 			exit.show_at(FloorPoint.under(camera, point))
 			await get_tree().process_frame
@@ -171,6 +168,7 @@ func _game_on(points: Vector2) -> Node:
 	var options := GameOptions.new()
 	options.large_text = _large
 	options.language = TranslationServer.get_locale() if _large else ""
+	options.screen = "touch"
 	options.keep(SAVE)
 	var scene := GAME.instantiate()
 	scene.shows_title = false
@@ -186,7 +184,10 @@ func _rects_of(scene: Node) -> Dictionary:
 	var rects := {}
 	for path: String in CONTROLS:
 		var parts := path.split("/")
-		var found: Node = scene.find_child(parts[0], true, false)
+		# The loot view has a "Hud" of its own, so the game's comes first.
+		var found: Node = scene.get_node_or_null(NodePath(parts[0]))
+		if found == null:
+			found = scene.find_child(parts[0], true, false)
 		if parts.size() > 1:
 			found = found.get_node("/".join(parts.slice(1)))
 		(
@@ -194,5 +195,6 @@ func _rects_of(scene: Node) -> Dictionary:
 			. override_failure_message(path)
 			. is_true()
 		)
-		rects[path] = (found as Control).get_global_rect()
+		var control := found as Control
+		rects[path] = control.get_global_transform() * Rect2(Vector2.ZERO, control.size)
 	return rects

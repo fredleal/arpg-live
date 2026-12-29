@@ -1,0 +1,15 @@
+{
+	"name": "The first hit from outside its room does not hurt a boss either, also when the hero comes in at once",
+	"seed": 1,
+	"bounds": [-10, -10, 20, 20],
+	"ticks": 500,
+	"actors": [
+		{"position": [1.5, 0], "speed": 6, "max_health": 100, "detection": 0, "attack": {"damage": 5, "reach": 8, "cooldown_ticks": 30}},
+		{"position": [0, 0], "speed": 0, "max_health": 8, "detection": 30, "attack": {"damage": 30, "reach": 2, "cooldown_ticks": 100, "prepare_ticks": 30}, "volley": {"damage": 5, "reach": 10, "cooldown_ticks": 100, "prepare_ticks": 30, "arrow_speed": 6, "directions": 4}, "hunts": 1, "room": [-3, -3, 6, 6]}
+	],
+	"commands": [{"tick": 1, "actor": 1, "move": [7, 0]}, {"tick": 100, "actor": 1, "attack": 2}, {"tick": 110, "actor": 1, "move": [2.5, 0]}],
+	"expect": [
+		{"tick": 100, "events": [{"kind": "hit", "actor": 1, "target": 2, "damage": 0}]},
+		{"tick": 500, "actor": 2, "health": 8}
+	]
+}

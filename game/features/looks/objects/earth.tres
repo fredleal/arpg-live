@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="LookObject" format=3]
+
+[ext_resource type="Script" path="res://features/looks/look_object.gd" id="1_object"]
+[ext_resource type="Script" path="res://features/body/shape_mesh.gd" id="2_mesh"]
+[ext_resource type="Script" path="res://features/body/body_shape.gd" id="3_shape"]
+
+[sub_resource type="Gradient" id="earth_colors"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875)
+colors = PackedColorArray(0.28, 0.18, 0.1, 1, 0.38, 0.3, 0.22, 1, 0.2, 0.13, 0.08, 1, 0.28, 0.18, 0.1, 1, 0.28, 0.18, 0.1, 1, 0.28, 0.18, 0.1, 1, 0.28, 0.18, 0.1, 1, 0.28, 0.18, 0.1, 1)
+
+[sub_resource type="GradientTexture1D" id="earth_palette"]
+gradient = SubResource("earth_colors")
+width = 8
+
+[sub_resource type="StandardMaterial3D" id="earth_paint"]
+albedo_texture = SubResource("earth_palette")
+texture_filter = 0
+
+[sub_resource type="Resource" id="earth_0"]
+script = ExtResource("3_shape")
+sides = 6
+bottom = Vector2(0.4, 0.33)
+top = Vector2(0.4, 0.33)
+height = 0.01
+at = Vector3(0, 0, 0)
+color = 2
+
+[sub_resource type="Resource" id="earth_1"]
+script = ExtResource("3_shape")
+sides = 5
+bottom = Vector2(0.26, 0.22)
+top = Vector2(0.26, 0.22)
+height = 0.015
+at = Vector3(0.05, 0, 0)
+
+[sub_resource type="Resource" id="earth_2"]
+script = ExtResource("3_shape")
+bottom = Vector2(0.09, 0.07)
+top = Vector2(0.09, 0.07)
+height = 0.02
+at = Vector3(-0.18, 0, 0.14)
+color = 1
+
+[sub_resource type="PrimitiveMesh" id="earth_mesh"]
+script = ExtResource("2_mesh")
+shapes = Array[ExtResource("3_shape")]([SubResource("earth_0"), SubResource("earth_1"), SubResource("earth_2")])
+material = SubResource("earth_paint")
+
+[resource]
+script = ExtResource("1_object")
+mesh = SubResource("earth_mesh")
+place = 3
+chance = 70

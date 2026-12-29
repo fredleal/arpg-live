@@ -10,9 +10,9 @@ const HERO_ID := 1
 ## Ticks the dust of a leap and the flash of a fan stay, and the snare when its hold is unknown.
 const FLASH_TICKS := 20
 const HEIGHT := 0.07
-const SNARE := Color(0.55, 0.85, 0.35, 0.75)
-const DUST := Color(0.85, 0.75, 0.55, 0.7)
-const TWANG := Color(1.0, 0.95, 0.7, 0.7)
+const SNARE := Color(HeroColors.ARCHER, 0.75)
+const DUST := Color(0.72, 0.76, 0.84, 0.7)
+const TWANG := Color(HeroColors.ARCHER, 0.7)
 ## Arrows drawn over a rain, how high they come from, and the ticks each takes to the floor.
 const DROPS := 24
 const FALL_HEIGHT := 5.0

@@ -5,7 +5,7 @@
 
 ## Context
 
-The hero has one companion that fights by itself. It is never a target and never dies (`docs/game-design.md`).
+The hero has one companion that fights by itself. It is never a target and never dies (`docs/companion.md`).
 
 ## Decision
 

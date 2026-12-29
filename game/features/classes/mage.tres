@@ -13,10 +13,10 @@ names = Dictionary[String, String]({
 })
 stats = ExtResource("2_stats")
 weapon = ExtResource("3_weapon")
-skills = Array[String](["vortex", "ice_wave", "blink", "meteor"])
 about = Dictionary[String, String]({
 "en": "Fragile. Burns whole groups from afar.",
 "pt": "Frágil. Queima grupos inteiros de longe."
 })
 difficulty = 2
 look = ExtResource("4_look")
+first_seed = 29

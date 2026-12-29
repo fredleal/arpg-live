@@ -7,7 +7,7 @@ and plays a recording back, stopping after its last tick.
 ## Format
 
 One JSON object with the run part of a scenario (`seed`, `bounds`, `actors`, `commands`: see `docs/scenarios.md`)
-and `ticks`: how many ticks the run lasted, at 60 per second. All five keys are required, `floor`, `exit`, `chests`, `developer`, `loot_seed`, `waves`, `win`, `rewards`, `class` and `close_attackers` are optional, and no
+and `ticks`: how many ticks the run lasted, at 60 per second. All five keys are required, `floor`, `exit`, `chests`, `developer`, `loot_seed`, `waves`, `win`, `rewards`, `class`, `close_attackers`, `run_events` and `gold` are optional, and no
 command may come after the last tick. `ticks` is from 0 to **216000** (one hour), in scenarios too; a longer run is
 refused. The replay refuses a text over 32 million characters, and a copied situation one over 4 million. The limits of the other numbers are in `docs/scenarios.md`. `game/tests/recordings/hero_walk.json` is an example.
 
@@ -34,7 +34,7 @@ the expected hash and the one that came out.
 `task setup:browser`). It needs no GPU. `RECORDING=<file>` draws one, which needs its `.hash` file. A GIF lasts at
 most 10 seconds, so a longer run plays faster. `task test:web` draws them too, and the preview comment of a pull
 request shows them. `BASE=<git ref>` only draws those that changed and one whole run, as CI does on a pull request into
-`night`: `task test` still replays them all there.
+`night`: `task test` still replays them all there. `PART=1/2` draws every second one, so that CI can use two machines.
 
 To add one:
 
@@ -118,6 +118,8 @@ arrow <id> <x> <y> <end x> <end y>
   elements has none.
 - A skill stun of a boss adds `steadfast <id> <tick>`, the first tick on which the next can hold it. A parry adds
   `guard <id> <last tick> <way x> <way y> <spent>` after its `ready` line, while the guard is up (ADR 0067).
+- A run with `marks` then has `cuts <id> <count>` for each living marked actor, in order of id, and `life <x> <y>`
+  for each drop of life, in millimeters.
 - After those, `offered <number>` for each power-up card offered now, in the order drawn, and `power <number>` for each
   one taken, in the order taken. A run without an offer has none.
 - A run with items has more lines after all of those: `worn <id> <kind> <name>` for each worn item, in order of actor,
@@ -138,6 +140,13 @@ arrow <id> <x> <y> <end x> <end y>
   for each room, in order (stage 0 waiting, 1 shut, 2 cleared), each followed by one `warning <x> <y> <tick>` line per
   warning on its floor, in millimeters and the tick of the arrival. A run without such rooms has no such lines.
 - A run with `rewards` ends with a line `rewarded <rooms>`: how many cleared rooms the hero was rewarded for.
+- A run with events then has, after the `rewarded` line, one line `waits <name> <x> <y> <width> <height>` for each
+  event that has not happened, its room in millimeters, then `rang <name>` for each that happened on this floor. A run without events has no such lines.
+- A run with gold then has `gold <seed> <held> <forge> <more>`, and `pile <amount> <x> <y>` for each pile on the floor,
+  in the order they got there, in millimeters.
+- After those, `changed <id> <tick>` for each boss that has changed at half of its health, with the first tick after
+  the change, in order of actor. After the line of an actor, `left <id> <tick>` if it was hurt when its prey left
+  its room and the prey is still out: since when.
 - All numbers are decimal integers, fields are separated by one space, and every line, the last one too, ends with `\n`.
 
 For example, the committed walk ends as `tick 120\nactor 1 3000 2000 100\n`.

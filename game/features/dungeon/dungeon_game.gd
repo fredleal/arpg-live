@@ -7,7 +7,7 @@ var save_path := PlayerSave.PATH
 ## Whether the published game begins on its title. Other tests of the game turn it off.
 var shows_title := true
 ## What the address says after the `?`. A browser gives it, and tests set it.
-var address_query := ""
+var address_query := BrowserAddress.new().query() if OS.has_feature("web") else ""
 
 var _progress: DungeonProgress
 ## The class of the run that is played.
@@ -19,27 +19,25 @@ var _times_path := ""
 ## Null in the test scenes made of the game.
 var _keeper: RunKeeper
 
-@onready var _seed_label: Label = $Hud/Seed
-@onready var _floor_label: Label = $Hud/Floor
-@onready var _hud: FightHud = $Hud
 @onready var _menu: GameMenu = $Menu
 
 
 func _ready() -> void:
-	var query := BrowserAddress.new().query() if OS.has_feature("web") else address_query
+	var query := address_query
 	_world.opens_any_run = true
 	_world.ticked.connect(_on_tick)
 	_orders.world = _world
 	_effects.follow(_world)
 	_hud.shows_message = false
 	_hud.restart_requested.connect(_on_restart_requested)
+	_summary.same_asked.connect(_on_same_asked)
+	_summary.join($Hud/End)
 	var published := _is_published()
 	_set_up_light(query)
 	_times_path = save_path if published else ""
 	_class = HeroClasses.in_query(query)
 	($Hints as Hints).path = _times_path
-	($TurnGuard as TurnGuard).path = _times_path
-	_progress = DungeonProgress.open(query, _own_file(_times_path))
+	_progress = DungeonProgress.open(query, _own_file(_times_path), _class.first_seed)
 	if published:
 		_keeper = RunKeeper.new(_world, save_path)
 		add_child(_keeper)
@@ -49,11 +47,6 @@ func _ready() -> void:
 		_set_up_menu(query)
 	else:
 		_menu.queue_free()
-
-
-## A test scene may say it is, to be the whole game.
-func _is_published() -> bool:
-	return scene_file_path == ProjectSettings.get_setting("application/run/main_scene")
 
 
 func _process(_delta: float) -> void:
@@ -67,9 +60,9 @@ func _process(_delta: float) -> void:
 func start(seed_value: int, floor_number: int = 1) -> void:
 	_progress.seed_value = seed_value
 	_menu_runs("")
-	_descent = DungeonDescent.new(seed_value, _class)
+	_descent = DungeonDescent.new(seed_value, _class, address_query)
 	_descent.rules.floor_number = floor_number
-	_show_floor(_descent.enter(_world, _progress.worn))
+	_show_floor(_descent.enter(_world, _progress.brought(), _progress.forge()))
 	SkillLocks.lock_first_run(_own_file(_times_path), _world.simulation.actor(_hero_id))
 	if _keeper:
 		_keeper.begin(_descent, _progress.is_chosen(), _progress.worn)
@@ -127,13 +120,18 @@ func _on_class_chosen(id: String) -> void:
 
 
 func _on_play(query: String) -> void:
-	_progress = DungeonProgress.open(query, _own_file(save_path))
+	_progress = _open_progress(query)
 	start(_progress.seed_value)
 
 
 ## The file of the class that plays, in place of the warrior's file `base`.
 func _own_file(base: String) -> String:
 	return ClassSave.path(base, _class.id())
+
+
+## The progress of the class that plays, as `query` asks for it.
+func _open_progress(query: String) -> DungeonProgress:
+	return DungeonProgress.open(query, _own_file(save_path), _class.first_seed)
 
 
 ## What the title offers to go on with. The test scenes made of the game have no menu.
@@ -143,18 +141,18 @@ func _menu_runs(id: String) -> void:
 
 
 func _on_new_dungeon() -> void:
-	_progress = DungeonProgress.open("", _own_file(save_path))
+	_progress = _open_progress("")
 	_progress.skip()
 	start(_progress.seed_value)
 
 
 ## As `?seed=` does: the kept progress is neither read nor written.
 func _on_seed_chosen(seed_value: int) -> void:
-	_progress = DungeonProgress.open("?seed=%d" % seed_value, _own_file(save_path))
+	_progress = _open_progress("?seed=%d" % seed_value)
 	start(_progress.seed_value)
 
 
-## After a win the progress is at the next dungeon, after a loss still at the same one.
+## The progress is at the next dungeon, after a win and after a loss.
 func _on_restart_requested() -> void:
 	start(_progress.seed_value)
 
@@ -162,6 +160,9 @@ func _on_restart_requested() -> void:
 ## The hero stays at the exit: an enemy must not kill the winner.
 func _on_tick(_events: Array[SimEvent]) -> void:
 	_tally.add_tick(_world.simulation)
+	# Its first tick, not `start`: the run behind the title never ticks.
+	if _world.simulation == _own and _own.tick_count == 1:
+		_progress.use_potion()
 	var result := Outcome.of(_world.simulation, _hero_id)
 	var goes_on := result == Outcome.Result.ONGOING or _descent.leads_down(_world.simulation)
 	_menu_runs(_class.id() if goes_on else "")
@@ -179,22 +180,19 @@ func _end_own_run(result: Outcome.Result) -> void:
 	_own = null
 	SkillLocks.end_run(_own_file(_times_path))
 	if result == Outcome.Result.WON:
-		_progress.win(_world.simulation.actor(_hero_id))
+		_progress.win(_world.simulation.actor(_hero_id), _world.simulation.gold.held)
 		var seed_value := _world.simulation.seed_value
 		_new_best = PlayerSave.keep_time(_own_file(_times_path), seed_value, _tally.ticks)
+	else:
+		_progress.skip()
+
+
+## The lost dungeon once more, in place of the next one.
+func _on_same_asked() -> void:
+	_progress.go_back(_world.simulation.seed_value)
+	_on_restart_requested()
 
 
 func _show_state() -> void:
-	_seed_label.text = tr("SEED") % _world.simulation.seed_value
-	_floor_label.visible = _world.simulation == _descent.simulation
-	_floor_label.text = tr("FLOOR") % [_descent.rules.floor_number, _descent.rules.count()]
-	var guard := BossRules.fighting_guard(_world.simulation, _hero_id)
-	var hero := _world.simulation.actor(_hero_id)
-	_hud.show_health(hero.health, guard.health if guard else null, "BOSS_HEALTH")
-	_exit.show_shut(Outcome.is_shut(_world.simulation))
-	var result := Outcome.of(_world.simulation, _hero_id)
-	if _descent.leads_down(_world.simulation):
-		# The next floor is coming: this is no end.
-		result = Outcome.Result.ONGOING
-	_hud.show_result(result)
+	var result := _show_hud()
 	_summary.follow(result, _tally, _world.simulation.seed_value, _own_file(_times_path), _new_best)

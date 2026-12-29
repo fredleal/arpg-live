@@ -1,0 +1,137 @@
+{
+  "seed": 0,
+  "bounds": [
+    -7.199999809265137,
+    -7.199999809265137,
+    14.399999618530273,
+    14.399999618530273
+  ],
+  "actors": [
+    {
+      "position": [
+        -4.0,
+        4.0
+      ],
+      "speed": 4.0,
+      "max_health": 300,
+      "detection": 0.0,
+      "attack": {
+        "damage": 70,
+        "reach": 1.5,
+        "cooldown_ticks": 30
+      },
+      "body_radius": 0.4,
+      "picks_up": true,
+      "dash": {
+        "distance": 3.0,
+        "ticks": 12,
+        "cooldown_ticks": 90
+      },
+      "blow": {
+        "damage": 12,
+        "reach": 2.0,
+        "cooldown_ticks": 240,
+        "prepare_ticks": 18
+      },
+      "skills": [
+        "chain",
+        "spin",
+        "parry",
+        "earthquake"
+      ],
+      "hit_refund_ticks": 18
+    },
+    {
+      "position": [
+        2.0,
+        -2.0
+      ],
+      "speed": 2.2,
+      "max_health": 240,
+      "detection": 30.0,
+      "attack": {
+        "damage": 21,
+        "reach": 2.8,
+        "cooldown_ticks": 90,
+        "prepare_ticks": 60,
+        "recover_ticks": 45
+      },
+      "body_radius": 0.9,
+      "volley": {
+        "damage": 12,
+        "reach": 9.0,
+        "cooldown_ticks": 90,
+        "prepare_ticks": 54,
+        "recover_ticks": 30,
+        "arrow_speed": 8.0,
+        "directions": 8
+      },
+      "turn": {
+        "ticks": 120,
+        "attack": {
+          "damage": 18,
+          "reach": 8.0,
+          "cooldown_ticks": 90,
+          "prepare_ticks": 66,
+          "recover_ticks": 60,
+          "inner_reach": 2.8
+        }
+      },
+      "haste": 1.5,
+      "hunts": 1,
+      "room": [
+        -7.199999809265137,
+        -7.199999809265137,
+        14.399999618530273,
+        14.399999618530273
+      ]
+    }
+  ],
+  "commands": [
+    {
+      "tick": 1,
+      "actor": 1,
+      "attack": 2
+    },
+    {
+      "tick": 2,
+      "actor": 1,
+      "move": [
+        -3.1043314933776855,
+        4.801387786865234
+      ]
+    },
+    {
+      "tick": 56,
+      "actor": 1,
+      "attack": 2
+    },
+    {
+      "tick": 146,
+      "actor": 1,
+      "move": [
+        -1.0732686519622803,
+        2.09505033493042
+      ]
+    },
+    {
+      "tick": 206,
+      "actor": 1,
+      "attack": 2
+    },
+    {
+      "tick": 361,
+      "actor": 1,
+      "move": [
+        0.24727553129196167,
+        0.3354588747024536
+      ]
+    },
+    {
+      "tick": 427,
+      "actor": 1,
+      "attack": 2
+    }
+  ],
+  "ticks": 428
+}

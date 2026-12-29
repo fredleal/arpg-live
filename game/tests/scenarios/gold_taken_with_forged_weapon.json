@@ -1,0 +1,25 @@
+{
+  "name": "A forged weapon place adds to a blow, and the boss leaves a pile that the hero takes by walking over it",
+  "seed": 1,
+  "bounds": [-10, -10, 20, 20],
+  "developer": true,
+  "ticks": 40,
+  "exit": {"position": [-8, -8], "radius": 0.5, "guard": 2},
+  "gold": {"seed": 1, "forge": 2},
+  "actors": [
+    {"position": [0, 0], "speed": 6, "max_health": 10, "detection": 0, "attack": {"damage": 1, "reach": 3.5, "cooldown_ticks": 60}},
+    {"position": [3, 0], "speed": 4, "max_health": 9, "detection": 0, "attack": {"damage": 1, "reach": 1, "cooldown_ticks": 60}}
+  ],
+  "commands": [
+    {"tick": 1, "actor": 1, "attack": 2},
+    {"tick": 2, "actor": 2, "kill": true},
+    {"tick": 3, "actor": 1, "move": [3, 0]}
+  ],
+  "expect": [
+    {"tick": 1, "actor": 2, "health": 4},
+    {"tick": 2, "piles": [{"amount": 36, "position": [3, 0]}]},
+    {"tick": 2, "gold": 0},
+    {"tick": 40, "gold": 36},
+    {"tick": 40, "piles": []}
+  ]
+}

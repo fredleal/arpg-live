@@ -6,6 +6,8 @@ extends Resource
 const SALT := 1000003007
 
 @export var floors: Array[FloorRules] = []
+## Of the health that the hero lacks at the stairs, how much comes back on the floor below.
+@export var rest_percent := 0
 
 
 func count() -> int:
@@ -21,6 +23,11 @@ func rules(base: DungeonRules, floor_number: int) -> DungeonRules:
 func dungeon(base: DungeonRules, run_seed: int, floor_number: int) -> Dungeon:
 	var floor_rules := rules(base, floor_number)
 	return DungeonGenerator.generate(floor_rules, seed_of(run_seed, floor_number))
+
+
+## The health that comes back of `missing`, rounded.
+func rest(missing: int) -> int:
+	return (missing * rest_percent + 50) / 100
 
 
 ## The first floor has the seed of the run; the others draw theirs from it.

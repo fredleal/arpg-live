@@ -39,10 +39,15 @@ export function compareScreens(before, after) {
   return result;
 }
 
+// The share of a half-size picture that may differ: 5 of its 640 x 360 pixels. The same game drawn on another machine
+// can differ by one or two beside a light.
+const STRAY = 5 / (640 * 360);
+const isStray = ({ shares }) => Object.values(shares).every((share) => share <= STRAY);
+
 // What `compareScreens` found, as one line for each scene that does not look like its approved picture. `text` is
 // the share of changed pixels, which compare.mjs adds.
 export const failures = (result) => [
-  ...result.changed.map(({ scene, text }) => `${scene} changed (${text})`),
+  ...result.changed.filter((change) => !isStray(change)).map(({ scene, text }) => `${scene} changed (${text})`),
   ...result.new.map((scene) => `${scene} has no approved picture`),
   ...result.gone.map((scene) => `${scene} was not pictured`),
 ];

@@ -18,6 +18,31 @@ func test_the_first_visit_starts_at_the_default_dungeon() -> void:
 	assert_array(progress.worn).is_empty()
 
 
+func test_the_first_dungeon_is_the_one_asked_for_until_something_is_kept() -> void:
+	assert_int(DungeonProgress.open("", _path, 7).seed_value).is_equal(7)
+	DungeonProgress.open("", _path, 7).skip()
+
+	assert_int(DungeonProgress.open("", _path, 7).seed_value).is_equal(8)
+
+
+func test_going_back_to_a_dungeon_is_there_after_a_reload() -> void:
+	var progress := DungeonProgress.open("", _path, 7)
+	progress.skip()
+
+	progress.go_back(7)
+
+	assert_int(progress.seed_value).is_equal(7)
+	assert_int(DungeonProgress.open("", _path).seed_value).is_equal(7)
+
+
+func test_every_class_begins_in_a_dungeon_of_its_own() -> void:
+	var seeds := {}
+	for hero_class: HeroClass in HeroClasses.playable():
+		seeds[hero_class.first_seed] = true
+
+	assert_int(seeds.size()).is_equal(HeroClasses.playable().size())
+
+
 func test_a_win_is_there_after_a_reload() -> void:
 	DungeonProgress.open("", _path).win(_hero_with_sword())
 

@@ -8,7 +8,15 @@ const PATH := "user://player.json"
 const MAX_BYTES := 1_000_000
 ## One key for each part. A missing one starts empty.
 const PARTS: Array[String] = [
-	"options", "last_seed", "dungeons_won", "worn", "best_times", "run_times"
+	"options",
+	"last_seed",
+	"dungeons_won",
+	"worn",
+	"best_times",
+	"run_times",
+	"gold",
+	"forge",
+	"potion"
 ]
 
 ## Refused files that could not be moved beside. They are never written over.
@@ -21,6 +29,7 @@ var last_seed := 0
 var dungeons_won := 0
 ## What the hero wears when it starts that dungeon.
 var worn: Array[Item] = []
+var purse := SaveGold.new()
 ## Times from before version 5, some of one floor only: kept, never compared.
 var best_times: Dictionary[int, int] = {}
 ## The shortest won run of all floors of each seed, in ticks.
@@ -34,11 +43,11 @@ static func load_file(path: String = PATH) -> PlayerSave:
 	if not FileAccess.file_exists(path):
 		return PlayerSave.new()
 	var check := DataCheck.new()
-	var save := _parse(_read_text(path, check), check)
+	var save := _parse(SaveFiles.read_text(path, MAX_BYTES, check), check)
 	if check.errors.is_empty():
 		return save
 	var empty := PlayerSave.new()
-	empty.set_aside = _move_beside(path)
+	empty.set_aside = SaveFiles.move_beside(path)
 	if empty.set_aside.is_empty():
 		_unmoved.append(path)
 	SaveNews.add(SaveNews.SET_ASIDE)
@@ -68,6 +77,7 @@ func _write(path: String) -> Error:
 		"best_times": best_times,
 		"run_times": run_times,
 	}
+	data.merge(purse.written())
 	var text := JSON.stringify(data, "  ", false, true) + "\n"
 	file.store_string(text)
 	file.close()
@@ -87,7 +97,9 @@ static func keep_option(option: String, value: Variant, path: String = PATH) -> 
 ## One function for each change of the format: the first one turns version 1 into version 2.
 ## A step gets data that nothing checked yet, and does not set `version`.
 static func steps() -> Array[Callable]:
-	return [_add_worn, _add_best_times, _allow_bonuses, _add_run_times, _allow_bonuses]
+	var all: Array[Callable] = [_add_worn, _add_best_times, _allow_bonuses, _add_run_times]
+	all.append_array([_allow_bonuses, SaveGold.add_to])
+	return all
 
 
 ## Version 1 had no items.
@@ -137,19 +149,6 @@ static func upgrade(data: Dictionary, all_steps: Array[Callable]) -> Dictionary:
 	return result
 
 
-## The text of the file, or "" for one that is too large. Bytes that are no text print nothing.
-static func _read_text(path: String, check: DataCheck) -> String:
-	var file := FileAccess.open(path, FileAccess.READ)
-	if file == null or file.get_length() > MAX_BYTES:
-		check.fail("save", "cannot be opened or is too large")
-		return ""
-	var printing := Engine.print_error_messages
-	Engine.print_error_messages = false
-	var text := file.get_buffer(file.get_length()).get_string_from_utf8()
-	Engine.print_error_messages = printing
-	return text
-
-
 static func _parse(text: String, check: DataCheck) -> PlayerSave:
 	# A broken text prints no error.
 	var data: Variant = DataCheck.parse_json(text)
@@ -175,6 +174,7 @@ static func _read(data: Dictionary, check: DataCheck) -> PlayerSave:
 		save.worn = LootData.read_worn(check.list(data, "worn", "save"), "worn", check)
 	save.best_times = SaveTimes.read(data, "best_times", check)
 	save.run_times = SaveTimes.read(data, "run_times", check)
+	save.purse = SaveGold.read(data, check)
 	return save
 
 
@@ -186,12 +186,3 @@ static func _read_options(value: Variant, check: DataCheck) -> Dictionary:
 		if not (value[key] is bool or value[key] is float or value[key] is String):
 			check.fail("options", "'%s' must be true or false, a number or a text" % key)
 	return value
-
-
-## Returns the new path. It never writes over a file that was set aside before.
-static func _move_beside(path: String) -> String:
-	var number := 1
-	while FileAccess.file_exists("%s.%d.old" % [path, number]):
-		number += 1
-	var target := "%s.%d.old" % [path, number]
-	return target if DirAccess.rename_absolute(path, target) == OK else ""

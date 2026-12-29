@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="DungeonLook" format=3]
+
+[ext_resource type="Script" path="res://features/looks/dungeon_look.gd" id="1_look"]
+
+[resource]
+script = ExtResource("1_look")
+floor_color = Color(0.17, 0.17, 0.2, 1)
+wall_color = Color(0.1, 0.1, 0.13, 1)
+background = Color(0.03, 0.04, 0.07, 1)
+sun_color = Color(0.85, 0.9, 1, 1)
+ambient_color = Color(0.8, 0.85, 1, 1)
+torch_color = Color(1, 0.6, 0.25, 1)
+hero_light = Color(1, 0.88, 0.68, 1)

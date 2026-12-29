@@ -6,16 +6,32 @@ extends CanvasLayer
 @export var orders: HeroOrders
 @export var action: ActionMove
 @export var heavy: HeroHeavy
+## For a flick that starts on the button. Without it there is none.
+@export var dash: HeroDash
 
 var _device := HintDevice.first()
+var _pressed_at := 0
 
 @onready var _button: SkillButton = $Button
 
 
 func _ready() -> void:
 	visible = false
-	_button.pressed.connect(action.strike.bind(&"button"))
-	_button.let_go.connect(func(_drag: Vector2) -> void: heavy.release(&"button"))
+	_button.sword = true
+	_button.pressed.connect(_on_pressed)
+	_button.let_go.connect(_on_let_go)
+
+
+func _on_pressed() -> void:
+	_pressed_at = Time.get_ticks_msec()
+	action.strike(&"button")
+
+
+## The thumb rests here, so a flick from here rolls.
+func _on_let_go(drag: Vector2) -> void:
+	heavy.release(&"button")
+	if dash != null and TouchMoves.is_flick(drag, Time.get_ticks_msec() - _pressed_at):
+		dash.dash_toward(action.on_floor(drag.normalized()))
 
 
 func _input(event: InputEvent) -> void:

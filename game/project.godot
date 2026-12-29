@@ -92,6 +92,10 @@ skill_4={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,"device":-1,"keycode":82), Object(InputEventJoypadMotion,"device":-1,"axis":5,"axis_value":1.0)]
 }
+hint_close={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"device":-1,"keycode":72), Object(InputEventJoypadButton,"device":-1,"button_index":4)]
+}
 quick={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,"device":-1,"keycode":70), Object(InputEventJoypadMotion,"device":-1,"axis":5,"axis_value":1.0)]

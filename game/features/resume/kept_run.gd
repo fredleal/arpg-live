@@ -45,6 +45,19 @@ func write() -> String:
 	return JSON.stringify(data)
 
 
+## Adds the gold of the kept run of `text` to the save at `save_path`, before the run is thrown
+## away. A run that cannot be read pays nothing, and nor does one of a chosen seed.
+static func pay_gold(text: String, save_path: String) -> void:
+	if text.is_empty():
+		return
+	var run := read(text)
+	if not run.refusal.is_empty() or run.chosen or run.simulation.gold.held == 0:
+		return
+	var save := PlayerSave.load_file(save_path)
+	save.purse.gold += run.simulation.gold.held
+	save.save_file(save_path)
+
+
 static func read(text: String) -> KeptRun:
 	var run := KeptRun.new()
 	var parsed: Variant = null

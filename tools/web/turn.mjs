@@ -12,7 +12,7 @@ const PHONES = [
   { name: "android", width: 412, height: 915 },
 ];
 // Parts of the names of the buttons that a fight shows. The pause is there too.
-const BUTTONS = ["Menu/Pause", "Dash/Layer/Button", "PotionButton/Drink", "Hud/Shake", "FightSounds"];
+const BUTTONS = ["Menu/Pause", "Dash/Layer/Button", "PotionButton/Drink", "Attack/Button", "Skills/Skill1"];
 // The ways to drag the thumb, right and down, and how many pixels.
 const WAYS = [[0, 1], [0, -1], [1, 0], [-1, 0]];
 const DRAGGED = 60;
@@ -124,14 +124,9 @@ async function checkPhone(page, { name, width, height }, folder) {
   await page.reload();
   await waitForStart(page);
   await page.waitForFunction(() => window.turnState, null, { timeout: TIMEOUT_MS });
-  const tip = await until(page, `${name}: the first upright run says nothing about playing wide`, (now) => now.tip);
-  await page.screenshot({ path: join(folder, `${name}-tip.png`) });
-  await tap(page, touch, tip, "TurnGuard");
-  await until(page, `${name}: the tip does not close`, (now) => !now.tip);
   const picture = (way) => (moment) => join(folder, `${name}-${way}-${moment}.png`);
   await turn(page, touch, { width: height, height: width }, `${name} to wide`, picture("to-wide"));
   await turn(page, touch, { width, height }, `${name} to upright`, picture("to-upright"));
-  expect(!(await read(page)).tip, `${name}: the tip came back`);
 }
 
 export async function checkTurns(site, folder) {

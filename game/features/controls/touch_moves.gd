@@ -26,12 +26,30 @@ func _unhandled_input(event: InputEvent) -> void:
 	var touch := event as InputEventScreenTouch
 	var drag := event as InputEventScreenDrag
 	if touch and touch.pressed:
-		var finger := {"from": touch.position, "at": Time.get_ticks_msec(), "moved": false}
+		var at := Time.get_ticks_msec()
+		var finger := {"from": touch.position, "to": touch.position, "at": at, "moved": false}
 		_fingers[touch.index] = finger
 	elif touch:
 		_lift(touch.index, touch.position)
 	elif drag and _fingers.has(drag.index):
 		_drag(drag.index, drag.position)
+
+
+## Whether a finger that moved by `moved` within `msec` has swiped.
+static func is_flick(moved: Vector2, msec: int) -> bool:
+	return moved.length() >= SWIPE and msec <= SWIPE_MSEC
+
+
+## The finger that walks, or the first one that rests on that side: where it went down ("from") and
+## where it is ("to"). Empty without one.
+func thumb() -> Dictionary:
+	if _fingers.has(_stick):
+		return _fingers[_stick]
+	var width := pointer.get_viewport().get_visible_rect().size.x
+	for finger: Dictionary in _fingers.values():
+		if finger.from.x < width * WALK_SIDE:
+			return finger
+	return {}
 
 
 ## Forgets every finger, so that a thumb that was down walks no further.
@@ -48,6 +66,7 @@ func _notification(what: int) -> void:
 
 func _drag(index: int, to: Vector2) -> void:
 	var finger: Dictionary = _fingers[index]
+	finger.to = to
 	var moved: Vector2 = to - finger.from
 	if not finger.moved and moved.length() < DEAD:
 		return
@@ -58,10 +77,14 @@ func _drag(index: int, to: Vector2) -> void:
 			_stick = index
 			# A thumb back in its place stands still, as a stick does.
 			_walk(moved.normalized() if moved.length() >= DEAD else Vector2.ZERO)
-	elif moved.length() >= SWIPE and not finger.get("rolled", false):
-		if Time.get_ticks_msec() - finger.at <= SWIPE_MSEC:
-			finger.rolled = true
-			dash.dash_toward(action.on_floor(moved.normalized()))
+	elif not finger.get("rolled", false):
+		_swipe(finger, moved)
+
+
+func _swipe(finger: Dictionary, moved: Vector2) -> void:
+	if is_flick(moved, Time.get_ticks_msec() - finger.at):
+		finger.rolled = true
+		dash.dash_toward(action.on_floor(moved.normalized()))
 
 
 func _lift(index: int, at: Vector2) -> void:

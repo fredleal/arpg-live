@@ -5,7 +5,7 @@ extends Object
 
 ## Meters from the health bar to the name, at a size of 1.
 const NAME_OVER_BAR := 0.9
-const NAME_PIXEL := 0.012
+const NAME_PIXEL := 0.014
 ## The share of the tint in each color of the body.
 const DYE := 0.8
 const NAME_SIZE := 48

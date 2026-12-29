@@ -82,8 +82,7 @@ func test_reaching_the_exit_of_a_run_wins_it() -> void:
 	assert_float(world.simulation.exit_radius).is_equal(DungeonRun.EXIT_RADIUS)
 
 
-func test_the_next_dungeon_follows_a_win_and_the_same_one_a_loss() -> void:
-	assert_int(DungeonRun.seed_after(7, Outcome.Result.WON)).is_equal(8)
-	assert_int(DungeonRun.seed_after(7, Outcome.Result.LOST)).is_equal(7)
+func test_the_next_dungeon_has_the_next_seed() -> void:
+	assert_int(DungeonRun.seed_after(7)).is_equal(8)
 	var last := DungeonRun.MAX_SEED
-	assert_int(DungeonRun.seed_after(last, Outcome.Result.WON)).is_equal(-last)
+	assert_int(DungeonRun.seed_after(last)).is_equal(-last)

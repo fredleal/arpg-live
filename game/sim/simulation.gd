@@ -37,6 +37,10 @@ var reactions: ReactionTable  # Without it elements do nothing (`ElementRules`).
 var companion: SimActor  # Not one of the actors (`CompanionRules`). Null without one.
 var power_ups := PowerUpState.new()  # Empty without a deck (`PowerUpRules`).
 var rewards := RoomRewards.new()  # Empty in most runs (`RewardRules`).
+var run_events := RunEventState.new()  # Empty in most runs (`RunEventRules`).
+var marks := MarkRun.new()  # Without a table in most runs (`MarkRules`).
+var gold := GoldState.new()  # Without a table in most runs (`GoldRules`).
+var beat_ticks: int  # Ticks of a beat, 0 in most runs. What is automatic starts only on one.
 
 var _actors: Dictionary[int, SimActor] = {}
 var _routes: FloorRoutes
@@ -109,7 +113,9 @@ func step(commands: Array[SimCommand] = []) -> void:
 	GuardRules.settle(self)
 	WaveRules.step(self)
 	RewardRules.step(self)
+	RunEventRules.step(self)
 	Loot.pick_up(self)
+	MarkRules.pick_up(self)
 	Outcome.settle(self)
 	PowerUpRules.after_tick(self)
 
@@ -117,6 +123,11 @@ func step(commands: Array[SimCommand] = []) -> void:
 ## The actors this one can attack: the living others that are not its allies, in the order added.
 func targets_of(attacker_id: int) -> Array[SimActor]:
 	return AttackRules.targets_of(self, actor(attacker_id))
+
+
+## Whether an attack or a warning may start on this tick.
+func is_on_beat() -> bool:
+	return beat_ticks <= 0 or tick_count % beat_ticks == 0
 
 
 ## The nearest point of the walkable area.
@@ -176,9 +187,7 @@ func _act(each: SimActor) -> void:
 	for ability: CommandAbility in each.stats.commands():
 		if ability.goes_on(self, each):
 			return
-	var left := BossRules.is_left(self, each)
-	if left:
-		BossRules.go_home(each)
+	var left := BossRules.goes_home(self, each)
 	if PrepareRules.holds(self, each):
 		PrepareRules.finish(self, each)
 		return

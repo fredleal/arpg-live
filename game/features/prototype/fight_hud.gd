@@ -8,11 +8,14 @@ signal restart_requested
 
 ## Off when something else, over the button, says who won.
 var shows_message := true
+## The key of `texts.csv` on the button then, or "".
+var button_text := ""
 
 var _deaf := DeafTime.new()
 
 @onready var _hero: Label = $HeroHealth
 @onready var _enemy: Label = $EnemyHealth
+@onready var _bar: BossBar = $EnemyHealth/BossBar
 @onready var _end: Button = $End
 @onready var _shade: ColorRect = $Shade
 
@@ -30,6 +33,7 @@ func _process(delta: float) -> void:
 func show_health(hero: Health, enemy: Health = null, enemy_text: String = "ENEMY_HEALTH") -> void:
 	_hero.text = tr("HERO_HEALTH") % [hero.current, hero.maximum]
 	_enemy.visible = enemy != null
+	_bar.show_health(enemy if enemy_text == "BOSS_HEALTH" else null)
 	if enemy:
 		_enemy.text = tr(enemy_text) % [enemy.current, enemy.maximum]
 
@@ -42,7 +46,7 @@ func show_result(result: Outcome.Result) -> void:
 	_end.visible = ended
 	_shade.visible = ended
 	var message := tr("YOU_WON") if result == Outcome.Result.WON else tr("YOU_LOST")
-	_end.text = message + "\n" + tr("TAP_TO_PLAY_AGAIN") if shows_message else ""
+	_end.text = message + "\n" + tr("TAP_TO_PLAY_AGAIN") if shows_message else button_text
 	if appears:
 		_end.grab_focus()
 

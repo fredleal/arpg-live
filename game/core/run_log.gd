@@ -21,6 +21,7 @@ const ALONE: Dictionary[SimEvent.Kind, String] = {
 	SimEvent.Kind.VOLLEY: "shot a fan of arrows",
 	SimEvent.Kind.LEAP: "leapt back shooting",
 	SimEvent.Kind.RAIN: "called a rain of arrows",
+	SimEvent.Kind.RUN_EVENT: "set off an event of the run",
 }
 const MAX_EVENTS := 50
 const MAX_ERRORS := 20

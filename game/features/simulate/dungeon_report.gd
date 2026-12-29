@@ -10,6 +10,7 @@ var _killed_by := {}
 var _stopped_seeds: Array[int] = []
 var _health_left_won: Array[int] = []
 var _by_kind := {}
+var _potions := {"found": 0, "drunk": 0, "left": 0}
 var _skills := SkillTally.new(DungeonRobot.HERO)
 
 
@@ -21,23 +22,33 @@ static func run(
 
 ## The results of `DungeonPlay.play`, one after the other: threads get in each other's way and take
 ## longer than this. Run `n` uses the seed `first_seed + n`. The result of a broken rule also has
-## the `recording`. `walking` takes the `WalkingRobot` for the careful one.
+## the `recording`. `walking` takes the `WalkingRobot` for the careful one, and checks no rules to
+## save time: the careful one checks them on the same dungeons.
 static func play(
 	first_seed: int, runs: int, careful := false, hero_class: HeroClass = null, walking := false
 ) -> Array[Dictionary]:
 	if hero_class == null:
 		hero_class = HeroClasses.named(HeroClasses.WARRIOR)
-	var begin := DungeonPlay.new
-	if careful:
-		begin = DungeonPlay.walking if walking else DungeonPlay.careful
 	var results: Array[Dictionary] = []
 	for index in runs:
-		var dungeon: DungeonPlay = begin.call(first_seed + index, hero_class)
+		var dungeon := start(first_seed + index, hero_class, careful, walking)
 		var result := dungeon.play()
 		if not result["failure"].is_empty():
 			result["failure"]["recording"] = dungeon.recording
 		results.append(result)
 	return results
+
+
+## One run, not yet played, set up for the robot that `play` asks for.
+static func start(
+	seed_value: int, hero_class: HeroClass, careful: bool, walking: bool
+) -> DungeonPlay:
+	var begin := DungeonPlay.new
+	if careful:
+		begin = DungeonPlay.walking if walking else DungeonPlay.careful
+	var run: DungeonPlay = begin.call(seed_value, hero_class)
+	run.checked = not walking
+	return run
 
 
 ## The runs of one of several parts of nearly the same size: x is the first of them, from 0, and y
@@ -66,6 +77,8 @@ func add(seed_value: int, result: Dictionary) -> void:
 	_lengths.append(result["ticks"])
 	_add_kinds(result)
 	_skills.add(result.get("skills", {}))
+	for key: String in result.get("potions", {}):
+		_potions[key] += result["potions"][key]
 	if result["outcome"] == Outcome.Result.WON:
 		_won_lengths.append(result["ticks"])
 		_health_left_won.append(result.get("health_left", 0))
@@ -97,6 +110,7 @@ func summary() -> Dictionary:
 		"average_health_left_won": _average(_health_left_won),
 		"by_kind": _by_kind.duplicate(true),
 		"skills": _skills.summary(),
+		"potions": _potions.duplicate(),
 	}
 
 

@@ -37,7 +37,7 @@ the run never reaches, an empty `expect`, or a folder without scenarios is a fai
 
 To see the moment, paste the same text in "Open situation", in the scene that `situation.scene` names.
 
-## Run: `seed`, `bounds`, `floor`, `exit`, `actors`, `chests`, `commands`, `developer`, `loot_seed`, `reactions`, `power_ups`, `waves`, `win`, `companion`, `rewards`, `close_attackers`, `class`
+## Run: `seed`, `bounds`, `floor`, `exit`, `actors`, `chests`, `commands`, `developer`, `loot_seed`, `reactions`, `power_ups`, `waves`, `win`, `companion`, `rewards`, `close_attackers`, `class`, `run_events`, `marks`, `beat`, `gold`
 
 A recording is this part plus `ticks` (`docs/recordings.md`).
 
@@ -113,6 +113,12 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
   - `volley` (optional): a second attack, written as `attack`, which makes a hunter a boss. It uses the volley when
     it is ready, sees its prey in reach of it, and the prey is out of reach of `attack` or the last prepared attack
     was `attack`. Otherwise it uses `attack`.
+  - `turn` (optional, only with `volley`): `{"ticks", "attack"}`, what the boss does at half of its health. On the
+    hit that first leaves it below half, it gives up what it prepared and for `ticks` ticks (at least 1) neither acts
+    nor loses health. From then on it uses `attack`, written as any other, every other time it is ready and its prey is
+    in reach of it. Going home takes the change back.
+  - `inner_reach` (optional in an attack, meters, 0 without it): a prepared hit misses a target closer than this, so
+    that the warning is a ring with a safe middle.
   - `heal` (optional): makes a hunter a healer. Written as `attack`, plus `healing` (whole number above 0): the health
     it gives its target, up to the maximum. Its `damage` and `arrow_speed` are 0, and `healing` is allowed only here.
     Its friends are the living actors on its side (see `side`), not itself.
@@ -199,7 +205,8 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
   - `haste` (optional, never negative, 0 without it): below half of its maximum health the actor walks this many times
     as fast, and each `cooldown_ticks` is divided by it. Preparations stay as long.
   - `room` (optional, `[x, y, width, height]` in meters): the actor starts inside it and never leaves it. A hunter whose
-    living prey is outside it goes back to where it started, gets its health back and gives up what it prepared.
+    living prey is outside it goes back to where it started and gives up what it prepared. After 300 ticks of that it
+    gets its health back; until then it keeps its wounds. No hit hurts it while the prey is out (ADR 0076).
   - An attack may have `directions` (0, 1, 2, 4 or 8, 0 without it). Above 1, it needs `arrow_speed` and
     `prepare_ticks` above 0, and shoots that many
     arrows, evenly all around, when the preparation ends, also with the target out of reach. The first flies along the
@@ -252,7 +259,9 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
       not go for one it hunts, and they do not count as enemies left for the `outcome`. Friends only by their prey can
       still be ordered to attack each other.
   - `wears` (optional): the items it has at the start, as a list like the `items` of `drops` without `weight`, at
-    most one of each kind. It starts at full health, with what they add.
+    most one of each kind. It starts at full health, with what they add, less `hurt`.
+  - `hurt` (optional, whole number below the maximum health): the health it lacks at the start, as a hero that
+    came down the stairs does (`rest_percent` of `floors.tres` came back).
   - `carries` (optional): the potions it has at the start, one entry each, written as in `wears`. At most `carry`.
   - `picks_up` (optional, `true` or `false`, `false` without it): the actor picks items up (see "Items").
   - `drops` (optional): what it may drop when it dies, as `{"nothing": 4, "items": [...]}`. Each item has `weight`,
@@ -337,6 +346,23 @@ written as that of an actor, and optional `position` (that of the hero without i
 - A `blow` adds the whole shield to the damage of every enemy it hits, and the shield is then gone. A blow that hits
   nobody keeps it.
 
+## Marks
+
+`marks` of the run (optional, issue #419) is `{"max_marks": 3, "damage_per_mark": 12, "pass_damage": 30,
+"pass_radius": 2, "life_health": 6, "life_reach": 1.2}`, none below 0.
+
+- Each hit of the basic attack of actor 1 leaves one mark on a target that lives through it, up to `max_marks`.
+- Each hit of its `spin` first uses up the marks of the enemies it reaches, for `damage_per_mark` each, with a `hit`
+  event. A dashing enemy keeps its marks.
+- Then each enemy that had `max_marks` gives a `burst` event, leaves a drop of life where it stands and hurts the other
+  enemies within `pass_radius` of it by `pass_damage`. That damage bursts nothing.
+- At the end of a tick the hero, while hurt, takes each drop within `life_reach`: `life_health` back, a `heal` event.
+
+## Beat
+
+`beat` of the run (optional, ticks, issue #419): on a tick that is not a multiple of it, no basic attack strikes,
+no attack begins to be prepared and no wave lays a warning. Commands answer as always.
+
 ## Power-ups
 
 `power_ups` of the run (optional) is `{"offer_ticks": [600], "table": [{"name": "kindle", "effect": "kindle"}]}`.
@@ -367,6 +393,24 @@ its last wave. For each cleared room the hero gets `heal_percent` of its most he
 is offered a power-up of the deck. Both wait while a room is shut, while an enemy sees the hero or searches for it,
 and while an offer is open. One room is rewarded a tick. A dead hero gets nothing.
 
+## Events of a run
+
+`run_events` (optional): `{"waiting": [{"name": "bell", "room": [x, y, width, height]}]}`. Each event
+in `waiting` is one of `game/features/events/` and happens when the hero, actor 1, is in its room, once, with a
+`run_event` event.
+In the game the seed draws the events of a run (`events.tres`), and the floor below one gets what it says.
+
+## Gold
+
+`gold` (optional): `{"seed": 1, "held": 0, "forge": 0, "more": 0}`, none below 0. The numbers are those of
+`game/features/gold/gold.tres`.
+
+- An actor that dies, but the hero, can leave a pile where it died; the boss and the elite always do, and so does a
+  chest that opens. The amount follows from `seed` and who drops, not from the run's random source. `more` adds that
+  many percent to each pile (the bell).
+- After the items, a living actor 1 takes every pile within `reach` of it into `held`.
+- `forge` adds `forge_damage` for each level to the damage of every attack of actor 1.
+
 ## Items
 
 - An actor with `drops` that dies draws from the run's random source once, unless all the weights are 0. The chance of
@@ -396,7 +440,8 @@ and while an offer is open. One room is rewarded a tick. A dead hero gets nothin
   and `carry` the most that an actor can carry, both whole numbers above 0. It is never worn.
 - An actor with `picks_up` takes it by walking over it, or with a `take` order, while it carries fewer than `carry`.
   Otherwise it stays on the floor.
-- The hero takes its potions down to the next floor of a run. A new run starts without them.
+- The hero takes its potions down to the next floor of a run, and its wounds, less the part that comes back. A new
+  run starts without them.
 - A `drink` command uses one potion up and gives back `heals` health, up to the maximum, at once. It is not an order:
   the actor goes on with what it does. With no potion, or with full health, it is ignored.
 
@@ -415,14 +460,17 @@ and while an offer is open. One room is rewarded a tick. A dead hero gets nothin
 - `ticks`: how many ticks to run, at 60 per second, from 0 to 216000.
 - `expect` (not empty): each entry has a `tick` from 0 to `ticks` and is checked after that tick ran; tick 0 is the
   start. It has one of:
-  - `actor` and at least one of `position`, `health`, `max_health`, `potions` (the number carried), `shield`, `order` (`"none"`, `"move"`, `"attack"`, `"take"` or
+  - `actor` and at least one of `position`, `health`, `max_health`, `potions` (the number carried), `shield`, `marks` (how many it has), `order` (`"none"`, `"move"`, `"attack"`, `"take"` or
     `"open"`) or `wears` (the names of its items, weapon first, then armor and charm);
   - `companion`: where the companion is, as `[x, y]`;
   - `living`: how many actors have not died, the hero too;
   - `offer`: the cards offered now, as their numbers in the order drawn; `[]` means none;
+  - `gold`: the gold that actor 1 holds;
+  - `piles`: all the piles of gold on the floor, as `{"amount": <gold>, "position": [x, y]}`, in the order they got
+    there;
   - `floor`: all the items on the floor, as `{"item": <name>, "position": [x, y]}`, in the order they got there;
   - `events`: everything that happened in that tick, in order; `[]` means nothing. An event is
-    `{"kind": "blow", "actor"}`, `{"kind": "quick", "actor"}`, `{"kind": "heavy_raise", "actor"}`, `{"kind": "heavy_ready", "actor"}`, `{"kind": "heavy", "actor"}`, `{"kind": "burst", "actor"}`, `{"kind": "spell", "actor"}` (a skill of the mage, or the ground it left, acted), `{"kind": "full", "actor"}` (a skill has filled), `{"kind": "guard", "actor"}`, `{"kind": "parry", "actor"}` (a hit was stopped), `{"kind": "quake", "actor"}`, `{"kind": "snare", "actor"}`, `{"kind": "volley", "actor"}`, `{"kind": "leap", "actor"}`, `{"kind": "rain", "actor"}` (the skills of the archer), `{"kind": "hit", "actor", "target", "damage"}`, `{"kind": "prepare", "actor", "target"}`,
+    `{"kind": "blow", "actor"}`, `{"kind": "run_event", "actor"}` (the hero walked into the room of an event), `{"kind": "quick", "actor"}`, `{"kind": "heavy_raise", "actor"}`, `{"kind": "heavy_ready", "actor"}`, `{"kind": "heavy", "actor"}`, `{"kind": "burst", "actor"}`, `{"kind": "spell", "actor"}` (a skill of the mage, or the ground it left, acted), `{"kind": "full", "actor"}` (a skill has filled), `{"kind": "guard", "actor"}`, `{"kind": "parry", "actor"}` (a hit was stopped), `{"kind": "quake", "actor"}`, `{"kind": "snare", "actor"}`, `{"kind": "volley", "actor"}`, `{"kind": "leap", "actor"}`, `{"kind": "rain", "actor"}` (the skills of the archer), `{"kind": "hit", "actor", "target", "damage"}`, `{"kind": "prepare", "actor", "target"}`,
     `{"kind": "heal", "actor", "target", "healing"}` (what the target really got back, above 0),
     `{"kind": "death", "actor"}`, `{"kind": "swing", "actor", "target"}`,
     `{"kind": "reaction", "actor", "target", "reaction"}` (the effect, such as `"freeze"`), `{"kind": "stun", "actor"}`, `{"kind": "swap", "actor", "target"}` or

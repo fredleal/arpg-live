@@ -12,7 +12,7 @@
 [sub_resource type="Gradient" id="skin_colors"]
 interpolation_mode = 1
 offsets = PackedFloat32Array(0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875)
-colors = PackedColorArray(0.85, 0.14, 0.12, 1, 0.5, 0.07, 0.08, 1, 0.22, 0.14, 0.1, 1, 1, 0.9, 0.3, 1, 0.82, 0.84, 0.86, 1, 0.82, 0.84, 0.86, 1, 0.82, 0.84, 0.86, 1, 0.82, 0.84, 0.86, 1)
+colors = PackedColorArray(0.72, 0.68, 0.57, 1, 0.32, 0.1, 0.1, 1, 0.2, 0.09, 0.09, 1, 0.93, 0.96, 1, 1, 0.82, 0.84, 0.86, 1, 0.82, 0.84, 0.86, 1, 0.82, 0.84, 0.86, 1, 0.82, 0.84, 0.86, 1)
 
 [sub_resource type="GradientTexture1D" id="skin_palette"]
 gradient = SubResource("skin_colors")
@@ -167,17 +167,6 @@ radial_segments = 40
 rings = 0
 cap_bottom = false
 
-[sub_resource type="StandardMaterial3D" id="rim"]
-shading_mode = 0
-albedo_color = Color(0.07, 0.03, 0, 1)
-
-[sub_resource type="TorusMesh" id="rim_mesh"]
-material = SubResource("rim")
-inner_radius = 0.9
-outer_radius = 1.0
-rings = 32
-ring_segments = 4
-
 [node name="Enemy" type="Node3D"]
 script = ExtResource("1_enemy")
 
@@ -211,9 +200,6 @@ script = ExtResource("12_warning")
 [node name="Area" type="MeshInstance3D" parent="PrepareWarning"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
 mesh = SubResource("area_mesh")
-
-[node name="Rim" type="MeshInstance3D" parent="PrepareWarning/Area"]
-mesh = SubResource("rim_mesh")
 
 [node name="Fill" type="MeshInstance3D" parent="PrepareWarning"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0)

@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://features/dungeon/dungeon_game.gd" id="1_test"]
+[ext_resource type="Script" path="res://features/town/town_game.gd" id="1_test"]
 [ext_resource type="Script" path="res://core/world.gd" id="2_world"]
 [ext_resource type="PackedScene" path="res://features/room/floor_view.tscn" id="3_view"]
 [ext_resource type="PackedScene" path="res://features/light/dungeon_light.tscn" id="4_light"]
@@ -31,15 +31,32 @@
 [ext_resource type="PackedScene" path="res://features/skill/skill_bar.tscn" id="34_skills"]
 [ext_resource type="PackedScene" path="res://features/controls/attack_button.tscn" id="36_attack"]
 [ext_resource type="Script" path="res://features/controls/touch_moves.gd" id="37_touch"]
+[ext_resource type="Script" path="res://features/sound/title_music.gd" id="title_music"]
+[ext_resource type="Script" path="res://features/sound/church_music.gd" id="church_music"]
 
 [ext_resource type="PackedScene" path="res://features/hints/hints.tscn" id="32_hints"]
 
 [ext_resource type="PackedScene" path="res://features/save_notice/save_notice.tscn" id="33_notice"]
 
 [ext_resource type="PackedScene" path="res://features/turn/turn_guard.tscn" id="34_turn"]
+[ext_resource type="Script" path="res://features/events/run_event_notice.gd" id="40_event"]
+[ext_resource type="Script" path="res://features/town/town.gd" id="38_town"]
+[ext_resource type="Script" path="res://features/looks/place_name.gd" id="41_place"]
+
+[ext_resource type="PackedScene" path="res://features/gold/gold_view.tscn" id="41_gold"]
+[ext_resource type="Script" path="res://features/screen_layout/screen_layout.gd" id="50_layout"]
+[ext_resource type="Script" path="res://features/screen_layout/hero_health.gd" id="51_health"]
+[ext_resource type="Script" path="res://features/screen_layout/low_health_edge.gd" id="52_edge"]
+[ext_resource type="Script" path="res://features/screen_layout/pickup_line.gd" id="53_pickup"]
+[ext_resource type="Script" path="res://features/screen_layout/touch_stick.gd" id="54_stick"]
 
 [node name="DungeonGame" type="Node3D"]
 script = ExtResource("1_test")
+
+[node name="RunEventNotice" type="Node" parent="." node_paths=PackedStringArray("world", "notice")]
+script = ExtResource("40_event")
+world = NodePath("../World")
+notice = NodePath("../SaveNotice")
 
 [node name="World" type="Node" parent="."]
 script = ExtResource("2_world")
@@ -66,7 +83,7 @@ script = ExtResource("11_bodies")
 [node name="ExitMarker" parent="." node_paths=PackedStringArray("camera", "avoid") instance=ExtResource("12_exit")]
 process_mode = 3
 camera = NodePath("../IsoCamera")
-avoid = [NodePath("../Hud/Shake"), NodePath("../Minimap/Box"), NodePath("../Dash/Layer/Button"), NodePath("../PotionButton/Drink"), NodePath("../Attack/Button"), NodePath("../Skills/Skill1"), NodePath("../Skills/Skill2"), NodePath("../Skills/Skill3"), NodePath("../Skills/Skill4")]
+avoid = [NodePath("../Hud/Shake"), NodePath("../Minimap/Box"), NodePath("../Dash/Layer/Button"), NodePath("../PotionButton/Drink"), NodePath("../Attack/Button"), NodePath("../Skills/Skill1"), NodePath("../Skills/Skill2"), NodePath("../Skills/Skill3"), NodePath("../Skills/Skill4"), NodePath("../ScreenLayout/Health")]
 
 [node name="HeroOrders" type="Node" parent="."]
 script = ExtResource("8_orders")
@@ -96,6 +113,8 @@ min_view = Vector2(18, 13)
 [node name="LootView" parent="." instance=ExtResource("20_loot")]
 
 [node name="ChestView" parent="." instance=ExtResource("24_chests")]
+
+[node name="GoldView" parent="." instance=ExtResource("41_gold")]
 
 [node name="PotionButton" parent="." node_paths=PackedStringArray("orders") instance=ExtResource("26_potion")]
 orders = NodePath("../HeroOrders")
@@ -163,6 +182,18 @@ theme_override_font_sizes/font_size = 28
 alignment = 2
 script = ExtResource("25_shake")
 
+[node name="Place" type="Label" parent="Hud"]
+anchor_top = 0.25
+anchor_right = 1.0
+anchor_bottom = 0.25
+offset_bottom = 72.0
+mouse_filter = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 52
+horizontal_alignment = 1
+script = ExtResource("41_place")
+
 [node name="Summary" parent="Hud" instance=ExtResource("25_summary")]
 
 [node name="FightSounds" parent="." instance=ExtResource("23_sounds")]
@@ -177,10 +208,11 @@ hero = NodePath("../Hero")
 orders = NodePath("../HeroOrders")
 action = NodePath("../ActionMove")
 
-[node name="Attack" parent="." node_paths=PackedStringArray("orders", "action", "heavy") instance=ExtResource("36_attack")]
+[node name="Attack" parent="." node_paths=PackedStringArray("orders", "action", "heavy", "dash") instance=ExtResource("36_attack")]
 orders = NodePath("../HeroOrders")
 action = NodePath("../ActionMove")
 heavy = NodePath("../Heavy")
+dash = NodePath("../Dash")
 
 [node name="TouchMoves" type="Node" parent="." node_paths=PackedStringArray("pointer", "action", "dash")]
 script = ExtResource("37_touch")
@@ -194,18 +226,80 @@ effects = NodePath("../CombatEffects")
 hero = NodePath("../Hero")
 action = NodePath("../ActionMove")
 
-[node name="Hints" parent="." node_paths=PackedStringArray("orders", "camera", "avoid") instance=ExtResource("32_hints")]
+[node name="Hints" parent="." node_paths=PackedStringArray("orders", "camera", "avoid", "minimap", "skills") instance=ExtResource("32_hints")]
+skills = NodePath("../Skills")
+minimap = NodePath("../Minimap")
 orders = NodePath("../HeroOrders")
 camera = NodePath("../IsoCamera")
-avoid = [NodePath("../Menu/Pause"), NodePath("../FightSounds/Buttons/Sound"), NodePath("../Hud/Shake"), NodePath("../Hud/HeroHealth"), NodePath("../Hud/EnemyHealth"), NodePath("../Hud/Seed"), NodePath("../Hud/Floor"), NodePath("../LootView/Hud/Panel"), NodePath("../Minimap/Box"), NodePath("../Dash/Layer/Button"), NodePath("../Attack/Button"), NodePath("../Skills/Skill1"), NodePath("../Skills/Skill2"), NodePath("../Skills/Skill3"), NodePath("../Skills/Skill4"), NodePath("../PotionButton/Drink"), NodePath("../ExitMarker/Layer/Sign"), NodePath("../TurnGuard/Tip")]
+avoid = [NodePath("../Menu/Pause"), NodePath("../FightSounds/Buttons/Sound"), NodePath("../Hud/Shake"), NodePath("../Hud/HeroHealth"), NodePath("../Hud/EnemyHealth"), NodePath("../Hud/Seed"), NodePath("../Hud/Floor"), NodePath("../LootView/Hud/Panel"), NodePath("../Minimap/Box"), NodePath("../Dash/Layer/Button"), NodePath("../Attack/Button"), NodePath("../Skills/Skill1"), NodePath("../Skills/Skill2"), NodePath("../Skills/Skill3"), NodePath("../Skills/Skill4"), NodePath("../ScreenLayout/Health"), NodePath("../ScreenLayout/PickupLine/Line"), NodePath("../PotionButton/Drink"), NodePath("../ExitMarker/Layer/Sign"), NodePath("../GoldView/Hud/Held")]
 
 [node name="TurnGuard" parent="." node_paths=PackedStringArray("world", "orders", "pointer") instance=ExtResource("34_turn")]
 world = NodePath("../World")
 orders = NodePath("../HeroOrders")
 pointer = NodePath("../PointerMove")
 
+[node name="Town" type="Node3D" parent="." node_paths=PackedStringArray("orders", "camera", "torches", "looks", "fight_only")]
+script = ExtResource("38_town")
+orders = NodePath("../HeroOrders")
+camera = NodePath("../IsoCamera")
+torches = NodePath("../Torches")
+looks = NodePath("../Looks")
+fight_only = [NodePath("../Minimap"), NodePath("../PotionButton"), NodePath("../Attack"), NodePath("../Hud/HeroHealth"), NodePath("../Hud/EnemyHealth"), NodePath("../Hud/Seed"), NodePath("../Hud/Floor"), NodePath("../Hud/Shake"), NodePath("../Hud/Place"), NodePath("../GoldView"), NodePath("../GoldView/Hud")]
+
 [node name="Menu" parent="." instance=ExtResource("26_menu")]
 
 [node name="SaveNotice" parent="." instance=ExtResource("33_notice")]
 
+[node name="ScreenLayout" type="CanvasLayer" parent="."]
+process_mode = 3
+script = ExtResource("50_layout")
+
+[node name="Edge" type="Control" parent="ScreenLayout"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("52_edge")
+
+[node name="Stick" type="Control" parent="ScreenLayout"]
+visible = false
+mouse_filter = 2
+script = ExtResource("54_stick")
+
+[node name="Health" type="Control" parent="ScreenLayout"]
+mouse_filter = 2
+script = ExtResource("51_health")
+
+[node name="PickupLine" type="Node" parent="ScreenLayout" node_paths=PackedStringArray("world", "orders")]
+script = ExtResource("53_pickup")
+world = NodePath("../../World")
+orders = NodePath("../../HeroOrders")
+
+[node name="Line" type="Label" parent="ScreenLayout/PickupLine"]
+visible = false
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -112.0
+offset_bottom = -86.0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.92, 0.87, 0.74, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1
+
 [editable path="PotionButton"]
+
+[node name="TitleMusic" type="Node" parent="." node_paths=PackedStringArray("menu", "town", "sounds")]
+script = ExtResource("title_music")
+menu = NodePath("../Menu")
+town = NodePath("../Town")
+sounds = NodePath("../FightSounds")
+
+[node name="ChurchMusic" type="Node" parent="." node_paths=PackedStringArray("world", "sounds", "title")]
+script = ExtResource("church_music")
+world = NodePath("../World")
+sounds = NodePath("../FightSounds")
+title = NodePath("../TitleMusic")

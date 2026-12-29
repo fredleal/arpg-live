@@ -43,27 +43,21 @@ Non-goals: live streaming, a commercial release, a custom engine on the critical
 | 0010 | Test framework = **gdUnit4** (`godot-gdunit-labs/gdUnit4`) with its official CI action. GUT has wider adoption but no Godot 4.8 support. |
 | 0011 | Web deploy = GitHub Pages with the **PWA cross-origin isolation** workaround; build and deploy are separate jobs so the host stays swappable. |
 
-## 4. Current state (Dec 28, 2026)
+## 4. Current state (Dec 29, 2026)
 
-- M0 is done except the Discord notifications, which wait for Fred at the computer. M1 is released. Its subscription
-  decision is still open (ADR 0006).
-- M2 is in `develop` since the first night. The second package adds most of M3: the boss guards a shut exit, torches,
-  dash, a blow all around, potions, chests, items with bonuses, two more enemies (healer and charger), characters,
-  music, a title, a pause, options, the summary of a run and progress that goes on.
-- A run has three floors that get harder, with the boss on the third (#219). A loss goes back to the first
-  floor. A run that was left goes on from the title screen (#223).
-- The prototype `?scene=companion` has a floor of rooms, two weapons, three companions and elements that react. Nothing
-  of it is in the published game.
-- The base game comes first: three classes, a town and a church (`docs/base-version.md`). All three classes can be
-  played, each with four skills of its own and a rare weapon that changes one of them (#375). Each floor has an elite
-  (#391). With that the part to play is complete. The town, gold, events, the dark look and the music (#356 to #364)
-  wait until Fred has played and says so.
-- **Balance:** the careful robot wins 48% of the dungeons as the warrior, 56% as the mage and 75% as the archer. The goal is
-  40% to 60%. The archer waits for what people say: Fred shows the version of staging to testers since Dec 28.
+- **The game:** three classes, a town with a blacksmith and a healer, a church of three floors, an elite on each floor and
+  a boss. `docs/base-version.md` says what the first release contains.
+- **The direction** is "The debt" in `docs/game-design.md`, which also says what is in the game and what is only in a
+  test room. The combat with marks lives in `?scene=marks`. The companion is for after 1.0 (`docs/companion.md`).
+- **What happens now:** until Jan 3, 2027, people play and agents build nothing. Then two batches of work, and 1.0 between
+  Jan 23 and 30. Each step waits for what the people did (`docs/game-design.md`, "The order of work").
+- **No visual work on the old look.** The new style is approved as a picture, not yet in the game.
 - Agents take issues from a queue (`scripts/queue.sh`) and open pull requests into `night`. CI merges what passes there;
-  only Fred merges `night` into `develop` (ADR 0026). At most 14 may be open until 2027-01-03, then 3 again.
+  only Fred merges into `develop` (ADR 0026). At most 14 may be open until 2027-01-03, then 3 again.
+- At most one version a day goes to Fred, with one question about how it was to play.
 - The game is 3D with an isometric camera. Rules live in `game/sim/`, away from the engine (ADR 0015).
-- Previews for each PR, staging from `develop`, production from `main` (ADRs 0012 and 0013).
+- Previews for each PR, staging from `develop`, production from `main` (ADRs 0012 and 0013). `main` is still old.
+- Still open: Discord notifications (M0) and the subscription decision (ADR 0006).
 - §5 is the finished setup list, kept as history. Work now comes from the issues and `docs/roadmap.md`.
 
 ## 5. Your task list (do these in order)
@@ -121,6 +115,18 @@ Follow `docs/setup.md` Phase 7. Record the Claude usage consumed by the run in t
 ## 6. Log
 
 Append dated entries here (newest first): what was done, versions installed, problems found.
+
+- 2026-12-29 — **Eighth package: `night` into `develop`, the fourth version of the base game**, with town, gold, music, the clean screens and
+  a boss that keeps its wounds. Three things were decided with it (`docs/game-design.md`): people play before more is
+  built, the dice of death become "The church collects" (#410 and #453 wait, #452 is closed), and the companion has a page
+  of its own.
+
+  **Problems found.** (1) Staging showed the developer button to everybody. It now needs `?dev=1` or a test scene. (2) Some work
+  went into a look that will be replaced: check each task against the decisions already taken. (3) A saved run can fail to
+  be written, and the game says nothing. That is the second task of the next batch. (4) The start of the game went from
+  1.3 s to 4.3 s in three days, a little with each pull request. That is the third task.
+
+  **Security.** Alerts for vulnerable dependencies, the search for secrets and its block on push are on since today.
 
 - 2026-12-28 (afternoon) — **Seventh package: `night` into `develop`, harder floors and elites.** Pull requests #395 and
   #398 to #406. What a player sees: one elite on each floor (#405), a rare weapon for each class (#401), floors that hurt

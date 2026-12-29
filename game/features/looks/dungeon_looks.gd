@@ -1,16 +1,13 @@
 class_name DungeonLooks
-## The looks there are, and which one the dungeon of a seed has.
+## The places of the church, from the floor at the top to the one at the bottom.
 
 const ALL: Array[DungeonLook] = [
-	preload("res://features/looks/slate.tres"),
-	preload("res://features/looks/sandstone.tres"),
-	preload("res://features/looks/moss.tres"),
-	preload("res://features/looks/ember.tres"),
+	preload("res://features/looks/nave.tres"),
+	preload("res://features/looks/crypt.tres"),
+	preload("res://features/looks/catacomb.tres"),
 ]
-## Keeps these draws apart from those that shape the dungeon of the same seed.
-const SALT := 7_919
 
 
-## It has its own generator, so the simulation draws the same numbers with or without it.
-static func of(seed_value: int) -> DungeonLook:
-	return ALL[Rng.new(seed_value + SALT).range_int(0, ALL.size() - 1)]
+## The place of `floor_number`, from 1. A run that goes further down stays in the last one.
+static func of(floor_number: int) -> DungeonLook:
+	return ALL[clampi(floor_number, 1, ALL.size()) - 1]

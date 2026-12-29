@@ -57,6 +57,8 @@ static func _alive(simulation: Simulation, arena: Arena) -> Array[SimActor]:
 
 ## Puts a warning down for each enemy that is queued, as far as the limit allows.
 static func _warn(simulation: Simulation, arena: Arena, hero: SimActor) -> void:
+	if not simulation.is_on_beat():
+		return
 	var taken := _alive(simulation, arena).size() + arena.warnings.size()
 	while not arena.queue.is_empty() and taken < arena.plan.max_alive:
 		var at: Variant = _place(simulation, arena, hero)
@@ -87,7 +89,8 @@ static func _place(simulation: Simulation, arena: Arena, hero: SimActor) -> Vari
 static func _land(simulation: Simulation, arena: Arena, hero: SimActor) -> void:
 	var waiting: Array[Dictionary] = []
 	for warning: Dictionary in arena.warnings:
-		if warning["due"] > simulation.tick_count:
+		# One that is due off the beat waits for it: it may have to be laid again.
+		if warning["due"] > simulation.tick_count or not simulation.is_on_beat():
 			waiting.append(warning)
 		elif not _arrive(simulation, arena, hero, warning):
 			var at: Variant = _place(simulation, arena, hero)

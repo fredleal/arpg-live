@@ -87,6 +87,9 @@ func test_the_marker_shows_that_the_exit_is_shut() -> void:
 	assert_bool(marker.get_node("Bars").visible).is_false()
 	assert_str(marker.get_node("Layer/Sign").text).is_equal("EXIT")
 
+	marker.show_shut(false, 24)
+	assert_str(marker.get_node("Layer/Sign").text).contains("24")
+
 
 func test_the_exit_that_opens_is_heard_once_instead_of_the_death() -> void:
 	var world: World = auto_free(World.new())

@@ -1,17 +1,10 @@
 extends GdUnitTestSuite
-## Turning the screen during a run: the fight waits, the hero stands, and the first run is told
-## once that the game can be played wide.
+## Turning the screen during a run: the fight waits and the hero stands. The menu of an upright
+## screen says that the game can be played wide.
 
 const SCENE := "res://tests/scenes/turn.tscn"
 const UPRIGHT := Vector2(720, 1560)
 const WIDE := Vector2(1560, 720)
-
-var _path: String
-
-
-func before_test() -> void:
-	_path = create_temp_dir("turn").path_join("player.json")
-	DirAccess.remove_absolute(_path)
 
 
 func after_test() -> void:
@@ -75,77 +68,22 @@ func test_a_finger_down_at_the_turn_does_not_leave_the_hero_walking() -> void:
 	assert_int(orders.hero().order).is_equal(SimActor.Order.NONE)
 
 
-func test_the_first_upright_run_says_once_that_it_can_be_wide() -> void:
+func test_only_an_upright_touch_screen_is_told_that_it_can_be_wide() -> void:
 	var scene := await _open()
 	var guard: TurnGuard = scene.find_child("TurnGuard")
-	guard.see(UPRIGHT)
-	await scene.simulate_frames(2)
-	assert_bool(guard.tip_is_shown()).is_true()
+	var rows: MenuRows = auto_free(MenuRows.new())
+	add_child(rows)
 
-	guard.close_tip()
-	await scene.simulate_frames(2)
-	assert_bool(guard.tip_is_shown()).is_false()
-	assert_bool(PlayerSave.load_file(_path).options.get(TurnGuard.OPTION, false)).is_true()
-
-
-func test_a_pause_does_not_take_the_tip_away() -> void:
-	var scene := await _open()
-	var guard: TurnGuard = scene.find_child("TurnGuard")
-	guard.see(UPRIGHT)
-	await scene.simulate_frames(2)
-
-	get_tree().paused = true
-	await scene.simulate_frames(2)
-	assert_bool(guard.tip_is_shown()).is_false()
-	get_tree().paused = false
-	await scene.simulate_frames(2)
-
-	assert_bool(guard.tip_is_shown()).is_true()
-
-
-func test_a_later_visit_is_not_told_again() -> void:
-	PlayerSave.keep_option(TurnGuard.OPTION, true, _path)
-	var scene := await _open()
-	var guard: TurnGuard = scene.find_child("TurnGuard")
-
-	guard.see(UPRIGHT)
-	await scene.simulate_frames(2)
-
-	assert_bool(guard.tip_is_shown()).is_false()
-
-
-func test_the_tip_leaves_the_hero_in_the_middle_free() -> void:
-	var scene := await _open()
-	var guard: TurnGuard = scene.find_child("TurnGuard")
-	var tip: Control = guard.get_node("Tip")
-	# As wide as on a phone, so that the text wraps as it does there.
-	tip.anchor_right = 0.0
-	tip.offset_right = 720 - 24
-	# A small phone with the bars of its browser, and a phone in full screen.
-	for height: float in [1226.0, 1560.0]:
-		guard.see(Vector2(720, height))
-		await scene.simulate_frames(3)
-
-		var area := tip.get_global_rect()
-		var free := area.end.y < height / 2 - 60 or area.position.y > height / 2 + 40
-		assert_bool(free).override_failure_message("%s of %d" % [area, height]).is_true()
-		assert_float(area.end.y).is_less(height - 300)
-		# Where there is room it stays low, within reach of a thumb.
-		if height > 1500:
-			assert_float(area.end.y).is_equal_approx(height - 328, 1.0)
-
-
-func test_a_wide_run_and_a_screen_without_touch_say_nothing() -> void:
-	var scene := await _open()
-	var guard: TurnGuard = scene.find_child("TurnGuard")
 	guard.see(WIDE)
-	await scene.simulate_frames(2)
-	assert_bool(guard.tip_is_shown()).is_false()
-
+	guard.add_tip(rows)
 	guard.touch = false
 	guard.see(UPRIGHT)
-	await scene.simulate_frames(2)
-	assert_bool(guard.tip_is_shown()).is_false()
+	guard.add_tip(rows)
+	assert_int(rows.get_child_count()).is_equal(0)
+
+	guard.touch = true
+	guard.add_tip(rows)
+	assert_str((rows.get_child(0) as Label).text).is_equal("TURN_TIP")
 
 
 func _physics_frames(count: int) -> void:
@@ -164,7 +102,6 @@ func _press(at: Vector2) -> InputEventMouseButton:
 func _open() -> GdUnitSceneRunner:
 	var scene := scene_runner(SCENE)
 	var guard: TurnGuard = scene.find_child("TurnGuard")
-	guard.path = _path
 	guard.touch = true
 	await scene.simulate_frames(2)
 	return scene

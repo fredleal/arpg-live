@@ -10,6 +10,10 @@ const POTION: Item = preload("res://features/potion/healing_potion.tres")
 ## Where the enemy stands, or zero for none.
 @export var enemy_at := Vector2.ZERO
 @export var damage := 0
+## The skill of `Hint.OPENED`.
+@export var skill := ""
+## Where the exit is, or zero for none.
+@export var exit_at := Vector2.ZERO
 
 @onready var _world: World = $World
 @onready var _room: Room = $Room
@@ -27,6 +31,13 @@ func _ready() -> void:
 	Potions.take(hero, POTION)
 	if enemy_at != Vector2.ZERO:
 		_add_enemy(hero_id)
+		if hint == HintRules.Hint.SKILL:
+			_add_enemy(hero_id, Vector2(1.5, 0))
+			_add_enemy(hero_id, Vector2(-1.5, 1.5))
+	if exit_at != Vector2.ZERO:
+		_world.simulation.exit_point = exit_at
+		_world.simulation.exit_radius = 1.0
+		($ExitMarker as ExitMarker).show_run(_world.simulation)
 	_orders.world = _world
 	_orders.actor_id = hero_id
 	_world.paused = true
@@ -34,7 +45,9 @@ func _ready() -> void:
 	# A test brings a path of its own before the scene starts to draw.
 	if _hints.path.is_empty():
 		_hints.path = "user://hint_test.json"
-		HintMemory.keep(HintRules.ALL & ~HintRules.bit(hint), _hints.path)
+		_learn_the_others(hero)
+	if hint == HintRules.Hint.DASH:
+		_wait_for_a_warning(hero)
 
 
 func _process(_delta: float) -> void:
@@ -46,7 +59,26 @@ func _unhandled_input(event: InputEvent) -> void:
 		_world.paused = false
 
 
-func _add_enemy(hero_id: int) -> void:
-	var enemy_id := _world.simulation.add_actor(ENEMY_STATS, enemy_at)
+func _learn_the_others(hero: SimActor) -> void:
+	var ids: Array[String] = []
+	for each: HintRules.Hint in HintRules.Hint.values():
+		ids.append(HintRules.id(each))
+	for each: CommandAbility in hero.stats.skills:
+		ids.append(HintRules.id(HintRules.Hint.OPENED, each.command_name()))
+	var wanted := HintRules.id(hint, skill)
+	for id: String in ids:
+		HintMemory.keep(id, 0 if id == wanted else HintMemory.LEARNED, _hints.path)
+
+
+## The hint about rolling needs an attack on its way.
+func _wait_for_a_warning(hero: SimActor) -> void:
+	for tick in 300:
+		if WarningRules.is_warned(_world.simulation, hero, hero.position):
+			return
+		_world.step()
+
+
+func _add_enemy(hero_id: int, at := enemy_at) -> void:
+	var enemy_id := _world.simulation.add_actor(ENEMY_STATS, at)
 	_world.simulation.hunt(enemy_id, hero_id)
 	Enemy.add_to(self, _world, enemy_id)

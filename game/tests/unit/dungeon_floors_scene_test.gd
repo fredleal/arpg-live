@@ -38,15 +38,17 @@ func test_saved_potions_are_there_on_the_next_floor_but_not_in_a_new_run() -> vo
 	assert_str(_floor_text(scene)).is_equal(tr("FLOOR") % [2, 3])
 	assert_int(world.simulation.actor(1).potions).is_equal(2)
 	var button: Button = scene.scene().get_node("PotionButton/Drink")
-	assert_str(button.text).starts_with(tr("POTION_BUTTON") % 2)
+	assert_str(button.text).ends_with("\n2")
 
 	world.send(SimCommand.kill(1))
 	world.step()
 	(scene.scene().get_node("Hud") as FightHud).restart_requested.emit()
 	await scene.simulate_frames(2)
+	(scene.scene().get_node("Town") as Town).entered.emit()
+	await scene.simulate_frames(2)
 
 	assert_int(world.simulation.actor(1).potions).is_equal(0)
-	assert_str(button.text).starts_with(tr("POTION_BUTTON") % 0)
+	assert_str(button.text).ends_with("\n0")
 
 
 func test_the_run_is_won_on_the_last_floor() -> void:
@@ -98,9 +100,11 @@ func test_dying_on_a_lower_floor_ends_the_run() -> void:
 	await scene.simulate_frames(2)
 	(scene.scene().get_node("Hud") as FightHud).restart_requested.emit()
 	await scene.simulate_frames(2)
+	(scene.scene().get_node("Town") as Town).entered.emit()
+	await scene.simulate_frames(2)
 
 	assert_str(_floor_text(scene)).is_equal(tr("FLOOR") % [1, 3])
-	assert_int(world.simulation.seed_value).is_equal(5)
+	assert_int(world.simulation.seed_value).is_equal(6)
 
 
 func test_the_floor_label_does_not_cover_the_health_of_the_boss() -> void:

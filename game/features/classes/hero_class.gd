@@ -8,8 +8,6 @@ extends Resource
 ## What it starts with, before its weapon.
 @export var stats: ActorStats
 @export var weapon: Weapon
-## The commands of its skills, in the order of the bar.
-@export var skills: Array[String]
 ## One sentence about it in each language of the game, by the language code.
 @export var about: Dictionary[String, String]
 ## From 1, the easiest, to 3.
@@ -18,6 +16,8 @@ extends Resource
 @export var look: HeroLook
 ## A class that is not ready is false here, so that the choice does not show it.
 @export var playable := true
+## The seed of the first dungeon of this class: a kind one (`DungeonProgress`).
+@export var first_seed := 1
 
 
 func id() -> String:

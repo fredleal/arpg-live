@@ -8,6 +8,8 @@ signal chosen(left: KeptRun)
 
 ## Where the run of the warrior is kept, set before the keeper enters the tree (`ClassSave`).
 var path := ""
+## The save of the warrior, which gets the gold of a run that is thrown away.
+var _save_path := ""
 
 var _world: World
 ## The run that `begin` or `go_on` got. No other one is kept, such as an opened situation.
@@ -29,6 +31,7 @@ var _next := ""
 func _init(world: World, save_path: String) -> void:
 	name = "RunKeeper"
 	process_mode = PROCESS_MODE_ALWAYS
+	_save_path = save_path
 	path = save_path.get_base_dir().path_join("kept_run.json")
 	_world = world
 	_world.ticked.connect(_on_tick)
@@ -152,6 +155,8 @@ func _open(id: String) -> void:
 
 
 func _replace() -> void:
+	var kept := KeptStore.read(_file(_next))
+	KeptRun.pay_gold(kept, ClassSave.path(_save_path, _next))
 	drop(_next)
 
 

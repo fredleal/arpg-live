@@ -10,8 +10,13 @@ const OPTION := "played_a_run"
 static func lock_first_run(path: String, hero: SimActor) -> void:
 	if path.is_empty() or hero.stats.skills.is_empty():
 		return
-	if PlayerSave.load_file(path).options.get(OPTION) != true:
+	if is_first_run(path):
 		hero.open_skills = hero.stats.skills_at_first
+
+
+## Whether no run has ended yet, so that skills begin locked. Without a path none do.
+static func is_first_run(path: String) -> bool:
+	return not path.is_empty() and PlayerSave.load_file(path).options.get(OPTION) != true
 
 
 ## A run was won or lost.

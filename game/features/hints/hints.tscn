@@ -5,7 +5,7 @@
 [sub_resource type="StyleBoxFlat" id="shade"]
 content_margin_left = 16.0
 content_margin_top = 12.0
-content_margin_right = 16.0
+content_margin_right = 140.0
 content_margin_bottom = 12.0
 bg_color = Color(0, 0, 0, 0.7)
 corner_radius_top_left = 12
@@ -21,7 +21,18 @@ script = ExtResource("1_hints")
 visible = false
 mouse_filter = 2
 theme_override_colors/font_color = Color(1, 0.92, 0.6, 1)
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 26
 theme_override_styles/normal = SubResource("shade")
-horizontal_alignment = 1
 autowrap_mode = 3
+
+[node name="Close" type="Button" parent="Text"]
+custom_minimum_size = Vector2(124, 88)
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -132.0
+offset_top = 4.0
+offset_right = -8.0
+offset_bottom = 92.0
+focus_mode = 0
+theme_override_font_sizes/font_size = 24
+auto_translate_mode = 2

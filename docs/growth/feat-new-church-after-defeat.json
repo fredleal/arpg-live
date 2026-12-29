@@ -1,0 +1,6 @@
+{
+  "reason": "The warrior's first dungeon is now seed 31 (issue #423), a kind one, and no longer seed 1. The game draws that dungeon behind its title, and its first view has more on screen. Nothing new is drawn by the code.",
+  "metrics": [
+    "drawing.main.draw_calls"
+  ]
+}

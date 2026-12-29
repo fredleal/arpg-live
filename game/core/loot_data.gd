@@ -40,11 +40,23 @@ static func _check_weights(table: DropTable, where: String, check: DataCheck) ->
 		check.fail(where, "the weights must add up to at most %d" % MAX_WEIGHTS)
 
 
-## What the actor wears and carries at the start, and the locks and charge of its skills.
+## What the actor wears and carries at the start, the health it lacks, and the locks and charge of
+## its skills.
 static func read_start(actor: SimActor, data: Dictionary, where: String, check: DataCheck) -> void:
 	for item: Item in LootData.read_brought(data, where, check):
 		Loot.give(actor, item)
+	if data.has("hurt"):
+		_read_hurt(actor, data, where, check)
 	AbilityData.read_state(actor, data, where, check)
+
+
+## After what it wears, which may raise the maximum.
+static func _read_hurt(actor: SimActor, data: Dictionary, where: String, check: DataCheck) -> void:
+	var hurt := check.integer(data, "hurt", where)
+	if hurt < 0 or hurt >= actor.health.maximum:
+		check.fail(where, "'hurt' must be from 0 to below the maximum health")
+	else:
+		actor.health.apply_damage(hurt)
 
 
 ## What an actor has at the start: what it `wears` and the potions it `carries`.
