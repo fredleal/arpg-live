@@ -11,6 +11,7 @@ const OPTIONAL_KEYS: Array[String] = [
 	"picks_up",
 	"drops",
 	"volley",
+	"turn",
 	"heal",
 	"haste",
 	"room",
@@ -29,6 +30,7 @@ const OPTIONAL_KEYS: Array[String] = [
 const ATTACK_OPTIONAL: Array[String] = (
 	[
 		"prepare_ticks",
+		"inner_reach",
 		"recover_ticks",
 		"locks_aim",
 		"arrow_speed",
@@ -61,8 +63,8 @@ static func read_stats(data: Dictionary, where: String, check: DataCheck) -> Act
 	stats.body_radius = check.number(data, "body_radius", where)
 	stats.keep_distance = check.number(data, "keep_distance", where)
 	stats.attack = read_attack(data.get("attack", {}), where, "attack", check)
-	if data.has("volley"):
-		stats.volley = read_attack(data["volley"], where, "volley", check)
+	if data.has("volley") or data.has("turn"):
+		ChangeData.read_into(stats, data, where, check)
 	if data.has("heal"):
 		stats.heal = read_attack(data["heal"], where, "heal", check)
 	stats.haste = check.number(data, "haste", where)
@@ -134,6 +136,7 @@ static func write(stats: ActorStats, position: Vector2, prey: int) -> Dictionary
 		data["keep_distance"] = stats.keep_distance
 	if stats.volley != null:
 		data["volley"] = attack_data(stats.volley)
+		ChangeData.write_into(stats, data)
 	if stats.heal != null:
 		data["heal"] = attack_data(stats.heal)
 	if stats.haste > 0.0:
