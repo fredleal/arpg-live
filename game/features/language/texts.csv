@@ -127,6 +127,22 @@ HINT_DRINK_PAD,"Hurt? Press LB to drink a potion","Ferido? Aperte LB para beber 
 HINT_QUICK_TOUCH,Tap STAB or PUSH for a quick extra hit,Toque em FURAR ou AFASTA para um golpe rápido a mais
 HINT_QUICK_KEYS,Press F for a quick extra hit,Aperte F para um golpe rápido a mais
 HINT_QUICK_PAD,Press RT for a quick extra hit,Aperte RT para um golpe rápido a mais
+HINT_SKILL_TOUCH,"Surrounded? Tap skill %s.","Cercado? Toque na habilidade %s."
+HINT_SKILL_KEYS,"Surrounded? Press %s to use a skill.","Cercado? Aperte %s para usar uma habilidade."
+HINT_SKILL_PAD,"Surrounded? Press %s to use a skill.","Cercado? Aperte %s para usar uma habilidade."
+HINT_EXIT_TOUCH,Walk to the EXIT sign to go down,Ande até a placa EXIT para descer
+HINT_EXIT_KEYS,Walk or click to the EXIT sign to go down,Ande ou clique até a placa EXIT para descer
+HINT_EXIT_PAD,Follow the EXIT sign with the left stick,Siga a placa EXIT com o analógico esquerdo
+HINT_OPENED_TOUCH,"New: %s. Tap skill %s.","Novo: %s. Toque na habilidade %s."
+HINT_OPENED_KEYS,"New: %s. Press %s.","Novo: %s. Aperte %s."
+HINT_OPENED_PAD,"New: %s. Press %s.","Novo: %s. Aperte %s."
+HINT_DOES_parry,"a guard that stops a hit and stuns","uma defesa que barra um golpe e atordoa"
+HINT_DOES_earthquake,"an earthquake that throws the weak and stuns the rest","um terremoto que arremessa os fracos e atordoa o resto"
+HINT_DOES_vault,"a leap back, out of danger","um salto para trás, fora do perigo"
+HINT_DOES_rain,"a rain of arrows on a group","uma chuva de flechas sobre um grupo"
+HINT_DOES_blink,"a jump away that leaves ice behind","um salto para longe que deixa gelo para trás"
+HINT_DOES_meteor,"a meteor that falls on a group","um meteoro que cai sobre um grupo"
+HINT_RIGHT_CLICK,the right mouse button,o botão direito do mouse
 SHOW_HINTS,Show the hints again,Mostrar as dicas de novo
 HINTS_AGAIN,The hints will show again,As dicas vão voltar
 SAVE_SET_ASIDE,"The save could not be read. It was kept aside and a new one was started.","Não foi possível ler o progresso salvo. Ele foi guardado à parte e um novo foi iniciado."
@@ -173,8 +189,7 @@ REACTION_EXPLODE,Boom,Explosão
 REACTION_BURN,Burn,Queimou
 THRUST,STAB,FURAR
 PUSH,PUSH,AFASTA
-TURN_TIP,"You can also play wide: just turn your phone. Screen not turning? Unlock its rotation: on an iPhone open Control Center and tap the lock with the arrow; on Android swipe down from the top and turn on Auto-rotate.","Você também pode jogar com o celular deitado: é só virar. A tela não vira? Destrave a rotação: no iPhone, abra a Central de Controle e toque no cadeado com a seta; no Android, deslize do topo para baixo e ative o Giro automático."
-TURN_CLOSE,Got it,Entendi
+TURN_TIP,Turn your phone to play wide.,Vire o celular para jogar deitado.
 ABOUT,About,Sobre
 VERSION,Version %s (%s),Versão %s (%s)
 REPOSITORY,Source code,Código-fonte

@@ -27,10 +27,12 @@ func _init() -> void:
 	name = "Talk"
 	visible = false
 	_button.name = "Button"
+	_button.add_to_group(HintTaken.GROUP)
 	_button.title = "TALK"
 	_button.pressed.connect(talk)
 	add_child(_button)
 	_said.name = "Said"
+	_said.add_to_group(HintTaken.GROUP)
 	_said.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_said.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_said.mouse_filter = Control.MOUSE_FILTER_IGNORE

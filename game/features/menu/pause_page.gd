@@ -10,6 +10,9 @@ static func fill(menu: GameMenu, rows: MenuRows) -> void:
 		rows.add_button("Town", "TO_TOWN", menu.play.bind(menu.town_chosen.emit))
 	rows.add_button("Title", "TO_TITLE", menu.show_screen.bind(GameMenu.Screen.TITLE))
 	var game := menu.get_parent()
+	var turn := game.get_node_or_null("TurnGuard") as TurnGuard
+	if turn:
+		turn.add_tip(rows)
 	var layout := game.get_node_or_null("ScreenLayout")
 	if layout != null:
 		PauseExtras.fill(game, menu, rows)

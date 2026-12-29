@@ -73,6 +73,11 @@ func remember(places: Array) -> void:
 			_draw_tiles(seen.look(place))
 
 
+## Whether the exit has been seen.
+func shows_exit() -> bool:
+	return _exit.visible
+
+
 ## How many chests the map shows.
 func chests_shown() -> int:
 	return _chests.filter(func(marker: MapMark) -> bool: return marker.visible).size()

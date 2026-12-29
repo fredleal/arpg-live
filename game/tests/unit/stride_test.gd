@@ -5,24 +5,25 @@ const SWORD: Weapon = preload("res://features/weapons/sword.tres")
 
 
 func test_the_hint_is_wanted_only_for_a_hero_that_attacks_on_the_move() -> void:
-	var done := HintRules.bit(HintRules.Hint.WALK)
-	var strider := _simulation().actor(1)
+	var strider := HintMoment.new(_simulation().actor(1))
 	var other := Simulation.new(1, Rect2(0, 0, 20, 20))
 	var id := other.add_actor(Trial.HERO.duplicate(), Vector2(10, 10))
+	var still := HintMoment.new(other.actor(id))
+	strider.in_view = true
+	still.in_view = true
 
-	assert_int(HintRules.wanted(done, strider, 5.0, true)).is_equal(HintRules.Hint.STRIDE)
-	assert_int(HintRules.wanted(done, other.actor(id), 5.0, true)).is_equal(HintRules.Hint.ATTACK)
+	assert_str(HintRules.wanted({}, strider)).is_equal("STRIDE")
+	assert_str(HintRules.wanted({}, still)).is_equal("ATTACK")
 
 
 func test_the_hint_is_over_once_the_hero_hits_on_its_way() -> void:
 	var simulation := _simulation()
 	var progress := HintProgress.new()
-	var stride := HintRules.bit(HintRules.Hint.STRIDE)
-	assert_int(progress.done_by(simulation.actor(1)) & stride).is_equal(0)
+	assert_array(progress.done_by(simulation.actor(1))).not_contains(["STRIDE"])
 
 	simulation.step([SimCommand.move(1, Vector2(5, 10))] as Array[SimCommand])
 
-	assert_int(progress.done_by(simulation.actor(1)) & stride).is_equal(stride)
+	assert_array(progress.done_by(simulation.actor(1))).contains(["STRIDE"])
 
 
 func test_an_attack_on_an_enemy_in_reach_leaves_the_walk() -> void:
@@ -39,13 +40,12 @@ func test_an_attack_on_an_enemy_in_reach_leaves_the_walk() -> void:
 func test_choosing_an_enemy_on_the_way_ends_the_attack_hint() -> void:
 	var simulation := _simulation()
 	var progress := HintProgress.new()
-	var attack := HintRules.bit(HintRules.Hint.ATTACK)
 	simulation.step([SimCommand.move(1, Vector2(5, 10))] as Array[SimCommand])
-	assert_int(progress.done_by(simulation.actor(1)) & attack).is_equal(0)
+	assert_array(progress.done_by(simulation.actor(1))).not_contains(["ATTACK"])
 
 	simulation.step([SimCommand.attack(1, 2)] as Array[SimCommand])
 
-	assert_int(progress.done_by(simulation.actor(1)) & attack).is_equal(attack)
+	assert_array(progress.done_by(simulation.actor(1))).contains(["ATTACK"])
 
 
 ## The hero of the prototype with the sword, next to an enemy that does nothing.

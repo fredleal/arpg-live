@@ -11,14 +11,16 @@ var _walked := 0.0
 var _potions := 0
 var _since := 0
 var _chosen := 0
+var _filled := 0
+var _ready_at: Dictionary[String, int] = {}
 ## The same for the quick ability.
 var _quick_ready := 0
 ## The dash from before the watching began, which does not count.
 var _dash: Dash
 
 
-## The set of hints (`HintRules`) whose thing the hero does now, or did since the last call.
-func done_by(hero: SimActor) -> int:
+## The ids of the hints (`HintRules`) whose thing the hero does now, or did since the last call.
+func done_by(hero: SimActor) -> Array[String]:
 	if hero != _hero:
 		_begin(hero)
 	if hero.order == SimActor.Order.MOVE:
@@ -35,11 +37,28 @@ func done_by(hero: SimActor) -> int:
 	_at = hero.position
 	_potions = hero.potions
 	_chosen = hero.chosen
-	var result := 0
+	var result: Array[String] = []
 	for hint: HintRules.Hint in done:
 		if done[hint]:
-			result |= HintRules.bit(hint)
+			result.append(HintRules.id(hint))
+	for skill: String in _used_skills(hero):
+		result.append(HintRules.id(HintRules.Hint.SKILL))
+		result.append(HintRules.id(HintRules.Hint.OPENED, skill))
 	return result
+
+
+## A use starts a wait, or empties the charge.
+func _used_skills(hero: SimActor) -> Array[String]:
+	var used: Array[String] = []
+	for skill: CommandAbility in hero.stats.skills:
+		var name := skill.command_name()
+		var waits: int = hero.ready_at.get(name, 0)
+		var emptied := skill.kills_to_fill() > 0 and hero.filled < _filled
+		if waits > _ready_at.get(name, 0) or emptied:
+			used.append(name)
+	_ready_at = hero.ready_at.duplicate()
+	_filled = hero.filled
+	return used
 
 
 func _struck_on_the_move(hero: SimActor) -> bool:
@@ -59,3 +78,5 @@ func _begin(hero: SimActor) -> void:
 	_quick_ready = hero.quick_ready
 	_since = hero.last_attack_tick
 	_chosen = hero.chosen
+	_filled = hero.filled
+	_ready_at = hero.ready_at.duplicate()
