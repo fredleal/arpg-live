@@ -3,6 +3,9 @@ extends RefCounted
 ## What a boss does: it slams what is near, shoots arrows all around, and goes home when its prey
 ## leaves its room. At half of its health it changes, and has one more attack from then on.
 
+## Ticks that its prey may be out of its room before it gets its health back: five seconds.
+const GRACE := 5 * Simulation.TICKS_PER_SECOND
+
 
 ## A slam when the prey is near, and arrows when it is far or the last attack was a slam. While
 ## neither is ready it walks as for the slam.
@@ -37,6 +40,8 @@ static func hashed(simulation: Simulation) -> String:
 	for each: SimActor in simulation.actors():
 		if each.changed_until != 0:
 			lines += "changed %d %d\n" % [each.id, each.changed_until]
+		if each.left_at.x != 0:
+			lines += "left %d %d %d\n" % [each.id, each.left_at.x, each.left_at.y]
 	return lines
 
 
@@ -57,10 +62,25 @@ static func fighting_guard(simulation: Simulation, hero_id: int) -> SimActor:
 	return guard if guard.room.has_area() and guard.is_in_room(at) else null
 
 
-## Back to where it started, unhurt. An attack it was preparing is given up.
-static func go_home(boss: SimActor) -> void:
-	boss.health.restore()
-	boss.changed_until = 0
+## Whether the prey of `boss` left its room. Then it goes back to where it started and gives up the
+## attack it was preparing. It is unhurt once `GRACE` is over; until then it keeps the wounds it had
+## and takes no new ones, so nobody wins by hitting it from outside.
+static func goes_home(simulation: Simulation, boss: SimActor) -> bool:
+	if not is_left(simulation, boss):
+		boss.left_at = Vector2i.ZERO
+		return false
+	if boss.left_at.x == 0 and boss.health.current < boss.health.maximum:
+		boss.left_at = Vector2i(simulation.tick_count, boss.health.current)
+	if boss.left_at.x == 0 or simulation.tick_count - boss.left_at.x >= GRACE:
+		boss.health.restore()
+		boss.changed_until = 0
+	else:
+		boss.health.heal(boss.left_at.y - boss.health.current)
+	_go_home(boss)
+	return true
+
+
+static func _go_home(boss: SimActor) -> void:
 	boss.preparing = 0
 	boss.charge = null
 	boss.elements = ElementState.new()

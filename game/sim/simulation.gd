@@ -187,9 +187,7 @@ func _act(each: SimActor) -> void:
 	for ability: CommandAbility in each.stats.commands():
 		if ability.goes_on(self, each):
 			return
-	var left := BossRules.is_left(self, each)
-	if left:
-		BossRules.go_home(each)
+	var left := BossRules.goes_home(self, each)
 	if PrepareRules.holds(self, each):
 		PrepareRules.finish(self, each)
 		return
