@@ -5,6 +5,8 @@ extends RefCounted
 ## `RobotEyes` notices, and only gives the orders a player can give.
 
 const HERO := DungeonRobot.HERO
+## It orders one item this often before it leaves it where it is.
+const TRIES := 30
 
 ## Whether it uses skills and charged attacks. Without them only its walk avoids a hit.
 var uses_skills := true
@@ -12,6 +14,8 @@ var uses_skills := true
 var _habits: RobotHabits
 var _eyes: RobotEyes
 var _retreat: RobotRetreat
+## How often it has ordered to take each item.
+var _ordered := {}
 
 
 func _init(habits: RobotHabits) -> void:
@@ -23,7 +27,9 @@ func _init(habits: RobotHabits) -> void:
 ## The commands for the next tick: none while nothing has to change.
 func commands(simulation: Simulation) -> Array[SimCommand]:
 	var found := _orders(simulation) + DungeonRobot.drinks(simulation)
-	return found + _skills(simulation) if uses_skills else found
+	# A skill on the tick of a roll would be lost in it.
+	var rolls := found.any(func(each: SimCommand) -> bool: return each.skill == "dash")
+	return found + _skills(simulation) if uses_skills and not rolls else found
 
 
 ## Those of the warrior. A robot of another class replaces this.
@@ -37,12 +43,15 @@ func _skills(simulation: Simulation) -> Array[SimCommand]:
 ## None while the order of the hero is still the right one.
 func _orders(simulation: Simulation) -> Array[SimCommand]:
 	var hero := simulation.actor(HERO)
-	if hero.health.is_dead():
+	if hero.health.is_dead() or hero.is_dashing(simulation.tick_count):
 		return []
 	_eyes.look(simulation, hero)
 	var danger := RobotDanger.new(_eyes, _habits.margin)
 	if not danger.is_safe(hero.position):
 		var out := danger.way_out(simulation, hero.position, _habits.dodge_steps)
+		var roll := RobotRoll.instead(simulation, hero, danger, out) if uses_skills else null
+		if roll != null:
+			return [roll]
 		if out != Vector2.INF:
 			return _walk(hero, out)
 	return _go_on(simulation, hero, danger)
@@ -59,7 +68,9 @@ func _go_on(simulation: Simulation, hero: SimActor, danger: RobotDanger) -> Arra
 		return _fight(hero, danger)
 	var item := _better_item(hero)
 	if item != null:
-		return _take(hero, item)
+		var order := _take(hero, item)
+		_ordered[item.id] = _ordered.get(item.id, 0) + order.size()
+		return order
 	return _walk_clear(hero, danger, _goal(simulation))
 
 
@@ -120,6 +131,8 @@ func _target(hero: SimActor) -> SimActor:
 func _better_item(hero: SimActor) -> FloorItem:
 	var nearest: FloorItem = null
 	for found: FloorItem in _eyes.items:
+		if _ordered.get(found.id, 0) >= TRIES:
+			continue
 		# A potion it has no room for stays on the floor, however often it is ordered to take it.
 		if found.item.kind == Item.Kind.POTION and hero.potions >= found.item.carry:
 			continue

@@ -9,7 +9,7 @@ const SHOWN_TICKS := 12
 ## Meters above the floor.
 const HEIGHT := 0.06
 const BOLT_HEIGHT := 0.9
-const BOLT_COLOR := Color(0.65, 0.5, 1.0)
+const BOLT_COLOR := HeroColors.VIOLET
 ## Meters around that a bolt lights.
 const BOLT_LIGHT := 1.2
 
