@@ -36,7 +36,7 @@ var seen_at: Vector2
 var invincible := false  # Takes hits without losing health, by a developer command.
 var shield: int  # Takes damage before the health does (`HealerRules`).
 var changed_until: int  # The first tick after its change at half health, or 0 (`BossRules`).
-var left_at: Vector2i  # The tick its prey left its room, and its health then (`BossRules`).
+var left_at: int  # The tick its prey left its room while it was hurt, or 0 (`BossRules`).
 var guard: Guard  # Its last parry, or null before the first one.
 ## A developer command added it: no scene set it up, so no scene draws it.
 var added := false

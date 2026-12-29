@@ -12,8 +12,8 @@ seconds. Since ADR 0075 it takes 40 to 60, and one step back through the door un
 
 - The boss still goes home at once. It gets its health back, and its first half, only after the hero was out for 5
   seconds without a break (`BossRules.GRACE`).
-- Until then its health goes back up to what it was when the hero left, so hits from outside are lost.
-- `SimActor.left_at` holds the tick and that health. It is in the snapshot and, only while a hurt boss waits, in the hash.
+- While the hero is out no hit hurts it, as in the middle of its change.
+- `SimActor.left_at` holds the tick at which the hero left. It is in the snapshot and, only while a hurt boss waits, in the hash.
 
 ## Consequences
 
@@ -24,6 +24,7 @@ seconds. Since ADR 0075 it takes 40 to 60, and one step back through the door un
 
 - Shutting the door when the fight begins: it needs a door in every room of an exit, and takes away the way out.
 - Healing little by little while the hero is out: harder to read, and hits from outside would count.
+- Letting hits from outside land and giving that health back: a last hit would kill it before it does.
 
 ## Rationale
 

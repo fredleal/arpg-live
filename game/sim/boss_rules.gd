@@ -34,14 +34,20 @@ static func is_changing(actor: SimActor, tick: int) -> bool:
 	return tick < actor.changed_until
 
 
+## Whether no hit hurts it now: in the middle of its change, or while its prey is out of its room,
+## so that nobody wins by hitting it from there.
+static func is_safe(simulation: Simulation, actor: SimActor) -> bool:
+	return is_changing(actor, simulation.tick_count) or is_left(simulation, actor)
+
+
 ## The lines of `StateHash`: nothing before a change, so that other runs keep their hash.
 static func hashed(simulation: Simulation) -> String:
 	var lines := ""
 	for each: SimActor in simulation.actors():
 		if each.changed_until != 0:
 			lines += "changed %d %d\n" % [each.id, each.changed_until]
-		if each.left_at.x != 0:
-			lines += "left %d %d %d\n" % [each.id, each.left_at.x, each.left_at.y]
+		if each.left_at != 0:
+			lines += "left %d %d\n" % [each.id, each.left_at]
 	return lines
 
 
@@ -63,19 +69,16 @@ static func fighting_guard(simulation: Simulation, hero_id: int) -> SimActor:
 
 
 ## Whether the prey of `boss` left its room. Then it goes back to where it started and gives up the
-## attack it was preparing. It is unhurt once `GRACE` is over; until then it keeps the wounds it had
-## and takes no new ones, so nobody wins by hitting it from outside.
+## attack it was preparing. It is unhurt once `GRACE` is over, and keeps its wounds until then.
 static func goes_home(simulation: Simulation, boss: SimActor) -> bool:
 	if not is_left(simulation, boss):
-		boss.left_at = Vector2i.ZERO
+		boss.left_at = 0
 		return false
-	if boss.left_at.x == 0 and boss.health.current < boss.health.maximum:
-		boss.left_at = Vector2i(simulation.tick_count, boss.health.current)
-	if boss.left_at.x == 0 or simulation.tick_count - boss.left_at.x >= GRACE:
+	if boss.left_at == 0 and boss.health.current < boss.health.maximum:
+		boss.left_at = simulation.tick_count
+	if boss.left_at == 0 or simulation.tick_count - boss.left_at >= GRACE:
 		boss.health.restore()
 		boss.changed_until = 0
-	else:
-		boss.health.heal(boss.left_at.y - boss.health.current)
 	_go_home(boss)
 	return true
 
