@@ -3,15 +3,18 @@ extends SceneTree
 ## killers, length of a run, wait for a skill and damage taken. It checks no rules.
 ## godot --headless --path game -s res://features/simulate/robot_table.gd -- 40 mage careful 15
 
-var _uses := 0
-## The wait of each ability of the hero after the last tick.
-var _ready_at := {}
+var _uses := SkillUses.new()
 
 
 func _init() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args.size() != 4 or not args[0].is_valid_int() or not args[3].is_valid_int():
 		printerr("Give the runs, the class, `careful` or `walking` and the reaction ticks")
+		quit(1)
+		return
+	# A name that no class has gives the warrior, which would be reported as another class.
+	if HeroClasses.named(args[1]).id() != args[1] or args[2] not in ["careful", "walking"]:
+		printerr("The class must be one such as mage and the robot `careful` or `walking`")
 		quit(1)
 		return
 	var habits: RobotHabits = DungeonPlay.HABITS.duplicate()
@@ -32,16 +35,8 @@ func _play(runs: int, id: String, walks: bool, habits: RobotHabits) -> Array[Dic
 	return results
 
 
-## A skill was used when its wait grew, other than by the clock.
 func _count_uses(simulation: Simulation) -> void:
-	var hero := simulation.actor(DungeonRobot.HERO)
-	if simulation.tick_count == 1:
-		_ready_at = {}
-	for skill: CommandAbility in hero.stats.skills:
-		var name := skill.command_name()
-		var ready: int = hero.ready_at.get(name, 0)
-		_uses += int(ready > _ready_at.get(name, 0))
-		_ready_at[name] = ready
+	_uses.add_tick(simulation.actor(DungeonRobot.HERO), simulation.tick_count)
 
 
 func _print(args: PackedStringArray, results: Array[Dictionary]) -> void:
@@ -52,7 +47,7 @@ func _print(args: PackedStringArray, results: Array[Dictionary]) -> void:
 		ticks += result["ticks"]
 		taken += result["taken"]
 	var seconds := ticks / Simulation.TICKS_PER_SECOND
-	var wait := "-" if _uses == 0 else "%.1f s" % (seconds / _uses)
+	var wait := "-" if _uses.count == 0 else "%.1f s" % (seconds / _uses.count)
 	var row := [args[1], args[2], args[3].to_int() / float(Simulation.TICKS_PER_SECOND)]
 	row += [report["won"], report["dungeons"], report["stopped_seeds"].size()]
 	row += [_killers(report["killed_by"])]
