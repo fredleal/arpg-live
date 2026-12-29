@@ -31,6 +31,7 @@ var _guide: ExitGuide
 @onready var _sounds: FightSounds = $FightSounds
 @onready var _loot: LootView = $LootView
 @onready var _chests: ChestView = $ChestView
+@onready var _gold: GoldView = $GoldView
 @onready var _light: DungeonLight = $DungeonLight
 @onready var _torches: TorchView = $Torches
 
@@ -62,6 +63,7 @@ func _show_run() -> void:
 	_sounds.floor_number = _descent.rules.floor_number
 	_loot.follow(_world, _hero_id)
 	_chests.follow(_world, _hero_id)
+	_gold.follow(_world)
 	_show_light()
 
 

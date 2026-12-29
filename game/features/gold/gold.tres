@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="GoldTable" format=3]
+
+[ext_resource type="Script" path="res://sim/gold_table.gd" id="1_gold"]
+
+[resource]
+script = ExtResource("1_gold")
+enemy_percent = 40
+enemy_min = 1
+enemy_max = 3
+elite_min = 10
+elite_max = 15
+boss_min = 30
+boss_max = 40
+chest_min = 10
+chest_max = 20
+reach = 1.0
+forge_prices = Array[int]([120, 220, 350])
+forge_damage = 2
+potion_price = 40

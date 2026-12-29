@@ -114,6 +114,23 @@ func test_the_square_has_no_health_potion_or_map() -> void:
 		assert_bool(_on_screen(control, SCREENS[0])).override_failure_message(path).is_false()
 
 
+func test_the_buttons_of_the_square_and_the_gold_keep_apart() -> void:
+	for units: Vector2i in SCREENS:
+		var game := await _game_on(units)
+		var talk: Control = game.get_node("Town/Talk/Button")
+		var buy: Control = game.get_node("Town/Talk/Buy")
+		var gold: Control = game.get_node("GoldView/Hud/Held")
+		var floor_name: Control = game.get_node("Hud/Floor")
+
+		var message := "%s %s %s" % [units, talk.get_global_rect(), buy.get_global_rect()]
+		var apart := not talk.get_global_rect().intersects(buy.get_global_rect())
+		assert_bool(apart).override_failure_message(message).is_true()
+		assert_float(gold.get_global_rect().end.x).is_greater(
+			floor_name.get_global_rect().position.x
+		)
+		assert_bool(gold.get_global_rect().intersects(floor_name.get_global_rect())).is_false()
+
+
 func test_the_pause_has_what_left_the_screen_of_the_fight() -> void:
 	var game := await _game_on(SCREENS[0])
 	var menu: GameMenu = game.get_node("Menu")

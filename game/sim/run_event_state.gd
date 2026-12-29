@@ -7,5 +7,3 @@ var waiting: Array[RunEvent] = []
 var rooms: Array[Rect2] = []
 ## Those that happened on this floor.
 var rang: Array[RunEvent] = []
-## How often an enemy that dies can drop a second time, in percent.
-var more_loot_percent: int

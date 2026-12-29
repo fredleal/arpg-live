@@ -22,6 +22,10 @@ var checked := true
 var habits: RobotHabits = HABITS
 ## What the hero wears from the start.
 var brought: Array[Item] = []
+## The level of the weapon place that the hero starts with.
+var forge := 0
+## Whether the careful robot goes out of its way for gold.
+var takes_gold := false
 
 var _seed: int
 var _class: HeroClass
@@ -33,6 +37,8 @@ var _careful := false
 var _walks := false
 var _tally := RunTally.new(DungeonRobot.HERO)
 var _skills := SkillTally.new(DungeonRobot.HERO)
+## What the hero held on each floor that was played, when it left it.
+var _gold: Array[int] = []
 var _potions := PotionTally.new(DungeonRobot.HERO)
 ## The kinds the hero fought.
 var _met := {}
@@ -64,12 +70,15 @@ static func walking(seed_value: int, hero_class: HeroClass = null) -> DungeonPla
 func play() -> Dictionary:
 	var descent := Descent.new(_seed, rules, floors)
 	descent.deck = DungeonDescent.EVENTS
+	descent.gold = GoldData.TABLE
+	descent.forge = forge
 	var hashes := ""
 	var worn := brought
 	while true:
 		var simulation := _simulation(descent, worn)
 		var failure := _play_floor(simulation, descent.floor_number)
 		hashes += StateHash.of(simulation)
+		_gold.append(simulation.gold.held)
 		var hero := simulation.actor(DungeonRobot.HERO)
 		if not failure.is_empty() or not descent.leads_down(simulation, DungeonRobot.HERO):
 			var outcome := Outcome.of(simulation, DungeonRobot.HERO)
@@ -90,6 +99,7 @@ func _result(
 		"killer": _tally.killer,
 		"taken": _tally.taken,
 		"health_left": hero.health.current,
+		"gold": _gold,
 		"met": _met.keys(),
 		"killed": _tally.defeated,
 		"skills": _skills.counts,
@@ -102,6 +112,7 @@ func _result(
 func _play_floor(simulation: Simulation, floor_number: int) -> Dictionary:
 	if _careful:
 		_player = _careful_player()
+		_player.takes_gold = takes_gold
 		_robot = _player.commands
 	elif ArcherRobot.plays(simulation.actor(DungeonRobot.HERO)):
 		_robot = ArcherRobot.commands

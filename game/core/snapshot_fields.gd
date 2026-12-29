@@ -10,7 +10,7 @@ const SAVED: Dictionary[String, String] = {
 		"tick_count seed_value hero_class bounds floor_map exit_point "
 		+ "exit_radius exit_guard close_attackers allows_developer winner rng arrows floor_items "
 		+ "items_laid chests waves reactions zones "
-		+ "companion power_ups rewards run_events marks beat_ticks _actors"
+		+ "companion power_ups rewards run_events marks gold beat_ticks _actors"
 	),
 	"SimActor":
 	(
@@ -34,6 +34,8 @@ const SAVED: Dictionary[String, String] = {
 	),
 	"FloorItem": "id item position left_behind",
 	"Guard": "skill way end spent struck",
+	"GoldPile": "amount position",
+	"GoldState": "table seed piles held forge more_percent",
 	"FloorMap": "origin rows base",
 	"Health": "_current _maximum _owed",
 	"MarkRun": "table on drops",
@@ -41,7 +43,7 @@ const SAVED: Dictionary[String, String] = {
 	"Modifiers": "_from_items _added _all",
 	"PowerUpState": "deck offered taken",
 	"RoomRewards": "rooms heal_percent given",
-	"RunEventState": "waiting rooms rang more_loot_percent",
+	"RunEventState": "waiting rooms rang",
 	"WaveRun": "arenas wins",
 	"Zone":
 	"kind owner at attack radius from until every slow_percent slow_ticks boss_percent " + "pulls",

@@ -6,7 +6,7 @@ const KEYS: Array[String] = ["seed", "bounds", "actors", "commands"]
 const RULE_KEYS: Array[String] = [
 	"chests", "reactions", "power_ups", "waves", "win", "companion", "rewards", "close_attackers"
 ]
-const PLAIN_KEYS := ["developer", "floor", "exit", "loot_seed", "class", "run_events"]
+const PLAIN_KEYS := ["developer", "floor", "exit", "loot_seed", "class", "run_events", "gold"]
 const OPTIONAL_KEYS := PLAIN_KEYS + RULE_KEYS + RuleData.KEYS
 const MAX_TICKS := 216000  # One hour. A longer run would freeze the game while it is replayed.
 const MAX_FLOOR_SIDE := 256  # Tiles. A larger floor would be slow to search.
@@ -54,6 +54,7 @@ static func _read_after_actors(into: Simulation, data: Dictionary, check: DataCh
 	RewardData.read_into(into, data, check)
 	ChestData.read_into(into, data, check)
 	RunEventData.read_into(into, data, check)
+	GoldData.read_into(into, data, check)
 
 
 static func _count_added(count: int, command: Variant) -> int:

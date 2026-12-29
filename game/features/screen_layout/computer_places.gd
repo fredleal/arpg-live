@@ -60,6 +60,8 @@ func place(game: Node, screen: Vector2) -> void:
 	# Above the bar, which reaches under it on a narrow screen.
 	var talk := Vector2(screen.x - EDGE - TALK, screen.y - BOTTOM - SLOT - EDGE - TALK)
 	_put(game.get_node("Town/Talk/Button"), Rect2(talk, Vector2(TALK, TALK)))
+	var buy := talk - Vector2(0, TALK + GAP * 2)
+	_put(game.get_node("Town/Talk/Buy"), Rect2(buy, Vector2(TALK, TALK)))
 
 
 func restore() -> void:
@@ -92,6 +94,9 @@ func _place_top(game: Node, screen: Vector2) -> void:
 	var floor_name: Label = game.get_node("Hud/Floor")
 	_put(floor_name, Rect2(right - 220, 68 + MAP + 4, 220, 40))
 	floor_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	var gold: Label = game.get_node("GoldView/Hud/Held")
+	_put(gold, Rect2(right - 220, 68 + MAP + 44, 220, 40))
+	gold.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	var boss: Label = game.get_node("Hud/EnemyHealth")
 	_put(boss, Rect2(screen.x / 2 - 200, EDGE + 56, 400, 56))
 	boss.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
