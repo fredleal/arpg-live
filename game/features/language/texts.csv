@@ -6,6 +6,7 @@ YOU_LOST,You lost!,Você perdeu!
 TAP_TO_PLAY_AGAIN,Tap to play again,Toque para jogar de novo
 EXIT,EXIT,SAÍDA
 EXIT_SHUT,SHUT,FECHADA
+EXIT_REST,EXIT  +%d health,SAÍDA  +%d de vida
 FOE_GNAWER,Old Gnawer,Velho Roedor
 FOE_REDHORN,Redhorn,Chifre Rubro
 FOE_GRAVEMAW,Gravemaw,Goela da Cova

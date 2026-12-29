@@ -44,11 +44,16 @@ func show_at(at: Vector2) -> void:
 	show()
 
 
-## A shut exit has another colour, bars and another word.
-func show_shut(shut: bool) -> void:
+## A shut exit has another colour, bars and another word. An open one says the health that comes
+## `back` to who takes these stairs.
+func show_shut(shut: bool, back := 0) -> void:
 	$Bars.visible = shut
 	$Disc.material_override = shut_material if shut else null
-	_sign.text = "EXIT_SHUT" if shut else "EXIT"
+	var open := tr("EXIT_REST") % back if back > 0 else "EXIT"
+	var text := "EXIT_SHUT" if shut else open
+	if text != _sign.text:
+		_sign.text = text
+		_sign.reset_size()
 	_sign.modulate = Color(1, 0.45, 0.4) if shut else Color.WHITE
 
 
