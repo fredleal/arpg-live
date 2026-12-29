@@ -145,7 +145,8 @@ arrow <id> <x> <y> <end x> <end y>
 - A run with gold then has `gold <seed> <held> <forge> <more>`, and `pile <amount> <x> <y>` for each pile on the floor,
   in the order they got there, in millimeters.
 - After those, `changed <id> <tick>` for each boss that has changed at half of its health, with the first tick after
-  the change, in order of actor.
+  the change, in order of actor. After the line of an actor, `left <id> <tick>` if it was hurt when its prey left
+  its room and the prey is still out: since when.
 - All numbers are decimal integers, fields are separated by one space, and every line, the last one too, ends with `\n`.
 
 For example, the committed walk ends as `tick 120\nactor 1 3000 2000 100\n`.
