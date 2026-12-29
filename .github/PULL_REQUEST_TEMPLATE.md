@@ -18,6 +18,9 @@ Closes #
 
 ## Evidence
 
+<!-- CI shows the test scenes that this PR edits. Name up to six others that matter, such as `Pictures: boss, marks`. -->
+Pictures:
+
 - [ ] Screenshot of the affected test scene (CI comment)
 - [ ] Replay GIF and state hash (when gameplay changes)
 - [ ] Frame time before/after (when rendering or simulation changes)

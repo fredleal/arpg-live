@@ -19,12 +19,13 @@ function preview(context, { changed = true, base = "develop", state = "open", co
   box.git(".", "add", "game", "Taskfile.yml", ".github");
   box.git(".", "commit", "--quiet", "-m", "base");
   box.write(changed ? "game/main.gd" : "README.md", "2");
+  for (const scene of options.scenes ?? []) box.write(`game/tests/scenes/${scene}.tscn`, "scene");
   box.git(".", "add", changed ? "game" : "README.md");
   box.git(".", "commit", "--quiet", "-m", "pull request");
-  box.write("build/evidence/start.png", "png");
+  for (const scene of options.pictured ?? ["start"]) box.write(`build/evidence/${scene}.png`, "png");
   box.write("build/evidence/replays/.keep", "");
   box.json("gh.json", {
-    [`GET repos/${repo}/pulls/5`]: { state, head: { sha: "1234567aaaa" }, base: { ref: base } },
+    [`GET repos/${repo}/pulls/5`]: { state, head: { sha: "1234567aaaa" }, base: { ref: base }, body: options.body ?? null },
     [`GET repos/${repo}/git/ref/heads/evidence`]: {},
     [`GET repos/${repo}/issues/5/comments`]: comment
       ? [{ id: 7, user: { login: "github-actions[bot]" }, body: comment }]
@@ -41,8 +42,19 @@ function preview(context, { changed = true, base = "develop", state = "open", co
   };
   const deploys = () => box.calls().filter((call) => call.tool === "vercel" && call.method === "deploy").length;
   const removed = () => box.calls().filter((call) => call.method === "remove").map((call) => call.path);
-  return { ...box, runScript: box.run, run, publish, written, deploys, removed };
+  const details = async () => {
+    const result = await box.run("preview.sh", ["details", "5"], { extra: { HEAD_SHA: "1234567aaaa" } });
+    assert.equal(result.status, 0, result.stderr);
+    return written() ?? "";
+  };
+  return { ...box, runScript: box.run, run, publish, details, written, deploys, removed };
 }
+
+// The comment that `publish` leaves, which `details` completes.
+const waiting = (context) => preview(context).publish();
+const headings = (markdown) => [...markdown.matchAll(/^#### (.*)$/gm)].map(([, heading]) => heading);
+// What a reader sees without opening anything.
+const unfolded = (markdown) => markdown.replace(/<details>[^]*?<\/details>/g, "");
 
 test("a changed game gets a new preview and loses the old one", async (context) => {
   const box = preview(context);
@@ -117,7 +129,7 @@ test("the pictures and numbers come later, only in the comment of the same commi
   assert.match(comment, /Pictures and numbers:\*\* CI is still making them/);
   assert.doesNotMatch(comment, /<img/);
   for (const [sha, written] of [["1234567aaaa", true], ["7654321aaaa", false]]) {
-    const box = preview(context, { comment });
+    const box = preview(context, { comment, body: "Pictures: start" });
     box.write("build/metrics-out/comment.md", "| nodes | 1 & 2 |\n");
     const result = await box.runScript("preview.sh", ["details", "5"], { extra: { HEAD_SHA: sha } });
     assert.equal(result.status, 0, result.stderr);
@@ -126,6 +138,63 @@ test("the pictures and numbers come later, only in the comment of the same commi
     else assert.match(body, /Play this version[^]*\| nodes \| 1 & 2 \|\n[^]*\n\n<img width="600" alt="start"/);
     assert.doesNotMatch(body ?? "", /still making them/);
   }
+});
+
+test("without a comparison only the scenes of the pull request are shown", async (context) => {
+  const pictured = ["start", "archer", "boss", "marks", "town"];
+  const body = "Text\r\n\r\nPictures: boss, ../secret, nothing\r\n";
+  const box = preview(context, { comment: await waiting(context), pictured, scenes: ["marks"], body });
+  const comment = await box.details();
+  assert.deepEqual(headings(comment), ["boss", "marks"]);
+  assert.equal(box.calls().filter((call) => call.method === "PUT").length, 4); // wide and upright
+});
+
+test("a pull request without scenes of its own shows no picture and says how to ask for one", async (context) => {
+  const comment = await preview(context, { comment: await waiting(context), pictured: ["start", "boss"] }).details();
+  assert.doesNotMatch(comment, /<img/);
+  assert.match(comment, /`Pictures: /);
+});
+
+test("a comparison shows the scenes that changed most and folds the rest", async (context) => {
+  const scenes = ["a", "b", "c", "d", "e", "f", "g", "h"];
+  const box = preview(context, { comment: await waiting(context), pictured: [...scenes, "same", "loading"] });
+  const changed = scenes.map((scene, index) => ({ scene, text: `${index}%`, shares: { wide: index / 100, upright: 0 } }));
+  box.json("build/screens/changes/result.json", { changed, new: [], gone: [], same: ["same"] });
+  for (const scene of scenes) box.write(`build/screens/changes/${scene}.png`, "png");
+  const comment = await box.details();
+  const shown = headings(unfolded(comment)).map((heading) => heading.slice(0, "Changed: h".length));
+  assert.deepEqual(shown, ["Changed: h", "Changed: g", "Changed: f", "Changed: e", "Changed: d", "Changed: c"]);
+  for (const folded of ["Changed: a", "Unchanged: same", "Not compared: loading"]) assert.ok(comment.includes(folded), folded);
+});
+
+test("a few changes stay open, and the unchanged names are folded", async (context) => {
+  const box = preview(context, { comment: await waiting(context), pictured: ["a", "same"] });
+  box.json("build/screens/changes/result.json", { changed: [], new: ["a"], gone: [], same: ["same"] });
+  const comment = await box.details();
+  assert.match(unfolded(comment), /New: a/);
+  assert.doesNotMatch(unfolded(comment), /Unchanged/);
+});
+
+test("closing a pull request forgets the folded pictures", async (context) => {
+  const comment = '<!-- pr-preview -->\n#### boss\n<img alt="boss">\n<details><summary>More</summary>\n\n#### town\n<img alt="town">\n</details>';
+  const box = preview(context, { comment });
+  await box.run("remove");
+  assert.deepEqual(headings(box.written()), ["boss"]);
+});
+
+test("the laboratory gets an address of its own from the name of its branch", async (context) => {
+  const box = preview(context);
+  box.write("build/web/index.service.worker.js", "worker");
+  box.write("game.txt", "worker"); // what the address serves
+  const extra = { VERCEL_TOKEN: "stand-in", GITHUB_STEP_SUMMARY: `${box.dir}/summary.md` };
+  const result = await box.runScript("preview.sh", ["lab", "lab/descent"], { extra });
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /https:\/\/arpg-live-lab-descent\.vercel\.app/);
+  assert.equal(box.deploys(), 1);
+  for (const branch of ["develop", "lab/", "lab/A b", "lab/a/b"]) {
+    assert.notEqual((await box.runScript("preview.sh", ["lab", branch], { extra })).status, 0, branch);
+  }
+  assert.equal(box.deploys(), 1);
 });
 
 test("closing a pull request deletes its previews and keeps the screenshots", async (context) => {

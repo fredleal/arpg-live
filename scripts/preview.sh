@@ -2,6 +2,7 @@
 # Publishes or removes the temporary preview of a pull request (ADR 0012), or updates staging (ADR 0013).
 # Usage: scripts/preview.sh publish|remove <pr-number>
 #        scripts/preview.sh staging
+#        scripts/preview.sh lab <branch>          publishes a version of the laboratory (ADR 0077)
 #        scripts/preview.sh details <pr-number>   adds the pictures and the numbers to the comment of `publish`
 #        Both publish only when the game changed. `publish` needs a checkout with the merge commit and its parents.
 # Needs GH_TOKEN and GITHUB_REPOSITORY. VERCEL_TOKEN is optional: without it there is no preview URL.
@@ -20,6 +21,8 @@ pending="**Pictures and numbers:** CI is still making them; they will appear her
 source "$(dirname "$0")/save-file.sh"
 staging_url="https://arpg-live-staging.vercel.app"
 production_url="https://fredleal.github.io/arpg-live/"
+# How many scenes or replays the comment shows unfolded.
+shown=6
 
 vercel() {
   tools/web/node_modules/.bin/vercel "$@" --scope "${VERCEL_SCOPE:-fredleals-projects}" --token "$VERCEL_TOKEN"
@@ -122,16 +125,16 @@ save_scene() { # <sha> <scene> <heading>
   printf '\n#### %s\n\n%s %s\n' "$3" "$wide" "$upright"
 }
 
-# What `task screens:compare` found: the changed scenes with their picture first, then the new ones, and only
-# the names of the others.
+# What `task screens:compare` found: the scenes that changed most first, then the new ones, and only the names of the
+# others.
 save_changes() { # <sha> <result.json>
   local scene shares url_name picture names
-  [ "$(jq '.changed | length' "$2")" != 0 ] || printf '\n#### No scene looks different from the base\n'
+  [ "$(jq '.changed | length' "$2")" != 0 ] || printf '\nNo scene looks different from the base.\n'
   while IFS=$'\t' read -r scene shares; do
     url_name=$(jq -rn --arg name "$scene" '$name | @uri')
     picture=$(save_picture "$1" "changes/$url_name.png" "$(dirname "$2")/$scene.png" 900 "$scene: before, after, difference") || exit 1
     printf '\n#### Changed: %s (%s of the pixels)\n\n%s\n' "$scene" "$shares" "$picture"
-  done < <(jq -r '.changed[] | [.scene, .text] | @tsv' "$2")
+  done < <(jq -r '.changed | sort_by(-([.shares[]] | max))[] | [.scene, .text] | @tsv' "$2")
   while IFS= read -r scene; do
     save_scene "$1" "$scene" "New: $scene"
   done < <(jq -r '.new[]' "$2")
@@ -142,27 +145,54 @@ save_changes() { # <sha> <result.json>
   # Screens of the web build that the comparison does not open: the loading page and the ones in Portuguese.
   while IFS= read -r scene; do
     save_scene "$1" "$scene" "Not compared: $scene"
-  done < <(comm -13 <(jq -r '(.changed[].scene), .new[], .same[]' "$2" | sort) \
-    <(find build/evidence -maxdepth 1 -name '*.png' -exec basename {} .png \; | sort))
+  done < <(comm -13 <(jq -r '(.changed[].scene), .new[], .same[]' "$2" | sort) <(pictured_scenes))
 }
 
-# Prints the Markdown of the screenshots: what changed, or all of them when there is no comparison.
+pictured_scenes() {
+  find build/evidence -maxdepth 1 -name '*.png' -exec basename {} .png \; | sort
+}
+
+# The scenes that the pull request adds or edits, and those that its description names in a line `Pictures: a, b`.
+# Only names that CI pictured count, so nothing else of the description reaches a command.
+own_scenes() {
+  local body
+  body=$(gh api "repos/$repo/pulls/$pr" --jq '.body // ""')
+  {
+    git diff --name-only --diff-filter=AMR HEAD^1 HEAD -- game/tests/scenes | sed -E 's|.*/||; s|\.[a-z.]+$||'
+    sed -nE 's/^Pictures: *//p' <<<"$body" | tr ',' '\n' | tr -d ' `\r'
+  } | sort -u | comm -12 - <(pictured_scenes)
+}
+
+# Prints the Markdown of the screenshots: what changed, or the scenes of the pull request when there is no comparison.
 save_screenshots() {
-  local sha="$1" file result=build/screens/changes/result.json
+  local sha="$1" scenes scene result=build/screens/changes/result.json
   ensure_branch evidence "Screenshots posted by CI on pull requests." "chore: start evidence branch"
   if [ -f "$result" ]; then
     save_changes "$sha" "$result"
     return
   fi
-  printf '\n**Not compared with the base:** a pull request into `night` never is; for another one, see the `screens` job of this run.\n'
-  # The start scene first, then the others by name.
+  scenes=$(own_scenes)
+  if [ -z "$scenes" ]; then
+    printf '\n**No pictures:** this pull request edits no test scene. A line `Pictures: boss, marks` in its description shows those. '
+  else
+    printf '\n**Pictures** of the scenes that this pull request edits or names, not compared with the base. '
+  fi
+  printf 'All of them are in the files of [this run](https://github.com/%s/actions/runs/%s).\n' "$repo" "${GITHUB_RUN_ID:-}"
   # Read line by line, so a name with a space stays whole.
-  while IFS= read -r file; do
-    save_scene "$sha" "$(basename "$file" .png)" "$(basename "$file" .png)"
-  done < <(
-    echo build/evidence/start.png
-    find build/evidence -maxdepth 1 -name '*.png' ! -name start.png | sort
-  )
+  while IFS= read -r scene; do
+    [ -z "$scene" ] || save_scene "$sha" "$scene" "$scene"
+  done <<<"$scenes"
+}
+
+# Keeps the comment short: folds what comes after the first pictures, and from the unchanged scenes on.
+fold() { # <title>
+  awk -v shown="$shown" -v title="$1" '
+    /^#### / { count++ }
+    !folded && (count > shown || /^#### (Unchanged|Not compared)/) {
+      print "\n<details><summary>" title "</summary>\n"; folded = 1
+    }
+    { print }
+    END { if (folded) print "\n</details>" }'
 }
 
 # The replays of `task replay:gif`, saved like the screenshots. Prints the Markdown that shows each with its hash.
@@ -260,8 +290,8 @@ details() {
     echo "The comment is about another commit or has its details; nothing to add."
     return
   fi
-  images=$(save_screenshots "$HEAD_SHA")
-  replays=$(save_replays "$HEAD_SHA")
+  images=$(save_screenshots "$HEAD_SHA" | fold "More scenes")
+  replays=$(save_replays "$HEAD_SHA" | fold "More replays")
   numbers=$(cat build/metrics-out/comment.md 2>/dev/null ||
     echo "**Numbers:** not measured; see the \`metrics\` job of this run.")
   body="${body#"$marker"$'\n'}"
@@ -274,9 +304,9 @@ remove() {
     remove_previews_except ""
   fi
   sha=$(gh api "repos/$repo/pulls/$pr" --jq .head.sha)
-  # The screenshots and their names are kept from the comment that is being replaced. `sed G` puts a blank line
+  # The unfolded screenshots and their names are kept from the comment that is being replaced. `sed G` puts a blank line
   # after each: without one, GitHub shows what follows an <img> line as plain text.
-  images=$(read_comment | grep -E '^(#### |<img |!\[|Hash )' | sed G || true)
+  images=$(read_comment | sed '/^<details>/,/^<\/details>/d' | grep -E '^(#### |<img |!\[|Hash )' | sed G || true)
   comment "### Preview"$'\n\n'"The PR is closed and its preview was deleted. Last commit \`${sha:0:7}\`:"$'\n\n'"$images"
 }
 
@@ -310,10 +340,26 @@ staging() {
   wait_for_build "$staging_url" || { echo "$staging_url does not serve this build" >&2; exit 1; }
 }
 
+# A version of the laboratory (ADR 0077) has its own Vercel project, so its address never changes, and its saved games
+# never mix with those of the main game.
+lab() {
+  local branch="$1" name url
+  name="${branch#lab/}"
+  if [ "$name" = "$branch" ] || ! [[ "$name" =~ ^[a-z0-9][a-z0-9-]{0,30}$ ]]; then
+    echo "A branch of the laboratory is lab/<name>, with small letters, digits and dashes: $branch" >&2
+    return 1
+  fi
+  url="https://arpg-live-lab-$name.vercel.app"
+  deploy --project "arpg-live-lab-$name" --create-if-missing --prod --meta "commit=${GITHUB_SHA:-}" >/dev/null
+  wait_for_build "$url" || { echo "$url does not serve this build" >&2; return 1; }
+  echo "Play it at $url" | tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}"
+}
+
 case "$action" in
   publish) publish ;;
   details) details ;;
   remove) remove ;;
   staging) staging ;;
+  lab) lab "$pr" ;;
   *) echo "Unknown action: $action" >&2; exit 2 ;;
 esac

@@ -18,7 +18,10 @@ replaced by a fixed text.
 
 On a pull request into `develop` or `main`, two `screens` jobs take the pictures of the base and the head, one for each screen shape
 (`task screens BASE=HEAD^1 SHAPE=wide`). The `preview-details` job compares them, and the preview comment shows the
-changed scenes first and only names the unchanged ones. The loading page and the screens in Portuguese are not
-compared, so it always shows them. The jobs never make a check red: if one fails, the comment shows all screenshots and
-says that they were not compared. Pull requests into `night` skip the comparison, because it takes too long for each
-of them; the golden pictures ([golden.md](golden.md)) still guard the chosen scenes there.
+six scenes that changed most. The rest is folded: the other changes, the names of the unchanged scenes, and the
+loading page and the screens in Portuguese, which are not compared. The jobs never make a check red.
+
+Pull requests into `night` skip the comparison, because it takes too long for each of them; the golden pictures
+([golden.md](golden.md)) still guard the chosen scenes there. Their comment shows only the test scenes that the pull
+request edits and those that its description names in a line `Pictures: boss, marks`. It does the same when a `screens`
+job fails. The pictures of all scenes are in the files of the run, for 90 days.
