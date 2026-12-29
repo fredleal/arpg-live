@@ -1,26 +1,27 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="360" height="180" viewBox="0 0 360 180" font-family="sans-serif" font-size="13">
 <text x="12" y="22" fill="#767e87" font-weight="bold" font-size="15">Draw calls</text>
-<text x="12" y="46" fill="#767e87">72</text>
+<text x="12" y="46" fill="#767e87">77</text>
 <text x="12" y="160" fill="#767e87">9</text>
-<text x="348" y="46" fill="#767e87" text-anchor="end">now 60</text>
+<text x="348" y="46" fill="#767e87" text-anchor="end">now 77</text>
 <text x="12" y="176" fill="#767e87">#110 12-24</text>
-<text x="348" y="176" fill="#767e87" text-anchor="end">#407 12-28</text>
-<polyline points="12,144 36,144 60,144 84,144 108,144 132,144 156,144 180,123 204,58.8 228,58.8 252,64.4 276,64.4 300,56 324,72.8 348,72.8" fill="none" stroke="#2f81f7" stroke-width="2"/>
+<text x="348" y="176" fill="#767e87" text-anchor="end">#460 12-29</text>
+<polyline points="12,144 34.4,144 56.8,144 79.2,144 101.6,144 124,144 146.4,144 168.8,124.6 191.2,65.1 213.6,65.1 236,70.2 258.4,70.2 280.8,62.5 303.2,78 325.6,78 348,56" fill="none" stroke="#2f81f7" stroke-width="2"/>
 <circle class="value" cx="12" cy="144" r="2.5" fill="#2f81f7"/>
-<circle class="value" cx="36" cy="144" r="2.5" fill="#2f81f7"/>
-<circle class="value" cx="60" cy="144" r="2.5" fill="#2f81f7"/>
-<circle class="value" cx="84" cy="144" r="2.5" fill="#2f81f7"/>
-<circle class="value" cx="108" cy="144" r="2.5" fill="#2f81f7"/>
-<circle class="value" cx="132" cy="144" r="2.5" fill="#2f81f7"/>
-<circle class="value" cx="156" cy="144" r="2.5" fill="#2f81f7"/>
-<circle class="value" cx="180" cy="123" r="2.5" fill="#2f81f7"/>
-<circle class="value" cx="204" cy="58.8" r="2.5" fill="#2f81f7"/>
-<circle class="value" cx="228" cy="58.8" r="2.5" fill="#2f81f7"/>
-<circle class="value" cx="252" cy="64.4" r="2.5" fill="#2f81f7"/>
-<circle class="value" cx="276" cy="64.4" r="2.5" fill="#2f81f7"/>
-<circle class="value" cx="300" cy="56" r="2.5" fill="#2f81f7"/>
-<circle class="value" cx="324" cy="72.8" r="2.5" fill="#2f81f7"/>
-<circle class="value" cx="348" cy="72.8" r="2.5" fill="#2f81f7"/>
-<circle cx="204" cy="58.8" r="6" fill="none" stroke="#d1731a" stroke-width="2"/>
+<circle class="value" cx="34.4" cy="144" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="56.8" cy="144" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="79.2" cy="144" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="101.6" cy="144" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="124" cy="144" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="146.4" cy="144" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="168.8" cy="124.6" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="191.2" cy="65.1" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="213.6" cy="65.1" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="236" cy="70.2" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="258.4" cy="70.2" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="280.8" cy="62.5" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="303.2" cy="78" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="325.6" cy="78" r="2.5" fill="#2f81f7"/>
+<circle class="value" cx="348" cy="56" r="2.5" fill="#2f81f7"/>
+<circle cx="191.2" cy="65.1" r="6" fill="none" stroke="#d1731a" stroke-width="2"/>
 <text class="biggest" x="348" y="22" text-anchor="end" fill="#d1731a">#255: +46 (+191.7%)</text>
 </svg>
