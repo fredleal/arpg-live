@@ -270,3 +270,19 @@ PHONE_SLOWEST_5,Slowest 5%%: %.1f ms,5%% mais lentos: %.1f ms
 PHONE_SLOWEST,Slowest frame: %.1f ms,Quadro mais lento: %.1f ms
 PHONE_COPY,Copy result,Copiar resultado
 PHONE_COPIED,Copied,Copiado
+CRACKED,Cracked,Rachado
+LEAVE_HUNTED,"You are being hunted: the demon will roll his dice.","Você está sendo caçado: o demônio vai rolar os dados."
+NEW_RUN_HUNTED,"%s: the hero is hunted. A new run rolls the demon's dice.","%s: o herói está sendo caçado. Uma nova descida rola os dados do demônio."
+FATE_TITLE,The dice of death,Os dados da morte
+FATE_FREE,"The first three deaths cost nothing.","As três primeiras mortes não custam nada."
+FATE_ESCAPED,"""Not even a scratch on your things. I must be getting soft.""","""Nem um arranhão nas suas coisas. Devo estar ficando mole."""
+FATE_ESCAPED_WHAT,Nothing is lost.,Nada foi perdido.
+FATE_PURSE,"""Carrying you back is heavy work. I took my share.""","""Te carregar de volta dá trabalho. Peguei a minha parte."""
+FATE_PURSE_WHAT,You lose %d gold.,Você perde %d de ouro.
+FATE_CRACKED,"""I may have dropped you on the way.""","""Acho que te derrubei no caminho."""
+FATE_CRACKED_WHAT,%s is cracked. It works as before. Drawn again it breaks.,%s rachou. Funciona como antes. Se for sorteado de novo ele quebra.
+FATE_BROKEN,"""That one was not going to survive twice.""","""Esse não ia sobreviver duas vezes."""
+FATE_BROKEN_WHAT,%s breaks and is lost.,%s quebrou e foi perdido.
+FATE_ALMS,"""A villager saw you and felt sorry. How touching.""","""Um morador te viu e ficou com pena. Que comovente."""
+FATE_ALMS_WHAT,You get %d gold.,Você ganha %d de ouro.
+FATE_GO_ON,To the square,Para a praça

@@ -45,16 +45,22 @@ func write() -> String:
 	return JSON.stringify(data)
 
 
-## Adds the gold of the kept run of `text` to the save at `save_path`, before the run is thrown
-## away. A run that cannot be read pays nothing, and nor does one of a chosen seed.
-static func pay_gold(text: String, save_path: String) -> void:
+## What the kept run of `text` leaves in the save at `save_path`, before it is thrown away: its
+## gold, and a roll of the dice when the hero was hunted. A run that cannot be read leaves nothing,
+## and nor does one of a chosen seed.
+static func pay_leaving(text: String, save_path: String) -> void:
 	if text.is_empty():
 		return
 	var run := read(text)
-	if not run.refusal.is_empty() or run.chosen or run.simulation.gold.held == 0:
+	if not run.refusal.is_empty() or run.chosen:
+		return
+	var hunted := DeathDice.is_hunted(run.simulation)
+	if run.simulation.gold.held == 0 and not hunted:
 		return
 	var save := PlayerSave.load_file(save_path)
 	save.purse.gold += run.simulation.gold.held
+	if hunted:
+		DeathDice.die(save, run.seed_value)
 	save.save_file(save_path)
 
 

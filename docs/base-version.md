@@ -97,8 +97,17 @@ items apart, long quests, voices and an app for the stores.
 
 ## Open
 
-What the hero loses when it dies. Fred wants a roll of chance after a death that can cost something, without costing
-everything. The odds are not decided. Until then the hero goes back to the town with what it wears.
+**The dice of death** (#410). After a death the lesser demon brings the hero back and rolls. Leaving the run while an
+enemy hunts the hero rolls too, and the pause says so before. The odds are in `features/death_dice/dice.tres`: escaped
+30, torn purse 20, cracked item 20, alms 15, looted 10, pact 5. The first three rolls of each class cost nothing.
+
+- A torn purse takes a quarter of all the gold of the class, after the gold of the run is added.
+- A cracked item works as before and is lost when it is drawn again. The starting weapon and the blacksmith's work are
+  never at risk.
+- A run of a chosen seed keeps nothing, so it rolls nothing.
+- **Not built yet:** the thief (looted) and the pact. Until then both results are an escape.
+
+Still open: mending a cracked item.
 
 ## Order of work
 

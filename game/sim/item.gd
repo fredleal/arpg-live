@@ -29,6 +29,8 @@ const MAX_BONUSES := 2
 @export var skill: CommandAbility
 ## What the draw added on top (`RarityRules`). Their number is the rarity.
 @export var bonuses: Dictionary[Stat, int] = {}
+## The dice of death cracked it: it works as before, and breaks when they draw it again.
+@export var cracked: bool
 
 
 static func stat_name(stat: Stat) -> String:

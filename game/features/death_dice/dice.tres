@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="DiceTable" format=3]
+
+[ext_resource type="Script" path="res://features/death_dice/dice_table.gd" id="1_table"]
+
+[resource]
+script = ExtResource("1_table")
+odds = Dictionary[String, int]({
+"escaped": 30,
+"purse": 20,
+"cracked": 20,
+"alms": 15,
+"looted": 10,
+"pact": 5
+})
+purse_percent = 25
+alms_min = 5
+alms_max = 15
+free_deaths = 3

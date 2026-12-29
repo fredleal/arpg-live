@@ -1,0 +1,58 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://features/death_dice/fate_screen.gd" id="1_fate"]
+[ext_resource type="StyleBox" path="res://core/selected.tres" id="2_selected"]
+
+[node name="FateScreen" type="CanvasLayer"]
+layer = 9
+visible = false
+script = ExtResource("1_fate")
+
+[node name="Shade" type="ColorRect" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.04, 0.05, 0.08, 0.92)
+
+[node name="Center" type="CenterContainer" parent="Shade"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Rows" type="VBoxContainer" parent="Shade/Center"]
+custom_minimum_size = Vector2(600, 0)
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="Title" type="Label" parent="Shade/Center/Rows"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 48
+text = "FATE_TITLE"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Line" type="Label" parent="Shade/Center/Rows"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.6, 0.5, 1)
+theme_override_font_sizes/font_size = 32
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="What" type="Label" parent="Shade/Center/Rows"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Free" type="Label" parent="Shade/Center/Rows"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "FATE_FREE"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="GoOn" type="Button" parent="Shade/Center/Rows"]
+custom_minimum_size = Vector2(480, 80)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 36
+theme_override_styles/focus = ExtResource("2_selected")
+text = "FATE_GO_ON"
