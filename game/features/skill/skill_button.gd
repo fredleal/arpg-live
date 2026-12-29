@@ -102,8 +102,13 @@ func _draw() -> void:
 	var part := 0.0 if locked else 1.0 - waiting
 	draw_arc(middle, radius, from, from + TAU * part, 48, color, ring, true)
 	_draw_face(middle, radius, color)
-	if not key.is_empty() and not touch:
+	if not shown_key().is_empty():
 		_draw_text(key, size.y - 2.0, KEY_SIZE, Color.WHITE)
+
+
+## What of `key` is drawn: on touch only the number that a hint names, never a letter.
+func shown_key() -> String:
+	return "" if touch and not key.is_valid_int() else key
 
 
 func _ring_color() -> Color:

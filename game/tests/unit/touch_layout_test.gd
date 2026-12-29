@@ -130,3 +130,31 @@ func _game(units := Vector2i(720, 1558)) -> Node:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	return game
+
+
+func test_a_number_that_a_hint_names_is_drawn_on_touch_and_a_letter_is_not() -> void:
+	var button: SkillButton = auto_free(SkillButton.new())
+	button.touch = true
+
+	button.key = "3"
+	assert_str(button.shown_key()).is_equal("3")
+	button.key = "Q"
+	assert_str(button.shown_key()).is_empty()
+
+
+func test_the_stick_is_under_the_thumb_that_walks() -> void:
+	var game := await _game()
+	var moves: TouchMoves = game.get_node("TouchMoves")
+	_touch(game, Vector2(100, 1000), true)
+	var second := InputEventScreenTouch.new()
+	second.index = 1
+	second.position = Vector2(200, 1200)
+	second.pressed = true
+	game.get_viewport().push_input(second)
+	var drag := InputEventScreenDrag.new()
+	drag.index = 1
+	drag.position = Vector2(200, 1100)
+	game.get_viewport().push_input(drag)
+
+	assert_vector(moves.thumbs()[0].from).is_equal(Vector2(200, 1200))
+	moves.release()

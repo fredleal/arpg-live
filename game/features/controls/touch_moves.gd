@@ -42,6 +42,8 @@ static func is_flick(moved: Vector2, msec: int) -> bool:
 
 ## The thumbs on the walking side, each with where it went down ("from") and where it is ("to").
 func thumbs() -> Array:
+	if _stick != -1:
+		return [_fingers[_stick]]
 	var width := pointer.get_viewport().get_visible_rect().size.x
 	return _fingers.values().filter(
 		func(finger: Dictionary) -> bool: return finger.from.x < width * WALK_SIDE
