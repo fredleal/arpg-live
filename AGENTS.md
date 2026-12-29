@@ -28,6 +28,13 @@ Read `docs/architecture.md` before larger changes. `docs/HANDOFF.md` has the his
 - If an issue is missing acceptance criteria or expected evidence, label it `needs-info`,
   comment with specific questions and stop.
 
+## Laboratory
+
+- To find out if an idea is fun, build it on a branch `lab/<name>` from `night` (ADR 0077): one agent, the whole version,
+  no PR, review, golden pictures or new tests. It only has to open and be playable by a robot.
+- Laboratory code is never merged. What Fred chooses is built again on `night`, with all the rules of this file.
+- Nothing goes to the laboratory without a question that playing it answers.
+
 ## Engineering rules
 
 - **Red/green TDD** for game logic: write a failing test, make it pass, refactor.

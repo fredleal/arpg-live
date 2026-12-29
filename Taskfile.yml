@@ -459,6 +459,20 @@ tasks:
     cmds:
       - scripts/queue.sh release {{.ISSUE}}
 
+  lab:check:
+    desc: Open the web build (export:web first) at its menu, its start and one fight, and fail on any error (ADR 0077)
+    deps: [setup:web]
+    cmds:
+      - node tools/web/smoke.mjs build/web {{.GAME}}/tests/scenes build/evidence chromium
+
+  lab:publish:
+    desc: Publish the web build at the address of its laboratory branch, LAB_BRANCH=lab/<name> (CI only)
+    deps: [setup:web]
+    requires: { vars: [LAB_BRANCH] }
+    cmds:
+      # From the environment, so that the name of a branch is never part of a command.
+      - scripts/preview.sh lab "$LAB_BRANCH"
+
   staging:publish:
     desc: Update the staging site with the web build of develop (CI only)
     deps: [setup:web]

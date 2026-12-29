@@ -1,0 +1,37 @@
+name: Laboratory
+
+# A push to `lab/<name>` updates the playable version at https://arpg-live-lab-<name>.vercel.app (ADR 0077).
+on:
+  push:
+    branches: ["lab/*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lab-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lab:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: go-task/setup-task@a00fbb05ce67b35648be3c78cbc9fd85354c757e # v2.2.0
+        with:
+          version: 3.55.0
+      - uses: chickensoft-games/setup-godot@669df51f7f4c210f0b1d58fde5dd0a1b0f031c63 # v2.5.0
+        with:
+          version: 4.8.0 # keep in step with ADR 0001
+          use-dotnet: false
+          include-templates: true
+      - run: task export:web
+      - run: task setup:browser
+      - run: task lab:check
+      - run: task lab:publish
+        env:
+          LAB_BRANCH: ${{ github.ref_name }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}

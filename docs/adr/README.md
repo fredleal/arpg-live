@@ -78,5 +78,6 @@
 | [0072](0072-a-beat-for-what-is-automatic.md) | A beat for what is automatic | Accepted |
 | [0075](0075-the-boss-changes-at-half.md) | The boss changes at half of its health | Accepted |
 | [0076](0076-a-boss-keeps-its-wounds.md) | A boss keeps its wounds for five seconds | Accepted |
+| [0077](0077-the-laboratory.md) | A laboratory for versions that may be thrown away | Accepted |
 
 New ADRs copy the structure of an existing one: Status, Date, Context, Decision, Alternatives considered, Rationale.
