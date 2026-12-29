@@ -15,6 +15,7 @@ var _deaf := DeafTime.new()
 
 @onready var _hero: Label = $HeroHealth
 @onready var _enemy: Label = $EnemyHealth
+@onready var _bar: BossBar = $EnemyHealth/BossBar
 @onready var _end: Button = $End
 @onready var _shade: ColorRect = $Shade
 
@@ -32,6 +33,7 @@ func _process(delta: float) -> void:
 func show_health(hero: Health, enemy: Health = null, enemy_text: String = "ENEMY_HEALTH") -> void:
 	_hero.text = tr("HERO_HEALTH") % [hero.current, hero.maximum]
 	_enemy.visible = enemy != null
+	_bar.show_health(enemy if enemy_text == "BOSS_HEALTH" else null)
 	if enemy:
 		_enemy.text = tr(enemy_text) % [enemy.current, enemy.maximum]
 

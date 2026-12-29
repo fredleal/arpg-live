@@ -59,6 +59,14 @@ layout_mode = 2
 size_flags_horizontal = 4
 mouse_filter = 2
 
+[node name="Same" type="Button" parent="Center/Lines"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 64)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 22
+text = "SAME_CHURCH"
+
 [node name="Numbers" type="HFlowContainer" parent="Center/Lines"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(660, 0)

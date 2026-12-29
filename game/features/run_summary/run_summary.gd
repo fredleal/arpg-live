@@ -3,6 +3,9 @@ extends Control
 ## The end screen of a run: who fell, what stays, the button that goes on and, small, the numbers.
 ## It covers the fight. It only draws.
 
+## After a lost run, the player wants the same dungeon once more.
+signal same_asked
+
 ## Over every layer of a fight, under the menu.
 const LAYER := 5
 
@@ -14,6 +17,7 @@ const SIDES := 40.0
 var news := PackedStringArray()
 
 var _link := ""
+var _deaf := DeafTime.new()
 ## The button that goes on: it belongs to who listens to it, and lies on `_slot`.
 var _button: Button
 
@@ -26,12 +30,14 @@ var _button: Button
 @onready var _kept: Label = %Kept
 @onready var _slot: Control = %Slot
 @onready var _numbers: Control = %Numbers
+@onready var _same: Button = %Same
 @onready var _seed: Label = %SeedText
 @onready var _copy: Button = %Copy
 
 
 func _ready() -> void:
 	_copy.pressed.connect(_copy_link)
+	_deaf.watch(_same, same_asked.emit)
 	visibility_changed.connect(_cover)
 	resized.connect(_widen)
 	_widen()
@@ -39,7 +45,8 @@ func _ready() -> void:
 		_take_button(get_parent())
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_deaf.advance(delta)
 	if visible and _button:
 		_button.global_position = _slot.global_position
 		_button.size = _slot.size
@@ -53,6 +60,12 @@ func _take_button(hud: FightHud) -> void:
 	_button.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	for state: String in ["normal", "hover", "pressed"]:
 		_button.remove_theme_stylebox_override(state)
+
+
+## Lets keys and a gamepad move between `end`, the button that goes on, and the second choice.
+func join(end: Button) -> void:
+	end.focus_neighbor_bottom = end.get_path_to(_same)
+	_same.focus_neighbor_top = _same.get_path_to(end)
 
 
 ## Call it with the state of the run: it is filled once, when the run ends. `times_path` is where
@@ -84,6 +97,8 @@ func present(tally: RunTally, won: bool, seed_value: int, best: int, is_new: boo
 	_found.text = tr("ITEMS_FOUND") % tally.found
 	_seed.text = tr("SEED") % seed_value
 	_copy.text = "COPY_LINK"
+	_same.visible = not won
+	_deaf.restart()
 	var page := BrowserAddress.new().page() if OS.has_feature("web") else ""
 	_link = BrowserAddress.link(page, seed_value)
 	show()

@@ -135,3 +135,19 @@ func _node(named: String) -> Node:
 
 func _text(named: String) -> String:
 	return (_node(named) as Label).text
+
+
+func test_a_small_button_under_it_plays_the_lost_church_again() -> void:
+	var lost := _world.simulation.seed_value
+	await _die()
+	var end: Button = _game.get_node("Hud/End")
+	var same: Button = _node("Same")
+	assert_object(end.find_valid_focus_neighbor(SIDE_BOTTOM)).is_same(same)
+	assert_float(same.size.y).is_less(end.size.y)
+	assert_float(same.global_position.y).is_greater_equal(end.get_global_rect().end.y)
+	(_node("Summary") as RunSummary).same_asked.emit()
+	await _runner.simulate_frames(2)
+	_town.entered.emit()
+	await _runner.simulate_frames(2)
+
+	assert_int(_world.simulation.seed_value).is_equal(lost)
