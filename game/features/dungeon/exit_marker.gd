@@ -4,7 +4,7 @@ extends Node3D
 ## of the exit, while the exit is out of view. A shut exit is barred and says so. It only draws.
 
 ## Screen units between the sign and the edge of the screen.
-const MARGIN := Vector2(16, 96)
+const MARGIN := Vector2(30, 96)
 ## Screen units above the sign at least: the buttons at the top end above this.
 const TOP := 112.0
 ## Screen units from the edge of the sign to the middle of its arrow.
