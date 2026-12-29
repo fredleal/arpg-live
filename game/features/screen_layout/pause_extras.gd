@@ -1,6 +1,6 @@
 class_name PauseExtras
-## What the pause screen holds for the computer layout, which keeps the fight clear: sound, camera
-## shake, seed, version, the worn items and the developer panel.
+## What the pause screen holds, so that the fight stays clear: sound, camera shake, seed, version,
+## the worn items and the developer panel.
 
 ## At most. A wide screen keeps a long item on one line.
 const WIDTH := 1000.0

@@ -9,7 +9,7 @@ const SHOWN_FOR := 4.0
 @export var world: World
 @export var orders: HeroOrders
 
-## Off in the touch layout, which shows the list.
+## Off outside a fight, and in scenes without the layout of a screen, which show the list.
 var listens := false
 var _left := 0.0
 var _words := ItemText.new()
