@@ -18,6 +18,15 @@ func test_going_down_gives_back_a_part_of_what_is_missing() -> void:
 	assert_int(_missing(below)).is_equal(35)
 
 
+func test_a_dead_hero_gets_nothing_back() -> void:
+	var descent := Descent.new(7, RULES, FLOORS)
+	var above := _simulation()
+	_hurt(above, above.actor(1).health.maximum)
+
+	assert_bool(above.actor(1).health.is_dead()).is_true()
+	assert_int(descent.gives_back(above.actor(1))).is_equal(0)
+
+
 func test_the_wounds_add_up_over_the_floors() -> void:
 	var descent := Descent.new(7, RULES, FLOORS)
 	var first := _simulation()
