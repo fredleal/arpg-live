@@ -1,0 +1,4 @@
+{
+  "reason": "The companion_fight and companion_pillars scenes let the robot of the prototype play 40 ticks before the picture. That robot builds on the careful robot, which now reads charges as lanes, so it stands elsewhere at that tick and other parts of the floor are in view. Nothing draws itself in another way.",
+  "metrics": ["drawing.companion_fight.primitives", "drawing.companion_pillars.draw_calls", "drawing.companion_pillars.primitives"]
+}

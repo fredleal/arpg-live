@@ -1,0 +1,60 @@
+[gd_resource type="Resource" script_class="LookObject" format=3]
+
+[ext_resource type="Script" path="res://features/looks/look_object.gd" id="1_object"]
+[ext_resource type="Script" path="res://features/body/shape_mesh.gd" id="2_mesh"]
+[ext_resource type="Script" path="res://features/body/body_shape.gd" id="3_shape"]
+
+[sub_resource type="Gradient" id="tomb_colors"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875)
+colors = PackedColorArray(0.36, 0.4, 0.5, 1, 0.14, 0.16, 0.22, 1, 0.41, 0.45, 0.54, 1, 0.36, 0.4, 0.5, 1, 0.36, 0.4, 0.5, 1, 0.36, 0.4, 0.5, 1, 0.36, 0.4, 0.5, 1, 0.36, 0.4, 0.5, 1)
+
+[sub_resource type="GradientTexture1D" id="tomb_palette"]
+gradient = SubResource("tomb_colors")
+width = 8
+
+[sub_resource type="StandardMaterial3D" id="tomb_paint"]
+albedo_texture = SubResource("tomb_palette")
+texture_filter = 0
+
+[sub_resource type="Resource" id="tomb_0"]
+script = ExtResource("3_shape")
+bottom = Vector2(0.45, 0.25)
+top = Vector2(0.45, 0.25)
+height = 0.008
+at = Vector3(0, 0, 0)
+color = 1
+
+[sub_resource type="Resource" id="tomb_1"]
+script = ExtResource("3_shape")
+bottom = Vector2(0.39, 0.19)
+top = Vector2(0.39, 0.19)
+height = 0.015
+at = Vector3(0, 0, 0)
+
+[sub_resource type="Resource" id="tomb_2"]
+script = ExtResource("3_shape")
+bottom = Vector2(0.2, 0.035)
+top = Vector2(0.2, 0.035)
+height = 0.019
+at = Vector3(-0.06, 0, 0)
+color = 2
+
+[sub_resource type="Resource" id="tomb_3"]
+script = ExtResource("3_shape")
+bottom = Vector2(0.035, 0.12)
+top = Vector2(0.035, 0.12)
+height = 0.019
+at = Vector3(-0.16, 0, 0)
+color = 2
+
+[sub_resource type="PrimitiveMesh" id="tomb_mesh"]
+script = ExtResource("2_mesh")
+shapes = Array[ExtResource("3_shape")]([SubResource("tomb_0"), SubResource("tomb_1"), SubResource("tomb_2"), SubResource("tomb_3")])
+material = SubResource("tomb_paint")
+
+[resource]
+script = ExtResource("1_object")
+mesh = SubResource("tomb_mesh")
+place = 2
+chance = 22

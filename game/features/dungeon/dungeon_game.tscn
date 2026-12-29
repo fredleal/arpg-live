@@ -41,6 +41,7 @@
 [ext_resource type="PackedScene" path="res://features/turn/turn_guard.tscn" id="34_turn"]
 [ext_resource type="Script" path="res://features/events/run_event_notice.gd" id="40_event"]
 [ext_resource type="Script" path="res://features/town/town.gd" id="38_town"]
+[ext_resource type="Script" path="res://features/looks/place_name.gd" id="41_place"]
 
 [ext_resource type="Script" path="res://features/screen_layout/screen_layout.gd" id="50_layout"]
 [ext_resource type="Script" path="res://features/screen_layout/hero_health.gd" id="51_health"]
@@ -178,6 +179,18 @@ theme_override_font_sizes/font_size = 28
 alignment = 2
 script = ExtResource("25_shake")
 
+[node name="Place" type="Label" parent="Hud"]
+anchor_top = 0.25
+anchor_right = 1.0
+anchor_bottom = 0.25
+offset_bottom = 72.0
+mouse_filter = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 52
+horizontal_alignment = 1
+script = ExtResource("41_place")
+
 [node name="Summary" parent="Hud" instance=ExtResource("25_summary")]
 
 [node name="FightSounds" parent="." instance=ExtResource("23_sounds")]
@@ -220,14 +233,13 @@ world = NodePath("../World")
 orders = NodePath("../HeroOrders")
 pointer = NodePath("../PointerMove")
 
-[node name="Town" type="Node3D" parent="." node_paths=PackedStringArray("orders", "camera", "floor_view", "torches", "looks", "fight_only")]
+[node name="Town" type="Node3D" parent="." node_paths=PackedStringArray("orders", "camera", "torches", "looks", "fight_only")]
 script = ExtResource("38_town")
 orders = NodePath("../HeroOrders")
 camera = NodePath("../IsoCamera")
-floor_view = NodePath("../FloorView")
 torches = NodePath("../Torches")
 looks = NodePath("../Looks")
-fight_only = [NodePath("../Minimap"), NodePath("../PotionButton"), NodePath("../Attack"), NodePath("../Hud/HeroHealth"), NodePath("../Hud/EnemyHealth"), NodePath("../Hud/Seed"), NodePath("../Hud/Floor"), NodePath("../Hud/Shake")]
+fight_only = [NodePath("../Minimap"), NodePath("../PotionButton"), NodePath("../Attack"), NodePath("../Hud/HeroHealth"), NodePath("../Hud/EnemyHealth"), NodePath("../Hud/Seed"), NodePath("../Hud/Floor"), NodePath("../Hud/Shake"), NodePath("../Hud/Place")]
 
 [node name="Menu" parent="." instance=ExtResource("26_menu")]
 

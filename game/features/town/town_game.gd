@@ -37,6 +37,9 @@ func _on_tick(events: Array[SimEvent]) -> void:
 
 
 func _end_own_run(result: Outcome.Result) -> void:
+	var hero := _world.simulation.actor(_hero_id)
+	var first := SkillLocks.is_first_run(_own_file(_times_path))
+	_summary.news = RunNews.lines(_progress.worn, hero, not _progress.is_chosen(), first)
 	if result == Outcome.Result.LOST:
 		_progress.keep_worn(_world.simulation.actor(_hero_id))
 	StoryMemory.end_run(_times_path, result)

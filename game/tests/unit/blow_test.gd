@@ -55,13 +55,15 @@ func test_a_blow_with_an_arrow_is_refused() -> void:
 	assert_array(check.errors).is_not_empty()
 
 
-func test_the_robot_strikes_all_around_only_with_two_in_reach() -> void:
-	var one := DungeonRobot.commands(_simulation)
+func test_the_dungeon_robot_never_blows_as_the_dungeon_has_no_button_for_it() -> void:
 	_simulation.add_actor(Fight.ENEMY_STATS, Vector2(-1.5, 0))
-	var two := DungeonRobot.commands(_simulation)
 
-	assert_int(one[0].kind).is_equal(SimCommand.Kind.ORDER)
-	assert_str(two[0].skill).is_equal("blow")
+	var commands := DungeonRobot.commands(_simulation)
+
+	(
+		assert_bool(commands.any(func(each: SimCommand) -> bool: return each.skill == "blow"))
+		. is_false()
+	)
 
 
 func test_the_key_and_the_gamepad_button_strike_and_the_button_shows_the_cooldown() -> void:

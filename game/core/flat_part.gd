@@ -22,3 +22,11 @@ static func paint(color: Color, two_sided := false) -> StandardMaterial3D:
 	if two_sided:
 		material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	return material
+
+
+## Lets the floor show through a part made by `of`. `GeometryInstance3D.transparency` would do
+## nothing here: the renderer of the web build does not read it.
+static func fade(node: MeshInstance3D, alpha: float) -> void:
+	var material := node.material_override as StandardMaterial3D
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.albedo_color.a = alpha

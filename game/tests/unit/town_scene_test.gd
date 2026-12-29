@@ -91,6 +91,20 @@ func test_a_win_brings_the_hero_back_with_what_it_wears() -> void:
 	_assert_home_with_the_coat()
 
 
+## The light of the last floor must not follow the hero home.
+func test_the_square_keeps_its_own_light_after_a_deep_floor() -> void:
+	await _choose("warrior")
+	var before := _light_of_the_place()
+	_game.start(1, DungeonDescent.FLOORS.count())
+	await _runner.simulate_frames(2)
+	assert_array(_light_of_the_place()).is_not_equal(before)
+
+	await _die()
+
+	assert_bool(_town.is_open()).is_true()
+	assert_array(_light_of_the_place()).is_equal(before)
+
+
 func test_leaving_from_the_pause_brings_the_hero_back_with_what_it_wears() -> void:
 	await _enter()
 	_world.simulation.actor(Outcome.HERO).wear(COAT)
@@ -99,6 +113,7 @@ func test_leaving_from_the_pause_brings_the_hero_back_with_what_it_wears() -> vo
 	var menu: GameMenu = _game.get_node("Menu")
 	menu.open_pause()
 	(menu.find_child("Town", true, false) as Button).pressed.emit()
+	(menu.find_child("Leave", true, false) as Button).pressed.emit()
 	await _runner.simulate_frames(2)
 
 	_assert_home_with_the_coat()
@@ -141,6 +156,13 @@ func test_the_demon_speaks_after_the_first_death_until_the_hero_walks_on() -> vo
 	await _enter()
 	await _die()
 	assert_bool(said.visible).is_false()
+
+
+func _light_of_the_place() -> Array[Color]:
+	var light: Node3D = _game.get_node("DungeonLight")
+	var place := (light.get_node("Environment") as WorldEnvironment).environment
+	var carried := (light.get_node("HeroLight") as OmniLight3D).light_color
+	return [place.background_color, place.ambient_light_color, carried]
 
 
 func _line(moment: String, villager: int, turn: int) -> String:

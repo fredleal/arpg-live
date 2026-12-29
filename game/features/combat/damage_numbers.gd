@@ -17,7 +17,7 @@ const OUTLINE := 10
 ## Numbers that follow each other start this far apart, so that both can be read.
 const ASIDE: Array[float] = [0.0, 26.0, -26.0]
 const WIDTH := 200.0
-const ON_ENEMY := Color(1, 0.95, 0.7)
+const ON_ENEMY := HeroColors.WARRIOR
 const ON_HERO := Color(1, 0.35, 0.25)
 const OF_HEAL := Color(0.3, 1, 0.55)
 const EDGE := Color(0.08, 0.05, 0.05)

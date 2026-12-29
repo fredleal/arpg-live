@@ -4,7 +4,6 @@ ENEMY_HEALTH,Enemy %d / %d,Inimigo %d / %d
 YOU_WON,You won!,Você venceu!
 YOU_LOST,You lost!,Você perdeu!
 TAP_TO_PLAY_AGAIN,Tap to play again,Toque para jogar de novo
-TAP_FOR_A_NEW_CHURCH,Tap for a new church,Toque para uma nova igreja
 SAME_CHURCH,The same church again,A mesma igreja de novo
 EXIT,EXIT,SAÍDA
 EXIT_SHUT,SHUT,FECHADA
@@ -15,13 +14,23 @@ FOE_GRAVEMAW,Gravemaw,Goela da Cova
 BOSS_HEALTH,Boss %d / %d,Chefe %d / %d
 SEED,Seed %d,Semente %d
 FLOOR,Floor %d of %d,Andar %d de %d
+PLACE_NAVE,The Nave,A Nave
+PLACE_CRYPT,The Crypt,A Cripta
+PLACE_CATACOMB,The Catacomb,A Catacumba
 RUN_TIME,Time %s,Tempo %s
 BEST_TIME,Best %s,Recorde %s
 NEW_BEST,New best %s!,Novo recorde %s!
 DEFEATED,Defeated: %s,Derrotados: %s
 DAMAGE,Damage dealt %d / taken %d,Dano causado %d / sofrido %d
 ITEMS_FOUND,Items found: %d,Itens achados: %d
-KILLED_BY,Killed by: %s,Morto por: %s
+DEFEATED_BY,Defeated by %s,Derrotado por %s
+BOSS_FELL,The boss fell,O chefe caiu
+YOU_KEEP,You keep: %s,Você fica com: %s
+SKILLS_OPENED,All skills are open now,Todas as habilidades abertas
+BACK_TO_TOWN,Back to town,Voltar à cidade
+LEAVE_ENDS_RUN,This ends the run.,Isso encerra a partida.
+STAY,Stay,Ficar
+LEAVE_RUN,Leave,Sair
 COPY_LINK,Copy link,Copiar link
 LINK_COPIED,Link copied,Link copiado
 FOE_ENEMY,Grunt,Capanga
@@ -227,3 +236,14 @@ STORY_ROAD_4,"The King never bargains, so nobody owes him a thing. Nobody gets a
 STORY_ROAD_5,"The King felt what you did down there. Say what you like of your master, it knows every family here by name.","O Rei sentiu o que você fez lá embaixo. Fale o que quiser do seu dono, mas ele sabe o nome de cada família daqui."
 STORY_ROAD_6,"Two demons want one throne, and you carry the bags of one. At least yours pays what it promised.","Dois demônios querem um só trono, e você carrega as malas de um. Pelo menos o seu paga o que prometeu."
 STORY_DEMON,"A voice under your ribs: ""Up, your soul is mine and the grave can't have it. Your family is still safe.""","Uma voz sob as costelas: ""De pé, sua alma é minha e a cova não fica com ela. Sua família continua a salvo."""
+PHONE_TITLE,Phone test (20 s),Teste no celular (20 s)
+PHONE_START,Start,Começar
+PHONE_MEASURING,Measuring: %d s,Medindo: %d s
+PHONE_SMOOTH,Smooth,Liso
+PHONE_ALMOST,Almost smooth,Quase liso
+PHONE_NOT_SMOOTH,Not smooth,Não está liso
+PHONE_FPS,%d frames per second,%d quadros por segundo
+PHONE_SLOWEST_5,Slowest 5%%: %.1f ms,5%% mais lentos: %.1f ms
+PHONE_SLOWEST,Slowest frame: %.1f ms,Quadro mais lento: %.1f ms
+PHONE_COPY,Copy result,Copiar resultado
+PHONE_COPIED,Copied,Copiado
