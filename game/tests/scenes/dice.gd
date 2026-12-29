@@ -13,4 +13,5 @@ func _ready() -> void:
 	save.worn.append(load("res://features/loot/padded_coat.tres") as Item)
 	DeathDice.apply(result if result in DeathDice.TABLE.odds else "cracked", save, Rng.new(1))
 	save.save_file(SAVE)
-	($FateScreen as FateScreen).show_fate(SAVE)
+	# After the town, which has no save to show here and would hide the screen.
+	($FateScreen as FateScreen).show_fate.call_deferred(SAVE)

@@ -117,3 +117,11 @@ func _enter() -> void:
 	await _choose("warrior")
 	(_game.get_node("Town") as Town).entered.emit()
 	await _runner.simulate_frames(2)
+
+
+func test_the_test_scene_shows_the_screen() -> void:
+	var scene: Node = auto_free((load("res://tests/scenes/dice.tscn") as PackedScene).instantiate())
+	_runner = scene_runner(scene)
+	await _runner.simulate_frames(2)
+
+	assert_bool((scene.get_node("FateScreen") as FateScreen).visible).is_true()
