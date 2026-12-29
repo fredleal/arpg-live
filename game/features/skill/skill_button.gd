@@ -29,6 +29,10 @@ var key := ""
 var locked := false
 ## Whether it has no clock and fills instead.
 var fills := false
+## Drawn as a slot of the bar (`SlotFace`) instead of a round button.
+var square := false
+## What is still to wait: seconds, or kills for one that fills.
+var left := 0
 
 ## The finger that holds it, -1 for the mouse or `NOBODY`, and where it went down.
 var _finger := NOBODY
@@ -72,13 +76,17 @@ static func is_press(event: InputEvent) -> bool:
 	return click.button_index == MOUSE_BUTTON_LEFT and click.pressed
 
 
-## `left` of the `cooldown` ticks are still to wait.
-func show_cooldown(left: int, cooldown: int) -> void:
-	waiting = float(left) / maxi(cooldown, 1)
+## `wait` of the `cooldown` ticks are still to wait.
+func show_cooldown(wait: int, cooldown: int) -> void:
+	waiting = float(wait) / maxi(cooldown, 1)
+	left = wait if fills else ceili(float(wait) / Simulation.TICKS_PER_SECOND)
 	queue_redraw()
 
 
 func _draw() -> void:
+	if square:
+		SlotFace.draw(self)
+		return
 	var middle := size / 2.0
 	var radius := minf(size.x, size.y) / 2.0 - RING
 	draw_circle(middle, radius, BACK)
