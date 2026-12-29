@@ -11,7 +11,7 @@ const MAX_LIGHTS := 4
 ## Meters above the floor.
 const HEIGHT := 2.5
 ## The light of the exit: another colour than a torch, and brighter.
-const EXIT_COLOR := Color(1.0, 0.85, 0.35)
+const EXIT_COLOR := Color(0.8, 0.88, 1.0)
 const EXIT_ENERGY := 2.6
 ## Meters that the light of the exit reaches beyond the farthest door of its room.
 const REACH_PAST_DOOR := 3.0

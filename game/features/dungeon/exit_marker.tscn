@@ -57,5 +57,5 @@ horizontal_alignment = 1
 
 [node name="Arrow" type="Polygon2D" parent="Layer/Sign"]
 visible = false
-color = Color(0.95, 0.8, 0.25, 1)
+color = Color(0.92, 0.96, 1, 1)
 polygon = PackedVector2Array(14, 0, -8, -11, -3, 0, -8, 11)
