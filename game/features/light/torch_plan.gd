@@ -14,7 +14,7 @@ const ON_WAY := 2.0
 
 
 ## The place of one torch for each door that has a wall for it, and whether it burns. Those of
-## doors on `way` do, and `percent` of the others; without a `way` all do.
+## doors on `way` do, and `percent` of the others; without a `way` all do. Two doors can share one.
 static func of(
 	map: FloorMap,
 	rooms: Array[Rect2i],
@@ -26,11 +26,12 @@ static func of(
 	var torches: Dictionary[Vector3, bool] = {}
 	for room: Rect2i in rooms:
 		for doorway: Rect2i in Doorways.of(map, room):
-			var at := _beside(map, doorway)
+			var at := beside(map, doorway)
 			var chance := rng.range_int(1, 100) <= percent
-			if at.is_finite() and not torches.has(at):
-				var door := Doorways.middle(map, doorway)
-				torches[at] = way.is_empty() or FloorWay.distance(way, door) <= ON_WAY or chance
+			if at.is_finite():
+				var away := FloorWay.distance(way, Doorways.middle(map, doorway))
+				var on_way := way.is_empty() or away <= ON_WAY
+				torches[at] = on_way or torches.get(at, chance)
 	return torches
 
 
@@ -53,7 +54,7 @@ static func lit(
 
 
 ## The place of a torch on the wall nearest to a doorway, or `Vector3.INF` without one.
-static func _beside(map: FloorMap, doorway: Rect2i) -> Vector3:
+static func beside(map: FloorMap, doorway: Rect2i) -> Vector3:
 	var middle := Vector2(doorway.position) + Vector2(doorway.size - Vector2i.ONE) / 2
 	var around := doorway.grow(BESIDE)
 	var best := Vector3.INF

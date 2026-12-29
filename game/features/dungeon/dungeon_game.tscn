@@ -230,11 +230,10 @@ world = NodePath("../World")
 orders = NodePath("../HeroOrders")
 pointer = NodePath("../PointerMove")
 
-[node name="Town" type="Node3D" parent="." node_paths=PackedStringArray("orders", "camera", "floor_view", "torches", "looks", "fight_only")]
+[node name="Town" type="Node3D" parent="." node_paths=PackedStringArray("orders", "camera", "torches", "looks", "fight_only")]
 script = ExtResource("38_town")
 orders = NodePath("../HeroOrders")
 camera = NodePath("../IsoCamera")
-floor_view = NodePath("../FloorView")
 torches = NodePath("../Torches")
 looks = NodePath("../Looks")
 fight_only = [NodePath("../Minimap"), NodePath("../PotionButton"), NodePath("../Attack"), NodePath("../Hud/HeroHealth"), NodePath("../Hud/EnemyHealth"), NodePath("../Hud/Seed"), NodePath("../Hud/Floor"), NodePath("../Hud/Shake"), NodePath("../Hud/Place")]

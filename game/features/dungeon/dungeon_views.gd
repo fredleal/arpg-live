@@ -95,7 +95,7 @@ func _show_light() -> void:
 	_guide = null
 	if map and _shown.exit_radius > 0 and not rooms.is_empty():
 		var exit := _shown.exit_point
-		var start := Vector2(map.origin + rooms[0].position + rooms[0].size / 2) + Vector2.ONE * 0.5
+		var start := DungeonGenerator.start_of(rooms) + Vector2(map.origin)
 		way = FloorWay.of(PathFinder.new(map), map, start, exit)
 		_guide = ExitGuide.new(map, rooms, exit)
 		places.append(exit)

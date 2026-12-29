@@ -77,11 +77,12 @@ func _show_held(hero: SimActor) -> void:
 ## The outline of the strike, which fades. The lane lies along its way, so it lends it its place.
 func _show_struck(hero: SimActor) -> void:
 	_lay(_area, hero, _struck.at, 1.0, AREA_HEIGHT)
+	_area.visible = false
 	var size := _area.scale * (_area.mesh as BoxMesh).size
 	_stroke.mesh = ArcView.frame(size.x, size.z)
 	_stroke.position = _area.position
 	_stroke.basis = _area.basis.orthonormalized()
-	_stroke.transparency = float(world.clock() - _struck_at) / SHOWN_TICKS
+	FlatPart.fade(_stroke, READY.a * (1.0 - float(world.clock() - _struck_at) / SHOWN_TICKS))
 
 
 ## Along `way` from the hero, as wide as it hits and `share` of as far.

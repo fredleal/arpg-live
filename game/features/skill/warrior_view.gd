@@ -78,7 +78,7 @@ func _ring(at: Vector2, radius: float, color: Color, ticks: int) -> void:
 	_effects.back()["moves"] = func(ring: MeshInstance3D, done: float) -> void:
 		var size := radius * minf(done * 2.0, 1.0)
 		ring.scale = Vector3(size, 0.3, size)
-		ring.transparency = done
+		FlatPart.fade(ring, color.a * (1.0 - done))
 
 
 func _quake(hero: SimActor, events: Array[SimEvent]) -> void:
@@ -108,7 +108,7 @@ func _throw(from: Vector2, to: Vector2, size: float, height: float) -> void:
 		var at := from.lerp(to, done)
 		node.position = Vector3(at.x, size + 4.0 * height * done * (1.0 - done), at.y)
 		node.rotation = Vector3(done * TAU, done * PI, 0)
-		node.transparency = done * done
+		FlatPart.fade(node, EARTH.a * (1.0 - done * done))
 
 
 func _add(mesh: Mesh, color: Color, ticks: int) -> MeshInstance3D:

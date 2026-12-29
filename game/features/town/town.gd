@@ -6,16 +6,15 @@ extends Node3D
 ## The hero went through the door of the church.
 signal entered
 
-const FLOOR_COLOR := Color(0.17, 0.17, 0.2)
-const WALL_COLOR := Color(0.1, 0.1, 0.13)
+## Its own colors and light, whatever floor of the church the hero comes from.
+const LOOK: DungeonLook = preload("res://features/town/square_look.tres")
 ## The middle of the picture, a little toward the church, so that all of it is on the screen.
 const MIDDLE := Vector3(5.5, 1.0, 4.5)
 
 @export var orders: HeroOrders
 @export var camera: IsoCamera
-@export var floor_view: FloorView
 @export var torches: TorchView
-@export var looks: Node3D
+@export var looks: DungeonLookView
 ## What the square does not show: it is neither drawn nor does it take input there.
 @export var fight_only: Array[Node] = []
 
@@ -60,8 +59,8 @@ func dress() -> void:
 		_followed = camera.target
 	camera.target = null
 	camera.center = MIDDLE
-	floor_view.paint(FLOOR_COLOR, WALL_COLOR)
-	torches.burn(TorchView.FIRE)
+	looks.wear(LOOK)
+	torches.burn(LOOK.torch_color)
 	torches.show_torches(TownScenery.FLAMES)
 	_show_fight(false)
 	_talk.visible = true

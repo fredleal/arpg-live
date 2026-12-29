@@ -67,7 +67,7 @@ func refresh() -> void:
 	for id: int in _drawn:
 		var left := 1.0 - float(world.clock() - _began[id]) / SHOWN_TICKS
 		_drawn[id].visible = left > 0.0
-		_drawn[id].transparency = clampf(1.0 - left, 0.0, 1.0)
+		FlatPart.fade(_drawn[id], ALPHA * clampf(left, 0.0, 1.0))
 
 
 ## How many arcs are in view.
@@ -142,13 +142,8 @@ static func _mesh_of(corners: PackedVector3Array) -> ArrayMesh:
 
 func _node_of(actor_id: int) -> MeshInstance3D:
 	if not _drawn.has(actor_id):
-		var material := StandardMaterial3D.new()
-		material.albedo_color = Color(HeroColors.of(world.simulation.hero_class), ALPHA)
-		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		material.cull_mode = BaseMaterial3D.CULL_DISABLED
-		var node := MeshInstance3D.new()
-		node.material_override = material
+		var color := Color(HeroColors.of(world.simulation.hero_class), ALPHA)
+		var node := FlatPart.of(null, color, true)
 		add_child(node)
 		_drawn[actor_id] = node
 	return _drawn[actor_id]

@@ -28,8 +28,7 @@ func _process(_delta: float) -> void:
 ## `floor_view` already draws the floor of this simulation, which is floor `floor_number` of its
 ## run.
 func show_look(simulation: Simulation, floor_number: int) -> void:
-	look = fixed if fixed else DungeonLooks.of(floor_number)
-	_paint()
+	wear(fixed if fixed else DungeonLooks.of(floor_number))
 	var map := floor_view.map()
 	_placed.clear()
 	if map:
@@ -42,6 +41,12 @@ func show_look(simulation: Simulation, floor_number: int) -> void:
 	_meshes.clear()
 	for object: LookObject in look.objects:
 		_fill(object)
+
+
+## Gives the floor, the walls and the light the colors of `worn`, and leaves the objects alone.
+func wear(worn: DungeonLook) -> void:
+	look = worn
+	_paint()
 
 
 ## Takes down what is on a wall that is cut down, and puts it back when the wall rises.
