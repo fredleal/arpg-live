@@ -5,7 +5,7 @@ extends CanvasLayer
 ## draws, and writes what is over (`HintMemory`).
 
 ## In screen units. A narrower screen gets a narrower hint.
-const WIDTH := 520.0
+const WIDTH := 440.0
 const UNKNOWN := -1
 
 @export var orders: HeroOrders

@@ -37,7 +37,7 @@ func test_after_a_change_of_the_text_touch_gets_the_sizes_of_the_option() -> voi
 	game.get_viewport().push_input(InputEventScreenTouch.new())
 	await _frames()
 
-	assert_int(drink.get_theme_font_size("font_size")).is_equal(30)
+	assert_vector(drink.size).is_equal(Vector2(92, 92))
 	assert_int(pause.get_theme_font_size("font_size")).is_equal(45)
 
 

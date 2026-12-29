@@ -15,6 +15,13 @@ var slot := false:
 		if on != slot:
 			slot = on
 			_style_slot()
+## The slot of a touch screen: round, larger and without a letter.
+var rounded := false:
+	set(on):
+		if on != rounded:
+			rounded = on
+			if slot:
+				_style_slot()
 var _device := HintDevice.first()
 ## The normal size of the text of the round button, to put it back.
 var _round_font := 0
@@ -45,7 +52,7 @@ func refresh() -> void:
 	if slot:
 		_button.text = "\n%d" % left
 		# The option of larger text writes its own size on every change: a slot keeps one size.
-		_button.add_theme_font_size_override("font_size", SLOT_FONT)
+		_button.add_theme_font_size_override("font_size", roundi(SLOT_FONT * _scale()))
 	_button.modulate = FADED if left == 0 else Color.WHITE
 
 
@@ -55,12 +62,15 @@ func _style_slot() -> void:
 			_button.remove_theme_stylebox_override(state)
 		_button.remove_theme_constant_override("line_spacing")
 		TextSize.give_back(_button, _round_font)
+		_round_font = 0
 		return
-	_round_font = _button.get_meta(TextSize.META, _button.get_theme_font_size("font_size"))
+	if _round_font == 0:
+		_round_font = _button.get_meta(TextSize.META, _button.get_theme_font_size("font_size"))
 	var box := StyleBoxFlat.new()
 	box.bg_color = SlotFace.GROUND
 	box.border_color = SlotFace.GOLD
 	box.set_border_width_all(1)
+	box.set_corner_radius_all(64 if rounded else 0)
 	for state: String in SLOT_STATES:
 		_button.add_theme_stylebox_override(state, box)
 	_button.add_theme_constant_override("line_spacing", -4)
@@ -70,13 +80,22 @@ func _style_slot() -> void:
 func _draw_slot() -> void:
 	if not slot:
 		return
-	var middle := Vector2(_button.size.x / 2, 17)
-	_button.draw_circle(middle, 8, HeroHealth.BLOOD)
-	_button.draw_rect(Rect2(middle - Vector2(3, 14), Vector2(6, 7)), HeroHealth.BONE)
+	var scale := _scale()
+	var middle := Vector2(_button.size.x / 2, 17 * scale)
+	_button.draw_circle(middle, 8 * scale, HeroHealth.BLOOD)
+	var neck := Rect2(middle - Vector2(3, 14) * scale, Vector2(6, 7) * scale)
+	_button.draw_rect(neck, HeroHealth.BONE)
+	if rounded:
+		return
 	var key := ControlKeys.of(_device, "F", "LB")
 	var font := _button.get_theme_default_font()
 	var under := Vector2(0, _button.size.y + 15)
 	_button.draw_string(font, under, key, HORIZONTAL_ALIGNMENT_CENTER, _button.size.x, 13)
+
+
+## How much larger than a slot of the bar it is.
+func _scale() -> float:
+	return _button.size.x / ComputerPlaces.SLOT if rounded else 1.0
 
 
 ## Null before a run begins, and in an opened run that does not have this actor.

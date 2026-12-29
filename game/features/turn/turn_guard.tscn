@@ -4,9 +4,9 @@
 
 [sub_resource type="StyleBoxFlat" id="shade"]
 content_margin_left = 20.0
-content_margin_top = 16.0
+content_margin_top = 12.0
 content_margin_right = 20.0
-content_margin_bottom = 16.0
+content_margin_bottom = 12.0
 bg_color = Color(0, 0, 0, 0.85)
 corner_radius_top_left = 12
 corner_radius_top_right = 12
@@ -27,11 +27,11 @@ theme_override_styles/panel = SubResource("shade")
 
 [node name="Rows" type="VBoxContainer" parent="Tip"]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 8
 
 [node name="Text" type="Label" parent="Tip/Rows"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 26
 text = "TURN_TIP"
 horizontal_alignment = 1
 autowrap_mode = 3

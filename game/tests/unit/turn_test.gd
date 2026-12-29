@@ -132,7 +132,7 @@ func test_the_tip_leaves_the_hero_in_the_middle_free() -> void:
 		assert_float(area.end.y).is_less(height - 300)
 		# Where there is room it stays low, within reach of a thumb.
 		if height > 1500:
-			assert_float(area.end.y).is_equal_approx(height - 328, 1.0)
+			assert_float(area.end.y).is_equal_approx(height - TurnGuard.ABOVE_BOTTOM, 1.0)
 
 
 func test_a_wide_run_and_a_screen_without_touch_say_nothing() -> void:
