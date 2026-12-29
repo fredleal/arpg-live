@@ -13,7 +13,6 @@ names = Dictionary[String, String]({
 })
 stats = ExtResource("2_stats")
 weapon = ExtResource("3_weapon")
-skills = Array[String](["snare", "fan", "vault", "rain"])
 about = Dictionary[String, String]({
 "en": "Keeps them far away and never stands still.",
 "pt": "Mantém todos longe e nunca fica parado."

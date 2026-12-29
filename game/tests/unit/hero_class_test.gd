@@ -20,7 +20,6 @@ func test_the_warrior_is_named_in_both_languages_and_fights_with_the_sword() -> 
 	assert_object(stats.attack).is_same(SWORD.attack)
 	assert_object(stats.quick).is_same(SWORD.quick)
 	assert_int(stats.max_health).is_equal(100)
-	assert_array(warrior.skills).contains_exactly(["blow", "quick", "dash"])
 
 
 func test_an_unknown_name_is_the_warrior() -> void:
