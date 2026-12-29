@@ -102,7 +102,7 @@ func _follow_run(seconds: float) -> void:
 	score.floor_number = sounds.floor_number
 	score.end = ChurchScore.end_of(result, sounds.goes_on)
 	var at_boss := BossRules.fighting_guard(world.simulation, hero) != null
-	score.advance(_hunting, at_boss, 0.0 if world.paused else seconds)
+	score.advance(_hunting, at_boss, 0.0 if _is_paused() else seconds)
 
 
 ## The floors and the drums start in one frame, so that they share their beat, where the guitar of
@@ -134,9 +134,16 @@ func _play_end() -> void:
 	_ended = end
 
 
+## The pause menu stops the tree, and the run can stop on its own.
+func _is_paused() -> bool:
+	return get_tree().paused or world.paused
+
+
 func _set_volumes() -> void:
-	var paused := world.paused and score.end == ChurchScore.End.NONE
-	var full := VOLUME * (FightMusic.LOWERED if paused or _hidden else 1.0)
+	var quiet := (
+		_hidden or get_tree().paused or (_is_paused() and score.end == ChurchScore.End.NONE)
+	)
+	var full := VOLUME * (FightMusic.LOWERED if quiet else 1.0)
 	full *= DUCKED if _duck_seconds > 0.0 else 1.0
 	for part: int in _voices.size():
 		_voices[part].volume_linear = _levels[part] * full

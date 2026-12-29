@@ -61,6 +61,28 @@ func test_a_warning_lowers_the_music_for_a_moment() -> void:
 	assert_float(_volume()).is_equal_approx(ChurchMusic.VOLUME, 0.01)
 
 
+func test_the_pause_menu_lowers_the_music() -> void:
+	_enter()
+	_music.advance(PlaceMusic.CHANGE_SECONDS)
+
+	_show(GameMenu.Screen.PAUSE)
+	_music.advance(0.1)
+
+	assert_bool(get_tree().paused).is_true()
+	assert_float(_volume()).is_equal_approx(ChurchMusic.VOLUME * FightMusic.LOWERED, 0.01)
+
+
+func test_the_silence_at_the_boss_waits_in_the_pause_menu() -> void:
+	_enter()
+	_stand_with_the_boss()
+	_music.advance(0.1)
+
+	_show(GameMenu.Screen.PAUSE)
+	_music.advance(ChurchScore.SILENCE_SECONDS * 2)
+
+	assert_float(_music.score.volume(ChurchScore.Part.BOSS)).is_zero()
+
+
 func test_under_a_warning_the_music_stays_quieter_than_the_warning() -> void:
 	var notes: Dictionary = JSON.parse_string(
 		FileAccess.get_file_as_string("res://features/sound/town_theme.json")
@@ -81,6 +103,16 @@ func test_the_pieces_repeat_and_the_ends_are_short() -> void:
 		var piece: AudioStreamOggVorbis = load("res://features/sound/%s.ogg" % end)
 		assert_float(piece.get_length()).is_less(12.0)
 		assert_bool(piece.loop).is_false()
+
+
+## On the last floor, in the room of the guard of the exit.
+func _stand_with_the_boss() -> void:
+	_game.start(1, 3)
+	var simulation: Simulation = (_game.get_node("World") as World).simulation
+	var guard := simulation.actor(simulation.exit_guard)
+	var sounds: FightSounds = _game.get_node("FightSounds")
+	simulation.actor(sounds.hero_id()).position = guard.position
+	assert_object(BossRules.fighting_guard(simulation, sounds.hero_id())).is_not_null()
 
 
 func _volume() -> float:

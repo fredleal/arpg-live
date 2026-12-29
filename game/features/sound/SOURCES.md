@@ -11,7 +11,9 @@ more drums. The other files are more mixes of the same notes, so they need no ot
 | `church_theme.ogg`, `church_floor_2.ogg`, `church_floor_3.ogg` | The first, second and third floor, each darker |
 | `church_drums.ogg` | Over a floor, while five or more enemies hunt the hero |
 | `church_boss.ogg` | With the boss, after about three seconds of silence: eight bars of the piece |
-| `church_win.ogg`, `church_death.ogg` | The end of a run: two bars that die away | The sound is made from single notes of real instruments.
+| `church_win.ogg`, `church_death.ogg` | The end of a run: two bars that die away |
+
+The sound is made from single notes of real instruments.
 
 | Samples | Source | License |
 | --- | --- | --- |
