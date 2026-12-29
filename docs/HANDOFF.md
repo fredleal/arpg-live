@@ -43,21 +43,21 @@ Non-goals: live streaming, a commercial release, a custom engine on the critical
 | 0010 | Test framework = **gdUnit4** (`godot-gdunit-labs/gdUnit4`) with its official CI action. GUT has wider adoption but no Godot 4.8 support. |
 | 0011 | Web deploy = GitHub Pages with the **PWA cross-origin isolation** workaround; build and deploy are separate jobs so the host stays swappable. |
 
-## 4. Current state (Dec 25, 2026)
+## 4. Current state (Dec 29, 2026)
 
-- M0 is done except the Discord notifications, which wait for Fred at the computer. M1 is released. Its subscription
-  decision is still open (ADR 0006).
-- M2 is in `develop` since the first night. The second package adds most of M3: the boss guards a shut exit, torches,
-  dash, a blow all around, potions, chests, items with bonuses, two more enemies (healer and charger), characters,
-  music, a title, a pause, options, the summary of a run and progress that goes on.
-- A win leads to the next seed, one higher. Seeds do not get harder: every dungeon has 6 to 10 rooms and a boss. Three
-  floors that get harder are #219.
-- **The dungeon is too hard for the simple robot now:** it wins 3 of 200 (`task simulate`), 35 before the boss and the
-  charger. It never dodges, so this is no measure of a person. #214 adds a robot that does, and #220 sets the numbers.
+- **The game:** three classes, a town with a blacksmith and a healer, a church of three floors, an elite on each floor and
+  a boss. `docs/base-version.md` says what the first release contains.
+- **The direction** is "The debt" in `docs/game-design.md`, which also says what is in the game and what is only in a
+  test room. The combat with marks lives in `?scene=marks`. The companion is for after 1.0 (`docs/companion.md`).
+- **What happens now:** until Jan 3, 2027, people play and agents build nothing. Then two batches of work, and 1.0 between
+  Jan 23 and 30. Each step waits for what the people did (`docs/game-design.md`, "The order of work").
+- **No visual work on the old look.** The new style is approved as a picture, not yet in the game.
 - Agents take issues from a queue (`scripts/queue.sh`) and open pull requests into `night`. CI merges what passes there;
-  only Fred merges `night` into `develop` (ADR 0026). At most 14 may be open until 2027-01-03, then 3 again.
+  only Fred merges into `develop` (ADR 0026). At most 14 may be open until 2027-01-03, then 3 again.
+- At most one version a day goes to Fred, with one question about how it was to play.
 - The game is 3D with an isometric camera. Rules live in `game/sim/`, away from the engine (ADR 0015).
-- Previews for each PR, staging from `develop`, production from `main` (ADRs 0012 and 0013).
+- Previews for each PR, staging from `develop`, production from `main` (ADRs 0012 and 0013). `main` is still old.
+- Still open: Discord notifications (M0) and the subscription decision (ADR 0006).
 - §5 is the finished setup list, kept as history. Work now comes from the issues and `docs/roadmap.md`.
 
 ## 5. Your task list (do these in order)
@@ -115,6 +115,78 @@ Follow `docs/setup.md` Phase 7. Record the Claude usage consumed by the run in t
 ## 6. Log
 
 Append dated entries here (newest first): what was done, versions installed, problems found.
+
+- 2026-12-29 — **Eighth package: `night` into `develop`, the fourth version of the base game**, with town, gold, music, the clean screens and
+  a boss that keeps its wounds. Three things were decided with it (`docs/game-design.md`): people play before more is
+  built, the dice of death become "The church collects" (#410 and #453 wait, #452 is closed), and the companion has a page
+  of its own.
+
+  **Problems found.** (1) Staging showed the developer button to everybody. It now needs `?dev=1` or a test scene. (2) Some work
+  went into a look that will be replaced: check each task against the decisions already taken. (3) A saved run can fail to
+  be written, and the game says nothing. That is the second task of the next batch. (4) The start of the game went from
+  1.3 s to 4.3 s in three days, a little with each pull request. That is the third task.
+
+  **Security.** Alerts for vulnerable dependencies, the search for secrets and its block on push are on since today.
+
+- 2026-12-28 (afternoon) — **Seventh package: `night` into `develop`, harder floors and elites.** Pull requests #395 and
+  #398 to #406. What a player sees: one elite on each floor (#405), a rare weapon for each class (#401), floors that hurt
+  more without a blow that kills at full health (#404), skills that work next to a wall (#403), and a hero that strikes an
+  enemy in reach before it picks up an item (#400).
+  **Balance.** The sixth package was too easy: with a robot that uses the skills of each class (#399) the warrior won
+  75%, the archer 85% and the mage 73%. The 33% of the archer in the entry below came from a robot that did not use them.
+  **Lessons.** (1) More damage for all would have made one blow of the brute take the whole health of the mage. A test now
+  holds every blow under four fifths of the weakest hero. (2) Two changes that each reached the goal, the damage and the
+  elites, were far too hard together (37%). Balance is measured on the joined result. (3) `task simulate` plays the three
+  classes and checks the runs of the careful robot too (#402). That found a false alarm about the vortex at once. (4)
+  Weakening Redhorn made it equal to an ordinary charger, and only the review saw it. A test compares each elite with its
+  kind now.
+
+- 2026-12-28 — **Sixth package: `night` into `develop`, the three classes.** Pull requests #384 to #390 and #392 to #394.
+  What a player sees: the mage (#385) and the archer (#390), the real skills of the warrior (#386, #389), the controls of
+  `docs/base-version.md` on gamepad, mouse and phone (#387, #393), progress for each class (#384), and rooms that mix a
+  crowd of runts with one or two threats (#392).
+  **Balance.** 200 dungeons for each class with the careful robot: warrior 142 won, mage 135, archer 65. That robot does
+  not use the skills of the archer. The charger is behind most losses, and most are on the second floor.
+  **Lessons.** (1) Threads that run GDScript get in each other's way: 12 dungeons took 38 s one after the other and over
+  100 s in four threads. `task simulate` now starts one Godot per processor (#394); it had reached 587 s, and CI stops
+  at 600. (2) `task simulate` only plays the warrior. Playing the archer and more seeds of the warrior by hand found two
+  false alarms of the checks, both about a step and a hit in the same tick. (3) A crowd of runts drew 55% more on the
+  first floor, because each was five meshes. With two it is 14%, and the difference hardly shows.
+
+- 2026-12-27 (evening) — **Fifth package: `night` into `develop`, the first version of the base game.** 24 pull requests
+  since the fourth one, frozen at `f8b2163d`. What a player sees: a title and a choice of class (#378), a warrior with a
+  sword, a shield (#372, #379) and a charged attack (#377), warnings before every hit (#373), a bar with four stand-in
+  skills (#376), weapons of the class with a comparison (#380), a phone that can be turned during a run (#370), and an
+  About page (#367). The archer and the mage are drawn but cannot be played yet (#350, #351).
+  **The game is easy on purpose for now.** Of 200 dungeons, the careful
+  robot wins 182, the one that only walks out of hits 134, and the simple one none. #347 changes the rooms and the numbers.
+  **The checks were too slow, and why.** Time limits cut good runs (#366), pictures and replays were drawn for every push
+  (#368), the tests and the simulations shared a machine (#374), and the speed check opened 82 scenes twice, one by one
+  (#381).
+  **Lessons.** (1) #370, #373 and #377 passed alone and broke the check of the turned screen together: it asked that the
+  hero does not move at all, and the sword steps forward when it hits. It also let a hero through who walked on (#382).
+  (2) Four pull requests that touched the same files were joined in one stack, each holding the ones before it, so their
+  checks ran at the same time. Fred merged them in order within 15 minutes. (3) The golden pictures can be taken on Fred's
+  PC without installing anything: the missing libraries of the browser are unpacked in a folder and given in
+  `LD_LIBRARY_PATH`. They are the same as those of CI.
+
+- 2026-12-27 — **Fourth package: `night` into `develop`.** 24 pull requests since the third one, frozen at `78d9a318`.
+  The published game gains a run that goes on after the page was closed (#300, #301). Everything else a player can see
+  is in the prototype `?scene=companion`. The rules lost what locked them to one hero against everyone (#287 to #294).
+  The README has a story and a film, and there is a diary.
+  New in the pipeline: a picture that changes by accident (#284) and a game that gets clearly heavier (#285) fail a
+  pull request. If the job `metrics` fails for a reason outside the pull request, it has to be started again by hand.
+  **What Fred said about the prototype:** one shut room was not fun, and after #310 to #313 the staff still means
+  standing still and taking damage that cannot be avoided. The cause is in the data: enemies had 345% of the health and
+  12% of the damage of the game, and the common enemy hits without a warning.
+
+- 2026-12-26 — **Third package: `night` into `develop`.** 20 pull requests since the second one, frozen at `31913c8e`,
+  before the first change for the companion (#287), so that `develop` gets a version to play and share. What is new:
+  three floors, hints in the first run, the arrow pad of a gamepad, controls that fit every screen, warnings that do not
+  need color, new numbers, and saves that do not stop the game when they are broken. #284 and #285 change the pipeline
+  and wait for Fred.
+  The repository stays public, but only collaborators can open pull requests now: Fred is the only one.
+  A preview address asks for a login on Vercel, so the address to share is staging.
 
 - 2026-12-25 — Fred chose a direction for the game: a dungeon with hordes and a companion that fights by itself
   (`docs/game-design.md`). #256 to #265 replace the batch of Saturday: first the rules lose what locks them to one hero

@@ -75,4 +75,12 @@ func _show_result() -> void:
 
 func _copy() -> void:
 	DisplayServer.clipboard_set(_report)
-	(_rows.get_node("Copy") as Button).text = "PHONE_COPIED"
+	_show_copied()
+
+
+## The text stays on the screen too: a browser can refuse the copy and say nothing. Then a
+## picture of the screen has the same result.
+func _show_copied() -> void:
+	_rows.clear()
+	_rows.add_text(_report, 26)
+	_rows.add_button("Copy", "PHONE_COPIED", _copy).grab_focus()

@@ -37,6 +37,17 @@ func test_one_press_starts_the_walk_and_nobody_dies() -> void:
 	assert_int(world.simulation.targets_of(1).size()).is_equal(enemies)
 
 
+func test_the_copied_result_is_also_shown_for_a_browser_that_refuses_the_copy() -> void:
+	var scene := scene_runner(SCENE)
+	await scene.simulate_frames(3)
+	scene.scene()._report = "Phone test: smooth"
+
+	scene.scene()._show_copied()
+
+	var rows: MenuRows = scene.scene().get_node("Phone/Shade/Center/Rows")
+	assert_str((rows.get_child(0) as Label).text).is_equal("Phone test: smooth")
+
+
 func _near(world: World, at: Vector2) -> int:
 	var found := world.simulation.targets_of(1).filter(
 		func(each: SimActor) -> bool: return each.position.distance_to(at) < 8.0

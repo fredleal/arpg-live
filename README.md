@@ -9,11 +9,11 @@ An isometric action RPG in Godot 4.8, designed and directed by Fred Leal and bui
 **[▶ Play the current version](https://arpg-live-staging.vercel.app)** in the browser, on a phone or a computer.
 The [last release](https://fredleal.github.io/arpg-live/) is older and may still be the first prototype.
 
-- **[142 pull requests merged](https://github.com/fredleal/arpg-live/pulls?q=is%3Apr+is%3Amerged+merged%3A%3C2026-12-26)**
-  from December 22 to 25, 2026.
-- **[823 unit tests](https://github.com/fredleal/arpg-live/blob/metrics/merges/20261226T094841Z-df7e62ffce69e97b14dd92871ac57a70b55e9f07.json)**
-  in `develop` on December 26, measured by CI (`unit_tests`).
-- **[18,966 lines of tests and test data, 3,581 of game rules](https://github.com/fredleal/arpg-live/blob/metrics/merges/20261226T094841Z-df7e62ffce69e97b14dd92871ac57a70b55e9f07.json)**
+- **[232 pull requests merged](https://github.com/fredleal/arpg-live/pulls?q=is%3Apr+is%3Amerged+merged%3A%3C2026-12-29)**
+  from December 22 to 28, 2026.
+- **[1,209 unit tests](https://github.com/fredleal/arpg-live/blob/metrics/merges/20261228T170425Z-cc4282e48460823fee7c0d5f89ee848289cae461.json)**
+  in `develop` on December 28, measured by CI (`unit_tests`).
+- **[47,111 lines of tests and test data, 7,534 of game rules](https://github.com/fredleal/arpg-live/blob/metrics/merges/20261228T170425Z-cc4282e48460823fee7c0d5f89ee848289cae461.json)**
   in the same measurement (`lines`).
 
 ## Why this exists
@@ -67,10 +67,14 @@ The lesson so far: what an agent can get wrong should be caught by a check, not 
 
 ## What you can play
 
-Fight through a dungeon made from a number, the seed, to the boss that guards the exit. Click or tap the floor to
-walk and an enemy to attack it; a keyboard or a gamepad works too. Dash, strike all around, drink potions, open
-chests and wear what enemies drop. Press Play and choose a seed there, or add `?seed=7` to the address.
-[`?scene=start`](https://arpg-live-staging.vercel.app/?scene=start) lists the test scenes.
+Choose a warrior, an archer or a mage, leave a small dark town and go down three floors of a church to the boss. Click
+or tap the floor to walk; the hero strikes who is in reach, a held attack is a stronger one, and four skills are yours.
+Every enemy shows its hit before it lands, so walk out of it. Each floor hides an elite that always drops something good.
+Mouse and keyboard, a gamepad and a phone work, held wide or upright. What you wear and the gold you find stay with you,
+and a run that you leave goes on later.
+
+For developers: `?seed=7` opens one dungeon, [`?scene=start`](https://arpg-live-staging.vercel.app/?scene=start) lists the
+test scenes, and `?dev=1` adds the developer panel to a test build.
 
 ## Open it in Godot
 

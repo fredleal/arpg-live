@@ -76,7 +76,7 @@ func _on_restart_requested() -> void:
 ## The player leaves the church: the run is over, and its kept copy with it.
 func _on_leave() -> void:
 	_give_up()
-	_keeper.drop(_class.id())
+	_drop_kept()
 	_go_to_town()
 
 
@@ -97,6 +97,12 @@ func _keep_what_it_has() -> void:
 	_progress.keep_worn(run.actor(_hero_id), run.gold.held if over else 0, over)
 	# Its gold is paid: a kept copy must not pay it again.
 	if over:
+		_drop_kept()
+
+
+## Test scenes made of the game keep no run.
+func _drop_kept() -> void:
+	if _keeper:
 		_keeper.drop(_class.id())
 
 

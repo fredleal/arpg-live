@@ -5,7 +5,7 @@ Date: 2026-12-26
 
 ## Context
 
-During a run the player picks one of three upgrades (`docs/game-design.md`). A recording has to hold the choice, and
+During a run the player picks one of three upgrades (`docs/companion.md`). A recording has to hold the choice, and
 runs without power-ups must keep their hash.
 
 ## Decision

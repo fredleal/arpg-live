@@ -14,6 +14,9 @@ not be in the game published from `main`.
   still only sees whole ticks.
 - `task export:panel` writes `game/developer_panel.flag` for pull requests, `develop` or `DEV_PANEL=1`, and removes
   it otherwise. The editor always has the panel. Without the flag the game never creates it.
+- Since Dec 29, 2026, a web build with the flag shows the panel only when the address asks for it: a test scene
+  (`?scene=`) or `?dev=1`. People who test the game open the plain address of staging, and a button named "Dev" is not
+  part of the game that they judge.
 
 ## Alternatives considered
 
