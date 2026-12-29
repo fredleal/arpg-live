@@ -32,3 +32,8 @@ if ((failed)) || grep -q 'SCRIPT ERROR' "$out/dungeons-$robot"-*.log; then
 fi
 play sum "$parts" | tee "$out/dungeons-$robot.log"
 ! grep -q 'SCRIPT ERROR' "$out/dungeons-$robot.log"
+
+# The report of the careful robot comes with that of walking alone, on the same dungeons.
+if [[ $robot == careful ]]; then
+	exec "$0" "$game" "$seed" "$dungeons" "$out" walking
+fi

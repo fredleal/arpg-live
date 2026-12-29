@@ -7,6 +7,8 @@ var _habits: RobotHabits
 ## The last place of a corridor the hero stood on, or `Vector2.INF`.
 var _corridor := Vector2.INF
 var _going := false
+## A walk back that takes longer is given up: a body it cannot see may be in the way.
+var _give_up_at := 0
 var _wait_until := 0
 var _again_at := 0
 
@@ -26,7 +28,8 @@ func place(simulation: Simulation, hero: SimActor, enemies: Array[SimActor]) -> 
 		_going = _is_worth_it(tick, hero.position, enemies)
 		if not _going:
 			return Vector2.INF
-	if hero.position.distance_to(_corridor) > Loot.PICKUP_REACH:
+		_give_up_at = tick + _habits.hold_ticks
+	if hero.position.distance_to(_corridor) > Loot.PICKUP_REACH and tick < _give_up_at:
 		return _corridor
 	_going = false
 	_wait_until = tick + _habits.hold_ticks

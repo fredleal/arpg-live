@@ -8,6 +8,9 @@ var enemies: Array[SimActor] = []
 var warning: Array[SimActor] = []
 var arrows: Array[Arrow] = []
 var items: Array[FloorItem] = []
+## Who is looking, and the tick of the last look.
+var hero: SimActor
+var tick := 0
 
 var _habits: RobotHabits
 ## The tick each thing that is in view came into it.
@@ -22,7 +25,9 @@ func _init(habits: RobotHabits) -> void:
 	_habits = habits
 
 
-func look(simulation: Simulation, hero: SimActor) -> void:
+func look(simulation: Simulation, looker: SimActor) -> void:
+	hero = looker
+	tick = simulation.tick_count
 	_simulation = simulation
 	_from = hero.position
 	enemies = []
@@ -42,12 +47,15 @@ func _look_at_enemies(hero_id: int) -> void:
 	for each: SimActor in _simulation.targets_of(hero_id):
 		if _notices(each, each.position):
 			enemies.append(each)
-		# A heal that is being prepared hits nobody.
-		if each.preparing == 0 or each.attack.healing > 0:
+		# A heal that is being prepared hits nobody. A charger that runs shows no preparation.
+		var prepares := each.preparing != 0 and each.attack.healing == 0
+		if not prepares and not ChargerRules.runs(each):
 			continue
-		# A warning is new each time, so it takes the reaction time again. The tick of the strike
-		# only tells one warning from the next.
-		var key := "%d at %d" % [each.id, each.strike_tick]
+		# A warning is new each time, so it takes the reaction time again. The charge, or else the
+		# tick of the strike, tells one warning from the next.
+		var key: Variant = "%d at %d" % [each.id, each.strike_tick]
+		if each.attack.charge_speed > 0.0:
+			key = each.charge
 		if _known.has(key) or _notices(key, each.position):
 			_known[key] = true
 			warning.append(each)

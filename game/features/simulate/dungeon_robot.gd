@@ -1,7 +1,7 @@
 class_name DungeonRobot
 extends RefCounted
 ## Plays a dungeon as a simple player: attacks an enemy that it sees nearby, otherwise walks to
-## the exit, strikes all around when enemies surround it, and drinks a potion when badly hurt.
+## the exit, uses a skill on a group, and drinks a potion when badly hurt.
 ## It only gives the commands a player can give.
 
 const HERO := 1
@@ -9,7 +9,7 @@ const HERO := 1
 const DRINK_BELOW := 3
 ## Meters. About as far as an enemy notices the hero.
 const SIGHT := 8.0
-## It strikes all around, or along a line, when at least this many enemies are in reach.
+## It strikes along a line, or uses a skill, when at least this many enemies are in reach.
 const BLOW_AT := 2
 
 
@@ -46,12 +46,11 @@ static func _orders(simulation: Simulation) -> Array[SimCommand]:
 	return [SimCommand.move(HERO, simulation.exit_point)]
 
 
-## The blow or else the charged attack, when one is ready and would hit a group.
+## The charged attack or else a skill, when one is ready and would hit a group. The published
+## dungeon has no button for the blow.
 static func at_a_group(simulation: Simulation, hero: SimActor) -> Array[SimCommand]:
 	if hero.held_since != 0:
 		return _lets_go(simulation, hero)
-	if _strikes_all_around(simulation, hero):
-		return [SimCommand.blow(HERO)]
 	if _breaks_a_line(simulation, hero):
 		return [SimCommand.heavy(HERO)]
 	var skill := _skill(simulation, hero)
@@ -90,13 +89,6 @@ static func _breaks_a_line(simulation: Simulation, hero: SimActor) -> bool:
 		return false
 	var way := HeavyRules.aim(simulation, hero, Vector2.ZERO)
 	return HeavyRules.reached(simulation, hero, way).size() >= BLOW_AT
-
-
-## Whether the blow is ready and would hit at least two.
-static func _strikes_all_around(simulation: Simulation, hero: SimActor) -> bool:
-	if not CommandRules.why_ignored(simulation, SimCommand.blow(HERO)).is_empty():
-		return false
-	return BlowRules.reached(simulation, hero).size() >= BLOW_AT
 
 
 static func _nearest_seen(simulation: Simulation, hero: SimActor) -> SimActor:

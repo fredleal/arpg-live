@@ -21,7 +21,8 @@ static func run(
 
 ## The results of `DungeonPlay.play`, one after the other: threads get in each other's way and take
 ## longer than this. Run `n` uses the seed `first_seed + n`. The result of a broken rule also has
-## the `recording`. `walking` takes the `WalkingRobot` for the careful one.
+## the `recording`. `walking` takes the `WalkingRobot` for the careful one, and checks no rules to
+## save time: the careful one checks them on the same dungeons.
 static func play(
 	first_seed: int, runs: int, careful := false, hero_class: HeroClass = null, walking := false
 ) -> Array[Dictionary]:
@@ -33,6 +34,7 @@ static func play(
 	var results: Array[Dictionary] = []
 	for index in runs:
 		var dungeon: DungeonPlay = begin.call(first_seed + index, hero_class)
+		dungeon.checked = not walking
 		var result := dungeon.play()
 		if not result["failure"].is_empty():
 			result["failure"]["recording"] = dungeon.recording

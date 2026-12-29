@@ -18,6 +18,8 @@ var rules: DungeonRules = RULES
 var floors: RunFloors = DungeonDescent.FLOORS
 ## Whether the rules are checked after every tick and the run replayed. That costs most of the time.
 var checked := true
+## How the careful robot plays.
+var habits: RobotHabits = HABITS
 ## What the hero wears from the start.
 var brought: Array[Item] = []
 
@@ -55,8 +57,8 @@ static func walking(seed_value: int, hero_class: HeroClass = null) -> DungeonPla
 
 
 ## Returns `ticks`, the final state `hash`, the `outcome`, the `floor` that was played last, the
-## `killer` of a lost run, the `health_left`, the kinds `met` and `killed`, the counts of the
-## `skills` (`SkillTally`), and `failure`, which is empty when no rule broke.
+## `killer` of a lost run, the damage `taken`, the `health_left`, the kinds `met` and `killed`, the
+## counts of the `skills` (`SkillTally`), and `failure`, which is empty when no rule broke.
 func play() -> Dictionary:
 	var descent := Descent.new(_seed, rules, floors)
 	descent.deck = DungeonDescent.EVENTS
@@ -84,6 +86,7 @@ func _result(
 		"outcome": outcome,
 		"floor": floor_number,
 		"killer": _tally.killer,
+		"taken": _tally.taken,
 		"health_left": hero.health.current,
 		"met": _met.keys(),
 		"killed": _tally.defeated,
@@ -114,13 +117,13 @@ func _play_floor(simulation: Simulation, floor_number: int) -> Dictionary:
 
 func _careful_player() -> CarefulRobot:
 	if _walks:
-		return WalkingRobot.new(HABITS)
+		return WalkingRobot.new(habits)
 	match _class.id() if _class != null else "":
 		"mage":
-			return MageRobot.new(HABITS)
+			return MageRobot.new(habits)
 		"archer":
-			return CarefulArcher.new(HABITS)
-	return CarefulRobot.new(HABITS)
+			return CarefulArcher.new(habits)
+	return CarefulRobot.new(habits)
 
 
 func _simulation(descent: Descent, worn: Array[Item]) -> Simulation:

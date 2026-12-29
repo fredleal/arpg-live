@@ -40,7 +40,7 @@ The report is saved as `build/simulate/<class>/dungeons.json`: the dungeons won 
 struck last), the lengths in ticks of all runs and of the won ones, the average health left in the won ones, and for
 each kind of enemy the dungeons in which the hero fought it, how many of those were won and how many of that kind it
 killed. `skills` has, for the chain and the spin of the warrior, how often the robot used it, how many enemies all uses reached
-(pulled by the chain, hit by the spin) and `enemies_per_use`. When neither the blow nor the charged attack is ready, the simple robot spins with two around it, and else
+(pulled by the chain, hit by the spin) and `enemies_per_use`. When the charged attack is not ready, the simple robot spins with two around it, and else
 throws the chain at two or more. A run that is still going after 3 minutes of
 game time is stopped and its seed is listed in `stopped_seeds`. That does not fail the task, a broken rule does: the
 recording is then saved as `build/simulate/<class>/failure-dungeon-seed-<seed>.json`, to be used as below.
@@ -48,7 +48,8 @@ recording is then saved as `build/simulate/<class>/failure-dungeon-seed-<seed>.j
 ### The careful robot
 
 A second robot plays the same dungeons as a person who dodges does (`game/features/simulate/careful_robot.gd`). It
-leaves the area of a warning, steps off the line of an arrow, goes back from a group to the last corridor it walked
+leaves the area of a warning, steps off the line of an arrow or the lane of a charge,
+rolls when walking cannot get it out in time and the game allows it, goes back from a group to the last corridor it walked
 through, takes better items and drinks a potion when badly hurt, like the first robot. It only knows what is in view, after a reaction time, and only gives the orders of a
 player, but it knows the moment of a hit that it parries better than a person would. Its habits, the reaction time among them, are in `careful_habits.tres`. Its report is saved as
 `build/simulate/<class>/careful-dungeons.json`. `task simulate` plays it on 6 runs of each class, `CAREFUL=<dungeons>` on others. Its runs are checked and
@@ -60,11 +61,14 @@ when it reaches three. `HERO_CLASS=archer task simulate` plays only the archer.
 
 ### The walking robot
 
-The careful robot without its other tricks and without skills (`game/features/simulate/walking_robot.gd`): it only walks out of warnings
-and arrows. It shows that walking alone avoids enough. No task plays it:
+The careful robot without its other tricks, rolls, potions and skills (`game/features/simulate/walking_robot.gd`): it only walks out of warnings
+and arrows, and attacks. `task simulate` plays it on the same dungeons as the careful robot and saves
+`build/simulate/<class>/walking-dungeons.json`. To save time its runs are not checked or replayed. Both reports say the reaction time as `reaction_seconds`.
+
+One row of a comparison, with any reaction time in ticks (60 per second):
 
 ```bash
-godot --headless --path game -s res://features/simulate/simulate_dungeons.gd -- 1 200 "$PWD/build/simulate" walking
+godot --headless --path game -s res://features/simulate/robot_table.gd -- 40 mage walking 30
 ```
 
 ## Balance
