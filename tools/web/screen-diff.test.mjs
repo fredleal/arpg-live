@@ -57,11 +57,20 @@ test("a small picture is shown at its own size, with the changed pixels marked",
 });
 
 test("every scene that differs from its approved pictures is a failure that names it", () => {
-  const result = { changed: [{ scene: "loot", text: "wide 2.00%" }], new: ["boss"], gone: ["looks"], same: ["dungeon"] };
+  const result = { changed: [{ scene: "loot", shares: { wide: 0.02 }, text: "wide 2.00%" }], new: ["boss"], gone: ["looks"], same: ["dungeon"] };
   assert.deepEqual(failures(result), [
     "loot changed (wide 2.00%)",
     "boss has no approved picture",
     "looks was not pictured",
   ]);
   assert.deepEqual(failures({ changed: [], new: [], gone: [], same: ["dungeon"] }), []);
+});
+
+test("a few stray pixels in each picture are no failure, one more is", () => {
+  const changed = (pixels) => ({
+    changed: [{ scene: "floor_2", shares: { wide: 0, upright: pixels / (360 * 640) }, text: "" }], new: [], gone: [], same: [],
+  });
+  assert.deepEqual(failures(changed(1)), []);
+  assert.deepEqual(failures(changed(5)), []);
+  assert.equal(failures(changed(6)).length, 1);
 });
