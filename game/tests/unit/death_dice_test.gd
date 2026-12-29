@@ -129,3 +129,15 @@ func _save(gold: int, items: Array) -> PlayerSave:
 	for path: String in items:
 		save.worn.append(load(path) as Item)
 	return save
+
+
+func test_a_crack_stays_on_the_item_in_a_kept_run() -> void:
+	var run := Simulation.new(1, Rect2(0, 0, 8, 8))
+	var id := run.add_actor(load("res://features/hero/hero.tres") as ActorStats, Vector2(2, 2))
+	var item: Item = (load(SWORD) as Item).duplicate()
+	item.cracked = true
+	Loot.give(run.actor(id), item)
+
+	var restored := Snapshot.restore(Snapshot.take(run))
+
+	assert_bool(restored.actor(id).worn_items()[0].cracked).is_true()
