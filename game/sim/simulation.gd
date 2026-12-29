@@ -39,8 +39,8 @@ var power_ups := PowerUpState.new()  # Empty without a deck (`PowerUpRules`).
 var rewards := RoomRewards.new()  # Empty in most runs (`RewardRules`).
 var run_events := RunEventState.new()  # Empty in most runs (`RunEventRules`).
 var marks := MarkRun.new()  # Without a table in most runs (`MarkRules`).
-## Ticks of a beat. What is automatic starts only on one; 0 in most runs, which have none.
-var beat_ticks: int
+var gold := GoldState.new()  # Without a table in most runs (`GoldRules`).
+var beat_ticks: int  # Ticks of a beat, 0 in most runs. What is automatic starts only on one.
 
 var _actors: Dictionary[int, SimActor] = {}
 var _routes: FloorRoutes

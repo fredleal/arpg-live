@@ -69,7 +69,7 @@ func test_two_events_of_a_floor_wait_in_two_rooms() -> void:
 	assert_array(rooms).is_not_empty()
 
 
-func test_the_floor_below_the_bell_has_a_third_more_enemies_and_half_more_loot() -> void:
+func test_the_floor_below_the_bell_has_a_third_more_enemies_and_half_more_gold() -> void:
 	var quiet := _second_floor(false)
 	var rung := _second_floor(true)
 	var enemies := quiet.actors().size() - 1
@@ -77,8 +77,8 @@ func test_the_floor_below_the_bell_has_a_third_more_enemies_and_half_more_loot()
 	assert_int(rung.actors().size() - 1).is_between(
 		enemies + enemies / 3 - 2, enemies + enemies / 3 + 1
 	)
-	assert_int(rung.run_events.more_loot_percent).is_equal(50)
-	assert_int(quiet.run_events.more_loot_percent).is_equal(0)
+	assert_int(rung.gold.more_percent).is_equal(50)
+	assert_int(quiet.gold.more_percent).is_equal(0)
 
 
 func test_the_address_can_force_an_event() -> void:
@@ -160,6 +160,7 @@ func _state_of_the_bell(world: World, descent: Descent, seed_value: int) -> RunE
 func _second_floor(rung: bool) -> Simulation:
 	var world: World = auto_free(World.new())
 	var descent := Descent.new(5, DungeonDescent.RULES, DungeonDescent.FLOORS)
+	descent.gold = GoldData.TABLE
 	_enter(world, descent, descent.dungeon())
 	if rung:
 		world.simulation.run_events.rang.append(BELL)

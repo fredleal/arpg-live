@@ -75,7 +75,10 @@ func _assert_nothing_cut(large: bool) -> void:
 			game.set_process(false)
 			var summary: RunSummary = game.find_child("Summary", true, false)
 			var tally := RunTally.new(1)
-			tally.killer = "healer"
+			tally.killer = "gravemaw"
+			tally.defeated = {"enemy": 12, "archer": 5, "brute": 3, "charger": 2, "healer": 2}
+			var items := "Padded coat · Common, Swift charm · Magic, Rusty sword · Rare"
+			summary.news = [tr("YOU_KEEP") % items, tr("SKILLS_OPENED")]
 			summary.present(tally, false, 2000000000, 123456, false)
 			assert_bool(summary.is_visible_in_tree()).is_true()
 			await _assert_inside(summary, screen)
