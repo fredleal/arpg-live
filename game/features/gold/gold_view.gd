@@ -48,5 +48,6 @@ func refresh() -> void:
 		if coin.visible:
 			var at := gold.piles[index].position
 			coin.position = Vector3(at.x, _coin.height / 2.0, at.y)
-	_held.visible = gold.table != null
+	# Nothing to tell before the first pile.
+	_held.visible = gold.held > 0
 	_held.text = tr("GOLD") % gold.held

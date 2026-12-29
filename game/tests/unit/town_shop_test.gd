@@ -88,3 +88,14 @@ func _enter() -> void:
 	await _choose("warrior")
 	_town.entered.emit()
 	await _runner.simulate_frames(2)
+
+
+func test_the_gold_of_the_run_shows_once_there_is_some() -> void:
+	await _enter()
+	var held: Label = _game.get_node("GoldView/Hud/Held")
+	assert_bool(held.visible).is_false()
+
+	_world.simulation.gold.held = 5
+	await _runner.simulate_frames(2)
+
+	assert_bool(held.visible).is_true()
