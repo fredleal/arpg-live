@@ -37,7 +37,7 @@ the run never reaches, an empty `expect`, or a folder without scenarios is a fai
 
 To see the moment, paste the same text in "Open situation", in the scene that `situation.scene` names.
 
-## Run: `seed`, `bounds`, `floor`, `exit`, `actors`, `chests`, `commands`, `developer`, `loot_seed`, `reactions`, `power_ups`, `waves`, `win`, `companion`, `rewards`, `close_attackers`, `class`, `run_events`, `marks`, `beat`
+## Run: `seed`, `bounds`, `floor`, `exit`, `actors`, `chests`, `commands`, `developer`, `loot_seed`, `reactions`, `power_ups`, `waves`, `win`, `companion`, `rewards`, `close_attackers`, `class`, `run_events`, `marks`, `beat`, `gold`
 
 A recording is this part plus `ticks` (`docs/recordings.md`).
 
@@ -394,10 +394,21 @@ and while an offer is open. One room is rewarded a tick. A dead hero gets nothin
 
 ## Events of a run
 
-`run_events` (optional): `{"waiting": [{"name": "bell", "room": [x, y, width, height]}], "more_loot": 50}`. Each event
+`run_events` (optional): `{"waiting": [{"name": "bell", "room": [x, y, width, height]}]}`. Each event
 in `waiting` is one of `game/features/events/` and happens when the hero, actor 1, is in its room, once, with a
-`run_event` event. `more_loot` (optional) is how often, in percent, an enemy that dies draws from its drops a second time.
+`run_event` event.
 In the game the seed draws the events of a run (`events.tres`), and the floor below one gets what it says.
+
+## Gold
+
+`gold` (optional): `{"seed": 1, "held": 0, "forge": 0, "more": 0}`, none below 0. The numbers are those of
+`game/features/gold/gold.tres`.
+
+- An actor that dies, but the hero, can leave a pile where it died; the boss and the elite always do, and so does a
+  chest that opens. The amount follows from `seed` and who drops, not from the run's random source. `more` adds that
+  many percent to each pile (the bell).
+- After the items, a living actor 1 takes every pile within `reach` of it into `held`.
+- `forge` adds `forge_damage` for each level to the damage of every attack of actor 1.
 
 ## Items
 
@@ -453,6 +464,9 @@ In the game the seed draws the events of a run (`events.tres`), and the floor be
   - `companion`: where the companion is, as `[x, y]`;
   - `living`: how many actors have not died, the hero too;
   - `offer`: the cards offered now, as their numbers in the order drawn; `[]` means none;
+  - `gold`: the gold that actor 1 holds;
+  - `piles`: all the piles of gold on the floor, as `{"amount": <gold>, "position": [x, y]}`, in the order they got
+    there;
   - `floor`: all the items on the floor, as `{"item": <name>, "position": [x, y]}`, in the order they got there;
   - `events`: everything that happened in that tick, in order; `[]` means nothing. An event is
     `{"kind": "blow", "actor"}`, `{"kind": "run_event", "actor"}` (the hero walked into the room of an event), `{"kind": "quick", "actor"}`, `{"kind": "heavy_raise", "actor"}`, `{"kind": "heavy_ready", "actor"}`, `{"kind": "heavy", "actor"}`, `{"kind": "burst", "actor"}`, `{"kind": "spell", "actor"}` (a skill of the mage, or the ground it left, acted), `{"kind": "full", "actor"}` (a skill has filled), `{"kind": "guard", "actor"}`, `{"kind": "parry", "actor"}` (a hit was stopped), `{"kind": "quake", "actor"}`, `{"kind": "snare", "actor"}`, `{"kind": "volley", "actor"}`, `{"kind": "leap", "actor"}`, `{"kind": "rain", "actor"}` (the skills of the archer), `{"kind": "hit", "actor", "target", "damage"}`, `{"kind": "prepare", "actor", "target"}`,

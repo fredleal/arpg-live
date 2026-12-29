@@ -41,6 +41,7 @@ static func open(simulation: Simulation, actor: SimActor) -> void:
 
 static func _spill(simulation: Simulation, chest: Chest) -> void:
 	chest.opened = true
+	GoldRules.spill(simulation, chest)
 	var item := chest.drops.draw(simulation.rng)
 	if item != null:
 		Loot.lay(simulation, item, chest.position)
