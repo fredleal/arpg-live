@@ -1,29 +1,36 @@
 class_name TorchPlan
-## Where the torches of a dungeon hang, drawn from its seed, and which are lit. A torch hangs only
-## on a wall of a room that is never cut down: so it never floats, and it faces the camera.
+## Where the torches of a dungeon hang, beside the doors of its rooms, and which of them burn. A
+## torch hangs only on a wall that is never cut down: so it never floats, and it faces the camera.
 
 ## Meters of the flame above the floor, and from the middle of its wall.
 const HEIGHT := 0.85
 const OUT := 0.6
-## The two walls of a room whose faces the camera sees, as the way from the wall into the room.
+## The two walls whose faces the camera sees, as the way from the wall to the floor before it.
 const SIDES: Array[Vector2i] = [Vector2i.DOWN, Vector2i.RIGHT]
+## Tiles from a door that a wall may be for a torch of that door.
+const BESIDE := 4
+## Meters from the way to the exit at which a door is on it.
+const ON_WAY := 2.0
 
 
-## One torch on each of these walls of each room, where one of them can hang.
-## With less than 100 `percent`, some of those walls stay without one.
+## The place of one torch for each door that has a wall for it, and whether it burns. Those of
+## doors on `way` do, and `percent` of the others; without a `way` all do.
 static func of(
-	map: FloorMap, rooms: Array[Rect2i], seed_value: int, percent: int = 100
-) -> Array[Vector3]:
+	map: FloorMap,
+	rooms: Array[Rect2i],
+	seed_value: int,
+	way := PackedVector2Array(),
+	percent := 100
+) -> Dictionary[Vector3, bool]:
 	var rng := Rng.new(seed_value)
-	var torches: Array[Vector3] = []
+	var torches: Dictionary[Vector3, bool] = {}
 	for room: Rect2i in rooms:
-		for side: Vector2i in SIDES:
-			var walls := _walls(map, room, side)
-			if walls.is_empty() or (percent < 100 and rng.range_int(1, 100) > percent):
-				continue
-			var wall := walls[rng.range_int(0, walls.size() - 1)]
-			var at := Vector2(map.origin + wall) + Vector2.ONE * 0.5 + Vector2(side) * OUT
-			torches.append(Vector3(at.x, HEIGHT, at.y))
+		for doorway: Rect2i in Doorways.of(map, room):
+			var at := _beside(map, doorway)
+			var chance := rng.range_int(1, 100) <= percent
+			if at.is_finite() and not torches.has(at):
+				var door := Doorways.middle(map, doorway)
+				torches[at] = way.is_empty() or FloorWay.distance(way, door) <= ON_WAY or chance
 	return torches
 
 
@@ -45,14 +52,23 @@ static func lit(
 	return strengths
 
 
-## The wall tiles along one side of a room that a torch can hang on.
-static func _walls(map: FloorMap, room: Rect2i, side: Vector2i) -> Array[Vector2i]:
-	var along := Vector2i(absi(side.y), absi(side.x))
-	var walls: Array[Vector2i] = []
-	for step in room.size.x if along.x == 1 else room.size.y:
-		var inside := room.position + along * step
-		var wall := inside - side
-		var open := map.is_floor_tile(inside.x, inside.y)
-		if open and DecorationPlan.is_far_wall(map, wall):
-			walls.append(wall)
-	return walls
+## The place of a torch on the wall nearest to a doorway, or `Vector3.INF` without one.
+static func _beside(map: FloorMap, doorway: Rect2i) -> Vector3:
+	var middle := Vector2(doorway.position) + Vector2(doorway.size - Vector2i.ONE) / 2
+	var around := doorway.grow(BESIDE)
+	var best := Vector3.INF
+	var nearest := INF
+	for y in range(around.position.y, around.end.y):
+		for x in range(around.position.x, around.end.x):
+			var wall := Vector2i(x, y)
+			var away := middle.distance_to(Vector2(wall))
+			if away < nearest and away <= BESIDE and DecorationPlan.is_far_wall(map, wall):
+				for side: Vector2i in SIDES:
+					if map.is_floor_tile(x + side.x, y + side.y):
+						var at := (
+							Vector2(map.origin + wall) + Vector2.ONE * 0.5 + Vector2(side) * OUT
+						)
+						best = Vector3(at.x, HEIGHT, at.y)
+						nearest = away
+						break
+	return best

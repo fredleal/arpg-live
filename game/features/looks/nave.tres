@@ -10,11 +10,11 @@
 script = ExtResource("1_look")
 title = "PLACE_NAVE"
 floor_color = Color(0.22, 0.2, 0.19, 1)
-wall_color = Color(0.36, 0.33, 0.3, 1)
-background = Color(0.05, 0.045, 0.045, 1)
+wall_color = Color(0.133, 0.122, 0.111, 1)
+background = Color(0.012, 0.011, 0.011, 1)
 sun_color = Color(1, 0.9, 0.8, 1)
 ambient_color = Color(1, 0.85, 0.75, 1)
 torch_color = Color(1, 0.6, 0.25, 1)
 hero_light = Color(1, 0.88, 0.68, 1)
-torch_percent = 100
+torch_percent = 60
 objects = Array[ExtResource("2_object")]([ExtResource("column"), ExtResource("broken_bench"), ExtResource("window")])

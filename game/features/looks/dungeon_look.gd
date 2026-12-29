@@ -18,7 +18,7 @@ const AMBIENT_ENERGY := 0.4
 @export var torch_color: Color
 ## Of the light that the hero carries.
 @export var hero_light: Color
-## Chance in percent that a wall of a room which can hold a torch has one.
+## Chance in percent that a torch away from the way to the exit burns.
 @export_range(0, 100) var torch_percent := 100
 @export var objects: Array[LookObject] = []
 

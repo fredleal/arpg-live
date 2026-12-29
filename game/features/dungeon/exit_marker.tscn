@@ -54,3 +54,8 @@ theme_override_constants/outline_size = 8
 theme_override_font_sizes/font_size = 28
 text = "EXIT"
 horizontal_alignment = 1
+
+[node name="Arrow" type="Polygon2D" parent="Layer/Sign"]
+visible = false
+color = Color(0.95, 0.8, 0.25, 1)
+polygon = PackedVector2Array(14, 0, -8, -11, -3, 0, -8, 11)

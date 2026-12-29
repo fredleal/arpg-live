@@ -7,6 +7,8 @@ extends Node3D
 const MARGIN := Vector2(16, 96)
 ## Screen units above the sign at least: the buttons at the top end above this.
 const TOP := 112.0
+## Screen units from the edge of the sign to the middle of its arrow.
+const ARROW_GAP := 12.0
 
 @export var shut_material: Material
 
@@ -14,24 +16,75 @@ const TOP := 112.0
 ## Parts of the screen that the sign keeps off, such as the small map, the switch and the buttons.
 @export var avoid: Array[Control] = []
 
+## Whether the sign may show. The mark on the floor always does.
+var wanted := true
+
+## Where the sign leads from and the door that it points to, on the floor, or `Vector2.INF`.
+var _from := Vector2.INF
+var _door := Vector2.INF
+## The way of the arrow on the screen, in radians.
+var _heading := NAN
+var _turn_speed := 0.0
+
 @onready var _layer: CanvasLayer = $Layer
 @onready var _sign: Label = $Layer/Sign
+@onready var _arrow: Polygon2D = $Layer/Sign/Arrow
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	# A `CanvasLayer` does not hide with its parent.
-	_layer.visible = visible
+	_layer.visible = visible and wanted
 	var screen := get_viewport().get_visible_rect().size
 	var half := _sign.size / 2
+	var shown := Rect2(Vector2(MARGIN.x, TOP) + half, Vector2.ZERO)
+	shown = shown.expand(screen - half - MARGIN)
 	var at := camera.unproject_position(global_position)
-	var highest := Vector2(MARGIN.x, TOP) + half
-	_sign.position = _clear_of(at.clamp(highest, screen - half - MARGIN) - half)
+	_arrow.visible = _from.is_finite() and not shown.has_point(at)
+	if _arrow.visible:
+		var hero := _on_screen(_from)
+		var goal := (_on_screen(_door) - hero).angle()
+		_heading = goal if is_nan(_heading) else rotate_toward(_heading, goal, _turn_speed * delta)
+		at = _to_edge(shown, hero, Vector2.from_angle(_heading))
+		_arrow.rotation = _heading
+		_arrow.position = half + Vector2.from_angle(_heading) * (half + Vector2.ONE * ARROW_GAP)
+	_sign.position = _clear_of(at.clamp(shown.position, shown.end) - half)
+
+
+## Points the sign from `from` to `door`, turning at most `turn_speed` radians per second.
+func lead(from: Vector2, door: Vector2, turn_speed: float) -> void:
+	_from = from
+	_door = door
+	_turn_speed = turn_speed
+
+
+## The way of the arrow on the screen, in radians, or `NAN` before it has shown.
+func heading() -> float:
+	return _heading
+
+
+func _on_screen(on_floor: Vector2) -> Vector2:
+	return camera.unproject_position(Vector3(on_floor.x, 0, on_floor.y))
+
+
+## The point where the way `toward` from the middle of the screen, or `from` if that is outside
+## `shown`, leaves `shown`.
+func _to_edge(shown: Rect2, from: Vector2, toward: Vector2) -> Vector2:
+	var start := from.clamp(shown.position, shown.end)
+	var far := shown.size.x + shown.size.y
+	for axis in 2:
+		if not is_zero_approx(toward[axis]):
+			var side := shown.end[axis] if toward[axis] > 0 else shown.position[axis]
+			far = minf(far, (side - start[axis]) / toward[axis])
+	return start + toward * far
 
 
 ## Marks the exit of `simulation` and returns it. A run without an exit, such as one of another
 ## scene, gets no marker and `Vector2.INF`.
 func show_run(simulation: Simulation) -> Vector2:
 	hide()
+	wanted = true
+	_from = Vector2.INF
+	_heading = NAN
 	if simulation.exit_radius <= 0:
 		return Vector2.INF
 	show_at(simulation.exit_point)
