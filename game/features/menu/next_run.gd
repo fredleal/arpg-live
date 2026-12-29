@@ -25,6 +25,17 @@ func fill(rows: MenuRows) -> void:
 	choice.seed_asked.connect(_menu.show_screen.bind(GameMenu.Screen.SEED))
 	choice.back_asked.connect(_menu.back)
 	rows.add_child(choice)
+	_warn(choice)
+
+
+## Says of which classes another run would leave a hunted hero.
+func _warn(choice: ClassChoice) -> void:
+	var keeper: RunKeeper = _menu.get_parent().get_node_or_null("RunKeeper")
+	if keeper == null:
+		return
+	for each: HeroClass in _menu.classes:
+		if keeper.is_hunted(each.id()):
+			choice.warn(_menu.tr("NEW_RUN_HUNTED") % each.shown_name())
 
 
 func choose_seed(value: int) -> void:

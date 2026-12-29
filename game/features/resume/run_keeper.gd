@@ -74,6 +74,19 @@ func keep() -> void:
 		_menu.kept.append(_id())
 
 
+## Whether another run of the class would leave a hunted hero, in the run that is played or in
+## the kept one. The player is told before.
+func is_hunted(id: String) -> bool:
+	var running := _menu != null and _menu.running_class == id
+	if running and _descent != null and _world.simulation == _descent.simulation:
+		return not _chosen and DeathDice.is_hunted(_descent.simulation)
+	var text := KeptStore.read(_file(id))
+	if running or text.is_empty():
+		return false
+	var left := KeptRun.read(text)
+	return left.refusal.is_empty() and not left.chosen and DeathDice.is_hunted(left.simulation)
+
+
 ## Deletes the kept run of the class.
 func drop(id: String) -> void:
 	KeptStore.remove(_file(id))
@@ -113,10 +126,10 @@ func offer(menu: GameMenu) -> void:
 			menu.kept.append(each.id())
 	menu.kept_run_chosen.connect(_open)
 	menu.class_chosen.connect(_turn_to)
-	menu.play_chosen.connect(_replace)
-	menu.new_dungeon_chosen.connect(_replace)
-	menu.link_seed_chosen.connect(_replace)
-	menu.seed_chosen.connect(func(_seed: int) -> void: _replace())
+	menu.play_chosen.connect(replace)
+	menu.new_dungeon_chosen.connect(replace)
+	menu.link_seed_chosen.connect(replace)
+	menu.seed_chosen.connect(func(_seed: int) -> void: replace())
 	menu.erased.connect(_forget)
 
 
@@ -154,9 +167,10 @@ func _open(id: String) -> void:
 	drop(id)
 
 
-func _replace() -> void:
+## The class that was chosen starts another run: its kept one ends.
+func replace() -> void:
 	var kept := KeptStore.read(_file(_next))
-	KeptRun.pay_gold(kept, ClassSave.path(_save_path, _next))
+	KeptRun.pay_leaving(kept, ClassSave.path(_save_path, _next))
 	drop(_next)
 
 

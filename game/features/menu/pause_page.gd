@@ -19,5 +19,8 @@ static func fill(menu: GameMenu, rows: MenuRows) -> void:
 static func _ask_to_leave(menu: GameMenu, rows: MenuRows) -> void:
 	rows.clear()
 	rows.add_text("LEAVE_ENDS_RUN")
+	var keeper: RunKeeper = menu.get_parent().get_node_or_null("RunKeeper")
+	if keeper != null and keeper.is_hunted(menu.running_class):
+		rows.add_text("LEAVE_HUNTED", 32)
 	rows.add_button("Stay", "STAY", menu.show_screen.bind(GameMenu.Screen.PAUSE)).grab_focus()
 	rows.add_button("Leave", "LEAVE_RUN", menu.play.bind(menu.town_chosen.emit))

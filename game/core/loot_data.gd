@@ -5,7 +5,7 @@ extends RefCounted
 const KINDS: Array[String] = ["weapon", "armor", "charm", "potion"]
 const NUMBERS: Array[String] = ["damage", "max_health", "speed", "heals", "carry"]
 const OPTIONAL: Array[String] = [
-	"damage", "max_health", "speed", "heals", "carry", "bonuses", "attack", "skill"
+	"damage", "max_health", "speed", "heals", "carry", "bonuses", "attack", "skill", "cracked"
 ]
 ## The sum of the weights of a table must fit a draw of `Rng`.
 const MAX_WEIGHTS := 1000000000
@@ -128,6 +128,7 @@ static func _read_item(data: Dictionary, where: String, check: DataCheck) -> Ite
 	item.carry = check.integer(data, "carry", where)
 	if item.kind == Item.Kind.POTION and (item.heals <= 0 or item.carry <= 0):
 		check.fail(where, "a potion needs 'heals' and 'carry' above 0")
+	item.cracked = check.boolean(data, "cracked", where) if data.has("cracked") else false
 	if data.has("bonuses"):
 		item.bonuses = RarityData.read_bonuses(data["bonuses"], where + " bonuses", check)
 	if data.has("attack"):
@@ -152,6 +153,8 @@ static func _item_data(item: Item) -> Dictionary:
 	for index in NUMBERS.size():
 		if added[index] != 0:
 			data[NUMBERS[index]] = added[index]
+	if item.cracked:
+		data["cracked"] = true
 	if not item.bonuses.is_empty():
 		data["bonuses"] = RarityData.write_bonuses(item.bonuses)
 	if item.attack != null:

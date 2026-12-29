@@ -16,7 +16,9 @@ const PARTS: Array[String] = [
 	"run_times",
 	"gold",
 	"forge",
-	"potion"
+	"potion",
+	"deaths",
+	"fate"
 ]
 
 ## Refused files that could not be moved beside. They are never written over.
@@ -30,6 +32,7 @@ var dungeons_won := 0
 ## What the hero wears when it starts that dungeon.
 var worn: Array[Item] = []
 var purse := SaveGold.new()
+var death := SaveDeath.new()
 ## Times from before version 5, some of one floor only: kept, never compared.
 var best_times: Dictionary[int, int] = {}
 ## The shortest won run of all floors of each seed, in ticks.
@@ -78,6 +81,7 @@ func _write(path: String) -> Error:
 		"run_times": run_times,
 	}
 	data.merge(purse.written())
+	data.merge(death.written())
 	var text := JSON.stringify(data, "  ", false, true) + "\n"
 	file.store_string(text)
 	file.close()
@@ -98,7 +102,7 @@ static func keep_option(option: String, value: Variant, path: String = PATH) -> 
 ## A step gets data that nothing checked yet, and does not set `version`.
 static func steps() -> Array[Callable]:
 	var all: Array[Callable] = [_add_worn, _add_best_times, _allow_bonuses, _add_run_times]
-	all.append_array([_allow_bonuses, SaveGold.add_to])
+	all.append_array([_allow_bonuses, SaveGold.add_to, SaveDeath.add_to])
 	return all
 
 
@@ -175,6 +179,7 @@ static func _read(data: Dictionary, check: DataCheck) -> PlayerSave:
 	save.best_times = SaveTimes.read(data, "best_times", check)
 	save.run_times = SaveTimes.read(data, "run_times", check)
 	save.purse = SaveGold.read(data, check)
+	save.death = SaveDeath.read(data, check)
 	return save
 
 

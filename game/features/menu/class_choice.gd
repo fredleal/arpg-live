@@ -41,6 +41,11 @@ func _ready() -> void:
 	_arrange()
 
 
+## One more line under the cards, before one is pressed.
+func warn(text: String) -> void:
+	_add_heading(text, 24)
+
+
 func cards() -> Array[Node]:
 	return _cards.get_children()
 

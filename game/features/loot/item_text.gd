@@ -19,7 +19,9 @@ const COLORS: Array[Color] = [
 ## The name with the rarity, which is how many bonuses it has.
 func title(item: Item) -> String:
 	var rarities: Array[String] = [tr("RARITY_COMMON"), tr("RARITY_MAGIC"), tr("RARITY_RARE")]
-	return "%s · %s" % [tr(item.title), rarities[item.bonuses.size()]]
+	var words := "%s · %s" % [tr(item.title), rarities[item.bonuses.size()]]
+	# In words, so that it is told apart without its color.
+	return "%s · %s" % [words, tr("CRACKED")] if item.cracked else words
 
 
 static func color(item: Item) -> Color:

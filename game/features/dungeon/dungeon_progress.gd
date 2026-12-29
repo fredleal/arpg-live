@@ -73,8 +73,9 @@ func brought() -> Array[Item]:
 
 
 ## `hero` left the run of `seed_value` unwon: it keeps what it wears, for the same dungeon, and
-## the `gold` it found. A run that is not `over` keeps its gold until it is.
-func keep_worn(hero: SimActor, gold := 0, over := true) -> void:
+## the `gold` it found. A run that is not `over` keeps its gold until it is. With `fallen`, the
+## seed of its dungeon, the dice of death are rolled in the same write.
+func keep_worn(hero: SimActor, gold := 0, over := true, fallen: Variant = null) -> void:
 	worn = hero.worn_items()
 	if _path.is_empty():
 		return
@@ -82,6 +83,10 @@ func keep_worn(hero: SimActor, gold := 0, over := true) -> void:
 	save.worn = worn
 	if over:
 		_bank(save, gold)
+	if fallen != null:
+		save.worn = worn.duplicate()
+		DeathDice.die(save, fallen)
+		worn = save.worn
 	save.save_file(_path)
 
 

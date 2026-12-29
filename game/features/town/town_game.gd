@@ -3,9 +3,11 @@ extends "res://features/dungeon/dungeon_game.gd"
 ## church starts the run, and after a win, a loss or leaving the hero is back in the square.
 
 @onready var _town: Town = $Town
+@onready var _fate: FateScreen = $FateScreen
 
 
 func _ready() -> void:
+	_fate.world = _world
 	_town.entered.connect(_on_entered)
 	super()
 
@@ -47,20 +49,20 @@ func _end_own_run(result: Outcome.Result) -> void:
 
 
 func _on_play(query: String) -> void:
-	_give_up()
+	_abandon()
 	_progress = _open_progress(query)
 	_go_to_town()
 
 
 func _on_new_dungeon() -> void:
-	_give_up()
+	_abandon()
 	_progress = _open_progress("")
 	_progress.skip()
 	_go_to_town()
 
 
 func _on_seed_chosen(seed_value: int) -> void:
-	_give_up()
+	_abandon()
 	_progress = _open_progress("?seed=%d" % seed_value)
 	_go_to_town()
 
@@ -84,6 +86,14 @@ func _on_entered() -> void:
 	start(_progress.seed_value)
 
 
+## Another run takes the place of the one of this class, running or kept: that one is paid for
+## before the progress is read.
+func _abandon() -> void:
+	_give_up()
+	if _keeper:
+		_keeper.replace()
+
+
 ## A run that is left unfinished still gives its hero what it wears now.
 func _give_up() -> void:
 	if _world.simulation == _own and not _menu.running_class.is_empty():
@@ -94,7 +104,8 @@ func _keep_what_it_has() -> void:
 	var run := _world.simulation
 	# A run left for another class stays kept, and pays its gold when it is over.
 	var over := run.hero_class == _class.id()
-	_progress.keep_worn(run.actor(_hero_id), run.gold.held if over else 0, over)
+	var fallen: Variant = run.seed_value if over and DeathDice.costs(run) else null
+	_progress.keep_worn(run.actor(_hero_id), run.gold.held if over else 0, over, fallen)
 	# Its gold is paid: a kept copy must not pay it again.
 	if over:
 		_keeper.drop(_class.id())
@@ -113,3 +124,5 @@ func _go_to_town() -> void:
 	_hero.basis = Basis.IDENTITY
 	_hud.show_result(Outcome.Result.ONGOING)
 	_show_run()
+	# Later: a kept run that is replaced is paid for after this.
+	_fate.show_fate.call_deferred(_town.shop_path)

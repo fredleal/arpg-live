@@ -48,6 +48,7 @@
 [ext_resource type="Script" path="res://features/screen_layout/hero_health.gd" id="51_health"]
 [ext_resource type="Script" path="res://features/screen_layout/low_health_edge.gd" id="52_edge"]
 [ext_resource type="Script" path="res://features/screen_layout/pickup_line.gd" id="53_pickup"]
+[ext_resource type="PackedScene" path="res://features/death_dice/fate_screen.tscn" id="90_fate"]
 
 [node name="DungeonGame" type="Node3D"]
 script = ExtResource("1_test")
@@ -294,3 +295,5 @@ script = ExtResource("church_music")
 world = NodePath("../World")
 sounds = NodePath("../FightSounds")
 title = NodePath("../TitleMusic")
+
+[node name="FateScreen" parent="." instance=ExtResource("90_fate")]
