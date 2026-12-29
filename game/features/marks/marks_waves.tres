@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="WavePlan" format=3]
+
+[ext_resource type="Script" path="res://sim/wave_plan.gd" id="1_plan"]
+[ext_resource type="Script" path="res://sim/wave.gd" id="2_wave"]
+[ext_resource type="Script" path="res://sim/actor_stats.gd" id="3_stats"]
+[ext_resource type="Resource" path="res://features/marks/marks_weak.tres" id="w"]
+[ext_resource type="Resource" path="res://features/marks/marks_brute.tres" id="b"]
+[ext_resource type="Resource" path="res://features/marks/marks_archer.tres" id="a"]
+
+[sub_resource type="Resource" id="wave0"]
+script = ExtResource("2_wave")
+enemies = Array[ExtResource("3_stats")]([ExtResource("w"), ExtResource("w"), ExtResource("w"), ExtResource("w"), ExtResource("w"), ExtResource("w"), ExtResource("w"), ExtResource("w")])
+
+[sub_resource type="Resource" id="wave1"]
+script = ExtResource("2_wave")
+enemies = Array[ExtResource("3_stats")]([ExtResource("w"), ExtResource("w"), ExtResource("w"), ExtResource("w"), ExtResource("w"), ExtResource("w"), ExtResource("w"), ExtResource("w"), ExtResource("w"), ExtResource("w")])
+
+[sub_resource type="Resource" id="wave2"]
+script = ExtResource("2_wave")
+enemies = Array[ExtResource("3_stats")]([ExtResource("w"), ExtResource("w"), ExtResource("w"), ExtResource("w"), ExtResource("w"), ExtResource("w"), ExtResource("w"), ExtResource("w"), ExtResource("w"), ExtResource("w"), ExtResource("w"), ExtResource("b")])
+
+[sub_resource type="Resource" id="wave3"]
+script = ExtResource("2_wave")
+enemies = Array[ExtResource("3_stats")]([ExtResource("w"), ExtResource("w"), ExtResource("w"), ExtResource("w"), ExtResource("w"), ExtResource("w"), ExtResource("w"), ExtResource("w"), ExtResource("w"), ExtResource("w"), ExtResource("w"), ExtResource("w"), ExtResource("a")])
+
+[sub_resource type="Resource" id="wave4"]
+script = ExtResource("2_wave")
+enemies = Array[ExtResource("3_stats")]([ExtResource("w"), ExtResource("w"), ExtResource("w"), ExtResource("w"), ExtResource("w"), ExtResource("w"), ExtResource("w"), ExtResource("w"), ExtResource("w"), ExtResource("w"), ExtResource("w"), ExtResource("w"), ExtResource("w"), ExtResource("w"), ExtResource("w")])
+
+[resource]
+script = ExtResource("1_plan")
+waves = Array[ExtResource("2_wave")]([SubResource("wave0"), SubResource("wave1"), SubResource("wave2"), SubResource("wave3"), SubResource("wave4")])
+pause_ticks = 90
+warning_ticks = 60
+min_distance = 5.0
+max_alive = 15
+margin = 1.0

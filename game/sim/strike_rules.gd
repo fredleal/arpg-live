@@ -48,6 +48,7 @@ static func deal(
 	var from := simulation.events.size()
 	hurt(simulation, attacker.id, target, attacker.damage(used) + extra)
 	simulation.events[from].used = used
+	MarkRules.cut(simulation, attacker, target, used)
 	SkillRules.refund(simulation, attacker, used)
 
 

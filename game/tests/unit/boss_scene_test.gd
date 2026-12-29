@@ -14,6 +14,9 @@ func test_the_scene_opens_paused_while_the_boss_warns_of_its_arrows() -> void:
 	assert_bool(world.paused).is_true()
 	var lanes: VolleyWarning = _boss(scene).get_node("VolleyWarning")
 	assert_int(lanes.lanes()).is_equal(8)
+	# Both sides of each lane, in one draw.
+	var edges: MultiMeshInstance3D = lanes.get_node("Edge")
+	assert_int(edges.multimesh.instance_count).is_equal(16)
 	assert_bool(_boss(scene).get_node("PrepareWarning").visible).is_false()
 	assert_bool(_boss(scene).get_node("EnrageLook").visible).is_false()
 
@@ -56,6 +59,8 @@ func test_the_turned_scene_opens_paused_while_the_boss_warns_of_its_ring() -> vo
 	assert_bool(world.paused).is_true()
 	assert_float(boss.attack.inner_reach).is_greater(0.0)
 	assert_bool(_boss(scene).get_node("RingWarning").visible).is_true()
+	var edges := _boss(scene).get_node("RingWarning").find_children("Edge*", "", true, false)
+	assert_int(edges.size()).is_equal(2)
 	assert_bool(_boss(scene).get_node("PrepareWarning").visible).is_false()
 	assert_bool(_boss(scene).get_node("ChangeLook").visible).is_false()
 

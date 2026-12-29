@@ -1,7 +1,8 @@
 # The base version: three classes, one town and a church
 
 What the first release on `main` contains. Fred approved it on Dec 27, 2026. The companion of
-[game-design.md](game-design.md) comes after it and stays hidden in `?scene=companion` until then.
+[game-design.md](game-design.md) comes after it and stays hidden in `?scene=companion` until then. On Dec 28 Fred added
+"The debt" to that page: it says how the combat and the progress of this version go on.
 
 ## In one sentence
 

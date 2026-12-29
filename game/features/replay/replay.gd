@@ -40,6 +40,7 @@ func _ready() -> void:
 	_loot.follow(_world, HERO_ID)
 	_chests.follow(_world, HERO_ID)
 	($WaveView as WaveView).follow(_world)
+	($MarkView as MarkView).follow(_world)
 	var companion := CompanionView.new()
 	add_child(companion)
 	companion.follow(_world)
