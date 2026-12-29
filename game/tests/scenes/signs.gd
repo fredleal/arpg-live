@@ -70,6 +70,8 @@ func _add_warnings() -> void:
 	_prepare(volley, hero)
 	var fury := _add(BOSS, _place(1, -1.6))
 	fury.health.apply_damage(fury.health.maximum - 1)
+	fury.changed_until = 1
+	_add_ring(hero)
 	var charger := _add(CHARGER, _place(-1, -0.6))
 	_prepare(charger, hero)
 	charger.charge = Charge.new()
@@ -82,6 +84,15 @@ func _add_warnings() -> void:
 	stunned.charge.phase = Charge.Phase.STUN
 	for actor: SimActor in _world.simulation.actors().slice(1):
 		Enemy.add_to(self, _world, actor.id)
+
+
+## Smaller than in a fight, so that it does not cover the other signs.
+func _add_ring(hero: SimActor) -> void:
+	var boss := _add(BOSS, _place(0, -2.5))
+	boss.attack = BOSS.volley_ability().turned.duplicate()
+	boss.attack.reach = 2.4
+	boss.attack.inner_reach = 1.1
+	_prepare(boss, hero)
 
 
 func _add(stats: ActorStats, at: Vector2) -> SimActor:

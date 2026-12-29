@@ -141,10 +141,11 @@ arrow <id> <x> <y> <end x> <end y>
   warning on its floor, in millimeters and the tick of the arrival. A run without such rooms has no such lines.
 - A run with `rewards` ends with a line `rewarded <rooms>`: how many cleared rooms the hero was rewarded for.
 - A run with events then has, after the `rewarded` line, one line `waits <name> <x> <y> <width> <height>` for each
-  event that has not happened, its room in millimeters, then `rang <name>` for each that happened on this floor, and
-  `more loot <percent>` when the floor above left that. A run without events has no such lines.
+  event that has not happened, its room in millimeters, then `rang <name>` for each that happened on this floor. A run without events has no such lines.
 - A run with gold then has `gold <seed> <held> <forge> <more>`, and `pile <amount> <x> <y>` for each pile on the floor,
   in the order they got there, in millimeters.
+- After those, `changed <id> <tick>` for each boss that has changed at half of its health, with the first tick after
+  the change, in order of actor.
 - All numbers are decimal integers, fields are separated by one space, and every line, the last one too, ends with `\n`.
 
 For example, the committed walk ends as `tick 120\nactor 1 3000 2000 100\n`.

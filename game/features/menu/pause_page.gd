@@ -9,3 +9,7 @@ static func fill(menu: GameMenu, rows: MenuRows) -> void:
 	if not menu.running_class.is_empty():
 		rows.add_button("Town", "TO_TOWN", menu.play.bind(menu.town_chosen.emit))
 	rows.add_button("Title", "TO_TITLE", menu.show_screen.bind(GameMenu.Screen.TITLE))
+	var game := menu.get_parent()
+	var layout := game.get_node_or_null("ScreenLayout")
+	if layout != null:
+		PauseExtras.fill(game, menu, rows)

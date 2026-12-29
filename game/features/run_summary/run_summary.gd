@@ -1,9 +1,13 @@
 class_name RunSummary
 extends Control
-## Tells how a run went, over the end screen. Only its button takes presses: a tap anywhere else
+## Tells how a run went, over the end screen. Only its buttons take presses: a tap anywhere else
 ## goes to what is behind it. It only draws.
 
+## After a lost run, the player wants the same dungeon once more.
+signal same_asked
+
 var _link := ""
+var _deaf := DeafTime.new()
 
 @onready var _title: Label = %Title
 @onready var _time: Label = %Time
@@ -14,10 +18,23 @@ var _link := ""
 @onready var _killer: Label = %Killer
 @onready var _seed: Label = %SeedText
 @onready var _copy: Button = %Copy
+@onready var _same: Button = %Same
+@onready var _again: Label = %Again
 
 
 func _ready() -> void:
 	_copy.pressed.connect(_copy_link)
+	_deaf.watch(_same, same_asked.emit)
+
+
+func _process(delta: float) -> void:
+	_deaf.advance(delta)
+
+
+## Lets keys and a gamepad move between `end`, the button that goes on, and the second choice.
+func join(end: Button) -> void:
+	end.focus_neighbor_bottom = end.get_path_to(_same)
+	_same.focus_neighbor_top = _same.get_path_to(end)
 
 
 ## Call it with the state of the run: it is filled once, when the run ends. `times_path` is where
@@ -47,6 +64,9 @@ func present(tally: RunTally, won: bool, seed_value: int, best: int, is_new: boo
 	_killer.text = tr("KILLED_BY") % RunText.kind(tally.killer)
 	_seed.text = tr("SEED") % seed_value
 	_copy.text = "COPY_LINK"
+	_same.visible = not won
+	_again.text = "TAP_TO_PLAY_AGAIN" if won else "TAP_FOR_A_NEW_CHURCH"
+	_deaf.restart()
 	var page := BrowserAddress.new().page() if OS.has_feature("web") else ""
 	_link = BrowserAddress.link(page, seed_value)
 	show()

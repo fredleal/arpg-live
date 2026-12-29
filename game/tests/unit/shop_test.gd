@@ -41,7 +41,7 @@ func test_the_healer_sells_one_potion_at_a_time_for_the_next_run() -> void:
 
 	var progress := DungeonProgress.open("", _path)
 	assert_int(progress.brought().size()).is_equal(1)
-	progress.keep_worn(_hero(), 0)
+	progress.use_potion()
 	assert_array(progress.brought()).is_empty()
 	assert_bool(Shop.buy(Shop.HEALER, _path)).is_true()
 

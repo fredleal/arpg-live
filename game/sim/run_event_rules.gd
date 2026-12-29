@@ -42,7 +42,6 @@ static func step(simulation: Simulation) -> void:
 ## What the events of the floor above, `rang`, do to this one. Call it once it is filled.
 static func follow(simulation: Simulation, rang: Array[RunEvent]) -> void:
 	for event in rang:
-		simulation.run_events.more_loot_percent += event.more_loot_percent
 		simulation.gold.more_percent += event.more_gold_percent
 		_add_enemies(simulation, event.more_enemies_percent)
 
@@ -75,6 +74,4 @@ static func hashed(simulation: Simulation) -> String:
 		lines += "waits %s %d %d %d %d\n" % ([state.waiting[index].id] + at)
 	for event in state.rang:
 		lines += "rang %s\n" % event.id
-	if state.more_loot_percent > 0:
-		lines += "more loot %d\n" % state.more_loot_percent
 	return lines

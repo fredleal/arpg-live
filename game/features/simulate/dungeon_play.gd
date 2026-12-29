@@ -22,6 +22,8 @@ var checked := true
 var brought: Array[Item] = []
 ## The level of the weapon place that the hero starts with.
 var forge := 0
+## Whether the careful robot goes out of its way for gold.
+var takes_gold := false
 
 var _seed: int
 var _class: HeroClass
@@ -107,6 +109,7 @@ func _result(
 func _play_floor(simulation: Simulation, floor_number: int) -> Dictionary:
 	if _careful:
 		_player = _careful_player()
+		_player.takes_gold = takes_gold
 		_robot = _player.commands
 	elif ArcherRobot.plays(simulation.actor(DungeonRobot.HERO)):
 		_robot = ArcherRobot.commands

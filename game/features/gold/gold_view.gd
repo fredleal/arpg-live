@@ -20,6 +20,9 @@ func _ready() -> void:
 	_coin.top_radius = 0.16
 	_coin.bottom_radius = 0.22
 	_coin.height = 0.14
+	# A coin is small on the screen: few sides, so that many piles cost little to draw.
+	_coin.radial_segments = 8
+	_coin.rings = 0
 	_coin.material = material
 
 

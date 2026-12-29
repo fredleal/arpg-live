@@ -113,6 +113,12 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
   - `volley` (optional): a second attack, written as `attack`, which makes a hunter a boss. It uses the volley when
     it is ready, sees its prey in reach of it, and the prey is out of reach of `attack` or the last prepared attack
     was `attack`. Otherwise it uses `attack`.
+  - `turn` (optional, only with `volley`): `{"ticks", "attack"}`, what the boss does at half of its health. On the
+    hit that first leaves it below half, it gives up what it prepared and for `ticks` ticks (at least 1) neither acts
+    nor loses health. From then on it uses `attack`, written as any other, every other time it is ready and its prey is
+    in reach of it. Going home takes the change back.
+  - `inner_reach` (optional in an attack, meters, 0 without it): a prepared hit misses a target closer than this, so
+    that the warning is a ring with a safe middle.
   - `heal` (optional): makes a hunter a healer. Written as `attack`, plus `healing` (whole number above 0): the health
     it gives its target, up to the maximum. Its `damage` and `arrow_speed` are 0, and `healing` is allowed only here.
     Its friends are the living actors on its side (see `side`), not itself.
@@ -388,9 +394,9 @@ and while an offer is open. One room is rewarded a tick. A dead hero gets nothin
 
 ## Events of a run
 
-`run_events` (optional): `{"waiting": [{"name": "bell", "room": [x, y, width, height]}], "more_loot": 50}`. Each event
+`run_events` (optional): `{"waiting": [{"name": "bell", "room": [x, y, width, height]}]}`. Each event
 in `waiting` is one of `game/features/events/` and happens when the hero, actor 1, is in its room, once, with a
-`run_event` event. `more_loot` (optional) is how often, in percent, an enemy that dies draws from its drops a second time.
+`run_event` event.
 In the game the seed draws the events of a run (`events.tres`), and the floor below one gets what it says.
 
 ## Gold
@@ -458,6 +464,9 @@ In the game the seed draws the events of a run (`events.tres`), and the floor be
   - `companion`: where the companion is, as `[x, y]`;
   - `living`: how many actors have not died, the hero too;
   - `offer`: the cards offered now, as their numbers in the order drawn; `[]` means none;
+  - `gold`: the gold that actor 1 holds;
+  - `piles`: all the piles of gold on the floor, as `{"amount": <gold>, "position": [x, y]}`, in the order they got
+    there;
   - `floor`: all the items on the floor, as `{"item": <name>, "position": [x, y]}`, in the order they got there;
   - `events`: everything that happened in that tick, in order; `[]` means nothing. An event is
     `{"kind": "blow", "actor"}`, `{"kind": "run_event", "actor"}` (the hero walked into the room of an event), `{"kind": "quick", "actor"}`, `{"kind": "heavy_raise", "actor"}`, `{"kind": "heavy_ready", "actor"}`, `{"kind": "heavy", "actor"}`, `{"kind": "burst", "actor"}`, `{"kind": "spell", "actor"}` (a skill of the mage, or the ground it left, acted), `{"kind": "full", "actor"}` (a skill has filled), `{"kind": "guard", "actor"}`, `{"kind": "parry", "actor"}` (a hit was stopped), `{"kind": "quake", "actor"}`, `{"kind": "snare", "actor"}`, `{"kind": "volley", "actor"}`, `{"kind": "leap", "actor"}`, `{"kind": "rain", "actor"}` (the skills of the archer), `{"kind": "hit", "actor", "target", "damage"}`, `{"kind": "prepare", "actor", "target"}`,

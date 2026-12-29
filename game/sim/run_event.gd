@@ -7,10 +7,8 @@ extends Resource
 @export var id: String
 ## The floors it can happen on, from 1.
 @export var floors: Array[int] = []
-## What the floor below gets, in percent more than it would have.
+## What the floor below gets, in percent more than it would have: enemies, and gold in its piles.
 @export var more_enemies_percent: int
-@export var more_loot_percent: int
-## How much more gold its piles hold.
 @export var more_gold_percent: int
 ## The key in `texts.csv` of the line that says what happened.
 @export var notice_key: String

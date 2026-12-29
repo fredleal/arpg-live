@@ -4,6 +4,8 @@ ENEMY_HEALTH,Enemy %d / %d,Inimigo %d / %d
 YOU_WON,You won!,Você venceu!
 YOU_LOST,You lost!,Você perdeu!
 TAP_TO_PLAY_AGAIN,Tap to play again,Toque para jogar de novo
+TAP_FOR_A_NEW_CHURCH,Tap for a new church,Toque para uma nova igreja
+SAME_CHURCH,The same church again,A mesma igreja de novo
 EXIT,EXIT,SAÍDA
 EXIT_SHUT,SHUT,FECHADA
 EXIT_REST,EXIT  +%d health,SAÍDA  +%d de vida
@@ -216,6 +218,10 @@ SHOP_WEAPON,"Weapon +%d: +%d damage with any weapon. Price: %d gold.","Arma +%d:
 SHOP_WEAPON_DONE,Your weapon is as good as I can make it.,Sua arma já está no melhor que sei fazer.
 SHOP_POTION,One more healing potion for your next run. Price: %d gold.,Mais uma poção de cura na próxima descida. Preço: %d de ouro.
 SHOP_POTION_WAITING,Your potion is waiting for the next run.,Sua poção espera a próxima descida.
+SCREEN_AUTO,Screen: automatic,Tela: automática
+SCREEN_COMPUTER,Screen: computer,Tela: computador
+SCREEN_TOUCH,Screen: touch,Tela: toque
+PICKED_UP,Picked up: %s,Pegou: %s
 STORY_TOWN_1,"You sold your soul to keep your family? Nobody here will judge you: the Small Lord holds half our debts.","Vendeu a alma para salvar sua família? Aqui ninguém julga: o Pequeno Senhor tem metade das nossas dívidas."
 STORY_TOWN_2,"Out there the King rules, and his roads are safe at night. I'll give him that.","Lá fora quem manda é o Rei, e as estradas dele são seguras à noite. Isso eu reconheço."
 STORY_TOWN_3,"Back already? The Small Lord never loses what has been paid for.","Já de volta? O Pequeno Senhor nunca perde o que já foi pago."

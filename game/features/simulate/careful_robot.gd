@@ -8,6 +8,8 @@ const HERO := DungeonRobot.HERO
 
 ## Whether it uses skills and charged attacks. Without them only its walk avoids a hit.
 var uses_skills := true
+## Whether it goes out of its way for gold. Off, its runs are those it played before there was any.
+var takes_gold := false
 
 var _habits: RobotHabits
 var _eyes: RobotEyes
@@ -60,7 +62,7 @@ func _go_on(simulation: Simulation, hero: SimActor, danger: RobotDanger) -> Arra
 	var item := _better_item(hero)
 	if item != null:
 		return _take(hero, item)
-	var pile := _pile(simulation, hero)
+	var pile := _pile(simulation, hero) if takes_gold else Vector2.INF
 	return _walk_clear(hero, danger, pile if pile != Vector2.INF else _goal(simulation))
 
 

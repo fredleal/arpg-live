@@ -130,3 +130,46 @@ func test_nothing_is_sold_before_a_run_of_a_chosen_seed() -> void:
 
 	assert_bool((talk.get_node("Offer") as Label).visible).is_false()
 	assert_bool((talk.get_node("Buy") as Control).visible).is_false()
+
+
+func test_the_bought_potion_leaves_the_save_when_the_run_starts() -> void:
+	var save := PlayerSave.load_file(_path)
+	save.purse.potion = true
+	save.save_file(_path)
+
+	await _enter()
+	_world.step()
+
+	assert_int(_world.simulation.actor(Outcome.HERO).potions).is_equal(1)
+	assert_bool(PlayerSave.load_file(_path).purse.potion).is_false()
+
+
+func test_a_kept_run_pays_its_gold_before_another_run_replaces_it() -> void:
+	await _enter()
+	_world.simulation.gold.held = 5
+	_world.step()
+	var menu: GameMenu = _game.get_node("Menu")
+
+	await _choose("archer")
+	await _choose("warrior")
+	assert_int(PlayerSave.load_file(_path).purse.gold).is_equal(5)
+	await _enter()
+	_world.simulation.gold.held = 3
+	_world.step()
+	await _choose("archer")
+	menu.class_chosen.emit("warrior")
+	menu.new_dungeon_chosen.emit()
+	await _runner.simulate_frames(2)
+
+	assert_int(PlayerSave.load_file(_path).purse.gold).is_equal(8)
+
+
+func test_a_run_that_is_replaced_from_the_pause_pays_once() -> void:
+	await _enter()
+	_world.simulation.gold.held = 5
+	_world.step()
+	(_game.find_child("RunKeeper", true, false) as RunKeeper).keep()
+
+	await _choose("warrior")
+
+	assert_int(PlayerSave.load_file(_path).purse.gold).is_equal(5)

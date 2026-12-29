@@ -39,5 +39,6 @@ func _career(id: String, first: int) -> void:
 func _play(id: String, seed_value: int, level: int) -> Dictionary:
 	var play := DungeonPlay.careful(seed_value, HeroClasses.named(id))
 	play.checked = false
+	play.takes_gold = true
 	play.forge = level
 	return play.play()

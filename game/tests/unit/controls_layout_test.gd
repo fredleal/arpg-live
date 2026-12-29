@@ -1,6 +1,7 @@
 extends GdUnitTestSuite
 
-## The controls of a fight together, on screens of many shapes. A new one goes into `CONTROLS`.
+## The controls of the touch layout together, on screens of many shapes. A new one goes into
+## `CONTROLS`.
 
 ## The game itself: the test scenes of the dungeon have no pause button.
 const GAME: PackedScene = preload("res://features/dungeon/dungeon_game.tscn")
@@ -171,6 +172,7 @@ func _game_on(points: Vector2) -> Node:
 	var options := GameOptions.new()
 	options.large_text = _large
 	options.language = TranslationServer.get_locale() if _large else ""
+	options.screen = "touch"
 	options.keep(SAVE)
 	var scene := GAME.instantiate()
 	scene.shows_title = false
