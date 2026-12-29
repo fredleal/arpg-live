@@ -33,6 +33,7 @@ var _careful := false
 var _walks := false
 var _tally := RunTally.new(DungeonRobot.HERO)
 var _skills := SkillTally.new(DungeonRobot.HERO)
+var _potions := PotionTally.new(DungeonRobot.HERO)
 ## The kinds the hero fought.
 var _met := {}
 
@@ -58,7 +59,8 @@ static func walking(seed_value: int, hero_class: HeroClass = null) -> DungeonPla
 
 ## Returns `ticks`, the final state `hash`, the `outcome`, the `floor` that was played last, the
 ## `killer` of a lost run, the damage `taken`, the `health_left`, the kinds `met` and `killed`, the
-## counts of the `skills` (`SkillTally`), and `failure`, which is empty when no rule broke.
+## counts of the `skills` (`SkillTally`), the `potions` (`PotionTally`), and `failure`, which is
+## empty when no rule broke.
 func play() -> Dictionary:
 	var descent := Descent.new(_seed, rules, floors)
 	descent.deck = DungeonDescent.EVENTS
@@ -91,6 +93,7 @@ func _result(
 		"met": _met.keys(),
 		"killed": _tally.defeated,
 		"skills": _skills.counts,
+		"potions": _potions.of(hero),
 		"failure": failure,
 	}
 
@@ -143,7 +146,9 @@ func _run(simulation: Simulation) -> Dictionary:
 		var commands: Array[SimCommand] = _robot.call(simulation)
 		for command in commands:
 			Recording.add_command(recording, simulation.tick_count + 1, command)
+		var carried := simulation.actor(DungeonRobot.HERO).potions
 		simulation.step(commands)
+		_potions.add_tick(simulation.actor(DungeonRobot.HERO), carried, commands)
 		_tally.add_tick(simulation)
 		_skills.add_tick(simulation.events)
 		_note_met(simulation)

@@ -42,7 +42,7 @@ func test_a_weapon_is_as_likely_as_before() -> void:
 
 	for kind: Item.Kind in Item.Kind.values():
 		assert_float(_share(table, kind)).is_equal_approx(_share(ENEMY_DROPS, kind), 0.001)
-	assert_float(float(table.nothing) / table.total_weight()).is_equal_approx(0.2, 0.001)
+	assert_float(float(table.nothing) / table.total_weight()).is_equal_approx(0.3, 0.001)
 
 
 func test_a_class_without_weapons_gets_none() -> void:

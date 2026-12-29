@@ -10,6 +10,7 @@ var _killed_by := {}
 var _stopped_seeds: Array[int] = []
 var _health_left_won: Array[int] = []
 var _by_kind := {}
+var _potions := {"found": 0, "drunk": 0, "left": 0}
 var _skills := SkillTally.new(DungeonRobot.HERO)
 
 
@@ -68,6 +69,8 @@ func add(seed_value: int, result: Dictionary) -> void:
 	_lengths.append(result["ticks"])
 	_add_kinds(result)
 	_skills.add(result.get("skills", {}))
+	for key: String in result.get("potions", {}):
+		_potions[key] += result["potions"][key]
 	if result["outcome"] == Outcome.Result.WON:
 		_won_lengths.append(result["ticks"])
 		_health_left_won.append(result.get("health_left", 0))
@@ -99,6 +102,7 @@ func summary() -> Dictionary:
 		"average_health_left_won": _average(_health_left_won),
 		"by_kind": _by_kind.duplicate(true),
 		"skills": _skills.summary(),
+		"potions": _potions.duplicate(),
 	}
 
 
