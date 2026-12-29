@@ -46,6 +46,13 @@ func open(world: World, hero_class: HeroClass, worn: Array[Item]) -> int:
 	return Outcome.HERO
 
 
+## What the story says on this visit: call it after `open`.
+func tell(moment: String, demon_speaks: bool) -> void:
+	_talk.begin(moment)
+	if demon_speaks:
+		_talk.hear_demon()
+
+
 ## Whether the run of the world is the square.
 func is_open() -> bool:
 	return _world != null and _world.simulation == _square

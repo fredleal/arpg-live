@@ -10,7 +10,7 @@ The option of the shake is read and written everywhere. Best times are kept by t
 
 The choice of class, after Play, also writes it: "New dungeon" moves `last_seed` on, and "Choose a seed" does what `?seed=` does.
 The options screen keeps `volume` (0 to 100), `language` (`en`, `pt` or empty for the one of the browser),
-`full_screen` and `large_text` (true or false) in `options` (`GameOptions`).
+`full_screen`, `large_text` and `bright` (true or false) in `options` (`GameOptions`).
 The published game also sets `played_a_run` there once a run is won or lost: until then the third and fourth skills
 are locked on the floors above theirs (`SkillLocks`).
 
@@ -48,7 +48,9 @@ save.save_file()
 Options in use: `camera_shake` (true or false; without it, the reduced motion setting of the browser decides);
 `hints_done` (which hints of the first run are over, one bit each, `HintMemory`; 0 shows all again);
 `wide_tip_done` (true once the player was told that the game can be played wide, `TurnGuard`); `class` (the
-class chosen last, which the choice of class marks: the name of a file in `game/features/classes/`).
+class chosen last, which the choice of class marks: the name of a file in `game/features/classes/`);
+`story_last` (`death` or `win`, the last run that ended, which the villagers talk about) and `demon_spoke`
+(true once the demon has said why the hero comes back, `StoryMemory`).
 
 A file that cannot be read, is larger than 1 MB or has a newer version is renamed to
 `player.json.<number>.old`, and the game starts with empty data. A save is written to `player.json.new`
