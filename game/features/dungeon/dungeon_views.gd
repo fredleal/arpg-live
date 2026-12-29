@@ -25,6 +25,9 @@ var _guide: ExitGuide
 @onready var _effects: CombatEffects = $CombatEffects
 @onready var _action: ActionMove = $ActionMove
 @onready var _summary: RunSummary = $Hud/Summary
+@onready var _hud: FightHud = $Hud
+@onready var _seed_label: Label = $Hud/Seed
+@onready var _floor_label: Label = $Hud/Floor
 @onready var _sounds: FightSounds = $FightSounds
 @onready var _loot: LootView = $LootView
 @onready var _chests: ChestView = $ChestView
@@ -56,6 +59,7 @@ func _show_run() -> void:
 	_minimap.follow(_world, _hero_id)
 	_sounds.follow(_world, _hero_id)
 	_sounds.goes_on = _shown == _descent.simulation and not _descent.rules.is_last()
+	_sounds.floor_number = _descent.rules.floor_number
 	_loot.follow(_world, _hero_id)
 	_chests.follow(_world, _hero_id)
 	_show_light()
@@ -105,3 +109,25 @@ func _show_light() -> void:
 	_torches.show_floor(map, rooms, _shown.seed_value, _looks.look, way)
 	for bodies: Node in [_hero, _bodies, _chests]:
 		Glow.on(bodies)
+
+
+## A test scene may say it is, to be the whole game.
+func _is_published() -> bool:
+	return scene_file_path == ProjectSettings.get_setting("application/run/main_scene")
+
+
+## Draws the numbers over the run and returns how it stands.
+func _show_hud() -> Outcome.Result:
+	_seed_label.text = tr("SEED") % _world.simulation.seed_value
+	_floor_label.visible = _world.simulation == _descent.simulation
+	_floor_label.text = tr("FLOOR") % [_descent.rules.floor_number, _descent.rules.count()]
+	var guard := BossRules.fighting_guard(_world.simulation, _hero_id)
+	var hero := _world.simulation.actor(_hero_id)
+	_hud.show_health(hero.health, guard.health if guard else null, "BOSS_HEALTH")
+	_show_exit(hero)
+	var result := Outcome.of(_world.simulation, _hero_id)
+	if _descent.leads_down(_world.simulation):
+		# The next floor is coming: this is no end.
+		result = Outcome.Result.ONGOING
+	_hud.show_result(result)
+	return result

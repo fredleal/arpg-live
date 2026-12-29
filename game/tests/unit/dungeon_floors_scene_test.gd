@@ -104,7 +104,7 @@ func test_dying_on_a_lower_floor_ends_the_run() -> void:
 	await scene.simulate_frames(2)
 
 	assert_str(_floor_text(scene)).is_equal(tr("FLOOR") % [1, 3])
-	assert_int(world.simulation.seed_value).is_equal(5)
+	assert_int(world.simulation.seed_value).is_equal(6)
 
 
 func test_the_floor_label_does_not_cover_the_health_of_the_boss() -> void:

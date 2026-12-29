@@ -95,9 +95,9 @@ func go_down(simulation: Simulation, hero_id: int) -> Array[Item]:
 	return hero.worn_items() + Potions.carried(hero)
 
 
-## The health that `hero` gets back by going down now: none on the last floor.
+## The health that `hero` gets back by going down now: none on the last floor, and none when dead.
 func gives_back(hero: SimActor) -> int:
-	if _floors == null or is_last():
+	if _floors == null or is_last() or hero.health.is_dead():
 		return 0
 	return _floors.rest(hero.health.maximum - hero.health.current)
 

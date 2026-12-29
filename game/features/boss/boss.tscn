@@ -4,6 +4,8 @@
 [ext_resource type="Script" path="res://features/brute/prepare_warning.gd" id="2_warning"]
 [ext_resource type="Script" path="res://features/boss/volley_warning.gd" id="3_volley"]
 [ext_resource type="Script" path="res://features/boss/enrage_look.gd" id="4_enrage"]
+[ext_resource type="Script" path="res://features/boss/ring_warning.gd" id="5_ring"]
+[ext_resource type="Script" path="res://features/boss/change_look.gd" id="6_change"]
 [ext_resource type="PackedScene" path="res://features/enemy/health_bar.tscn" id="7_health"]
 [ext_resource type="Script" path="res://features/body/body_pose.gd" id="8_pose"]
 [ext_resource type="Resource" path="res://features/boss/boss_moves.tres" id="9_moves"]
@@ -242,6 +244,18 @@ top_radius = 1.0
 bottom_radius = 1.0
 height = 0.02
 
+[sub_resource type="StandardMaterial3D" id="shell"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.55, 0.85, 1, 0.35)
+
+[sub_resource type="SphereMesh" id="shell_mesh"]
+material = SubResource("shell")
+radius = 1.8
+height = 3.6
+radial_segments = 24
+rings = 12
+
 [node name="Boss" type="Node3D"]
 script = ExtResource("1_enemy")
 
@@ -305,6 +319,30 @@ modulate = Color(1, 0.85, 0, 1)
 outline_size = 24
 text = "!!"
 font_size = 96
+
+[node name="RingWarning" type="Node3D" parent="."]
+visible = false
+script = ExtResource("5_ring")
+area_material = SubResource("area")
+fill_material = SubResource("fill")
+
+[node name="Mark" type="Label3D" parent="RingWarning"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.7, 0)
+billboard = 1
+no_depth_test = true
+pixel_size = 0.02
+modulate = Color(1, 0.85, 0, 1)
+outline_size = 24
+text = ">!<"
+font_size = 96
+
+[node name="ChangeLook" type="Node3D" parent="."]
+visible = false
+script = ExtResource("6_change")
+
+[node name="Shell" type="MeshInstance3D" parent="ChangeLook"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+mesh = SubResource("shell_mesh")
 
 [node name="EnrageLook" type="Node3D" parent="." node_paths=PackedStringArray("bodies")]
 visible = false
