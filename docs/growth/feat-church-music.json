@@ -1,0 +1,4 @@
+{
+  "reason": "Issue #364 asks for the music of the church, the drums, the boss and the two ends, and allows at most 2 MB more to download. The six new sound files add 1.3 MB gzipped. Fred decides.",
+  "metrics": ["size.raw.game", "size.gzip.game"]
+}
