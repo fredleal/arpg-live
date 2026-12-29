@@ -4,7 +4,7 @@
 
 [sub_resource type="StandardMaterial3D" id="gold"]
 shading_mode = 0
-albedo_color = Color(0.95, 0.8, 0.25, 1)
+albedo_color = Color(0.92, 0.96, 1, 1)
 
 [sub_resource type="CylinderMesh" id="disc"]
 material = SubResource("gold")
@@ -48,7 +48,7 @@ mesh = SubResource("bar")
 [node name="Sign" type="Label" parent="Layer"]
 offset_right = 84.0
 offset_bottom = 40.0
-theme_override_colors/font_color = Color(0.95, 0.8, 0.25, 1)
+theme_override_colors/font_color = Color(0.92, 0.96, 1, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 8
 theme_override_font_sizes/font_size = 28

@@ -3,9 +3,10 @@ extends Node3D
 ## The looks of the parry and the earthquake: the guard in front of the hero, the flash of a
 ## parried hit, the ground that breaks and the weak that fly. It only draws.
 
-const STEEL := Color(0.6, 0.85, 1.0, 0.6)
-const FLASH := Color(1.0, 0.9, 0.5, 0.8)
-const EARTH := Color(0.55, 0.38, 0.2, 0.8)
+const STEEL := Color(HeroColors.DEEP, 0.6)
+const FLASH := Color(HeroColors.WARRIOR, 0.85)
+## The broken ground: a greyer blue than steel.
+const EARTH := Color(0.6, 0.68, 0.82, 0.8)
 ## Ticks that a flash and a broken ground stay in view, and that a thrown body flies.
 const FLASH_TICKS := 18
 const QUAKE_TICKS := 36

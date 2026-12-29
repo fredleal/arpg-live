@@ -1,19 +1,19 @@
 class_name HeavyView
 extends Node3D
 ## Shows the charged attack of the hero on the floor: a lane that fills while it is held, turns
-## bright with an exclamation mark when it is ready, and flashes where it struck. It only draws.
+## bright with an exclamation mark when it is ready, and outlines where it struck. It only draws.
 
 ## The hero is the first actor of every run.
 const HERO_ID := 1
 ## Ticks the strike stays in view.
-const SHOWN_TICKS := 18
+const SHOWN_TICKS := 9
 ## Meters above the floor.
 const AREA_HEIGHT := 0.05
 const FILL_HEIGHT := 0.08
 const MARK_HEIGHT := 2.4
-const HOLDING := Color(1.0, 0.65, 0.2, 0.3)
-const FILLING := Color(1.0, 0.65, 0.2, 0.55)
-const READY := Color(1.0, 0.97, 0.75, 0.8)
+const HOLDING := Color(HeroColors.DEEP, 0.25)
+const FILLING := Color(HeroColors.DEEP, 0.5)
+const READY := Color(HeroColors.WARRIOR, 0.85)
 
 var world: World
 ## Where the device aims while it holds, or zero: then the rules choose (`HeavyRules.aim`).
@@ -26,6 +26,7 @@ var _struck_at: int
 var _area: MeshInstance3D
 var _fill: MeshInstance3D
 var _mark: Label3D
+var _stroke: MeshInstance3D
 
 
 func _process(_delta: float) -> void:
@@ -48,14 +49,14 @@ func refresh() -> void:
 		if not held and not flashing:
 			return
 		_make()
-	_area.visible = held or flashing
+	_area.visible = held
+	_stroke.visible = flashing and not held
 	_fill.visible = held
 	_mark.visible = held and HeavyRules.is_full(world.simulation, hero)
 	if held:
 		_show_held(hero)
 	elif flashing:
-		_paint(_area, READY)
-		_lay(_area, hero, _struck.at, 1.0, AREA_HEIGHT)
+		_show_struck(hero)
 
 
 func clear() -> void:
@@ -73,6 +74,16 @@ func _show_held(hero: SimActor) -> void:
 	_mark.position = Vector3(hero.position.x, MARK_HEIGHT, hero.position.y)
 
 
+## The outline of the strike, which fades. The lane lies along its way, so it lends it its place.
+func _show_struck(hero: SimActor) -> void:
+	_lay(_area, hero, _struck.at, 1.0, AREA_HEIGHT)
+	var size := _area.scale * (_area.mesh as BoxMesh).size
+	_stroke.mesh = ArcView.frame(size.x, size.z)
+	_stroke.position = _area.position
+	_stroke.basis = _area.basis.orthonormalized()
+	_stroke.transparency = float(world.clock() - _struck_at) / SHOWN_TICKS
+
+
 ## Along `way` from the hero, as wide as it hits and `share` of as far.
 func _lay(lane: Node3D, hero: SimActor, way: Vector2, share: float, height: float) -> void:
 	var used := hero.stats.heavy
@@ -86,6 +97,8 @@ func _make() -> void:
 	_area = _lane(HOLDING)
 	_fill = _lane(FILLING)
 	_mark = _exclamation()
+	_stroke = FlatPart.of(null, READY, true)
+	add_child(_stroke)
 
 
 func _lane(color: Color) -> MeshInstance3D:

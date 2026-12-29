@@ -14,7 +14,7 @@ const GAP := 30.0
 const RING_TICKS := 18
 ## Corners of a circle on the floor.
 const CORNERS := 32
-const FILL := Color(1, 0.95, 0.8)
+const FILL := HeroColors.WARRIOR
 const EDGE := Color(0.08, 0.05, 0.05)
 const LIFE := Color(0.4, 1, 0.5)
 

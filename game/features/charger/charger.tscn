@@ -12,7 +12,7 @@
 [sub_resource type="Gradient" id="hide_colors"]
 interpolation_mode = 1
 offsets = PackedFloat32Array(0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875)
-colors = PackedColorArray(0.75, 0.33, 0.12, 1, 0.5, 0.2, 0.08, 1, 0.3, 0.14, 0.08, 1, 0.95, 0.92, 0.82, 1, 0.15, 0.1, 0.08, 1, 0.15, 0.1, 0.08, 1, 0.15, 0.1, 0.08, 1, 0.15, 0.1, 0.08, 1)
+colors = PackedColorArray(0.74, 0.57, 0.66, 1, 0.46, 0.28, 0.4, 1, 0.28, 0.17, 0.25, 1, 0.95, 0.92, 0.82, 1, 0.15, 0.1, 0.08, 1, 0.15, 0.1, 0.08, 1, 0.15, 0.1, 0.08, 1, 0.15, 0.1, 0.08, 1)
 
 [sub_resource type="GradientTexture1D" id="hide_palette"]
 gradient = SubResource("hide_colors")
@@ -141,7 +141,7 @@ size = Vector3(1, 0.02, 1)
 
 [sub_resource type="StandardMaterial3D" id="star"]
 shading_mode = 0
-albedo_color = Color(1, 0.9, 0.2, 1)
+albedo_color = Color(0.81, 0.89, 0.95, 1)
 
 [sub_resource type="BoxMesh" id="star_mesh"]
 material = SubResource("star")
