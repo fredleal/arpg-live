@@ -49,6 +49,19 @@ func test_both_layers_are_of_the_same_length() -> void:
 	assert_float(hunted.get_length()).is_equal_approx(4.0, 0.001)
 
 
+func test_the_second_layer_starts_silent() -> void:
+	var music: MarksMusic = auto_free(MarksMusic.new())
+	add_child(music)
+	assert_float(music.layer().volume_linear).is_equal(0.0)
+
+
+func test_a_hidden_page_holds_the_music() -> void:
+	var music: MarksMusic = auto_free(MarksMusic.new())
+	add_child(music)
+	music.set_hidden(true)
+	assert_bool(music.is_held()).is_true()
+
+
 func _room() -> Simulation:
 	var simulation := Simulation.new(1, MarksRoom.bounds())
 	MarksRoom.set_up(simulation)

@@ -351,8 +351,8 @@ written as that of an actor, and optional `position` (that of the hero without i
 
 ## Beat
 
-`beat` of the run (optional, ticks, issue #419): on a tick that is not a multiple of it, the attack that goes on by itself
-while walking does not strike, no attack begins to be prepared and no wave lays a warning. Commands answer as always.
+`beat` of the run (optional, ticks, issue #419): on a tick that is not a multiple of it, no basic attack strikes,
+no attack begins to be prepared and no wave lays a warning. Commands answer as always.
 
 ## Power-ups
 

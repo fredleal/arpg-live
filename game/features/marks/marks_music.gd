@@ -25,6 +25,9 @@ var _tick := 0
 var _still := 0.0
 ## A browser plays nothing before the first press.
 var _pressed := false
+var _hidden := false
+## Kept, because the browser drops a callback that nothing references.
+var _page_call: JavaScriptObject
 
 
 func _ready() -> void:
@@ -32,10 +35,45 @@ func _ready() -> void:
 	_layer.stream = make(true)
 	for player: AudioStreamPlayer in [_base, _layer]:
 		add_child(player)
+	_layer.volume_linear = 0.0
+	if OS.has_feature("web"):
+		_listen_to_the_page()
 
 
 func follow(world: World) -> void:
 	_world = world
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		set_hidden(true)
+	elif what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		set_hidden(false)
+
+
+## The second layer.
+func layer() -> AudioStreamPlayer:
+	return _layer
+
+
+## Whether the music waits: the page is hidden, or no tick goes by.
+func is_held() -> bool:
+	return _hidden or _still > STILL
+
+
+## A hidden page draws no frames, so the music is held at once.
+func set_hidden(hidden: bool) -> void:
+	_hidden = hidden
+	for player: AudioStreamPlayer in [_base, _layer]:
+		player.stream_paused = hidden
+
+
+func _listen_to_the_page() -> void:
+	var page := JavaScriptBridge.get_interface("document")
+	_page_call = JavaScriptBridge.create_callback(
+		func(_args: Array) -> void: set_hidden(bool(page.hidden))
+	)
+	page.addEventListener("visibilitychange", _page_call)
 
 
 func _input(event: InputEvent) -> void:
@@ -61,7 +99,7 @@ func _process(delta: float) -> void:
 
 ## Plays `player` at `wanted`, or holds it while no tick goes by.
 func _keep(player: AudioStreamPlayer, wanted: float) -> void:
-	var held := _still > STILL
+	var held := is_held()
 	player.stream_paused = held
 	if held:
 		return
@@ -97,25 +135,15 @@ static func make(second: bool) -> AudioStreamWAV:
 		if second:
 			for note in 4:
 				var hertz := [440.0, 523.3, 659.3, 523.3][(note + beat) % 4] as float
-				data.append_array(_slot([hertz, hertz, 0.08, 0.1], BEAT_SAMPLES / 4, rng))
+				data.append_array(
+					MusicMaker.slot([hertz, hertz, 0.08, 0.1], BEAT_SAMPLES / 4, PEAK, rng, RATE)
+				)
 		else:
 			var bass := [110.0, 110.0, 130.8, 98.0][beat / 2] as float
-			data.append_array(_slot([120.0, 45.0, 0.15, 0.2], BEAT_SAMPLES / 2, rng))
-			data.append_array(_slot([bass, bass, 0.2, 0.0], BEAT_SAMPLES / 2, rng))
-	var music := AudioStreamWAV.new()
-	music.format = AudioStreamWAV.FORMAT_16_BITS
-	music.mix_rate = RATE
-	music.data = data
-	music.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	music.loop_end = data.size() / 2
-	return music
-
-
-## A note and the silence after it, `length` samples long together.
-static func _slot(note: Array, length: int, rng: Rng) -> PackedByteArray:
-	var data := SoundMaker.note_data(note, PEAK, rng, RATE)
-	var silence := PackedByteArray()
-	silence.resize(length * 2 - data.size())
-	silence.fill(0)
-	data.append_array(silence)
-	return data
+			data.append_array(
+				MusicMaker.slot([120.0, 45.0, 0.15, 0.2], BEAT_SAMPLES / 2, PEAK, rng, RATE)
+			)
+			data.append_array(
+				MusicMaker.slot([bass, bass, 0.2, 0.0], BEAT_SAMPLES / 2, PEAK, rng, RATE)
+			)
+	return MusicMaker.looping(data, RATE)
