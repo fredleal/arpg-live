@@ -1,0 +1,69 @@
+{
+ "seed": 1,
+ "bounds": [
+  -12,
+  -12,
+  24,
+  24
+ ],
+ "name": "With a beat the attack that goes on by itself waits for it",
+ "ticks": 45,
+ "beat": 15,
+ "actors": [
+  {
+   "attack": {
+    "damage": 5,
+    "reach": 3,
+    "cooldown_ticks": 30,
+    "arc_degrees": 240,
+    "walk_percent": 50
+   },
+   "position": [
+    0,
+    0
+   ],
+   "speed": 0,
+   "max_health": 100,
+   "detection": 0,
+   "side": 1
+  },
+  {
+   "attack": {
+    "damage": 0,
+    "reach": 0,
+    "cooldown_ticks": 0
+   },
+   "position": [
+    2,
+    0
+   ],
+   "speed": 0,
+   "max_health": 100,
+   "detection": 0,
+   "side": 2
+  }
+ ],
+ "commands": [],
+ "expect": [
+  {
+   "tick": 14,
+   "actor": 2,
+   "health": 100
+  },
+  {
+   "tick": 15,
+   "actor": 2,
+   "health": 95
+  },
+  {
+   "tick": 44,
+   "actor": 2,
+   "health": 95
+  },
+  {
+   "tick": 45,
+   "actor": 2,
+   "health": 90
+  }
+ ]
+}

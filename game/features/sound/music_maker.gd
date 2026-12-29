@@ -30,18 +30,18 @@ static func make(layer: Layer) -> AudioStreamWAV:
 		Layer.FIGHT:
 			# A drum on the beat and a short hiss between two.
 			var half := beat_samples() / 2
-			var beat := _slot([110.0, 45.0, 0.15, 0.2], half, PEAKS[layer], rng)
+			var beat := slot([110.0, 45.0, 0.15, 0.2], half, PEAKS[layer], rng)
 			var hiss := [440.0, 440.0, 0.05, 1.0]
-			beat.append_array(_slot(hiss, beat_samples() - half, PEAKS[layer], rng))
+			beat.append_array(slot(hiss, beat_samples() - half, PEAKS[layer], rng))
 			data = _repeated(beat, BEATS)
 		Layer.LOW:
 			# A heartbeat: two thuds and a rest.
 			var half := beat_samples() / 2
-			var heart := _slot([90.0, 50.0, 0.18, 0.0], half, PEAKS[layer], rng)
+			var heart := slot([90.0, 50.0, 0.18, 0.0], half, PEAKS[layer], rng)
 			var rest := 2 * beat_samples() - half
-			heart.append_array(_slot([80.0, 45.0, 0.18, 0.0], rest, PEAKS[layer], rng))
+			heart.append_array(slot([80.0, 45.0, 0.18, 0.0], rest, PEAKS[layer], rng))
 			data = _repeated(heart, BEATS / 2)
-	return _looping(data)
+	return looping(data)
 
 
 static func _melody(rng: Rng) -> PackedByteArray:
@@ -54,14 +54,14 @@ static func _melody(rng: Rng) -> PackedByteArray:
 			var seconds := CALM_BEATS_PER_NOTE * 60.0 / BEATS_PER_MINUTE
 			var note := [hertz, hertz, seconds, 0.0]
 			var length := CALM_BEATS_PER_NOTE * beat_samples()
-			notes[hertz] = _slot(note, length, PEAKS[Layer.CALM], rng)
+			notes[hertz] = slot(note, length, PEAKS[Layer.CALM], rng)
 		data.append_array(notes[hertz])
 	return data
 
 
 ## A note and the silence after it, `length` samples long together.
-static func _slot(note: Array, length: int, peak: float, rng: Rng) -> PackedByteArray:
-	var data := SoundMaker.note_data(note, peak, rng, RATE)
+static func slot(note: Array, length: int, peak: float, rng: Rng, rate := RATE) -> PackedByteArray:
+	var data := SoundMaker.note_data(note, peak, rng, rate)
 	# New bytes are not zeroed by `resize`, so the silence is filled on its own.
 	var silence := PackedByteArray()
 	silence.resize(length * 2 - data.size())
@@ -77,10 +77,10 @@ static func _repeated(part: PackedByteArray, times: int) -> PackedByteArray:
 	return data
 
 
-static func _looping(data: PackedByteArray) -> AudioStreamWAV:
+static func looping(data: PackedByteArray, rate := RATE) -> AudioStreamWAV:
 	var music := AudioStreamWAV.new()
 	music.format = AudioStreamWAV.FORMAT_16_BITS
-	music.mix_rate = RATE
+	music.mix_rate = rate
 	music.data = data
 	music.loop_mode = AudioStreamWAV.LOOP_FORWARD
 	music.loop_end = data.size() / 2

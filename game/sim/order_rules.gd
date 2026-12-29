@@ -52,6 +52,8 @@ static func _fight(simulation: Simulation, attacker: SimActor, target: SimActor)
 	var last := attacker.last_attack_tick
 	if not AttackRules.is_cooldown_over(last, simulation.tick_count, attacker.cooldown()):
 		return
+	if not simulation.is_on_beat():
+		return
 	if attacker.attack.prepare_ticks > 0:
 		PrepareRules.begin(simulation, attacker, target)
 		return

@@ -20,6 +20,8 @@
 [ext_resource type="PackedScene" path="res://features/dash/dash.tscn" id="43_dash"]
 [ext_resource type="Script" path="res://features/marks/mark_view.gd" id="44_marks"]
 
+[ext_resource type="Script" path="res://features/marks/marks_music.gd" id="45_music"]
+
 [node name="MarksTest" type="Node3D"]
 script = ExtResource("1_test")
 
@@ -77,3 +79,6 @@ camera = NodePath("../IsoCamera")
 orders = NodePath("../HeroOrders")
 action = NodePath("../ActionMove")
 hero = NodePath("../Hero")
+
+[node name="Music" type="Node" parent="."]
+script = ExtResource("45_music")

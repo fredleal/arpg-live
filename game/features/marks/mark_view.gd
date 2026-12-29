@@ -35,6 +35,9 @@ func _process(_delta: float) -> void:
 
 
 func _note(events: Array[SimEvent]) -> void:
+	# A bolt of the mage bursts too: its ring is drawn elsewhere.
+	if _world.simulation.marks.table == null:
+		return
 	var now := _world.clock()
 	_rings = _rings.filter(func(ring: Dictionary) -> bool: return now - ring["tick"] < RING_TICKS)
 	for event: SimEvent in events:
