@@ -39,7 +39,7 @@ offset_bottom = 14.0
 mouse_filter = 2
 script = ExtResource("2_mark")
 shape = 1
-color = Color(0.95, 0.8, 0.25, 1)
+color = Color(0.92, 0.96, 1, 1)
 
 [node name="Hero" type="Control" parent="Box/Tilted"]
 offset_right = 12.0
