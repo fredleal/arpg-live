@@ -25,7 +25,9 @@ const OPTIONAL_KEYS: Array[String] = [
 	"marks",
 	"companion",
 	"living",
-	"offer"
+	"offer",
+	"gold",
+	"piles"
 ]
 ## In the order of `Outcome.Result`.
 const OUTCOMES: Array[String] = ["ongoing", "won", "lost"]
@@ -60,7 +62,7 @@ static func read(value: Variant, where: String, check: DataCheck) -> ScenarioExp
 		if data.keys().size() > 2:
 			check.fail(where, "has 'offer' or an actor, not both")
 		check.list(data, "offer", where)
-	elif data.has("floor") or data.has("living") or data.has("companion"):
+	elif ScenarioRun.is_of_run(data):
 		ScenarioRun.check_data(data, where, check)
 	elif data.has("outcome"):
 		expectation._read_outcome(where, check)
@@ -73,7 +75,7 @@ static func read(value: Variant, where: String, check: DataCheck) -> ScenarioExp
 func differences(simulation: Simulation) -> PackedStringArray:
 	if _data.has("events"):
 		return _event_differences(simulation)
-	if _data.has("floor") or _data.has("living") or _data.has("offer") or _data.has("companion"):
+	if _data.has("offer") or ScenarioRun.is_of_run(_data):
 		return ScenarioRun.differences(_data, simulation)
 	if _data.has("outcome"):
 		return _outcome_differences(simulation)

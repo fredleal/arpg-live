@@ -8,16 +8,10 @@ const PICKUP_REACH := 0.5
 
 
 static func drop(simulation: Simulation, dead: SimActor) -> void:
+	# First: gold draws on its own, also from an actor that drops no item.
+	GoldRules.drop(simulation, dead)
 	if dead.stats.drops == null:
 		return
-	_draw_drop(simulation, dead)
-	# Drawn only where an event asks for it, so that other runs draw as before.
-	var more := simulation.run_events.more_loot_percent
-	if more > 0 and simulation.rng.range_int(1, 100) <= more:
-		_draw_drop(simulation, dead)
-
-
-static func _draw_drop(simulation: Simulation, dead: SimActor) -> void:
 	var item := dead.stats.drops.draw(simulation.rng)
 	if item != null:
 		lay(simulation, item, dead.position)
@@ -50,6 +44,7 @@ static func in_reach(actor: SimActor, found: FloorItem) -> bool:
 
 
 static func pick_up(simulation: Simulation) -> void:
+	GoldRules.pick_up(simulation)
 	# Most ticks: the run pays for loot only while something lies on the floor.
 	if simulation.floor_items.is_empty():
 		return

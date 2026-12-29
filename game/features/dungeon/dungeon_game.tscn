@@ -43,6 +43,7 @@
 [ext_resource type="Script" path="res://features/town/town.gd" id="38_town"]
 [ext_resource type="Script" path="res://features/looks/place_name.gd" id="41_place"]
 
+[ext_resource type="PackedScene" path="res://features/gold/gold_view.tscn" id="41_gold"]
 [ext_resource type="Script" path="res://features/screen_layout/screen_layout.gd" id="50_layout"]
 [ext_resource type="Script" path="res://features/screen_layout/hero_health.gd" id="51_health"]
 [ext_resource type="Script" path="res://features/screen_layout/low_health_edge.gd" id="52_edge"]
@@ -112,6 +113,8 @@ min_view = Vector2(18, 13)
 [node name="LootView" parent="." instance=ExtResource("20_loot")]
 
 [node name="ChestView" parent="." instance=ExtResource("24_chests")]
+
+[node name="GoldView" parent="." instance=ExtResource("41_gold")]
 
 [node name="PotionButton" parent="." node_paths=PackedStringArray("orders") instance=ExtResource("26_potion")]
 orders = NodePath("../HeroOrders")
@@ -226,7 +229,7 @@ action = NodePath("../ActionMove")
 [node name="Hints" parent="." node_paths=PackedStringArray("orders", "camera", "avoid") instance=ExtResource("32_hints")]
 orders = NodePath("../HeroOrders")
 camera = NodePath("../IsoCamera")
-avoid = [NodePath("../Menu/Pause"), NodePath("../FightSounds/Buttons/Sound"), NodePath("../Hud/Shake"), NodePath("../Hud/HeroHealth"), NodePath("../Hud/EnemyHealth"), NodePath("../Hud/Seed"), NodePath("../Hud/Floor"), NodePath("../LootView/Hud/Panel"), NodePath("../Minimap/Box"), NodePath("../Dash/Layer/Button"), NodePath("../Attack/Button"), NodePath("../Skills/Skill1"), NodePath("../Skills/Skill2"), NodePath("../Skills/Skill3"), NodePath("../Skills/Skill4"), NodePath("../ScreenLayout/Health"), NodePath("../ScreenLayout/PickupLine/Line"), NodePath("../PotionButton/Drink"), NodePath("../ExitMarker/Layer/Sign"), NodePath("../TurnGuard/Tip")]
+avoid = [NodePath("../Menu/Pause"), NodePath("../FightSounds/Buttons/Sound"), NodePath("../Hud/Shake"), NodePath("../Hud/HeroHealth"), NodePath("../Hud/EnemyHealth"), NodePath("../Hud/Seed"), NodePath("../Hud/Floor"), NodePath("../LootView/Hud/Panel"), NodePath("../Minimap/Box"), NodePath("../Dash/Layer/Button"), NodePath("../Attack/Button"), NodePath("../Skills/Skill1"), NodePath("../Skills/Skill2"), NodePath("../Skills/Skill3"), NodePath("../Skills/Skill4"), NodePath("../ScreenLayout/Health"), NodePath("../ScreenLayout/PickupLine/Line"), NodePath("../PotionButton/Drink"), NodePath("../ExitMarker/Layer/Sign"), NodePath("../TurnGuard/Tip"), NodePath("../GoldView/Hud/Held")]
 
 [node name="TurnGuard" parent="." node_paths=PackedStringArray("world", "orders", "pointer") instance=ExtResource("34_turn")]
 world = NodePath("../World")
@@ -239,7 +242,7 @@ orders = NodePath("../HeroOrders")
 camera = NodePath("../IsoCamera")
 torches = NodePath("../Torches")
 looks = NodePath("../Looks")
-fight_only = [NodePath("../Minimap"), NodePath("../PotionButton"), NodePath("../Attack"), NodePath("../Hud/HeroHealth"), NodePath("../Hud/EnemyHealth"), NodePath("../Hud/Seed"), NodePath("../Hud/Floor"), NodePath("../Hud/Shake"), NodePath("../Hud/Place")]
+fight_only = [NodePath("../Minimap"), NodePath("../PotionButton"), NodePath("../Attack"), NodePath("../Hud/HeroHealth"), NodePath("../Hud/EnemyHealth"), NodePath("../Hud/Seed"), NodePath("../Hud/Floor"), NodePath("../Hud/Shake"), NodePath("../Hud/Place"), NodePath("../GoldView"), NodePath("../GoldView/Hud")]
 
 [node name="Menu" parent="." instance=ExtResource("26_menu")]
 

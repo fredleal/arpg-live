@@ -10,6 +10,8 @@ const TRIES := 30
 
 ## Whether it uses skills and charged attacks. Without them only its walk avoids a hit.
 var uses_skills := true
+## Whether it goes out of its way for gold. Off, its runs are those it played before there was any.
+var takes_gold := false
 
 var _habits: RobotHabits
 var _eyes: RobotEyes
@@ -71,7 +73,19 @@ func _go_on(simulation: Simulation, hero: SimActor, danger: RobotDanger) -> Arra
 		var order := _take(hero, item)
 		_ordered[item.id] = _ordered.get(item.id, 0) + order.size()
 		return order
-	return _walk_clear(hero, danger, _goal(simulation))
+	var pile := _pile(simulation, hero) if takes_gold else Vector2.INF
+	return _walk_clear(hero, danger, pile if pile != Vector2.INF else _goal(simulation))
+
+
+## The nearest gold on a floor that it can see, or `INF`: a player picks up what it sees.
+func _pile(simulation: Simulation, hero: SimActor) -> Vector2:
+	var nearest := Vector2.INF
+	for pile: GoldPile in simulation.gold.piles:
+		var seen := hero.position.distance_to(pile.position) <= DungeonRobot.SIGHT
+		if seen and simulation.sees(hero.position, pile.position):
+			if hero.position.distance_to(pile.position) < hero.position.distance_to(nearest):
+				nearest = pile.position
+	return nearest
 
 
 ## Where it goes while it sees nothing to do.
