@@ -16,11 +16,12 @@ const ABOVE_BAR := 30.0
 const MARKS: Array[ElementIcons.Icon] = [
 	ElementIcons.Icon.DROP, ElementIcons.Icon.BOLT, ElementIcons.Icon.FLAME
 ]
-const MARK_COLORS: Array[Color] = [Color(0.35, 0.7, 1), Color(1, 0.9, 0.2), Color(1, 0.5, 0.15)]
+## Water, lightning and fire. Their icons tell them apart, not their warmth.
+const MARK_COLORS: Array[Color] = [Color(0.45, 0.75, 1), Color(0.92, 0.95, 1), HeroColors.VIOLET]
 const ICE := Color(0.7, 0.95, 1)
-const STARS := Color(1, 0.95, 0.5)
+const STARS := HeroColors.WARRIOR
 const BLINDED := Color(0.85, 0.85, 0.95)
-const FIRE := Color(1, 0.5, 0.15)
+const FIRE := HeroColors.VIOLET
 
 var world: World
 

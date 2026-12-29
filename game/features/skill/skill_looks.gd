@@ -1,7 +1,7 @@
 class_name SkillLooks
 extends Node3D
 ## Shows the chain of the warrior as links on the floor to where it was thrown, and its spin as two
-## blades that turn around it. It goes by the clock of the world. It only draws.
+## strokes that turn around it. It goes by the clock of the world. It only draws.
 
 ## Ticks that the chain stays in view.
 const CHAIN_TICKS := 18
@@ -14,8 +14,8 @@ const LINK_GAP := 0.3
 const CHAIN_HEIGHT := 0.6
 const BLADE_HEIGHT := 0.1
 const BLADE_DEGREES := 70
-const CHAIN_COLOR := Color(0.75, 0.78, 0.85)
-const BLADE_COLOR := Color(1.0, 0.6, 0.15, 0.7)
+const CHAIN_COLOR := HeroColors.WARRIOR
+const BLADE_COLOR := Color(HeroColors.WARRIOR, 0.8)
 
 var world: World
 
@@ -92,7 +92,7 @@ func _spin(actor_id: int) -> void:
 		var skill := Item.skill_of(user, user.stats.command("spin")) as SpinSkill
 		for half in 2:
 			var blade := FlatPart.of(
-				ArcView.sector(skill.attack.reach, BLADE_DEGREES), BLADE_COLOR, true
+				ArcView.stroke(skill.attack.reach, BLADE_DEGREES), BLADE_COLOR, true
 			)
 			blade.rotation.y = PI * half
 			_blades.add_child(blade)
