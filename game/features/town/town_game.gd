@@ -15,6 +15,8 @@ func _ready() -> void:
 func _set_up_menu(query: String) -> void:
 	super(query)
 	_menu.town_chosen.connect(_on_leave)
+	# A seed link goes past the town: the roll of the run it ends is shown over its own.
+	_menu.link_seed_chosen.connect(_show_fate)
 
 
 func _show_run() -> void:
@@ -25,6 +27,8 @@ func _show_run() -> void:
 		_sounds.goes_on = true
 	else:
 		_town.close()
+		# The result stays saved, for the next visit to the square.
+		_fate.hide()
 
 
 func _show_state() -> void:
@@ -124,5 +128,10 @@ func _go_to_town() -> void:
 	_hero.basis = Basis.IDENTITY
 	_hud.show_result(Outcome.Result.ONGOING)
 	_show_run()
-	# Later: a kept run that is replaced is paid for after this.
-	_fate.show_fate.call_deferred(_town.shop_path)
+	_show_fate()
+
+
+## Later: a kept run that is replaced is paid for after this. A chosen seed rolls nothing, but
+## still shows what is not yet seen.
+func _show_fate() -> void:
+	_fate.show_fate.call_deferred(_own_file(_times_path))

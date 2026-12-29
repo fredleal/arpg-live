@@ -141,3 +141,13 @@ func test_a_crack_stays_on_the_item_in_a_kept_run() -> void:
 	var restored := Snapshot.restore(Snapshot.take(run))
 
 	assert_bool(restored.actor(id).worn_items()[0].cracked).is_true()
+
+
+func test_a_shut_room_between_two_waves_is_a_hunt() -> void:
+	var run := Simulation.new(1, Rect2(0, 0, 8, 8))
+	run.add_actor(load("res://features/hero/hero.tres") as ActorStats, Vector2(2, 2))
+	var arena := Arena.new(Rect2i(1, 1, 4, 4), null)
+	arena.stage = Arena.Stage.SHUT
+	run.waves.arenas.append(arena)
+
+	assert_bool(DeathDice.is_hunted(run)).is_true()

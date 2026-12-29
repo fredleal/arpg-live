@@ -4,6 +4,17 @@ extends MenuRows
 ## the link, which ends it.
 
 
+## Playing the link ends the kept run: one that is hunted rolls the dice of death, and says so.
+func _ready() -> void:
+	var above := get_parent()
+	while not above is GameMenu:
+		above = above.get_parent()
+	var keeper: RunKeeper = above.get_parent().get_node_or_null("RunKeeper")
+	if keeper != null and keeper.is_hunted((above as GameMenu).link_class):
+		_say("Hunted", "LEAVE_HUNTED", 28)
+		move_child(get_node("Hunted"), get_node("PlayLink").get_index())
+
+
 func _init(go_on: Callable, play_link: Callable) -> void:
 	_say("Left", "RUN_LEFT", 40)
 	add_button("Continue", "CONTINUE_RUN", go_on)

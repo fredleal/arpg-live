@@ -14,15 +14,9 @@ static func costs(run: Simulation) -> bool:
 	return run.actor(Outcome.HERO).health.is_dead() or is_hunted(run)
 
 
+## The rule of "no room is shut and no enemy is after the hero" is the one of the room rewards.
 static func is_hunted(run: Simulation) -> bool:
-	return run.actors().any(
-		func(each: SimActor) -> bool:
-			return (
-				each.prey == Outcome.HERO
-				and each.memory != SimActor.Memory.NONE
-				and not each.health.is_dead()
-			)
-	)
+	return RewardRules.is_fighting(run)
 
 
 ## The stream of the death number `death` in the dungeon of `seed_value`.

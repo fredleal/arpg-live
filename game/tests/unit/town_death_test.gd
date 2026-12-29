@@ -91,13 +91,22 @@ func _hunt() -> void:
 	enemy.memory = SimActor.Memory.SEES
 
 
+func _assert_wraps(menu: GameMenu, text: String) -> void:
+	var labels := menu.find_children("*", "Label", true, false)
+	var found := labels.filter(func(label: Label) -> bool: return label.text == text)
+	assert_int(found.size()).is_equal(1)
+	if found.size() == 1:
+		assert_int(found[0].autowrap_mode).is_not_equal(TextServer.AUTOWRAP_OFF)
+
+
 func _saved() -> PlayerSave:
 	return PlayerSave.load_file(_path)
 
 
-func _open() -> void:
+func _open(query := "") -> void:
 	_game = auto_free((load(GAME) as PackedScene).instantiate())
 	_game.save_path = _path
+	_game.address_query = query
 	_runner = scene_runner(_game)
 	_world = _game.get_node("World")
 	await _runner.simulate_frames(2)
@@ -143,6 +152,46 @@ func test_the_choice_of_class_warns_that_a_new_run_rolls() -> void:
 	var warning := menu.tr("NEW_RUN_HUNTED") % HeroClasses.named("warrior").shown_name()
 	assert_array(texts).contains([warning])
 
+
+func test_the_warnings_wrap_on_an_upright_screen() -> void:
+	await _enter()
+	_hunt()
+	var menu: GameMenu = _game.get_node("Menu")
+
+	menu.show_screen(GameMenu.Screen.PAUSE)
+	(menu.find_child("Town", true, false) as Button).pressed.emit()
+	_assert_wraps(menu, "LEAVE_HUNTED")
+	menu.show_screen(GameMenu.Screen.CHOICE)
+	_assert_wraps(menu, menu.tr("NEW_RUN_HUNTED") % HeroClasses.named("warrior").shown_name())
+
+
+func test_a_seed_link_warns_of_the_dice_and_shows_them() -> void:
+	await _enter()
+	_hunt()
+	_game.get_node("RunKeeper").keep()
+	await _open("?seed=5")
+	var menu: GameMenu = _game.get_node("Menu")
+	_assert_wraps(menu, "LEAVE_HUNTED")
+
+	(menu.find_child("PlayLink", true, false) as Button).pressed.emit()
+	await _runner.simulate_frames(2)
+
+	assert_int(_saved().death.deaths).is_equal(1)
+	assert_bool((_game.get_node("FateScreen") as FateScreen).visible).is_true()
+
+
+func test_the_screen_leaves_with_the_square_and_the_result_stays() -> void:
+	await _enter()
+	_world.simulation.actor(Outcome.HERO).health.apply_damage(100000)
+	_world.step()
+	_game._on_restart_requested()
+	await _runner.simulate_frames(2)
+
+	_game.start(1)
+	await _runner.simulate_frames(2)
+
+	assert_bool((_game.get_node("FateScreen") as FateScreen).visible).is_false()
+	assert_dict(_saved().death.fate).is_not_empty()
 
 func test_the_test_scene_shows_the_screen() -> void:
 	var scene: Node = auto_free((load("res://tests/scenes/dice.tscn") as PackedScene).instantiate())

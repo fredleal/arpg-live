@@ -43,7 +43,7 @@ func _ready() -> void:
 
 ## One more line under the cards, before one is pressed.
 func warn(text: String) -> void:
-	_add_heading(text, 24)
+	_add_heading(text, 24).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 
 func cards() -> Array[Node]:
@@ -56,12 +56,13 @@ func marked_card() -> ClassCard:
 	return named if named else _cards.get_child(0)
 
 
-func _add_heading(text: String, size_of_font: int) -> void:
+func _add_heading(text: String, size_of_font: int) -> Label:
 	var label := Label.new()
 	label.text = text
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.add_theme_font_size_override("font_size", size_of_font)
 	add_child(label)
+	return label
 
 
 func _add_ways() -> void:

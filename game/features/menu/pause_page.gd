@@ -21,6 +21,7 @@ static func _ask_to_leave(menu: GameMenu, rows: MenuRows) -> void:
 	rows.add_text("LEAVE_ENDS_RUN")
 	var keeper: RunKeeper = menu.get_parent().get_node_or_null("RunKeeper")
 	if keeper != null and keeper.is_hunted(menu.running_class):
-		rows.add_text("LEAVE_HUNTED", 32)
+		var warning := rows.add_text("LEAVE_HUNTED", 32)
+		warning.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	rows.add_button("Stay", "STAY", menu.show_screen.bind(GameMenu.Screen.PAUSE)).grab_focus()
 	rows.add_button("Leave", "LEAVE_RUN", menu.play.bind(menu.town_chosen.emit))
