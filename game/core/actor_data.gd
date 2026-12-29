@@ -3,7 +3,7 @@ extends RefCounted
 ## One actor as plain data, in both directions. The format is in `docs/scenarios.md`.
 
 const KEYS: Array[String] = ["position", "speed", "max_health", "detection", "attack"]
-const RUN_KEYS: Array[String] = OPTIONAL_KEYS + ["carries", "open_skills", "filled"]
+const RUN_KEYS: Array[String] = OPTIONAL_KEYS + ["carries", "open_skills", "filled", "hurt"]
 const OPTIONAL_KEYS: Array[String] = [
 	"hunts",
 	"body_radius",

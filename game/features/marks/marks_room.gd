@@ -10,6 +10,8 @@ const WAVES: WavePlan = preload("res://features/marks/marks_waves.tres")
 const SIZE := Vector2i(16, 14)
 ## How many may strike the hero at once.
 const CLOSE_ATTACKERS := 3
+## Half a beat of the music, which plays 120 beats a minute.
+const BEAT_TICKS := 15
 
 
 static func bounds() -> Rect2:
@@ -20,6 +22,7 @@ static func bounds() -> Rect2:
 static func set_up(simulation: Simulation) -> void:
 	simulation.floor_map = FloorMap.new(Vector2i.ZERO, _rows())
 	simulation.marks.table = RULES
+	simulation.beat_ticks = BEAT_TICKS
 	simulation.close_attackers = CLOSE_ATTACKERS
 	simulation.add_actor(HERO, Vector2(SIZE) / 2)
 	simulation.waves.add(Rect2i(Vector2i.ONE, SIZE - Vector2i.ONE * 2), WAVES)

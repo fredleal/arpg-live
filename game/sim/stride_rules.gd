@@ -17,6 +17,8 @@ static func attack(simulation: Simulation, walker: SimActor) -> void:
 	var tick := simulation.tick_count
 	if not strides(walker) or not AttackRules.is_cooldown_over(last, tick, walker.cooldown()):
 		return
+	if not simulation.is_on_beat():
+		return
 	var at := walker.position
 	var reach := walker.reach(walker.attack)
 	var foes := BlowRules.enemies_near(simulation, walker, at, reach)
