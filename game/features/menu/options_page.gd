@@ -3,9 +3,9 @@ class_name OptionsPage
 
 
 static func fill(menu: GameMenu, rows: MenuRows, options: GameOptions) -> void:
-	rows.add_text("OPTIONS", 56)
+	var title := rows.add_text("OPTIONS", 56)
 	rows.add_text(menu.tr("VOLUME") % options.volume)
-	var grid := OptionGrid.new(options, menu.options_path)
+	var grid := OptionGrid.new(options, menu.options_path, title)
 	grid.changed.connect(menu.keep_options)
 	rows.add_child(grid)
 	# Not while a run is paused: its end would write the progress again.

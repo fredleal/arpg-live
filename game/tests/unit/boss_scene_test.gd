@@ -13,6 +13,9 @@ func test_the_scene_opens_paused_while_the_boss_warns_of_its_arrows() -> void:
 	assert_bool(world.paused).is_true()
 	var lanes: VolleyWarning = _boss(scene).get_node("VolleyWarning")
 	assert_int(lanes.lanes()).is_equal(8)
+	# Both sides of each lane, in one draw.
+	var edges: MultiMeshInstance3D = lanes.get_node("Edge")
+	assert_int(edges.multimesh.instance_count).is_equal(16)
 	assert_bool(_boss(scene).get_node("PrepareWarning").visible).is_false()
 	assert_bool(_boss(scene).get_node("EnrageLook").visible).is_false()
 
