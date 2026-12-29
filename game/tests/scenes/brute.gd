@@ -45,6 +45,11 @@ func _opening_ticks() -> int:
 	return OPENING_TICKS
 
 
+## Who the HUD says the enemy is.
+func _enemy_text() -> String:
+	return "ENEMY_HEALTH"
+
+
 ## Before the first tick.
 func _set_up(_enemy_id: int) -> void:
 	pass
@@ -58,5 +63,5 @@ func _unhandled_input(event: InputEvent) -> void:
 func _process(_delta: float) -> void:
 	var hero := _world.simulation.actor(_hero_id).health
 	var brute := _world.simulation.actor(_brute_id).health
-	_hud.show_health(hero, brute)
+	_hud.show_health(hero, brute, _enemy_text())
 	_hud.show_result(Outcome.of(_world.simulation, _hero_id))

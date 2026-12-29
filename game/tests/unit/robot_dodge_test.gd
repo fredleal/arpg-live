@@ -40,6 +40,24 @@ func test_a_charge_is_a_lane_and_not_a_circle() -> void:
 	assert_bool(danger.is_safe(Vector2(0, -2))).is_false()
 
 
+func test_the_middle_of_a_ring_is_safe() -> void:
+	var stats: ActorStats = CHARGER.duplicate()
+	stats.attack = AttackStats.new()
+	stats.attack.reach = 5.0
+	stats.attack.inner_reach = 2.0
+	var simulation := Simulation.new(1, Rect2(-20, -20, 40, 40))
+	var hero := simulation.actor(simulation.add_actor(DungeonRun.HERO_STATS, Vector2.ZERO))
+	var attacker := simulation.actor(simulation.add_actor(stats, Vector2(0, 4)))
+	var eyes := RobotEyes.new(HABITS)
+	eyes.look(simulation, hero)
+	eyes.warning.assign([attacker])
+
+	var danger := RobotDanger.new(eyes, HABITS.margin)
+
+	assert_bool(danger.is_safe(Vector2(0, 3))).is_true()
+	assert_bool(danger.is_safe(Vector2.ZERO)).is_false()
+
+
 func test_it_walks_out_of_the_lane_of_a_charge() -> void:
 	var simulation := _charged(Vector2(0, 5))
 	var robot := CarefulRobot.new(HABITS)

@@ -20,3 +20,4 @@ about = Dictionary[String, String]({
 })
 difficulty = 2
 look = ExtResource("4_look")
+first_seed = 26

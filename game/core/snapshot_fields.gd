@@ -18,7 +18,7 @@ const SAVED: Dictionary[String, String] = {
 		+ "turn prey memory seen_at invincible shield added first_tick last_attack_tick dash "
 		+ "blow_strike blow_at blow_ready quick_ready held_since heavy_ready spin_start ready_at "
 		+ "snared_until "
-		+ "open_skills filled slowed_until slow_percent "
+		+ "open_skills filled slowed_until slow_percent changed_until "
 		+ "refunded_tick attack prepared aim preparing strike_tick charge worn modifiers "
 		+ "elements potions potion guard"
 	),

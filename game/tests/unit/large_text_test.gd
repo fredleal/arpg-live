@@ -71,10 +71,13 @@ func _assert_nothing_cut(large: bool) -> void:
 				await _assert_inside(menu, screen)
 			await _assert_choice_inside(menu, screen)
 			menu.show_screen(GameMenu.Screen.NONE)
+			# Or the game, whose run goes on, would hide the summary at its next frame.
+			game.set_process(false)
 			var summary: RunSummary = game.find_child("Summary", true, false)
 			var tally := RunTally.new(1)
 			tally.killer = "healer"
 			summary.present(tally, false, 2000000000, 123456, false)
+			assert_bool(summary.is_visible_in_tree()).is_true()
 			await _assert_inside(summary, screen)
 
 

@@ -27,7 +27,8 @@ func is_safe(point: Vector2) -> bool:
 func ticks_left(point: Vector2) -> float:
 	var left := INF
 	for circle: Dictionary in _circles:
-		if point.distance_to(circle["center"]) <= circle["radius"]:
+		var distance := point.distance_to(circle["center"])
+		if distance <= circle["radius"] and distance >= circle["hole"]:
 			left = minf(left, circle["wait"])
 	for line: Dictionary in _lines:
 		var closest := Geometry2D.get_closest_point_to_segment(point, line["from"], line["to"])
@@ -61,8 +62,8 @@ func _add_warning(hero: SimActor, attacker: SimActor, wait: int) -> void:
 		var left := 0 if ChargerRules.runs(attacker) else wait
 		_add_line(attacker.position, attacker.charge.end, width, left, attack.charge_speed)
 	elif attack.directions <= 1 and attack.arrow_speed <= 0.0:
-		var radius := attack.reach + _margin
-		_circles.append({"center": attacker.position, "radius": radius, "wait": wait})
+		var circle := {"center": attacker.position, "radius": attack.reach + _margin, "wait": wait}
+		_circles.append(circle.merged({"hole": maxf(attack.inner_reach - _margin, 0.0)}))
 	else:
 		for way: Vector2 in ArrowRules.ways(attacker.aim, attack.directions):
 			var end := attacker.position + way * attack.reach
