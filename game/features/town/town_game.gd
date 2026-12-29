@@ -39,6 +39,7 @@ func _on_tick(events: Array[SimEvent]) -> void:
 func _end_own_run(result: Outcome.Result) -> void:
 	if result == Outcome.Result.LOST:
 		_progress.keep_worn(_world.simulation.actor(_hero_id))
+	StoryMemory.end_run(_times_path, result)
 	super(result)
 
 
@@ -91,6 +92,7 @@ func _go_to_town() -> void:
 	_own = null
 	_hero_id = _town.open(_world, _class, _progress.worn)
 	_orders.actor_id = _hero_id
+	_town.tell(StoryMemory.moment(_times_path), StoryMemory.take_demon_line(_times_path))
 	_world.paused = false
 	_hero.basis = Basis.IDENTITY
 	_hud.show_result(Outcome.Result.ONGOING)

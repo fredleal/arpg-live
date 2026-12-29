@@ -7,7 +7,7 @@ const RULE_KEYS: Array[String] = [
 	"chests", "reactions", "power_ups", "waves", "win", "companion", "rewards", "close_attackers"
 ]
 const PLAIN_KEYS := ["developer", "floor", "exit", "loot_seed", "class", "run_events"]
-const OPTIONAL_KEYS := PLAIN_KEYS + RULE_KEYS
+const OPTIONAL_KEYS := PLAIN_KEYS + RULE_KEYS + RuleData.KEYS
 const MAX_TICKS := 216000  # One hour. A longer run would freeze the game while it is replayed.
 const MAX_FLOOR_SIDE := 256  # Tiles. A larger floor would be slow to search.
 const MAX_ACTORS := 1000  # With the added ones. More would make each tick too slow.
@@ -29,8 +29,7 @@ static func read(data: Dictionary, check: DataCheck) -> RunData:
 	run.simulation.hero_class = check.text(data, "class", "run")
 	if data.has("floor"):
 		run.simulation.floor_map = _read_floor(data, bounds, check)
-	ReactionData.read_into(run.simulation, data, check)
-	TurnData.read_into(run.simulation, data, check)
+	RuleData.read_into(run.simulation, data, check)
 	PowerUpData.read_into(run.simulation, data, check)
 	if data.has("exit"):
 		_read_exit(run.simulation, data["exit"], check)

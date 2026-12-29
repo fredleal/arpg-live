@@ -8,6 +8,7 @@ TAP_FOR_A_NEW_CHURCH,Tap for a new church,Toque para uma nova igreja
 SAME_CHURCH,The same church again,A mesma igreja de novo
 EXIT,EXIT,SAÍDA
 EXIT_SHUT,SHUT,FECHADA
+EXIT_REST,EXIT  +%d health,SAÍDA  +%d de vida
 FOE_GNAWER,Old Gnawer,Velho Roedor
 FOE_REDHORN,Redhorn,Chifre Rubro
 FOE_GRAVEMAW,Gravemaw,Goela da Cova
@@ -86,6 +87,8 @@ FULL_SCREEN_OFF,Full screen: off,Tela cheia: desligada
 BACK,Back,Voltar
 TEXT_NORMAL,Text size: normal,Tamanho do texto: normal
 TEXT_LARGE,Text size: large,Tamanho do texto: grande
+BRIGHTNESS_NORMAL,Brightness: normal,Brilho: normal
+BRIGHTNESS_HIGH,Brightness: high,Brilho: alto
 START,Start,Começar
 PAUSE_SIGN,II,II
 Keen blade,Keen blade,Lâmina afiada
@@ -207,5 +210,16 @@ EVENT_BELL,"The bell rings: more foes and more spoils below.","O sino toca: mais
 CHURCH,CHURCH,IGREJA
 TALK,TALK,FALAR
 TO_TOWN,Leave to the town,Voltar à cidade
-VILLAGER_1,"The bell rang twice last night. Nobody was in the tower.","O sino tocou duas vezes ontem à noite. Não havia ninguém na torre."
-VILLAGER_2,"Warm yourself before you go down. Not everybody comes back up.","Aqueça-se antes de descer. Nem todos sobem de volta."
+STORY_TOWN_1,"You sold your soul to keep your family? Nobody here will judge you: the Small Lord holds half our debts.","Vendeu a alma para salvar sua família? Aqui ninguém julga: o Pequeno Senhor tem metade das nossas dívidas."
+STORY_TOWN_2,"Out there the King rules, and his roads are safe at night. I'll give him that.","Lá fora quem manda é o Rei, e as estradas dele são seguras à noite. Isso eu reconheço."
+STORY_TOWN_3,"Back already? The Small Lord never loses what has been paid for.","Já de volta? O Pequeno Senhor nunca perde o que já foi pago."
+STORY_TOWN_4,"Dying hurts, I know. Think of the roof your family still has.","Morrer dói, eu sei. Pense no teto que sua família ainda tem."
+STORY_TOWN_5,"The Small Lord is pleased: one step closer to the King's chair. I only hope somebody still keeps the roads afterwards.","O Pequeno Senhor está contente: um passo mais perto do trono do Rei. Só espero que alguém ainda cuide das estradas depois."
+STORY_TOWN_6,"You came up standing. Your family would be proud of you.","Você subiu com as próprias pernas. Sua família ia sentir orgulho."
+STORY_ROAD_1,"I came from the King's lands. I never thought a demon's town would leave its door open to me.","Vim das terras do Rei. Nunca pensei que uma cidade de demônio fosse me abrir a porta."
+STORY_ROAD_2,"They say your family sleeps well tonight. That is more than most bargains buy.","Dizem que sua família dorme em paz esta noite. É mais do que a maioria dos pactos compra."
+STORY_ROAD_3,"Out there the dead stay dead. Your family may be glad that here they don't.","Lá fora quem morre não volta. Sua família talvez agradeça que aqui seja diferente."
+STORY_ROAD_4,"The King never bargains, so nobody owes him a thing. Nobody gets a second try, either.","O Rei não faz pactos, então ninguém lhe deve nada. Mas ninguém ganha uma segunda chance."
+STORY_ROAD_5,"The King felt what you did down there. Say what you like of your master, it knows every family here by name.","O Rei sentiu o que você fez lá embaixo. Fale o que quiser do seu dono, mas ele sabe o nome de cada família daqui."
+STORY_ROAD_6,"Two demons want one throne, and you carry the bags of one. At least yours pays what it promised.","Dois demônios querem um só trono, e você carrega as malas de um. Pelo menos o seu paga o que prometeu."
+STORY_DEMON,"A voice under your ribs: ""Up, your soul is mine and the grave can't have it. Your family is still safe.""","Uma voz sob as costelas: ""De pé, sua alma é minha e a cova não fica com ela. Sua família continua a salvo."""

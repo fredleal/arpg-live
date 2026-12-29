@@ -60,6 +60,13 @@ func _show_run() -> void:
 	_show_light()
 
 
+## Whether the exit is shut, and at stairs of this run the health that comes back to `hero`.
+func _show_exit(hero: SimActor) -> void:
+	var own := _world.simulation == _descent.simulation
+	var back := _descent.rules.gives_back(hero) if own else 0
+	_exit.show_shut(Outcome.is_shut(_world.simulation), back)
+
+
 ## The bodies glow, so that they stand out also far from a torch. A run of another scene has no
 ## rooms here, and so it may get few torches or none.
 func _show_light() -> void:
@@ -81,7 +88,7 @@ func _show_hud() -> Outcome.Result:
 	var guard := BossRules.fighting_guard(_world.simulation, _hero_id)
 	var hero := _world.simulation.actor(_hero_id)
 	_hud.show_health(hero.health, guard.health if guard else null, "BOSS_HEALTH")
-	_exit.show_shut(Outcome.is_shut(_world.simulation))
+	_show_exit(hero)
 	var result := Outcome.of(_world.simulation, _hero_id)
 	if _descent.leads_down(_world.simulation):
 		# The next floor is coming: this is no end.

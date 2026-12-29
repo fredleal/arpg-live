@@ -10,7 +10,7 @@ const SAVED: Dictionary[String, String] = {
 		"tick_count seed_value hero_class bounds floor_map exit_point "
 		+ "exit_radius exit_guard close_attackers allows_developer winner rng arrows floor_items "
 		+ "items_laid chests waves reactions zones "
-		+ "companion power_ups rewards run_events _actors"
+		+ "companion power_ups rewards run_events marks beat_ticks _actors"
 	),
 	"SimActor":
 	(
@@ -36,6 +36,7 @@ const SAVED: Dictionary[String, String] = {
 	"Guard": "skill way end spent struck",
 	"FloorMap": "origin rows base",
 	"Health": "_current _maximum _owed",
+	"MarkRun": "table on drops",
 	"Modifier": "stat amount kind",
 	"Modifiers": "_from_items _added _all",
 	"PowerUpState": "deck offered taken",

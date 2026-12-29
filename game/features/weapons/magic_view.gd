@@ -10,6 +10,8 @@ const SHOWN_TICKS := 12
 const HEIGHT := 0.06
 const BOLT_HEIGHT := 0.9
 const BOLT_COLOR := Color(0.65, 0.5, 1.0)
+## Meters around that a bolt lights.
+const BOLT_LIGHT := 1.2
 
 var world: World
 
@@ -108,6 +110,8 @@ func _burst(at: Vector2, radius: float, color: Color) -> void:
 		ray.basis = Basis(Vector3.UP, TAU * index / 8.0)
 		ray.position = ray.basis * Vector3(0, 0, -0.75)
 		node.add_child(ray)
+	# The node is scaled to the radius of the burst.
+	node.add_child(LightPool.under(color, 1.4))
 	add_child(node)
 	_bursts.append({"node": node, "tick": world.clock()})
 
@@ -122,6 +126,9 @@ func _bolt() -> Node3D:
 	diamond.rings = 1
 	var node := _mesh(diamond, material)
 	node.add_child(_ring(0.26, 0.31, material))
+	var pool := LightPool.under(BOLT_COLOR, BOLT_LIGHT)
+	pool.position.y = HEIGHT - BOLT_HEIGHT
+	node.add_child(pool)
 	add_child(node)
 	return node
 

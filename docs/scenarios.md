@@ -37,7 +37,7 @@ the run never reaches, an empty `expect`, or a folder without scenarios is a fai
 
 To see the moment, paste the same text in "Open situation", in the scene that `situation.scene` names.
 
-## Run: `seed`, `bounds`, `floor`, `exit`, `actors`, `chests`, `commands`, `developer`, `loot_seed`, `reactions`, `power_ups`, `waves`, `win`, `companion`, `rewards`, `close_attackers`, `class`, `run_events`
+## Run: `seed`, `bounds`, `floor`, `exit`, `actors`, `chests`, `commands`, `developer`, `loot_seed`, `reactions`, `power_ups`, `waves`, `win`, `companion`, `rewards`, `close_attackers`, `class`, `run_events`, `marks`, `beat`
 
 A recording is this part plus `ticks` (`docs/recordings.md`).
 
@@ -252,7 +252,9 @@ A recording is this part plus `ticks` (`docs/recordings.md`).
       not go for one it hunts, and they do not count as enemies left for the `outcome`. Friends only by their prey can
       still be ordered to attack each other.
   - `wears` (optional): the items it has at the start, as a list like the `items` of `drops` without `weight`, at
-    most one of each kind. It starts at full health, with what they add.
+    most one of each kind. It starts at full health, with what they add, less `hurt`.
+  - `hurt` (optional, whole number below the maximum health): the health it lacks at the start, as a hero that
+    came down the stairs does (`rest_percent` of `floors.tres` came back).
   - `carries` (optional): the potions it has at the start, one entry each, written as in `wears`. At most `carry`.
   - `picks_up` (optional, `true` or `false`, `false` without it): the actor picks items up (see "Items").
   - `drops` (optional): what it may drop when it dies, as `{"nothing": 4, "items": [...]}`. Each item has `weight`,
@@ -337,6 +339,23 @@ written as that of an actor, and optional `position` (that of the hero without i
 - A `blow` adds the whole shield to the damage of every enemy it hits, and the shield is then gone. A blow that hits
   nobody keeps it.
 
+## Marks
+
+`marks` of the run (optional, issue #419) is `{"max_marks": 3, "damage_per_mark": 12, "pass_damage": 30,
+"pass_radius": 2, "life_health": 6, "life_reach": 1.2}`, none below 0.
+
+- Each hit of the basic attack of actor 1 leaves one mark on a target that lives through it, up to `max_marks`.
+- Each hit of its `spin` first uses up the marks of the enemies it reaches, for `damage_per_mark` each, with a `hit`
+  event. A dashing enemy keeps its marks.
+- Then each enemy that had `max_marks` gives a `burst` event, leaves a drop of life where it stands and hurts the other
+  enemies within `pass_radius` of it by `pass_damage`. That damage bursts nothing.
+- At the end of a tick the hero, while hurt, takes each drop within `life_reach`: `life_health` back, a `heal` event.
+
+## Beat
+
+`beat` of the run (optional, ticks, issue #419): on a tick that is not a multiple of it, no basic attack strikes,
+no attack begins to be prepared and no wave lays a warning. Commands answer as always.
+
 ## Power-ups
 
 `power_ups` of the run (optional) is `{"offer_ticks": [600], "table": [{"name": "kindle", "effect": "kindle"}]}`.
@@ -403,7 +422,8 @@ In the game the seed draws the events of a run (`events.tres`), and the floor be
   and `carry` the most that an actor can carry, both whole numbers above 0. It is never worn.
 - An actor with `picks_up` takes it by walking over it, or with a `take` order, while it carries fewer than `carry`.
   Otherwise it stays on the floor.
-- The hero takes its potions down to the next floor of a run. A new run starts without them.
+- The hero takes its potions down to the next floor of a run, and its wounds, less the part that comes back. A new
+  run starts without them.
 - A `drink` command uses one potion up and gives back `heals` health, up to the maximum, at once. It is not an order:
   the actor goes on with what it does. With no potion, or with full health, it is ignored.
 
@@ -422,7 +442,7 @@ In the game the seed draws the events of a run (`events.tres`), and the floor be
 - `ticks`: how many ticks to run, at 60 per second, from 0 to 216000.
 - `expect` (not empty): each entry has a `tick` from 0 to `ticks` and is checked after that tick ran; tick 0 is the
   start. It has one of:
-  - `actor` and at least one of `position`, `health`, `max_health`, `potions` (the number carried), `shield`, `order` (`"none"`, `"move"`, `"attack"`, `"take"` or
+  - `actor` and at least one of `position`, `health`, `max_health`, `potions` (the number carried), `shield`, `marks` (how many it has), `order` (`"none"`, `"move"`, `"attack"`, `"take"` or
     `"open"`) or `wears` (the names of its items, weapon first, then armor and charm);
   - `companion`: where the companion is, as `[x, y]`;
   - `living`: how many actors have not died, the hero too;

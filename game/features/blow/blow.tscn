@@ -41,6 +41,7 @@ title = "BLOW"
 [node name="Area" type="Node3D" parent="."]
 visible = false
 script = ExtResource("3_area")
+edged = false
 
 [node name="Area" type="MeshInstance3D" parent="Area"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)

@@ -15,6 +15,8 @@
 
 [ext_resource type="Script" path="res://features/waves/wave_view.gd" id="30_waves"]
 
+[ext_resource type="Script" path="res://features/marks/mark_view.gd" id="31_marks"]
+
 [node name="ReplayTest" type="Node3D"]
 script = ExtResource("1_replay")
 
@@ -35,6 +37,9 @@ camera = NodePath("../IsoCamera")
 
 [node name="WaveView" type="Node3D" parent="."]
 script = ExtResource("30_waves")
+
+[node name="MarkView" type="Node2D" parent="."]
+script = ExtResource("31_marks")
 
 [node name="LootView" parent="." instance=ExtResource("20_loot")]
 
