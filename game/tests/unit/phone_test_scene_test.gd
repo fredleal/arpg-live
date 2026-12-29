@@ -37,6 +37,20 @@ func test_one_press_starts_the_walk_and_nobody_dies() -> void:
 	assert_int(world.simulation.targets_of(1).size()).is_equal(enemies)
 
 
+func test_the_result_shows_the_text_to_copy_in_case_the_browser_refuses() -> void:
+	var scene := scene_runner(SCENE)
+	await scene.simulate_frames(3)
+	var times := CrowdTimes.new(2 * CrowdTimes.WARMUP_USEC)
+	for second in 3:
+		times.add(second * CrowdTimes.WARMUP_USEC)
+	scene.scene()._times = times
+
+	scene.scene()._show_result()
+
+	var shown := scene.find_child("Report", true, false) as Label
+	assert_str(shown.text).starts_with("Phone test: ").contains("\nVersion: ")
+
+
 func _near(world: World, at: Vector2) -> int:
 	var found := world.simulation.targets_of(1).filter(
 		func(each: SimActor) -> bool: return each.position.distance_to(at) < 8.0

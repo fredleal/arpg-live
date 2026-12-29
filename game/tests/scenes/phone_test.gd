@@ -6,6 +6,8 @@ const SEED := 4
 const FLOOR_NUMBER := 3
 ## 20 s after the warm up of `CrowdTimes`.
 const LENGTH_USEC := 20_000_000 + CrowdTimes.WARMUP_USEC
+## Fits an upright screen.
+const REPORT_WIDTH := 640
 
 var _times: CrowdTimes
 var _crowd: PhoneCrowd
@@ -69,8 +71,18 @@ func _show_result() -> void:
 	_rows.add_text(tr("PHONE_SLOWEST_5") % numbers["p95"], 32)
 	_rows.add_text(tr("PHONE_SLOWEST") % numbers["worst"], 32)
 	_rows.add_button("Copy", "PHONE_COPY", _copy).grab_focus()
+	_add_report()
 	_left.hide()
 	_shade.show()
+
+
+## A browser may refuse the copy without a word: the tester can then take a picture of this.
+func _add_report() -> void:
+	var shown := _rows.add_text(_report, 22)
+	shown.name = "Report"
+	shown.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	shown.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	shown.custom_minimum_size.x = REPORT_WIDTH
 
 
 func _copy() -> void:
