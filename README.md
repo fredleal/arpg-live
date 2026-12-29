@@ -68,11 +68,13 @@ The lesson so far: what an agent can get wrong should be caught by a check, not 
 ## What you can play
 
 Choose a warrior, an archer or a mage, leave a small dark town and go down three floors of a church to the boss. Click
-or tap the floor to walk; the hero strikes who is in reach, and four skills are yours. Mouse and keyboard, a gamepad and
-a phone work, held wide or upright. What you wear and the gold you find stay with you.
+or tap the floor to walk; the hero strikes who is in reach, a held attack is a stronger one, and four skills are yours.
+Every enemy shows its hit before it lands, so walk out of it. Each floor hides an elite that always drops something good.
+Mouse and keyboard, a gamepad and a phone work, held wide or upright. What you wear and the gold you find stay with you,
+and a run that you leave goes on later.
 
 For developers: `?seed=7` opens one dungeon, [`?scene=start`](https://arpg-live-staging.vercel.app/?scene=start) lists the
-test scenes and `?dev=1` adds the developer panel to a test build.
+test scenes, and `?dev=1` adds the developer panel to a test build.
 
 ## Open it in Godot
 
