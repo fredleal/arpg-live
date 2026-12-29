@@ -7,8 +7,8 @@ extends Node3D
 const MARGIN := Vector2(16, 96)
 ## Screen units above the sign at least: the buttons at the top end above this.
 const TOP := 112.0
-## Screen units from the middle of the sign to its arrow.
-const ARROW_AT := 34.0
+## Screen units from the edge of the sign to the middle of its arrow.
+const ARROW_GAP := 12.0
 
 @export var shut_material: Material
 
@@ -46,7 +46,7 @@ func _process(delta: float) -> void:
 		_heading = goal if is_nan(_heading) else rotate_toward(_heading, goal, _turn_speed * delta)
 		at = _to_edge(shown, hero, Vector2.from_angle(_heading))
 		_arrow.rotation = _heading
-		_arrow.position = half + Vector2.from_angle(_heading) * ARROW_AT
+		_arrow.position = half + Vector2.from_angle(_heading) * (half + Vector2.ONE * ARROW_GAP)
 	_sign.position = _clear_of(at.clamp(shown.position, shown.end) - half)
 
 
