@@ -14,8 +14,11 @@ func test_the_link_and_the_choice_offer_the_mage_with_low_health_and_its_staff()
 	assert_int(stats.max_health).is_less(HeroClasses.named("warrior").armed_stats().max_health)
 	assert_float(stats.attack.burst_radius).is_equal(1.5)
 	assert_int(stats.heavy.burn_ticks).is_equal(180)
-	assert_array(mage.skills).contains_exactly(
-		stats.skills.map(func(each: CommandAbility) -> String: return each.command_name())
+	(
+		assert_array(
+			stats.skills.map(func(each: CommandAbility) -> String: return each.command_name())
+		)
+		. contains_exactly(["vortex", "ice_wave", "blink", "meteor"])
 	)
 
 
