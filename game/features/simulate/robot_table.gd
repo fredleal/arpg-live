@@ -8,7 +8,8 @@ var _uses := UseCount.new(DungeonRobot.HERO)
 
 func _init() -> void:
 	var args := OS.get_cmdline_user_args()
-	if args.size() != 4 or not args[0].is_valid_int() or not args[3].is_valid_int():
+	var robots := ["careful", "walking"]
+	if args.size() != 4 or not args[2] in robots or not (args[0] + args[3]).is_valid_int():
 		printerr("Give the runs, the class, `careful` or `walking` and the reaction ticks")
 		quit(1)
 		return
@@ -23,10 +24,10 @@ func _init() -> void:
 
 
 func _play(runs: int, id: String, walks: bool, habits: RobotHabits) -> Array[Dictionary]:
-	var begin := DungeonPlay.walking if walks else DungeonPlay.careful
+	var hero_class := HeroClasses.named(id)
 	var results: Array[Dictionary] = []
 	for seed_value in range(1, runs + 1):
-		var run: DungeonPlay = begin.call(seed_value, HeroClasses.named(id))
+		var run := DungeonReport.start(seed_value, hero_class, true, walks)
 		run.habits = habits
 		run.checked = false
 		run.after_step = _uses.add_tick

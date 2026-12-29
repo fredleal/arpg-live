@@ -29,18 +29,26 @@ static func play(
 ) -> Array[Dictionary]:
 	if hero_class == null:
 		hero_class = HeroClasses.named(HeroClasses.WARRIOR)
-	var begin := DungeonPlay.new
-	if careful:
-		begin = DungeonPlay.walking if walking else DungeonPlay.careful
 	var results: Array[Dictionary] = []
 	for index in runs:
-		var dungeon: DungeonPlay = begin.call(first_seed + index, hero_class)
-		dungeon.checked = not walking
+		var dungeon := start(first_seed + index, hero_class, careful, walking)
 		var result := dungeon.play()
 		if not result["failure"].is_empty():
 			result["failure"]["recording"] = dungeon.recording
 		results.append(result)
 	return results
+
+
+## One run, not yet played, set up for the robot that `play` asks for.
+static func start(
+	seed_value: int, hero_class: HeroClass, careful: bool, walking: bool
+) -> DungeonPlay:
+	var begin := DungeonPlay.new
+	if careful:
+		begin = DungeonPlay.walking if walking else DungeonPlay.careful
+	var run: DungeonPlay = begin.call(seed_value, hero_class)
+	run.checked = not walking
+	return run
 
 
 ## The runs of one of several parts of nearly the same size: x is the first of them, from 0, and y
