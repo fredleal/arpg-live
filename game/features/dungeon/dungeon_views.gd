@@ -59,6 +59,13 @@ func _show_run() -> void:
 	_show_light()
 
 
+## Whether the exit is shut, and at stairs of this run the health that comes back to `hero`.
+func _show_exit(hero: SimActor) -> void:
+	var own := _world.simulation == _descent.simulation
+	var back := _descent.rules.gives_back(hero) if own else 0
+	_exit.show_shut(Outcome.is_shut(_world.simulation), back)
+
+
 ## The bodies glow, so that they stand out also far from a torch. A run of another scene has no
 ## rooms here, and so it may get few torches or none.
 func _show_light() -> void:

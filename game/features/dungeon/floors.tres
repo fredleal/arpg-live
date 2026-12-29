@@ -81,4 +81,5 @@ damage_percent = 240
 
 [resource]
 script = ExtResource("1_run")
+rest_percent = 30
 floors = Array[ExtResource("2_floor")]([SubResource("floor_1"), SubResource("floor_2"), SubResource("floor_3")])
