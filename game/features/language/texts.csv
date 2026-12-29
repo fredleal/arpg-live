@@ -208,6 +208,10 @@ EVENT_BELL,"The bell rings: more foes and more spoils below.","O sino toca: mais
 CHURCH,CHURCH,IGREJA
 TALK,TALK,FALAR
 TO_TOWN,Leave to the town,Voltar à cidade
+SCREEN_AUTO,Screen: automatic,Tela: automática
+SCREEN_COMPUTER,Screen: computer,Tela: computador
+SCREEN_TOUCH,Screen: touch,Tela: toque
+PICKED_UP,Picked up: %s,Pegou: %s
 STORY_TOWN_1,"You sold your soul to keep your family? Nobody here will judge you: the Small Lord holds half our debts.","Vendeu a alma para salvar sua família? Aqui ninguém julga: o Pequeno Senhor tem metade das nossas dívidas."
 STORY_TOWN_2,"Out there the King rules, and his roads are safe at night. I'll give him that.","Lá fora quem manda é o Rei, e as estradas dele são seguras à noite. Isso eu reconheço."
 STORY_TOWN_3,"Back already? The Small Lord never loses what has been paid for.","Já de volta? O Pequeno Senhor nunca perde o que já foi pago."

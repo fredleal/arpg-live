@@ -26,8 +26,7 @@ var _still := 0.0
 ## A browser plays nothing before the first press.
 var _pressed := false
 var _hidden := false
-## Kept, because the browser drops a callback that nothing references.
-var _page_call: JavaScriptObject
+var _tab := TabWatch.new()
 
 
 func _ready() -> void:
@@ -36,8 +35,7 @@ func _ready() -> void:
 	for player: AudioStreamPlayer in [_base, _layer]:
 		add_child(player)
 	_layer.volume_linear = 0.0
-	if OS.has_feature("web"):
-		_listen_to_the_page()
+	_tab.start(_on_tab_changed)
 
 
 func follow(world: World) -> void:
@@ -68,12 +66,12 @@ func set_hidden(hidden: bool) -> void:
 		player.stream_paused = hidden
 
 
-func _listen_to_the_page() -> void:
-	var page := JavaScriptBridge.get_interface("document")
-	_page_call = JavaScriptBridge.create_callback(
-		func(_args: Array) -> void: set_hidden(bool(page.hidden))
-	)
-	page.addEventListener("visibilitychange", _page_call)
+func _exit_tree() -> void:
+	_tab.stop()
+
+
+func _on_tab_changed() -> void:
+	set_hidden(bool(JavaScriptBridge.get_interface("document").hidden))
 
 
 func _input(event: InputEvent) -> void:
@@ -121,6 +119,8 @@ static func is_off(at: float, wanted: float) -> bool:
 
 
 static func is_hunted(simulation: Simulation) -> bool:
+	if Outcome.of(simulation, Outcome.HERO) != Outcome.Result.ONGOING:
+		return false
 	var hunters := 0
 	for each: SimActor in simulation.near.living:
 		hunters += int(each.prey == Outcome.HERO)
