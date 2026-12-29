@@ -65,6 +65,22 @@ func test_the_turned_scene_opens_paused_while_the_boss_warns_of_its_ring() -> vo
 	assert_bool(_boss(scene).get_node("ChangeLook").visible).is_false()
 
 
+func test_the_turned_scene_leaves_time_to_walk_into_the_ring() -> void:
+	var scene: Node3D = auto_free(load(TURNED).instantiate())
+	add_child(scene)
+	var world: World = scene.get_node("World")
+	var hero := world.simulation.actor(1)
+	var boss := world.simulation.actor(2)
+	var health := hero.health.current
+	var next_to := boss.position + boss.position.direction_to(hero.position) * 1.5
+
+	world.simulation.step([SimCommand.move(hero.id, next_to)])
+	while boss.preparing != 0:
+		world.simulation.step()
+
+	assert_int(hero.health.current).is_equal(health)
+
+
 func test_while_it_changes_the_boss_is_inside_a_shield() -> void:
 	var scene: Node3D = auto_free(load(SCENE).instantiate())
 	add_child(scene)

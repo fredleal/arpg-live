@@ -2,8 +2,9 @@ extends "res://tests/scenes/boss.gd"
 ## The boss after its change at half of its health. It opens paused while it prepares the ring: tap
 ## to go on, and tap the floor near the boss to get inside it.
 
-## Ticks the scene runs before it pauses: the change and most of the preparation of the ring.
-const TURNED_OPENING_TICKS := 165
+## Ticks the scene runs before it pauses: the change and part of the preparation of the ring, with
+## enough of it left to walk in.
+const TURNED_OPENING_TICKS := 150
 
 
 func _opening_ticks() -> int:
