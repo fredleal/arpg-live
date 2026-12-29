@@ -119,6 +119,31 @@ func _enter() -> void:
 	await _runner.simulate_frames(2)
 
 
+func test_leaving_after_a_win_costs_nothing() -> void:
+	await _choose("warrior")
+	_game.start(1, DungeonDescent.FLOORS.count())
+	(_game.get_node("Town") as Town).close()
+	_hunt()
+	_world.simulation.winner = Outcome.HERO
+	_world.step()
+
+	_game._on_leave()
+
+	assert_int(_saved().death.deaths).is_equal(0)
+
+
+func test_the_choice_of_class_warns_that_a_new_run_rolls() -> void:
+	await _enter()
+	_hunt()
+	var menu: GameMenu = _game.get_node("Menu")
+
+	menu.show_screen(GameMenu.Screen.CHOICE)
+
+	var texts := menu.find_children("*", "Label", true, false).map(func(l): return l.text)
+	var warning := menu.tr("NEW_RUN_HUNTED") % HeroClasses.named("warrior").shown_name()
+	assert_array(texts).contains([warning])
+
+
 func test_the_test_scene_shows_the_screen() -> void:
 	var scene: Node = auto_free((load("res://tests/scenes/dice.tscn") as PackedScene).instantiate())
 	_runner = scene_runner(scene)
