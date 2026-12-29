@@ -1,12 +1,22 @@
 # Game design
 
-What the game wants to be, and what has to be proven first. Fred decided the points marked **decided** on Dec 25, 2026.
-Where a point is from a later day, it says so.
-The others are proposals. Rules that already exist are in `docs/scenarios.md`; the reasons behind the code are in
-`docs/adr/`.
+Where the first release of the game goes, and the world after it. Points marked **decided** are from Fred, with their
+day. Rules that already exist are in `docs/scenarios.md`; the reasons behind the code are in `docs/adr/`.
 
-The first release does not have the companion: three classes come first, as `docs/base-version.md` says. "The debt" is
-the direction of that release. What follows it is for later, and the prototype in `?scene=companion` keeps it alive.
+- [base-version.md](base-version.md): what the first release contains.
+- [companion.md](companion.md): the companion that fights by itself. It is for after the first release.
+
+## What is in the game today
+
+A direction that is written here is not always in the game yet. On Dec 29, 2026:
+
+| Part | Where it is |
+| --- | --- |
+| Three classes, town, church of three floors, boss, gold, blacksmith, healer, the bell | In the game |
+| Wounds that stay from one floor to the next | In the game |
+| Marks and burst, a fight on a beat | Only in the test room `?scene=marks` |
+| Debt, pacts, "down or home", the church that collects, a church without a bottom | Not built |
+| The approved look of the characters | Not in the game: the current look is the old one |
 
 ## The debt
 
@@ -15,8 +25,8 @@ wins where something below says otherwise. In one sentence: a dark ARPG with ite
 the basic attack prepares by itself and the player chooses the moment of the combo.
 
 The hero sold their soul. Each power they accept raises the **debt**, one number that is always on the screen. As it
-rises, enemies get stronger, rewards get better, the music gains layers, the body of the hero changes and the dice of
-death get worse. One number ties difficulty, loot, music, looks and story together.
+rises, enemies get stronger, rewards get better, the music gains layers, the body of the hero changes and a
+death costs more. One number ties difficulty, loot, music, looks and story together.
 
 1. **Three marks and a burst.** The automatic attack leaves up to three marks, and a skill bursts them. The burst passes
    on to those close by. Each class does it in its own way.
@@ -34,90 +44,38 @@ What is automatic follows a beat of 120 per minute, and so do the warnings of en
 on the beat, and an input never waits for it. Walking alone must lose, and gathering and bursting must win: robots
 measure both.
 
-| Until | Work | Goes on if |
+### The order of work
+
+**Decided** on Dec 29, 2026: people play first, and what they do decides what is built.
+
+| When | Work | Goes on if |
 | --- | --- | --- |
-| Jan 4, 2027 | Combat: points 1, 2, 6 and 7, and the repairs of the reviews (#419 to #430) | Fred wants to play again |
-| Jan 11 | Debt, pacts, down or home, shapes of floors | 3 of 5 testers start another run without being asked |
-| Jan 23 | Art, animation and story, then version 1.0 | |
+| Until Jan 3, 2027 | Fred and three people play the version of Dec 29 | Somebody starts another run without being asked |
+| From Jan 3 | A panel to tune the fight, a safe save, a faster start, a report of a run, updated tools, one room in the new look | The fight with marks is one that Fred wants to repeat |
+| Until Jan 14 | Marks in the game, down or home, the church collects, debt and pacts, a boss that is fair for the mage | The same people want one more run |
+| Jan 15 to 30 | Look, animation, story, a new test, then version 1.0 | |
 
-**After 1.0**, one at a time: the necromancer, who keeps the companion; two paths for each class, one that deepens its
-style and one with another weapon; and a town for each class, whose region suits it by how its enemies behave and not by
-a bonus on damage.
+A new idea enters only if another one leaves. If the people do not find the exit, the way to it comes first; if they do
+not know what killed them, the warnings do; if the marks do not make anybody want to repeat, they are tuned before
+anything is built on them.
 
-## The companion in one sentence
+### The church collects
 
-An isometric ARPG in which **the companion prepares and you finish**: it fights without a pause and leaves enemies wet,
-charged or burning, and your abilities turn that into a reaction.
+**Decided** on Dec 29, 2026, in a simple form without dice. It takes the place of the dice of death.
 
-## A run
+- A hero who goes home, or who wins, keeps everything.
+- A hero who dies chooses **one** of the three worn items to keep. The others melt into gold.
+- The first three deaths of each class cost nothing.
+- Gold is never lost. A melted item is worth much less than an improvement of the blacksmith, so that dying is never a
+  way to get rich.
 
-**Decided** on Dec 26, after playing the prototype: the player explores rooms with groups of enemies in them, and where
-to fight is a choice. A room that shuts and releases waves is the exception, one per floor. A boss waits at the end.
+So every run leaves something, and going home is a real choice. Dice, a thief and a bribe can come after 1.0.
 
-- The groups stand in their rooms until they notice the hero. Pillars and walls stop walking and sight.
-- A cleared room gives back some health and offers a power-up, never in the middle of a fight.
-- The waves of the room that shuts are data, and their places come from the seed. A warning on the floor shows where an
-  enemy will arrive.
-- Everything must be readable on a phone held upright, with one thumb to walk and one for the abilities.
+### After 1.0
 
-## The companion
-
-**Decided:** one companion, chosen before the run. It attacks by itself, is never a target and never dies.
-
-| Companion | What it does alone | What it asks of the player |
-| --- | --- | --- |
-| Water fairy | Quick shots at the nearest enemy | Pick the wet enemy and finish it |
-| Lightning robot | Hits several enemies close to it | Pull a group together, then finish it |
-| Healer | Heals the hero; healing above full health becomes a shield | Stand in the middle and spend the shield in a blow |
-
-A companion is worth having when it changes **how one plays**, not only how much damage is done. If each hero has one
-perfect partner, there is no choice left, so every pair must have a use.
-
-The healer is the exception on purpose: it never attacks and leaves no mark. What it prepares is the shield, and the
-blow that spends it is the finish.
-
-## The hero and the weapon
-
-**Decided** on Dec 26, 2026: there is one hero, and the weapon decides how it fights. The warrior and the mage are
-weapons, not classes, so that a new way to fight is a data file and fits the loot later. A weapon has a normal attack,
-a strong attack and its texts (ADR 0053). It is chosen before the run.
-
-The first one is the sword: its normal attack hits everyone in an arc in front of the hero, so that standing against a
-group pays, and its strong attack is the blow all around.
-
-The second one is the mage's staff: its normal attack is a bolt that bursts where it hits, and its strong attack is a
-spell on the floor where the player aims, which lands after a moment and carries the element of the run (ADR 0055).
-The mage has 70% of the health, so that standing among enemies ends sooner.
-
-The hero attacks while it walks (ADR 0058): the player walks with one thumb and uses the abilities with the other, and
-taps an enemy only to choose it.
-
-Each weapon also has a second ability on a short cooldown that uses up marks: the sword thrusts through a line, and
-the staff pushes a cone of enemies away (ADR 0056). It is weaker and shorter than the strong attack.
-
-## Elements and reactions
-
-A hit of the companion leaves a mark for a short time. An ability of the hero that has an element uses up the mark and
-sets off the reaction. Normal hits never do, so the player decides when.
-
-| | Water | Lightning | Fire |
-| --- | --- | --- | --- |
-| **Water** | Freezes | Shock that jumps to others | Steam that blinds |
-| **Lightning** | Shock that jumps to others | Stuns | Explodes |
-| **Fire** | Steam that blinds | Explodes | Burns strongly |
-
-The order does not matter. No companion of the prototype has fire. It comes from the hero, whose element is chosen
-before the run, and from a power-up that turns the marks of the companion into fire. Only that power-up makes fire and
-fire possible in the prototype. Bosses feel a reaction for a shorter time, so none can be held still for good.
-
-## Loot
-
-**Decided:** two layers.
-
-1. **In the run:** the player chooses one of three power-ups. They last until the run ends, and most of them change the
-   companion or the reactions.
-2. **Outside the run:** items that are kept, with few prefixes and suffixes, short enough to read on a phone. Rare
-   items change a rule, such as "your dash spreads the element of the companion".
+One at a time: the necromancer, who keeps the companion; two paths for each class, one that deepens its style and one
+with another weapon; and a town for each class, whose region suits it by how its enemies behave and not by a bonus on
+damage.
 
 ## The world
 
@@ -152,7 +110,7 @@ Town by the river
 - Each region needs a look, enemies, a boss and music of its own, so they come one at a time.
 
 **Open:** what the side branches give, whether the hero can go back to an earlier city, and how the demon who rules the
-place of a death changes the dice.
+place of a death changes its price.
 
 ## Four versions of an enemy
 
@@ -168,33 +126,3 @@ in the story the armor is what the demon paid: whoever wears more has sold more.
 
 A version changes how one fights it, and not only how long it takes. The silhouette tells it apart, because on a phone
 a color alone gets lost. Its color is on the armor, the eyes and the glow, never red or orange, which warn of danger.
-
-## What comes first
-
-A prototype in a test scene (`?scene=companion`, #265) with three companions, the six reactions, one floor and power-ups.
-The published game does not change. Fred plays five minutes with each companion and answers:
-
-1. Did it feel like a different game with each one?
-2. Did I want one more run?
-
-If an answer is no, the prototype changes before anything below is built.
-
-## What waits for that answer
-
-- **Collecting companions**, and a **base** where they live: first a simple screen, not a place to walk in.
-- **Expeditions:** companions that stay home bring material to improve items, never finished items. The time away
-  feeds the game and does not replace it.
-- **Prefixes and suffixes** for the kept items, and the rare ones that change a rule.
-- The enemies, traps, shrines and items of #233 to #238.
-
-## Open questions
-
-- Does the hero have an element, does the weapon give it, or does each ability have its own?
-- How long is a run on a phone? The first guess is 10 to 15 minutes.
-- How does a player find a new companion: from a boss, with materials, or by finishing a goal?
-
-## The base it needs
-
-The rules took one hero against everyone for granted. Each lock goes in its own pull request, and the recordings prove
-that nothing else changed: sides (#256), modifiers (#257), enemies that arrive and leave (#258), choice of target
-(#259), a list of abilities (#260). On top of them: elements (#261), waves (#262), the companion (#263) and power-ups (#264).

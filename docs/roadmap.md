@@ -19,7 +19,7 @@ Still open from the finished milestones: the Discord notifications (M0) and the 
 ## After the second package: a companion
 
 Fred chose a direction on Dec 25, 2026: a dungeon with hordes and a companion that fights by itself
-(`docs/game-design.md`). First the rules lose what locks them to one hero against everyone (#256 to #260). Then a
+(`docs/companion.md`). First the rules lose what locks them to one hero against everyone (#256 to #260). Then a
 prototype in a test scene (#261 to #265) answers whether the idea is fun. A base, expeditions and more items wait for
 that answer.
 
@@ -30,8 +30,9 @@ and mage, a town and a church (`docs/base-version.md`, #341 to #364). One versio
 was expected between Jan 2 and Jan 6, 2027. The warlock, who brings the companion, is the first novelty after it.
 
 On Dec 28 six reviews found that the fight plays itself and that nothing is left to do after about three runs. Fred chose
-"The debt" (`docs/game-design.md`), which has the dates: combat until Jan 4, debt and pacts until Jan 11, art and story
-until Jan 23, when version 1.0 is expected.
+"The debt" (`docs/game-design.md`). On Dec 29 Fred decided that people play before more is built: three of them until
+Jan 3, then two batches of work, and version 1.0 between Jan 23 and Jan 30. The dates and what each step waits for are in
+that page.
 
 ## Out of scope for the MVP
 
