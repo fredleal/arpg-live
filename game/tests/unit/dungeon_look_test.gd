@@ -7,17 +7,40 @@ const FILL := 2.0
 const AREA := 1.4
 
 
-func test_there_are_four_looks() -> void:
-	assert_int(DungeonLooks.ALL.size()).is_greater_equal(4)
+func test_each_floor_has_its_own_place() -> void:
+	assert_int(DungeonLooks.ALL.size()).is_equal(DungeonDescent.FLOORS.count())
+	for floor_number in range(1, 4):
+		assert_object(DungeonLooks.of(floor_number)).is_same(DungeonLooks.ALL[floor_number - 1])
+	var titles := DungeonLooks.ALL.map(func(look: DungeonLook) -> String: return look.title)
+	assert_array(titles).contains_exactly(["PLACE_NAVE", "PLACE_CRYPT", "PLACE_CATACOMB"])
 
 
-func test_the_seed_chooses_the_look() -> void:
-	var seen: Dictionary[DungeonLook, bool] = {}
-	for seed_value in 100:
-		assert_object(DungeonLooks.of(seed_value)).is_same(DungeonLooks.of(seed_value))
-		seen[DungeonLooks.of(seed_value)] = true
+func test_walls_floor_light_and_objects_differ_on_every_floor() -> void:
+	var seen: Array = []
+	for look: DungeonLook in DungeonLooks.ALL:
+		assert_int(look.objects.size()).is_greater_equal(3)
+		for value: Variant in [look.floor_color, look.wall_color, look.torch_color]:
+			assert_bool(value in seen).is_false()
+			seen.append(value)
+		for object: LookObject in look.objects:
+			assert_bool(object in seen).is_false()
+			seen.append(object)
 
-	assert_int(seen.size()).is_equal(DungeonLooks.ALL.size())
+
+func test_the_catacomb_has_few_torches() -> void:
+	assert_int(DungeonLooks.ALL[2].torch_percent).is_less(DungeonLooks.ALL[0].torch_percent)
+
+
+func test_every_name_of_a_place_is_in_both_languages() -> void:
+	var before := TranslationServer.get_locale()
+	for look: DungeonLook in DungeonLooks.ALL:
+		var shown: Array[String] = []
+		for locale: String in ["en", "pt_BR"]:
+			TranslationServer.set_locale(locale)
+			shown.append(tr(look.title))
+		assert_array(shown).not_contains([look.title])
+		assert_str(shown[0]).is_not_equal(shown[1])
+	TranslationServer.set_locale(before)
 
 
 func test_the_light_is_the_one_of_the_daylight_scene() -> void:

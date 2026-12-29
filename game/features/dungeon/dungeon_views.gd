@@ -12,6 +12,7 @@ var _new_best := false
 @onready var _world: World = $World
 @onready var _view: FloorView = $FloorView
 @onready var _looks: DungeonLookView = $Looks
+@onready var _place: PlaceName = $Hud/Place
 @onready var _hero: Hero = $Hero
 @onready var _marker: DestinationMarker = $DestinationMarker
 @onready var _bodies: DungeonBodies = $Bodies
@@ -46,7 +47,8 @@ func _show_run() -> void:
 	_hero.follow(_world, _hero_id)
 	_marker.follow(_world, _hero_id)
 	_view.follow(_world, _hero_id)
-	_looks.show_look(_shown)
+	_looks.show_look(_shown, _descent.rules.floor_number)
+	_place.announce(_looks.look.title, _world)
 	_bodies.show_run(_world, _hero_id)
 	_minimap.exit = _exit.show_run(_shown)
 	_minimap.follow(_world, _hero_id)
@@ -67,6 +69,7 @@ func _show_exit(hero: SimActor) -> void:
 ## The bodies glow, so that they stand out also far from a torch. A run of another scene has no
 ## rooms here, and so it may get few torches or none.
 func _show_light() -> void:
-	_torches.show_floor(_view.map(), _descent.rooms_of(_shown), _shown.seed_value)
+	var rooms := _descent.rooms_of(_shown)
+	_torches.show_floor(_view.map(), rooms, _shown.seed_value, _looks.look)
 	for bodies: Node in [_hero, _bodies, _chests]:
 		Glow.on(bodies)

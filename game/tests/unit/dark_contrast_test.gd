@@ -29,7 +29,10 @@ func after_test() -> void:
 func test_the_places_are_grey_brown_or_dark_blue() -> void:
 	for look: DungeonLook in DungeonLooks.ALL:
 		var places: Array[Color] = [look.floor_color, look.wall_color, look.background]
-		places.append_array([look.stone_color, look.cloth_color])
+		# Coloured windows, flames and bones are meant to be seen.
+		for object: LookObject in look.objects.filter(_is_of_the_place):
+			var material := (object.mesh as ShapeMesh).material as StandardMaterial3D
+			places.append_array((material.albedo_texture as GradientTexture1D).gradient.colors)
 		for color: Color in places:
 			assert_bool(_is_quiet(color)).override_failure_message(str(color)).is_true()
 
@@ -81,6 +84,11 @@ func test_the_dungeon_is_darker_and_the_option_lifts_its_shadows() -> void:
 	await await_idle_frame()
 
 	assert_float(world.environment.ambient_light_energy).is_greater(Brightness.AMBIENT * 3)
+
+
+func _is_of_the_place(object: LookObject) -> bool:
+	var file := object.resource_path.get_file().get_basename()
+	return file in ["column", "broken_bench", "tomb", "low_vault", "earth"]
 
 
 ## A grey, or a brown or blue that is not strong. By how far its channels are apart, because the
