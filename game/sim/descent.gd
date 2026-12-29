@@ -14,6 +14,8 @@ var _floors: RunFloors
 ## What the hero takes down besides its items: open slots, or 0 on the first floor, and charge.
 var _open := 0
 var _filled := 0
+## The health that the hero still lacks there.
+var _missing := 0
 ## The dungeon of `dungeon`, and what the floor above left for this one.
 var _made: Dungeon
 var _rang: Array[RunEvent] = []
@@ -66,6 +68,8 @@ func enter(simulation: Simulation, hero_id: int, brought: Array[Item]) -> void:
 	if _open > 0:
 		hero.open_skills = _open
 		hero.filled = _filled
+	# After the items, which may raise the maximum. It never kills.
+	hero.health.apply_damage(mini(_missing, hero.health.maximum - 1))
 	_enter_events(simulation)
 
 
@@ -81,12 +85,21 @@ func _enter_events(simulation: Simulation) -> void:
 
 ## Moves on to the floor below. Returns what the hero of `simulation` takes there.
 func go_down(simulation: Simulation, hero_id: int) -> Array[Item]:
-	floor_number += 1
 	var hero := simulation.actor(hero_id)
+	# Before the floor number changes: the last floor gives nothing back.
+	_missing = hero.health.maximum - hero.health.current - gives_back(hero)
+	floor_number += 1
 	_open = hero.open_skills + 1
 	_filled = hero.filled
 	_rang = simulation.run_events.rang.duplicate()
 	return hero.worn_items() + Potions.carried(hero)
+
+
+## The health that `hero` gets back by going down now: none on the last floor.
+func gives_back(hero: SimActor) -> int:
+	if _floors == null or is_last():
+		return 0
+	return _floors.rest(hero.health.maximum - hero.health.current)
 
 
 ## Whether the floor of `simulation` has been won and has another one below.
