@@ -10,7 +10,7 @@ const SAVED: Dictionary[String, String] = {
 		"tick_count seed_value hero_class bounds floor_map exit_point "
 		+ "exit_radius exit_guard close_attackers allows_developer winner rng arrows floor_items "
 		+ "items_laid chests waves reactions zones "
-		+ "companion power_ups rewards run_events marks _actors"
+		+ "companion power_ups rewards run_events marks gold _actors"
 	),
 	"SimActor":
 	(
@@ -34,6 +34,8 @@ const SAVED: Dictionary[String, String] = {
 	),
 	"FloorItem": "id item position left_behind",
 	"Guard": "skill way end spent struck",
+	"GoldPile": "amount position",
+	"GoldState": "table seed piles held forge more_percent",
 	"FloorMap": "origin rows base",
 	"Health": "_current _maximum _owed",
 	"MarkRun": "table on drops",

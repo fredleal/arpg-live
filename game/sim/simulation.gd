@@ -39,6 +39,7 @@ var power_ups := PowerUpState.new()  # Empty without a deck (`PowerUpRules`).
 var rewards := RoomRewards.new()  # Empty in most runs (`RewardRules`).
 var run_events := RunEventState.new()  # Empty in most runs (`RunEventRules`).
 var marks := MarkRun.new()  # Without a table in most runs (`MarkRules`).
+var gold := GoldState.new()  # Without a table in most runs (`GoldRules`).
 
 var _actors: Dictionary[int, SimActor] = {}
 var _routes: FloorRoutes
@@ -114,6 +115,7 @@ func step(commands: Array[SimCommand] = []) -> void:
 	RunEventRules.step(self)
 	Loot.pick_up(self)
 	MarkRules.pick_up(self)
+	GoldRules.pick_up(self)
 	Outcome.settle(self)
 	PowerUpRules.after_tick(self)
 
@@ -159,6 +161,7 @@ func die(dead: SimActor) -> void:
 	events.append(death)
 	SkillRules.count_defeat(self, dead)
 	Loot.drop(self, dead)
+	GoldRules.drop(self, dead)
 
 
 func _obey(command: SimCommand) -> void:

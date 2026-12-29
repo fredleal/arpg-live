@@ -37,7 +37,7 @@ the run never reaches, an empty `expect`, or a folder without scenarios is a fai
 
 To see the moment, paste the same text in "Open situation", in the scene that `situation.scene` names.
 
-## Run: `seed`, `bounds`, `floor`, `exit`, `actors`, `chests`, `commands`, `developer`, `loot_seed`, `reactions`, `power_ups`, `waves`, `win`, `companion`, `rewards`, `close_attackers`, `class`, `run_events`, `marks`
+## Run: `seed`, `bounds`, `floor`, `exit`, `actors`, `chests`, `commands`, `developer`, `loot_seed`, `reactions`, `power_ups`, `waves`, `win`, `companion`, `rewards`, `close_attackers`, `class`, `run_events`, `marks`, `gold`
 
 A recording is this part plus `ticks` (`docs/recordings.md`).
 
@@ -385,6 +385,17 @@ and while an offer is open. One room is rewarded a tick. A dead hero gets nothin
 in `waiting` is one of `game/features/events/` and happens when the hero, actor 1, is in its room, once, with a
 `run_event` event. `more_loot` (optional) is how often, in percent, an enemy that dies draws from its drops a second time.
 In the game the seed draws the events of a run (`events.tres`), and the floor below one gets what it says.
+
+## Gold
+
+`gold` (optional): `{"seed": 1, "held": 0, "forge": 0, "more": 0}`, none below 0. The numbers are those of
+`game/features/gold/gold.tres`.
+
+- An actor that dies, but the hero, can leave a pile where it died; the boss and the elite always do, and so does a
+  chest that opens. The amount follows from `seed` and who drops, not from the run's random source. `more` adds that
+  many percent to each pile (the bell).
+- After the items, a living actor 1 takes every pile within `reach` of it into `held`.
+- `forge` adds `forge_damage` for each level to the damage of every attack of actor 1.
 
 ## Items
 

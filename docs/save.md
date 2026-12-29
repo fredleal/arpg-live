@@ -15,7 +15,8 @@ The published game also sets `played_a_run` there once a run is won or lost: unt
 are locked on the floors above theirs (`SkillLocks`).
 
 ```json
-{ "version": 6, "options": {}, "last_seed": 0, "dungeons_won": 0, "worn": [], "best_times": {}, "run_times": {} }
+{ "version": 7, "options": {}, "last_seed": 0, "dungeons_won": 0, "worn": [], "best_times": {}, "run_times": {},
+  "gold": 0, "forge": 0, "potion": false }
 ```
 
 | Key | Value |
@@ -26,11 +27,17 @@ are locked on the floors above theirs (`SkillLocks`).
 | `dungeons_won` | How many dungeons were won, 0 or more |
 | `worn` | The items of the hero, as in `drops` (`docs/scenarios.md`) without `weight`, at most one of each kind |
 | `run_times` | For each seed, as text, the ticks of its shortest won run of all floors, 1 or more |
+| `gold` | What the class can pay with in the town, 0 or more |
+| `forge` | The level of the weapon place, 0 or more |
+| `potion` | Whether a potion was bought for the next run |
 | `best_times` | Times from before version 5, in the same form: kept as they are, never compared or shown |
 
 Version 1 had no `worn` and version 2 no `best_times`; their steps add them empty. Version 3 had no `bonuses` on items; its step changes nothing.
 The `best_times` of version 4 can be of one floor or of a whole run, so its step adds `run_times` empty. Version 5 had no
-`attack` on weapons; its step changes nothing.
+`attack` on weapons; its step changes nothing. Version 6 had no `gold`, `forge` or `potion`.
+
+The gold found in a run is added when the run is over (won, lost or left), in the same write that uses up the
+bought potion. A kept run has the gold in its `state`, so it is not paid twice. A purchase in the town is one write.
 
 ```gdscript
 var save := PlayerSave.load_file()

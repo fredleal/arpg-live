@@ -69,7 +69,7 @@ func start(seed_value: int, floor_number: int = 1) -> void:
 	_menu_runs("")
 	_descent = DungeonDescent.new(seed_value, _class, address_query)
 	_descent.rules.floor_number = floor_number
-	_show_floor(_descent.enter(_world, _progress.worn))
+	_show_floor(_descent.enter(_world, _progress.brought(), _progress.forge()))
 	SkillLocks.lock_first_run(_own_file(_times_path), _world.simulation.actor(_hero_id))
 	if _keeper:
 		_keeper.begin(_descent, _progress.is_chosen(), _progress.worn)
@@ -179,7 +179,7 @@ func _end_own_run(result: Outcome.Result) -> void:
 	_own = null
 	SkillLocks.end_run(_own_file(_times_path))
 	if result == Outcome.Result.WON:
-		_progress.win(_world.simulation.actor(_hero_id))
+		_progress.win(_world.simulation.actor(_hero_id), _world.simulation.gold.held)
 		var seed_value := _world.simulation.seed_value
 		_new_best = PlayerSave.keep_time(_own_file(_times_path), seed_value, _tally.ticks)
 

@@ -207,3 +207,11 @@ TALK,TALK,FALAR
 TO_TOWN,Leave to the town,Voltar à cidade
 VILLAGER_1,"The bell rang twice last night. Nobody was in the tower.","O sino tocou duas vezes ontem à noite. Não havia ninguém na torre."
 VILLAGER_2,"Warm yourself before you go down. Not everybody comes back up.","Aqueça-se antes de descer. Nem todos sobem de volta."
+GOLD,Gold %d,Ouro %d
+BUY,BUY,COMPRAR
+SHOP_HAVE,You have %d gold.,Você tem %d de ouro.
+SHOP_TOO_EXPENSIVE,Not enough gold.,Ouro insuficiente.
+SHOP_WEAPON,"Weapon +%d: +%d damage with any weapon. Price: %d gold.","Arma +%d: +%d de dano com qualquer arma. Preço: %d de ouro."
+SHOP_WEAPON_DONE,Your weapon is as good as I can make it.,Sua arma já está no melhor que sei fazer.
+SHOP_POTION,One more healing potion for your next run. Price: %d gold.,Mais uma poção de cura na próxima descida. Preço: %d de ouro.
+SHOP_POTION_WAITING,Your potion is waiting for the next run.,Sua poção espera a próxima descida.

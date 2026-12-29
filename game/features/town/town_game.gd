@@ -38,7 +38,7 @@ func _on_tick(events: Array[SimEvent]) -> void:
 
 func _end_own_run(result: Outcome.Result) -> void:
 	if result == Outcome.Result.LOST:
-		_progress.keep_worn(_world.simulation.actor(_hero_id))
+		_keep_what_it_has()
 	super(result)
 
 
@@ -83,10 +83,17 @@ func _on_entered() -> void:
 ## A run that is left unfinished still gives its hero what it wears now.
 func _give_up() -> void:
 	if _world.simulation == _own and not _menu.running_class.is_empty():
-		_progress.keep_worn(_world.simulation.actor(_hero_id))
+		_keep_what_it_has()
+
+
+func _keep_what_it_has() -> void:
+	var run := _world.simulation
+	_progress.keep_worn(run.actor(_hero_id), run.gold.held)
 
 
 func _go_to_town() -> void:
+	# Test scenes made of the game sell nothing from the player's save.
+	_town.shop_path = _own_file(_times_path)
 	_menu_runs("")
 	_own = null
 	_hero_id = _town.open(_world, _class, _progress.worn)

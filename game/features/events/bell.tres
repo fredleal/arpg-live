@@ -7,5 +7,5 @@ script = ExtResource("1_event")
 id = "bell"
 floors = Array[int]([1, 2])
 more_enemies_percent = 33
-more_loot_percent = 50
+more_gold_percent = 50
 notice_key = "EVENT_BELL"

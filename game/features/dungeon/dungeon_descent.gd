@@ -25,11 +25,13 @@ func _init(run_seed: int, chosen_class: HeroClass = null, query := "") -> void:
 	hero_class = chosen_class if chosen_class else HeroClasses.named(HeroClasses.WARRIOR)
 	rules = Descent.new(run_seed, RULES, FLOORS)
 	rules.deck = EVENTS
+	rules.gold = GoldData.TABLE
 	rules.forced = BrowserAddress.parameter(query, "event")
 
 
 ## Begins the floor in `world`, with the hero bringing `brought`. Returns the id of the hero.
-func enter(world: World, brought: Array[Item]) -> int:
+func enter(world: World, brought: Array[Item], forge := rules.forge) -> int:
+	rules.forge = forge
 	var dungeon := rules.dungeon()
 	_hero_id = DungeonRun.start(world, dungeon, rules.rules(), seed_value, hero_class)
 	simulation = world.simulation

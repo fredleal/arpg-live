@@ -27,6 +27,7 @@ static func text(simulation: Simulation) -> String:
 	lines += skills + items + _arrows(simulation)
 	lines += _zones(simulation)
 	var rules := RewardRules.hashed(simulation) + RunEventRules.hashed(simulation)
+	rules += GoldRules.hashed(simulation)
 	return lines + _waves(simulation) + rules + _turns(simulation)
 
 

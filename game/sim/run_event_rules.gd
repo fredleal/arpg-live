@@ -43,6 +43,7 @@ static func step(simulation: Simulation) -> void:
 static func follow(simulation: Simulation, rang: Array[RunEvent]) -> void:
 	for event in rang:
 		simulation.run_events.more_loot_percent += event.more_loot_percent
+		simulation.gold.more_percent += event.more_gold_percent
 		_add_enemies(simulation, event.more_enemies_percent)
 
 

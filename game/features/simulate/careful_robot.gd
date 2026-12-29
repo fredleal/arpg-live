@@ -60,7 +60,19 @@ func _go_on(simulation: Simulation, hero: SimActor, danger: RobotDanger) -> Arra
 	var item := _better_item(hero)
 	if item != null:
 		return _take(hero, item)
-	return _walk_clear(hero, danger, _goal(simulation))
+	var pile := _pile(simulation, hero)
+	return _walk_clear(hero, danger, pile if pile != Vector2.INF else _goal(simulation))
+
+
+## The nearest gold on a floor that it can see, or `INF`: a player picks up what it sees.
+func _pile(simulation: Simulation, hero: SimActor) -> Vector2:
+	var nearest := Vector2.INF
+	for pile: GoldPile in simulation.gold.piles:
+		var seen := hero.position.distance_to(pile.position) <= DungeonRobot.SIGHT
+		if seen and simulation.sees(hero.position, pile.position):
+			if hero.position.distance_to(pile.position) < hero.position.distance_to(nearest):
+				nearest = pile.position
+	return nearest
 
 
 ## Where it goes while it sees nothing to do.

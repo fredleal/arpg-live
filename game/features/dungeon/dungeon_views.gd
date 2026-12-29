@@ -25,6 +25,7 @@ var _new_best := false
 @onready var _sounds: FightSounds = $FightSounds
 @onready var _loot: LootView = $LootView
 @onready var _chests: ChestView = $ChestView
+@onready var _gold: GoldView = $GoldView
 @onready var _light: DungeonLight = $DungeonLight
 @onready var _torches: TorchView = $Torches
 
@@ -54,6 +55,7 @@ func _show_run() -> void:
 	_sounds.goes_on = _shown == _descent.simulation and not _descent.rules.is_last()
 	_loot.follow(_world, _hero_id)
 	_chests.follow(_world, _hero_id)
+	_gold.follow(_world)
 	_show_light()
 
 

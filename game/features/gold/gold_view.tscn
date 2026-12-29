@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://features/gold/gold_view.gd" id="1_view"]
+
+[node name="GoldView" type="Node3D"]
+script = ExtResource("1_view")
+
+[node name="Piles" type="Node3D" parent="."]
+
+[node name="Hud" type="CanvasLayer" parent="."]
+
+[node name="Held" type="Label" parent="Hud"]
+auto_translate_mode = 2
+offset_left = 232.0
+offset_top = 236.0
+offset_right = 456.0
+offset_bottom = 276.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.86, 0.5, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 28

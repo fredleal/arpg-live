@@ -19,6 +19,12 @@ const MIDDLE := Vector3(5.5, 1.0, 4.5)
 ## What the square does not show: it is neither drawn nor does it take input there.
 @export var fight_only: Array[Node] = []
 
+## The save of the class that the villagers sell from, or "" when they sell nothing.
+var shop_path := "":
+	set(value):
+		shop_path = value
+		_talk.shop_path = value
+
 var _world: World
 var _square: Simulation
 var _scenery: TownScenery

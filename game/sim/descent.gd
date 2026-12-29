@@ -3,11 +3,18 @@ extends RefCounted
 ## The rules of going down the floors of a run: what each floor is made of, what goes on to the
 ## next one and when. The game and the robots share them.
 
+const GOLD_SALT := 7000000003
+
 var floor_number := 1
 ## The events a run draws from, or null for a run without any.
 var deck: RunEventDeck
 ## An event that the run gets instead of those of its seed, by name, or "".
 var forced := ""
+## The numbers of gold, or null for a run without any.
+var gold: GoldTable
+## The level of the weapon place that the hero starts with.
+var forge := 0
+var _held := 0
 var _seed: int
 var _base: DungeonRules
 var _floors: RunFloors
@@ -63,10 +70,22 @@ func enter(simulation: Simulation, hero_id: int, brought: Array[Item]) -> void:
 	var hero := simulation.actor(hero_id)
 	for item: Item in brought:
 		Loot.give(hero, item)
+	_enter_gold(simulation)
 	if _open > 0:
 		hero.open_skills = _open
 		hero.filled = _filled
 	_enter_events(simulation)
+
+
+## Each floor draws its own gold.
+func _enter_gold(simulation: Simulation) -> void:
+	if gold == null:
+		return
+	simulation.gold.table = gold
+	simulation.gold.seed = RunFloors.seed_of(_seed, floor_number) + GOLD_SALT
+	simulation.gold.held = _held
+	simulation.gold.forge = forge
+	GoldRules.forge(simulation)
 
 
 func _enter_events(simulation: Simulation) -> void:
@@ -86,6 +105,9 @@ func go_down(simulation: Simulation, hero_id: int) -> Array[Item]:
 	_open = hero.open_skills + 1
 	_filled = hero.filled
 	_rang = simulation.run_events.rang.duplicate()
+	# From the floor, so that a run that was resumed keeps them too.
+	_held = simulation.gold.held
+	forge = simulation.gold.forge
 	return hero.worn_items() + Potions.carried(hero)
 
 
