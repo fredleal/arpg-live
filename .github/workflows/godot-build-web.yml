@@ -200,7 +200,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
 
   # Which scenes look different from the base (docs/screens.md). It may never make a check red, so every step
-  # goes on after a failure: the preview then shows all screenshots. Not on pull requests into `night`: it needs two
+  # goes on after a failure: the preview then says so. Not on pull requests into `night`: it needs two
   # machines for more than 12 minutes each, and the one into `develop` compares everything.
   screens:
     strategy:
@@ -289,6 +289,8 @@ jobs:
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2 # the base, to see which scenes the pull request edits
       - uses: go-task/setup-task@a00fbb05ce67b35648be3c78cbc9fd85354c757e # v2.2.0
         with:
           version: 3.55.0
