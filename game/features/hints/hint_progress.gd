@@ -11,14 +11,16 @@ var _walked := 0.0
 var _potions := 0
 var _since := 0
 var _chosen := 0
+var _filled := 0
+var _ready_at: Dictionary[String, int] = {}
 ## The same for the quick ability.
 var _quick_ready := 0
 ## The dash from before the watching began, which does not count.
 var _dash: Dash
 
 
-## The set of hints (`HintRules`) whose thing the hero does now, or did since the last call.
-func done_by(hero: SimActor) -> int:
+## The ids of the hints (`HintRules`) whose thing the hero does now, or did since the last call.
+func done_by(hero: SimActor) -> Array[String]:
 	if hero != _hero:
 		_begin(hero)
 	if hero.order == SimActor.Order.MOVE:
@@ -35,10 +37,15 @@ func done_by(hero: SimActor) -> int:
 	_at = hero.position
 	_potions = hero.potions
 	_chosen = hero.chosen
-	var result := 0
+	var result: Array[String] = []
 	for hint: HintRules.Hint in done:
 		if done[hint]:
-			result |= HintRules.bit(hint)
+			result.append(HintRules.id(hint))
+	var used := SkillRules.used_since(hero, _ready_at, _filled)
+	_keep_waits(hero)
+	for skill: String in used:
+		result.append(HintRules.id(HintRules.Hint.SKILL))
+		result.append(HintRules.id(HintRules.Hint.OPENED, skill))
 	return result
 
 
@@ -59,3 +66,9 @@ func _begin(hero: SimActor) -> void:
 	_quick_ready = hero.quick_ready
 	_since = hero.last_attack_tick
 	_chosen = hero.chosen
+	_keep_waits(hero)
+
+
+func _keep_waits(hero: SimActor) -> void:
+	_ready_at = hero.ready_at.duplicate()
+	_filled = hero.filled

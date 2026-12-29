@@ -20,11 +20,6 @@ func add_tick(simulation: Simulation) -> void:
 	if simulation.tick_count == 1:
 		_ready_at = {}
 		_filled = 0
-	for skill: CommandAbility in hero.stats.skills:
-		var name := skill.command_name()
-		var ready: int = hero.ready_at.get(name, 0)
-		uses += int(ready > _ready_at.get(name, 0))
-		_ready_at[name] = ready
-	# Such a skill has no wait: a use empties its charge (`CommandAbility.spend`).
-	uses += int(hero.filled < _filled)
+	uses += SkillRules.used_since(hero, _ready_at, _filled).size()
+	_ready_at = hero.ready_at.duplicate()
 	_filled = hero.filled

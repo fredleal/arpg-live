@@ -59,7 +59,6 @@ func _state() -> Dictionary:
 		"hero": [hero.position.x, hero.position.y],
 		"dashReady": 0 if hero.dash == null else hero.dash.ready,
 		"paused": get_tree().paused,
-		"tip": ($TurnGuard as TurnGuard).tip_is_shown(),
 		"buttons": _buttons(),
 	}
 

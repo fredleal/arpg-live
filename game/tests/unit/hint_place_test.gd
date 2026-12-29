@@ -35,3 +35,15 @@ func test_without_a_free_place_there_is_none() -> void:
 	var taken: Array[Rect2] = [Rect2(Vector2.ZERO, WIDE)]
 
 	assert_vector(HintSpot.pick(WIDE, SIZE, taken, Vector2.INF)).is_equal(Vector2.INF)
+
+
+func test_the_sign_of_the_church_and_the_talk_button_are_taken() -> void:
+	var scene := scene_runner("res://tests/scenes/town.tscn")
+	await scene.simulate_frames(5)
+	var camera := (scene.scene() as Node).get_viewport().get_camera_3d()
+
+	var taken := HintTaken.of(camera, [] as Array[SimActor], [] as Array[Control])
+
+	var sign: Label3D = scene.find_child("ChurchName")
+	var at := camera.unproject_position(sign.global_position)
+	assert_bool(taken.any(func(area: Rect2) -> bool: return area.has_point(at))).is_true()

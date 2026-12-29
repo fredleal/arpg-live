@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://tests/scenes/hint_walk.tscn" id="1_base"]
+[ext_resource type="PackedScene" path="res://features/dungeon/exit_marker.tscn" id="2_exit"]
+
+[node name="HintExit" instance=ExtResource("1_base")]
+hint = 7
+exit_at = Vector2(4, -3)
+
+[node name="ExitMarker" parent="." node_paths=PackedStringArray("camera") instance=ExtResource("2_exit")]
+camera = NodePath("../IsoCamera")

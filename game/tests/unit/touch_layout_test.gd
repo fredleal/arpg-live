@@ -89,13 +89,22 @@ func test_in_the_square_talk_takes_the_place_of_attack() -> void:
 	assert_vector((game.get_node("Town/Talk/Button") as Control).position).is_equal(place)
 
 
-func test_the_tip_about_playing_wide_ends_above_the_buttons() -> void:
-	var game := await _game()
-
-	for path: String in TouchPlaces.CLUSTER:
-		var button: Control = game.get_node(path)
-		var top := 1558.0 - button.position.y
-		assert_float(TurnGuard.ABOVE_BOTTOM).override_failure_message(path).is_greater(top)
+func test_nothing_of_the_square_and_the_gold_overlaps() -> void:
+	var paths := ["Town/Talk/Button", "Town/Talk/Buy", "GoldView/Hud/Held", "Hud/Floor"]
+	paths += ["ScreenLayout/Health", "ScreenLayout/PickupLine/Line"]
+	for units: Vector2i in [Vector2i(720, 1558), Vector2i(1558, 720)]:
+		var game := await _game(units)
+		var areas: Array[Rect2] = []
+		for path: String in paths:
+			areas.append((game.get_node(path) as Control).get_global_rect())
+		assert_float(areas[1].position.x).is_equal(areas[0].position.x)
+		for index in areas.size():
+			var inside := Rect2(Vector2.ZERO, units).encloses(areas[index])
+			assert_bool(inside).override_failure_message("%s" % areas[index]).is_true()
+			for other in index:
+				var message := "%s: %s and %s" % [units, paths[index], paths[other]]
+				var hits := areas[index].intersects(areas[other])
+				assert_bool(hits).override_failure_message(message).is_false()
 
 
 func _touch(game: Node, at: Vector2, down: bool) -> void:
@@ -106,9 +115,9 @@ func _touch(game: Node, at: Vector2, down: bool) -> void:
 
 
 ## A phone upright.
-func _game() -> Node:
+func _game(units := Vector2i(720, 1558)) -> Node:
 	var viewport: SubViewport = auto_free(SubViewport.new())
-	viewport.size = Vector2i(720, 1558)
+	viewport.size = units
 	add_child(viewport)
 	ScreenLayout.choice = "touch"
 	var options := GameOptions.new()

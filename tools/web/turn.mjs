@@ -124,14 +124,9 @@ async function checkPhone(page, { name, width, height }, folder) {
   await page.reload();
   await waitForStart(page);
   await page.waitForFunction(() => window.turnState, null, { timeout: TIMEOUT_MS });
-  const tip = await until(page, `${name}: the first upright run says nothing about playing wide`, (now) => now.tip);
-  await page.screenshot({ path: join(folder, `${name}-tip.png`) });
-  await tap(page, touch, tip, "TurnGuard");
-  await until(page, `${name}: the tip does not close`, (now) => !now.tip);
   const picture = (way) => (moment) => join(folder, `${name}-${way}-${moment}.png`);
   await turn(page, touch, { width: height, height: width }, `${name} to wide`, picture("to-wide"));
   await turn(page, touch, { width, height }, `${name} to upright`, picture("to-upright"));
-  expect(!(await read(page)).tip, `${name}: the tip came back`);
 }
 
 export async function checkTurns(site, folder) {

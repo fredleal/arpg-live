@@ -38,6 +38,9 @@ func place(game: Node, screen: Vector2) -> void:
 	var talk: SkillButton = game.get_node("Town/Talk/Button")
 	talk.touch = true
 	_put(talk, _around(screen, CLUSTER["Attack/Button"], ATTACK))
+	var buy: SkillButton = game.get_node("Town/Talk/Buy")
+	buy.touch = true
+	_put(buy, _around(screen, CLUSTER["Attack/Button"] + Vector2(0, ATTACK + GAP * 2), ATTACK))
 	_place_top(game, screen)
 
 
@@ -52,6 +55,7 @@ func _place_top(game: Node, screen: Vector2) -> void:
 	_put(pause, Rect2(map - GAP - PAUSE_SIDE, EDGE, PAUSE_SIDE, PAUSE_SIDE))
 	var floor_name: Label = game.get_node("Hud/Floor")
 	_put(floor_name, Rect2(EDGE, health().end.y + 8, HEALTH.x, 36))
+	_put(game.get_node("GoldView/Hud/Held"), Rect2(EDGE, health().end.y + 48, HEALTH.x, 40))
 	var boss: Label = game.get_node("Hud/EnemyHealth")
 	_put(boss, Rect2(screen.x / 2 - 200, 165, 400, 56))
 	boss.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

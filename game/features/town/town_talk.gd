@@ -33,10 +33,12 @@ func _init() -> void:
 	name = "Talk"
 	visible = false
 	_button.name = "Button"
+	_button.add_to_group(HintTaken.GROUP)
 	_button.title = "TALK"
 	_button.pressed.connect(talk)
 	add_child(_button)
 	_add_line(_said, "Said", 30)
+	_said.add_to_group(HintTaken.GROUP)
 	_add_line(_offer, "Offer", 26)
 	_offer.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_offer.add_theme_color_override("font_color", Color(1, 0.86, 0.5))
