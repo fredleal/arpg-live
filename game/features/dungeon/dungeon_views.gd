@@ -52,6 +52,7 @@ func _show_run() -> void:
 	_minimap.follow(_world, _hero_id)
 	_sounds.follow(_world, _hero_id)
 	_sounds.goes_on = _shown == _descent.simulation and not _descent.rules.is_last()
+	_sounds.floor_number = _descent.rules.floor_number
 	_loot.follow(_world, _hero_id)
 	_chests.follow(_world, _hero_id)
 	_show_light()

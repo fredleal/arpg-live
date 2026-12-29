@@ -12,6 +12,9 @@ const LOW_PART := 3
 const LOWERED := 0.3
 const FADE_SECONDS := 1.2
 
+## The published game has recorded music in place of the calm and the fight layers.
+var recorded := false
+
 var _world: World
 var _hero_id: int
 var _fight_ticks := 0
@@ -109,8 +112,8 @@ func update(seconds: float = FADE_SECONDS) -> void:
 	var full := LOWERED if paused or _hidden else 1.0
 	if _away:
 		full = 0.0
-	_fade(MusicMaker.Layer.CALM, full, seconds)
-	_fade(MusicMaker.Layer.FIGHT, full if _fighting else 0.0, seconds)
+	_fade(MusicMaker.Layer.CALM, 0.0 if recorded else full, seconds)
+	_fade(MusicMaker.Layer.FIGHT, full if _fighting and not recorded else 0.0, seconds)
 	_fade(MusicMaker.Layer.LOW, full if _low else 0.0, seconds)
 
 

@@ -1,10 +1,16 @@
 {
-	"about": "The town and the church: our own piece in A, 4/4, one piece in two mixes. Each bar: bass, three notes that are picked in turn, and the melody as [note, beats], where null is a rest. The other parts are [beat, note, beats], and a drum is [beat, name, speed, beats, loudness]. The organ is [hertz, loudness]. How it is made: SOURCES.md.",
+	"about": "The town and the church: our own piece in A, 4/4, one piece in several mixes: the town, the floors of the church, its drums, the boss and the two ends. Each bar: bass, three notes that are picked in turn, and the melody as [note, beats], where null is a rest. The other parts are [beat, note, beats], and a drum is [beat, name, speed, beats, loudness], in `war` with the beat in each bar. The organ is [hertz, loudness]. How it is made: SOURCES.md.",
 	"beats_per_minute": 62,
 	"beats_per_bar": 4,
 	"mixes": {
 		"town_theme": {"room": 0.30, "bits": 12, "peak": 0.35, "layers": {"picked": 1.25, "melody": 0.40, "distorted": 0.02, "strings": 0.42, "organ": 0.16, "drums": 0.35}},
-		"church_theme": {"room": 0.34, "bits": 10, "peak": 0.45, "layers": {"picked": 0.95, "melody": 0.42, "distorted": 0.20, "strings": 0.50, "organ": 0.26, "drums": 0.55, "pulse": 0.55}}
+		"church_theme": {"room": 0.34, "bits": 10, "peak": 0.45, "layers": {"picked": 0.95, "melody": 0.42, "distorted": 0.20, "strings": 0.50, "organ": 0.26, "drums": 0.55, "pulse": 0.55}},
+		"church_floor_2": {"room": 0.42, "bits": 10, "peak": 0.45, "layers": {"picked": 0.55, "melody": 0.20, "distorted": 0.14, "strings": 0.80, "organ": 0.40, "drums": 0.45, "pulse": 0.40}},
+		"church_floor_3": {"room": 0.46, "bits": 9, "peak": 0.45, "layers": {"picked": 0.30, "melody": 0.30, "distorted": 0.40, "strings": 0.65, "organ": 0.48, "drums": 0.60, "pulse": 0.60}},
+		"church_drums": {"room": 0.22, "bits": 10, "peak": 0.3, "layers": {"war": 1.0}},
+		"church_boss": {"room": 0.30, "bits": 9, "peak": 0.45, "bars": [14, 8], "layers": {"melody": 0.25, "distorted": 0.50, "strings": 0.55, "organ": 0.40, "drums": 0.50, "pulse": 0.45, "war": 0.75}},
+		"church_win": {"room": 0.40, "bits": 11, "peak": 0.45, "bars": [10, 2], "once": true, "layers": {"picked": 0.9, "melody": 0.55, "strings": 0.5, "organ": 0.2}},
+		"church_death": {"room": 0.45, "bits": 9, "peak": 0.45, "bars": [14, 2], "once": true, "layers": {"distorted": 0.25, "strings": 0.6, "organ": 0.45, "drums": 0.6}}
 	},
 	"bars": [
 		["A1", ["E2", "A2", "C3"], []],
@@ -33,6 +39,10 @@
 	"distorted": [[56, "D#2", 4], [60, "E2", 4], [64, "A1", 2], [66, "A1", 2], [68, "A#1", 4], [72, "A1", 2], [74, "A1", 1], [75, "A#1", 1], [76, "G1", 4], [80, "A1", 4]],
 	"cellos": [[32, "D3"], [36, "D3"], [40, "A#2"], [44, "A#2"], [48, "F3"], [52, "F3"], [56, "D#3"], [60, "E3"], [68, "F3"], [72, "E3"], [76, "D3"]],
 	"organ": [[55.0, 0.5], [55.32, 0.45], [82.4, 0.16], [110.3, 0.12]],
+	"war": [
+		[0, "deep", 0.8, 1, 0.6], [1, "timpani", 0.913, 0.5, 0.3], [1.5, "timpani", 0.913, 0.5, 0.25], [2, "deep", 0.9, 1, 0.5],
+		[3, "timpani", 0.913, 0.5, 0.35], [3.5, "timpani", 0.82, 0.5, 0.3]
+	],
 	"drums": [
 		[0, "gong", 0.7, 10, 0.22], [64, "gong", 0.8, 14, 0.5], [32, "deep", 0.8, 2, 0.6], [32, "timpani", 0.913, 2, 0.4],
 		[48, "deep", 0.8, 2, 0.6], [48, "timpani", 0.913, 2, 0.4], [64, "deep", 0.8, 2, 0.6], [64, "timpani", 0.913, 2, 0.4],

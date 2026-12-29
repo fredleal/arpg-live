@@ -1,10 +1,17 @@
 # Sources of the music
 
-## `town_theme.ogg` and `church_theme.ogg`
+## `town_theme.ogg` and `church_*.ogg`
 
 The piece is ours: its notes are in `town_theme.json`. The town and the church play the same piece in two mixes, so that
 one can turn into the other: the town has the guitar in front, and the church adds a distorted guitar, more strings and
-more drums. The sound is made from single notes of real instruments.
+more drums. The other files are more mixes of the same notes, so they need no other sources or licenses:
+
+| File | When it is heard |
+| --- | --- |
+| `church_theme.ogg`, `church_floor_2.ogg`, `church_floor_3.ogg` | The first, second and third floor, each darker |
+| `church_drums.ogg` | Over a floor, while five or more enemies hunt the hero |
+| `church_boss.ogg` | With the boss, after about three seconds of silence: eight bars of the piece |
+| `church_win.ogg`, `church_death.ogg` | The end of a run: two bars that die away | The sound is made from single notes of real instruments.
 
 | Samples | Source | License |
 | --- | --- | --- |

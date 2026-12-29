@@ -32,6 +32,7 @@
 [ext_resource type="PackedScene" path="res://features/controls/attack_button.tscn" id="36_attack"]
 [ext_resource type="Script" path="res://features/controls/touch_moves.gd" id="37_touch"]
 [ext_resource type="Script" path="res://features/sound/title_music.gd" id="title_music"]
+[ext_resource type="Script" path="res://features/sound/church_music.gd" id="church_music"]
 
 [ext_resource type="PackedScene" path="res://features/hints/hints.tscn" id="32_hints"]
 
@@ -232,3 +233,9 @@ script = ExtResource("title_music")
 menu = NodePath("../Menu")
 town = NodePath("../Town")
 sounds = NodePath("../FightSounds")
+
+[node name="ChurchMusic" type="Node" parent="." node_paths=PackedStringArray("world", "sounds", "title")]
+script = ExtResource("church_music")
+world = NodePath("../World")
+sounds = NodePath("../FightSounds")
+title = NodePath("../TitleMusic")

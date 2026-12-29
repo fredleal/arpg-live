@@ -2,7 +2,8 @@
 
 usage: python3 tools/music/render.py <notes.json> <folder of the samples>
 It writes one .ogg for each mix of the piece, and <notes>.md5, next to the notes. It needs ffmpeg with libvorbis.
-Each instrument is a layer with its own effects. A mix says how loud each layer is.
+Each instrument is a layer with its own effects. A mix says how loud each layer is. It plays the whole piece and
+repeats, or only the bars `[first, count]`; with `once` it does not repeat, and dies away after them.
 """
 
 import array
@@ -34,7 +35,10 @@ EFFECTS = {
     "organ": "highpass=f=50,lowpass=f=700,lowpass=f=900",
     "drums": "lowpass=f=1800",
     "pulse": "lowpass=f=1800",
+    "war": "lowpass=f=1800",
 }
+# Seconds that a mix which plays once goes on after its last bar, and how long it dies away.
+TAIL_SECONDS, DIE_SECONDS = 2.0, 2.5
 
 
 def number(note):
@@ -140,6 +144,23 @@ def drums(layer, part="drums"):
         layer.put(layer.samples / "drums" / (name + ".wav"), speed, beat, beats, loudness, release=1 if beats < 4 else 4)
 
 
+def war(layer):
+    """The drums of a fight: the same in every bar, as [beat in the bar, name, speed, beats, loudness]."""
+    for bar in range(len(layer.piece["bars"])):
+        for beat, name, speed, beats, loudness in layer.piece["war"]:
+            path = layer.samples / "drums" / (name + ".wav")
+            layer.put(path, speed, bar * layer.piece["beats_per_bar"] + beat, beats, loudness, release=0.5)
+
+
+def cut(piece, mix, wave):
+    """The part of a layer that the mix plays."""
+    if "bars" not in mix:
+        return wave
+    bar = piece["beats_per_bar"] * 60 / piece["beats_per_minute"] * RATE
+    first, count = mix["bars"]
+    return wave[round(first * bar):round((first + count) * bar)]
+
+
 def second_turn(wave, size, rate):
     """The second of three turns, which has the echoes of the one before. Its first quarter of a second comes out of
     the third, because the slow waves of the effects do not end where they began."""
@@ -170,8 +191,9 @@ def room():
     return array.array("f", (each / power for each in hall))
 
 
-def write(target, mix, layers):
+def write(target, piece, mix, layers):
     """Adds the layers, the hall and the sound of an old game: fewer samples and fewer steps of loudness."""
+    layers = {name: cut(piece, mix, wave) for name, wave in layers.items()}
     loudness = [mix["layers"].get(name, 0) for name in layers]
     dry = array.array("f", (math.sumprod(at, loudness) for at in zip(*layers.values())))
     hall = target.with_suffix(".room")
@@ -181,14 +203,23 @@ def write(target, mix, layers):
         f"highshelf=f=900:g=7,aresample={RETRO_RATE},acrusher=bits={mix['bits']}:mode=lin:mix=0.6:aa=1,lowpass=f=8500"
     )
     out = ["-f", "f32le", "-ar", str(RETRO_RATE), "-ac", "1"]
-    turns = (dry * 2 + dry[:RATE]).tobytes()
+    once = mix.get("once", False)
+    turns = (dry + array.array("f", [0.0]) * int(TAIL_SECONDS * RATE) if once else dry * 2 + dry[:RATE]).tobytes()
     wet = array.array("f", ffmpeg([*RAW, "-i", "-", *RAW, "-i", str(hall), "-filter_complex", graph, *out, "-"], turns))
     hall.unlink()
-    turn = second_turn(wet, round(len(dry) * RETRO_RATE / RATE), RETRO_RATE)
+    turn = died_away(wet) if once else second_turn(wet, round(len(dry) * RETRO_RATE / RATE), RETRO_RATE)
     scale = mix["peak"] / max(map(abs, turn))
     exact = ["-fflags", "+bitexact", "-flags:a", "+bitexact", "-map_metadata", "-1"]
     turn = array.array("f", (value * scale for value in turn))
     ffmpeg([*out, "-i", "-", "-c:a", "libvorbis", "-q:a", "3", *exact, str(target)], turn.tobytes())
+
+
+def died_away(wave):
+    """An end: silent at its last sample."""
+    size = int(DIE_SECONDS * RETRO_RATE)
+    for at in range(size):
+        wave[len(wave) - 1 - at] *= at / size
+    return wave
 
 
 def main(notes, samples):
@@ -196,7 +227,7 @@ def main(notes, samples):
     with ProcessPoolExecutor() as pool:
         layers = dict(pool.map(render, [(name, piece, samples) for name in EFFECTS]))
     for name, mix in piece["mixes"].items():
-        write(notes.with_name(name + ".ogg"), mix, layers)
+        write(notes.with_name(name + ".ogg"), piece, mix, layers)
     notes.with_suffix(".md5").write_text(hashlib.md5(notes.read_bytes()).hexdigest() + "\n")
 
 
