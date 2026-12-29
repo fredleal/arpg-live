@@ -7,7 +7,7 @@ extends RefCounted
 const TOLERANCE := 0.001
 ## What an actor expectation can check.
 const CHECKS: Array[String] = [
-	"position", "health", "order", "max_health", "wears", "potions", "shield"
+	"position", "health", "order", "max_health", "wears", "potions", "shield", "marks"
 ]
 ## What an expectation can have besides its tick.
 const OPTIONAL_KEYS: Array[String] = [
@@ -22,6 +22,7 @@ const OPTIONAL_KEYS: Array[String] = [
 	"floor",
 	"potions",
 	"shield",
+	"marks",
 	"companion",
 	"living",
 	"offer"
@@ -89,6 +90,9 @@ func differences(simulation: Simulation) -> PackedStringArray:
 	if _data.has("order") and order != _data["order"]:
 		found.append(message % [_actor, "order", _data["order"], order])
 	found.append_array(_gear_differences(actor))
+	if _data.has("marks") and simulation.marks.count(_actor) != _data["marks"]:
+		var got := simulation.marks.count(_actor)
+		found.append(message % [_actor, "marks", _data["marks"], got])
 	return found
 
 

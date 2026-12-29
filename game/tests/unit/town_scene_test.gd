@@ -118,7 +118,41 @@ func test_a_villager_talks_to_a_hero_who_is_near() -> void:
 
 	assert_bool((talk.get_node("Button") as Control).visible).is_true()
 	assert_bool((talk.get_node("Said") as Label).visible).is_true()
-	assert_str((talk.get_node("Said") as Label).text).is_equal("VILLAGER_2")
+	assert_str((talk.get_node("Said") as Label).text).is_equal(_line(StoryMemory.FIRST, 1, 0))
+	talk.talk()
+	assert_str((talk.get_node("Said") as Label).text).is_equal(_line(StoryMemory.FIRST, 1, 1))
+
+
+func test_the_demon_speaks_after_the_first_death_until_the_hero_walks_on() -> void:
+	await _enter()
+	await _die()
+	var talk: TownTalk = _town.get_node("Talk")
+	var said: Label = talk.get_node("Said")
+	assert_bool(said.visible).is_true()
+	assert_str(said.text).is_equal(TownTalk.STORY.demon_line)
+
+	_world.send(SimCommand.teleport(Outcome.HERO, TownSquare.VILLAGERS[0] + Vector2(1, 0)))
+	_world.step()
+	await _runner.simulate_frames(2)
+	assert_bool(said.visible).is_false()
+	talk.talk()
+
+	assert_str(said.text).is_equal(_line(StoryMemory.DEATH, 0, 0))
+	await _enter()
+	await _die()
+	assert_bool(said.visible).is_false()
+
+
+func _line(moment: String, villager: int, turn: int) -> String:
+	return TownTalk.STORY.lines_for(moment, villager)[turn]
+
+
+func _die() -> void:
+	_world.send(SimCommand.kill(Outcome.HERO))
+	_world.step()
+	await _runner.simulate_frames(2)
+	(_game.get_node("Hud") as FightHud).restart_requested.emit()
+	await _runner.simulate_frames(2)
 
 
 func _choose(id: String) -> void:

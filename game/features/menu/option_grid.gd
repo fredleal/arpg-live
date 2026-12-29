@@ -14,16 +14,21 @@ const LOW_BUTTON := 64.0
 const MOST_IN_TWO_COLUMNS := 6
 
 var _options: GameOptions
+## The heading of the screen, which makes room for the buttons where there is none to spare.
+var _title: Control
 
 
-func _init(options: GameOptions, options_path: String) -> void:
+func _init(options: GameOptions, options_path: String, title: Control) -> void:
 	_options = options
+	_title = title
 	size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_add("Quieter", "QUIETER", _change_volume.bind(-VOLUME_STEP))
 	_add("Louder", "LOUDER", _change_volume.bind(VOLUME_STEP))
 	_add("Language", "LANGUAGE", _change_language)
 	_add("TextSize", "TEXT_LARGE" if options.large_text else "TEXT_NORMAL", _change_text_size)
 	_add("Screen", "SCREEN_" + _screen_key(), _change_screen)
+	var light := "BRIGHTNESS_HIGH" if options.bright else "BRIGHTNESS_NORMAL"
+	_add("Brightness", light, _change_brightness)
 	if GameOptions.full_screen_allowed():
 		var state := "FULL_SCREEN_ON" if options.full_screen else "FULL_SCREEN_OFF"
 		_add("FullScreen", state, _change_full_screen)
@@ -44,7 +49,9 @@ func _arrange() -> void:
 	if get_combined_minimum_size().x > screen.x:
 		columns = 1
 	var tall := columns == 1 or get_child_count() > MOST_IN_TWO_COLUMNS
-	if tall and short:
+	var low := tall and short
+	_title.visible = not low
+	if low:
 		_size_buttons(Vector2(MenuRows.BUTTON_SIZE.x, LOW_BUTTON), TextServer.AUTOWRAP_OFF)
 	# So many do not fit in one column of a short screen: two, with texts on two lines.
 	if columns == 1 and short and get_child_count() > MOST_IN_TWO_COLUMNS:
@@ -86,6 +93,10 @@ func _screen_key() -> String:
 func _change_screen() -> void:
 	var choices := GameOptions.SCREENS
 	_options.screen = choices[(choices.find(_options.screen) + 1) % choices.size()]
+
+
+func _change_brightness() -> void:
+	_options.bright = not _options.bright
 	changed.emit()
 
 
