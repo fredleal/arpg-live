@@ -1,6 +1,6 @@
 extends "res://features/town/town_game.gd"
 ## The published game in a fight, without its title, so that the screenshots show the layout that
-## the screen gets (ADR 0071). Its progress goes to its own file.
+## the screen gets (ADR 0073). Its progress goes to its own file.
 
 
 func _ready() -> void:

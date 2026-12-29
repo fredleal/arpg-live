@@ -1,7 +1,7 @@
 class_name ScreenLayout
 extends CanvasLayer
 ## Gives the screen of the published game the layout of the last input, or the one chosen in the
-## options: one for mouse, keys and gamepad, and one for touch (ADR 0071). It only places and hides.
+## options: one for mouse, keys and gamepad, and one for touch (ADR 0073). It only places and hides.
 
 ## "" follows the last input. `GameOptions.apply` sets it.
 static var choice := ""
@@ -25,10 +25,11 @@ func _input(event: InputEvent) -> void:
 
 
 func _process(_delta: float) -> void:
-	# The test scenes made of the game have no menu, and keep the buttons they show.
 	var menu := _game.get_node_or_null("Menu")
-	var published := menu != null and not menu.is_queued_for_deletion()
-	var computer := published and is_computer(choice, _device)
+	# The test scenes made of the game have no menu, and keep what they show and hide.
+	if menu == null or menu.is_queued_for_deletion():
+		return
+	var computer := is_computer(choice, _device)
 	var fight := not (_game.get_node("Town") as Town).is_open()
 	if computer:
 		_places.place(_game, get_viewport().get_visible_rect().size)

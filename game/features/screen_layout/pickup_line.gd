@@ -1,21 +1,31 @@
 class_name PickupLine
 extends Node
-## Says in one short line what the hero has just picked up, while the list of worn items is not on
-## the screen.
+## Says in one short line, above the bar, what the hero has just picked up, while the list of worn
+## items is not on the screen.
+
+## In seconds.
+const SHOWN_FOR := 4.0
 
 @export var world: World
 @export var orders: HeroOrders
-@export var notice: SaveNotice
 
 ## Off in the touch layout, which shows the list.
 var listens := false
+var _left := 0.0
 var _words := ItemText.new()
 ## The items that the hero wore after the last tick.
 var _worn: Array = []
 
+@onready var _line: Label = $Line
+
 
 func _ready() -> void:
 	world.ticked.connect(_on_tick)
+
+
+func _process(delta: float) -> void:
+	_left -= delta
+	_line.visible = listens and _left > 0.0
 
 
 func _on_tick(events: Array[SimEvent]) -> void:
@@ -29,5 +39,11 @@ func _on_tick(events: Array[SimEvent]) -> void:
 	if found and listens:
 		for item: Item in now:
 			if item not in _worn:
-				notice.say(tr("PICKED_UP") % _words.title(item))
+				_say(tr("PICKED_UP") % _words.title(item))
 	_worn = now
+
+
+func _say(text: String) -> void:
+	_line.text = text
+	_line.visible = true
+	_left = SHOWN_FOR

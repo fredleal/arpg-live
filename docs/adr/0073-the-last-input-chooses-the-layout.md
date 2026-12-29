@@ -1,4 +1,4 @@
-# 0072. The last input chooses the layout of the screen
+# 0073. The last input chooses the layout of the screen
 
 Status: Accepted
 

@@ -93,6 +93,7 @@ func _screen_key() -> String:
 func _change_screen() -> void:
 	var choices := GameOptions.SCREENS
 	_options.screen = choices[(choices.find(_options.screen) + 1) % choices.size()]
+	changed.emit()
 
 
 func _change_brightness() -> void:

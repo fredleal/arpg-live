@@ -4,6 +4,7 @@ extends CanvasLayer
 ## any. It answers a touch of any finger, so that it also works while another one holds the floor.
 
 const FADED := Color(1, 1, 1, 0.45)
+const SLOT_STATES: Array[String] = ["normal", "hover", "pressed"]
 
 @export var orders: HeroOrders
 
@@ -14,6 +15,8 @@ var slot := false:
 			slot = on
 			_style_slot()
 var _device := HintDevice.first()
+## The size of the text of the round button, to put it back.
+var _round_font := 0
 
 @onready var _button: Button = $Drink
 
@@ -45,14 +48,17 @@ func refresh() -> void:
 
 func _style_slot() -> void:
 	if not slot:
-		_button.remove_theme_stylebox_override("normal")
-		_button.add_theme_font_size_override("font_size", 24)
+		for state: String in SLOT_STATES:
+			_button.remove_theme_stylebox_override(state)
+		_button.remove_theme_constant_override("line_spacing")
+		_button.add_theme_font_size_override("font_size", _round_font)
 		return
+	_round_font = _button.get_theme_font_size("font_size")
 	var box := StyleBoxFlat.new()
 	box.bg_color = SlotFace.GROUND
 	box.border_color = SlotFace.GOLD
 	box.set_border_width_all(1)
-	for state: String in ["normal", "hover", "pressed"]:
+	for state: String in SLOT_STATES:
 		_button.add_theme_stylebox_override(state, box)
 	_button.add_theme_font_size_override("font_size", 14)
 	_button.add_theme_constant_override("line_spacing", -4)

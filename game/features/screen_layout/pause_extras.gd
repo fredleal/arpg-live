@@ -15,8 +15,10 @@ static func fill(game: Node, menu: GameMenu, rows: MenuRows) -> void:
 	_add_sound(switches, game, menu)
 	_add_shake(switches, game)
 	var seed_value: int = (game.get_node("World") as World).simulation.seed_value
-	var line := "%s · %s" % [menu.tr("SEED") % seed_value, BuildVersion.commit()]
-	_add_line(rows, line).name = "SeedLine"
+	# The square has no seed of its own.
+	if not (game.get_node("Town") as Town).is_open():
+		var line := "%s · %s" % [menu.tr("SEED") % seed_value, BuildVersion.commit()]
+		_add_line(rows, line).name = "SeedLine"
 	var worn := game.get_node("LootView/Hud/Panel/Worn")
 	for label: Label in worn.get_children():
 		var copy := _add_line(rows, label.text)
