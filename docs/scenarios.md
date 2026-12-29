@@ -37,7 +37,7 @@ the run never reaches, an empty `expect`, or a folder without scenarios is a fai
 
 To see the moment, paste the same text in "Open situation", in the scene that `situation.scene` names.
 
-## Run: `seed`, `bounds`, `floor`, `exit`, `actors`, `chests`, `commands`, `developer`, `loot_seed`, `reactions`, `power_ups`, `waves`, `win`, `companion`, `rewards`, `close_attackers`, `class`, `run_events`, `marks`
+## Run: `seed`, `bounds`, `floor`, `exit`, `actors`, `chests`, `commands`, `developer`, `loot_seed`, `reactions`, `power_ups`, `waves`, `win`, `companion`, `rewards`, `close_attackers`, `class`, `run_events`, `marks`, `beat`
 
 A recording is this part plus `ticks` (`docs/recordings.md`).
 
@@ -356,6 +356,11 @@ written as that of an actor, and optional `position` (that of the hero without i
 - Then each enemy that had `max_marks` gives a `burst` event, leaves a drop of life where it stands and hurts the other
   enemies within `pass_radius` of it by `pass_damage`. That damage bursts nothing.
 - At the end of a tick the hero, while hurt, takes each drop within `life_reach`: `life_health` back, a `heal` event.
+
+## Beat
+
+`beat` of the run (optional, ticks, issue #419): on a tick that is not a multiple of it, no basic attack strikes,
+no attack begins to be prepared and no wave lays a warning. Commands answer as always.
 
 ## Power-ups
 
