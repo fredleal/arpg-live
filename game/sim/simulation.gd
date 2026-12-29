@@ -38,6 +38,7 @@ var companion: SimActor  # Not one of the actors (`CompanionRules`). Null withou
 var power_ups := PowerUpState.new()  # Empty without a deck (`PowerUpRules`).
 var rewards := RoomRewards.new()  # Empty in most runs (`RewardRules`).
 var run_events := RunEventState.new()  # Empty in most runs (`RunEventRules`).
+var marks := MarkRun.new()  # Without a table in most runs (`MarkRules`).
 
 var _actors: Dictionary[int, SimActor] = {}
 var _routes: FloorRoutes
@@ -112,6 +113,7 @@ func step(commands: Array[SimCommand] = []) -> void:
 	RewardRules.step(self)
 	RunEventRules.step(self)
 	Loot.pick_up(self)
+	MarkRules.pick_up(self)
 	Outcome.settle(self)
 	PowerUpRules.after_tick(self)
 

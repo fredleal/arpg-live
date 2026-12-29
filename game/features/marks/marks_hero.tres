@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ActorStats" format=3]
+
+[ext_resource type="Script" path="res://sim/actor_stats.gd" id="1_stats"]
+[ext_resource type="Script" path="res://sim/attack_stats.gd" id="2_attack"]
+[ext_resource type="Script" path="res://sim/dash_stats.gd" id="3_dash"]
+[ext_resource type="Script" path="res://sim/ability.gd" id="4_ability"]
+[ext_resource type="Script" path="res://sim/dash_ability.gd" id="5_dashing"]
+[ext_resource type="Script" path="res://sim/command_ability.gd" id="6_command"]
+[ext_resource type="Resource" path="res://features/abilities/chain.tres" id="7_chain"]
+[ext_resource type="Resource" path="res://features/abilities/spin.tres" id="8_spin"]
+
+[sub_resource type="Resource" id="dash"]
+script = ExtResource("3_dash")
+distance = 3.0
+ticks = 12
+cooldown_ticks = 90
+
+[sub_resource type="Resource" id="attack"]
+script = ExtResource("2_attack")
+walk_percent = 40
+walk_ticks = 12
+step = 0.35
+damage = 2
+reach = 2.0
+cooldown_ticks = 30
+arc_degrees = 120
+
+[sub_resource type="Resource" id="dash_ability"]
+script = ExtResource("5_dashing")
+dash = SubResource("dash")
+
+[resource]
+script = ExtResource("1_stats")
+speed = 4.0
+max_health = 120
+body_radius = 0.4
+attack = SubResource("attack")
+abilities = Array[ExtResource("4_ability")]([SubResource("dash_ability")])
+skills = Array[ExtResource("6_command")]([ExtResource("7_chain"), ExtResource("8_spin")])
+hit_refund_ticks = 18

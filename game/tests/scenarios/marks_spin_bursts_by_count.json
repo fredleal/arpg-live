@@ -1,0 +1,95 @@
+{
+ "name": "The spin bursts the marks it reaches, for damage by their number",
+ "seed": 1,
+ "bounds": [
+  -12,
+  -12,
+  24,
+  24
+ ],
+ "ticks": 62,
+ "marks": {
+  "max_marks": 3,
+  "damage_per_mark": 10,
+  "pass_radius": 2,
+  "pass_damage": 25,
+  "life_health": 5,
+  "life_reach": 1.5
+ },
+ "actors": [
+  {
+   "attack": {
+    "damage": 1,
+    "reach": 3,
+    "cooldown_ticks": 30,
+    "arc_degrees": 240
+   },
+   "position": [
+    0,
+    0
+   ],
+   "speed": 0,
+   "max_health": 100,
+   "detection": 0,
+   "side": 1,
+   "skills": [
+    "spin"
+   ]
+  },
+  {
+   "attack": {
+    "damage": 0,
+    "reach": 0,
+    "cooldown_ticks": 0
+   },
+   "position": [
+    2,
+    0
+   ],
+   "speed": 0,
+   "max_health": 100,
+   "detection": 0,
+   "side": 2
+  },
+  {
+   "attack": {
+    "damage": 0,
+    "reach": 0,
+    "cooldown_ticks": 0
+   },
+   "position": [
+    0,
+    4
+   ],
+   "speed": 0,
+   "max_health": 100,
+   "detection": 0,
+   "side": 2
+  }
+ ],
+ "commands": [
+  {
+   "tick": 1,
+   "actor": 1,
+   "attack": 2
+  },
+  {
+   "tick": 32,
+   "actor": 1,
+   "skill": 1
+  }
+ ],
+ "expect": [
+  {
+   "tick": 32,
+   "actor": 2,
+   "marks": 0,
+   "health": 67
+  },
+  {
+   "tick": 32,
+   "actor": 3,
+   "health": 100
+  }
+ ]
+}
