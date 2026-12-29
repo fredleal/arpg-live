@@ -40,6 +40,7 @@ var rewards := RoomRewards.new()  # Empty in most runs (`RewardRules`).
 var run_events := RunEventState.new()  # Empty in most runs (`RunEventRules`).
 var marks := MarkRun.new()  # Without a table in most runs (`MarkRules`).
 var gold := GoldState.new()  # Without a table in most runs (`GoldRules`).
+var beat_ticks: int  # Ticks of a beat, 0 in most runs. What is automatic starts only on one.
 
 var _actors: Dictionary[int, SimActor] = {}
 var _routes: FloorRoutes
@@ -115,7 +116,6 @@ func step(commands: Array[SimCommand] = []) -> void:
 	RunEventRules.step(self)
 	Loot.pick_up(self)
 	MarkRules.pick_up(self)
-	GoldRules.pick_up(self)
 	Outcome.settle(self)
 	PowerUpRules.after_tick(self)
 
@@ -123,6 +123,11 @@ func step(commands: Array[SimCommand] = []) -> void:
 ## The actors this one can attack: the living others that are not its allies, in the order added.
 func targets_of(attacker_id: int) -> Array[SimActor]:
 	return AttackRules.targets_of(self, actor(attacker_id))
+
+
+## Whether an attack or a warning may start on this tick.
+func is_on_beat() -> bool:
+	return beat_ticks <= 0 or tick_count % beat_ticks == 0
 
 
 ## The nearest point of the walkable area.
@@ -161,7 +166,6 @@ func die(dead: SimActor) -> void:
 	events.append(death)
 	SkillRules.count_defeat(self, dead)
 	Loot.drop(self, dead)
-	GoldRules.drop(self, dead)
 
 
 func _obey(command: SimCommand) -> void:

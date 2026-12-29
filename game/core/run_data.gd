@@ -6,8 +6,8 @@ const KEYS: Array[String] = ["seed", "bounds", "actors", "commands"]
 const RULE_KEYS: Array[String] = [
 	"chests", "reactions", "power_ups", "waves", "win", "companion", "rewards", "close_attackers"
 ]
-const PLAIN := ["developer", "floor", "exit", "loot_seed", "class", "run_events", "marks", "gold"]
-const OPTIONAL_KEYS := PLAIN + RULE_KEYS
+const PLAIN_KEYS := ["developer", "floor", "exit", "loot_seed", "class", "run_events", "gold"]
+const OPTIONAL_KEYS := PLAIN_KEYS + RULE_KEYS + RuleData.KEYS
 const MAX_TICKS := 216000  # One hour. A longer run would freeze the game while it is replayed.
 const MAX_FLOOR_SIDE := 256  # Tiles. A larger floor would be slow to search.
 const MAX_ACTORS := 1000  # With the added ones. More would make each tick too slow.

@@ -41,6 +41,8 @@ static func _write_rules(simulation: Simulation, data: Dictionary) -> void:
 	RewardData.write_into(simulation.rewards, data)
 	TurnData.write_into(simulation, data)
 	BurstData.write_into(simulation, data)
+	if simulation.beat_ticks > 0:
+		data["beat"] = simulation.beat_ticks
 	RunEventData.write_into(simulation.run_events, data)
 	GoldData.write_into(simulation.gold, data)
 	if simulation.reactions != null:

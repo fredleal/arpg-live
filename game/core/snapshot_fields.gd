@@ -10,7 +10,7 @@ const SAVED: Dictionary[String, String] = {
 		"tick_count seed_value hero_class bounds floor_map exit_point "
 		+ "exit_radius exit_guard close_attackers allows_developer winner rng arrows floor_items "
 		+ "items_laid chests waves reactions zones "
-		+ "companion power_ups rewards run_events marks gold _actors"
+		+ "companion power_ups rewards run_events marks gold beat_ticks _actors"
 	),
 	"SimActor":
 	(
