@@ -89,12 +89,15 @@ func _give_up() -> void:
 
 func _keep_what_it_has() -> void:
 	var run := _world.simulation
-	_progress.keep_worn(run.actor(_hero_id), run.gold.held)
+	# A run left for another class stays kept, and pays its gold when it is over.
+	var over := run.hero_class == _class.id()
+	_progress.keep_worn(run.actor(_hero_id), run.gold.held if over else 0, over)
 
 
 func _go_to_town() -> void:
 	# Test scenes made of the game sell nothing from the player's save.
-	_town.shop_path = _own_file(_times_path)
+	# Nor before a chosen seed, whose run would not get what was bought.
+	_town.shop_path = "" if _progress.is_chosen() else _own_file(_times_path)
 	_menu_runs("")
 	_own = null
 	_hero_id = _town.open(_world, _class, _progress.worn)

@@ -2,7 +2,7 @@ extends "res://features/dungeon/dungeon_game.gd"
 ## The game after a whole run that a robot won, to show the end summary with a new best time.
 
 ## A run that the careful robot wins.
-const SEED := 26
+const SEED := 28
 ## Three minutes for each floor. It stops a run that no longer ends.
 const MAX_TICKS := 32400
 ## A file of its own, emptied on each visit.

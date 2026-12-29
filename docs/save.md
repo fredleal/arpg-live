@@ -37,7 +37,8 @@ The `best_times` of version 4 can be of one floor or of a whole run, so its step
 `attack` on weapons; its step changes nothing. Version 6 had no `gold`, `forge` or `potion`.
 
 The gold found in a run is added when the run is over (won, lost or left), in the same write that uses up the
-bought potion. A kept run has the gold in its `state`, so it is not paid twice. A purchase in the town is one write.
+bought potion. A kept run has the gold in its `state`, so it is not paid twice: a run left for another class
+stays kept and pays only when it is over. Before a run of a chosen seed the town sells nothing. A purchase in the town is one write.
 
 ```gdscript
 var save := PlayerSave.load_file()

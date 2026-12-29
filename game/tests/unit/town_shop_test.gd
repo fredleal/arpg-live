@@ -99,3 +99,34 @@ func test_the_gold_of_the_run_shows_once_there_is_some() -> void:
 	await _runner.simulate_frames(2)
 
 	assert_bool(held.visible).is_true()
+
+
+func test_a_run_left_for_another_class_banks_its_gold_only_once() -> void:
+	await _enter()
+	_world.simulation.gold.held = 5
+	_world.step()
+	var menu: GameMenu = _game.get_node("Menu")
+
+	await _choose("archer")
+	assert_int(PlayerSave.load_file(_path).purse.gold).is_equal(0)
+	menu.kept_run_chosen.emit("warrior")
+	await _runner.simulate_frames(2)
+	menu.town_chosen.emit()
+	await _runner.simulate_frames(2)
+
+	assert_int(PlayerSave.load_file(_path).purse.gold).is_equal(5)
+
+
+func test_nothing_is_sold_before_a_run_of_a_chosen_seed() -> void:
+	await _choose("warrior")
+	(_game.get_node("Menu") as GameMenu).seed_chosen.emit(4)
+	await _runner.simulate_frames(2)
+	var talk: TownTalk = _town.get_node("Talk")
+	_world.send(SimCommand.teleport(Outcome.HERO, TownSquare.VILLAGERS[1] + Vector2(-1, 0)))
+	_world.step()
+	await _runner.simulate_frames(2)
+
+	talk.talk()
+
+	assert_bool((talk.get_node("Offer") as Label).visible).is_false()
+	assert_bool((talk.get_node("Buy") as Control).visible).is_false()

@@ -62,14 +62,15 @@ func brought() -> Array[Item]:
 
 
 ## `hero` left the run of `seed_value` unwon: it keeps what it wears, for the same dungeon, and
-## the `gold` it found. The bought potion is used up.
-func keep_worn(hero: SimActor, gold := 0) -> void:
+## the `gold` it found. The bought potion is used up. A run that is not `over` does neither.
+func keep_worn(hero: SimActor, gold := 0, over := true) -> void:
 	worn = hero.worn_items()
 	if _path.is_empty():
 		return
 	var save := PlayerSave.load_file(_path)
 	save.worn = worn
-	_bank(save, gold)
+	if over:
+		_bank(save, gold)
 	save.save_file(_path)
 
 
