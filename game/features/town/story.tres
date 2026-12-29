@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="TownStory" format=3]
+
+[ext_resource type="Script" path="res://features/town/town_story.gd" id="1_story"]
+
+[resource]
+script = ExtResource("1_story")
+first_visit = Array[PackedStringArray]([PackedStringArray("STORY_TOWN_1", "STORY_TOWN_2"), PackedStringArray("STORY_ROAD_1", "STORY_ROAD_2")])
+after_death = Array[PackedStringArray]([PackedStringArray("STORY_TOWN_3", "STORY_TOWN_4"), PackedStringArray("STORY_ROAD_3", "STORY_ROAD_4")])
+after_win = Array[PackedStringArray]([PackedStringArray("STORY_TOWN_5", "STORY_TOWN_6"), PackedStringArray("STORY_ROAD_5", "STORY_ROAD_6")])
+demon_line = "STORY_DEMON"
