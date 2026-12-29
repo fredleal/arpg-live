@@ -42,6 +42,11 @@
 [ext_resource type="Script" path="res://features/town/town.gd" id="38_town"]
 [ext_resource type="Script" path="res://features/looks/place_name.gd" id="41_place"]
 
+[ext_resource type="Script" path="res://features/screen_layout/screen_layout.gd" id="50_layout"]
+[ext_resource type="Script" path="res://features/screen_layout/hero_health.gd" id="51_health"]
+[ext_resource type="Script" path="res://features/screen_layout/low_health_edge.gd" id="52_edge"]
+[ext_resource type="Script" path="res://features/screen_layout/pickup_line.gd" id="53_pickup"]
+
 [node name="DungeonGame" type="Node3D"]
 script = ExtResource("1_test")
 
@@ -75,7 +80,7 @@ script = ExtResource("11_bodies")
 [node name="ExitMarker" parent="." node_paths=PackedStringArray("camera", "avoid") instance=ExtResource("12_exit")]
 process_mode = 3
 camera = NodePath("../IsoCamera")
-avoid = [NodePath("../Hud/Shake"), NodePath("../Minimap/Box"), NodePath("../Dash/Layer/Button"), NodePath("../PotionButton/Drink"), NodePath("../Attack/Button"), NodePath("../Skills/Skill1"), NodePath("../Skills/Skill2"), NodePath("../Skills/Skill3"), NodePath("../Skills/Skill4")]
+avoid = [NodePath("../Hud/Shake"), NodePath("../Minimap/Box"), NodePath("../Dash/Layer/Button"), NodePath("../PotionButton/Drink"), NodePath("../Attack/Button"), NodePath("../Skills/Skill1"), NodePath("../Skills/Skill2"), NodePath("../Skills/Skill3"), NodePath("../Skills/Skill4"), NodePath("../ScreenLayout/Health")]
 
 [node name="HeroOrders" type="Node" parent="."]
 script = ExtResource("8_orders")
@@ -218,7 +223,7 @@ action = NodePath("../ActionMove")
 [node name="Hints" parent="." node_paths=PackedStringArray("orders", "camera", "avoid") instance=ExtResource("32_hints")]
 orders = NodePath("../HeroOrders")
 camera = NodePath("../IsoCamera")
-avoid = [NodePath("../Menu/Pause"), NodePath("../FightSounds/Buttons/Sound"), NodePath("../Hud/Shake"), NodePath("../Hud/HeroHealth"), NodePath("../Hud/EnemyHealth"), NodePath("../Hud/Seed"), NodePath("../Hud/Floor"), NodePath("../LootView/Hud/Panel"), NodePath("../Minimap/Box"), NodePath("../Dash/Layer/Button"), NodePath("../Attack/Button"), NodePath("../Skills/Skill1"), NodePath("../Skills/Skill2"), NodePath("../Skills/Skill3"), NodePath("../Skills/Skill4"), NodePath("../PotionButton/Drink"), NodePath("../ExitMarker/Layer/Sign"), NodePath("../TurnGuard/Tip")]
+avoid = [NodePath("../Menu/Pause"), NodePath("../FightSounds/Buttons/Sound"), NodePath("../Hud/Shake"), NodePath("../Hud/HeroHealth"), NodePath("../Hud/EnemyHealth"), NodePath("../Hud/Seed"), NodePath("../Hud/Floor"), NodePath("../LootView/Hud/Panel"), NodePath("../Minimap/Box"), NodePath("../Dash/Layer/Button"), NodePath("../Attack/Button"), NodePath("../Skills/Skill1"), NodePath("../Skills/Skill2"), NodePath("../Skills/Skill3"), NodePath("../Skills/Skill4"), NodePath("../ScreenLayout/Health"), NodePath("../ScreenLayout/PickupLine/Line"), NodePath("../PotionButton/Drink"), NodePath("../ExitMarker/Layer/Sign"), NodePath("../TurnGuard/Tip")]
 
 [node name="TurnGuard" parent="." node_paths=PackedStringArray("world", "orders", "pointer") instance=ExtResource("34_turn")]
 world = NodePath("../World")
@@ -237,6 +242,41 @@ fight_only = [NodePath("../Minimap"), NodePath("../PotionButton"), NodePath("../
 [node name="Menu" parent="." instance=ExtResource("26_menu")]
 
 [node name="SaveNotice" parent="." instance=ExtResource("33_notice")]
+
+[node name="ScreenLayout" type="CanvasLayer" parent="."]
+process_mode = 3
+script = ExtResource("50_layout")
+
+[node name="Edge" type="Control" parent="ScreenLayout"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("52_edge")
+
+[node name="Health" type="Control" parent="ScreenLayout"]
+mouse_filter = 2
+script = ExtResource("51_health")
+
+[node name="PickupLine" type="Node" parent="ScreenLayout" node_paths=PackedStringArray("world", "orders")]
+script = ExtResource("53_pickup")
+world = NodePath("../../World")
+orders = NodePath("../../HeroOrders")
+
+[node name="Line" type="Label" parent="ScreenLayout/PickupLine"]
+visible = false
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -112.0
+offset_bottom = -86.0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.92, 0.87, 0.74, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1
 
 [editable path="PotionButton"]
 
